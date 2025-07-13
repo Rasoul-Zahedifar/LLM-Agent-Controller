@@ -56,15 +56,10 @@
 <!-- ABOUT THE PRODUCT -->
 ## About The Product
 
-<div align="justify"> This study presents the <b>LLM-Agent-Controller</b>, a multi-agent large language model (LLM) system developed to address a wide range of problems in control engineering (Control Theory). The system integrates a central controller agent with multiple specialized auxiliary agents responsible for tasks such as controller design, model representation, control analysis, time-domain response, and simulation.
+<div align="justify"> The **LLM-Agent-Controller**, developed by **AIDACS**, is a multi-agent large language model chatbot designed to assist with questions in **Control Engineering**. Users can interact with the system in natural language and receive real-time answers in their preferred format, including PDF, plain text, and more.
+The system features a central controller agent that coordinates several specialized auxiliary agents, each responsible for key tasks such as controller design, model representation, control analysis, time-domain response, and simulation.
 
-A supervisor oversees high-level decision-making and workflow coordination, enhancing the system’s reliability and efficiency. The LLM-Agent-Controller incorporates advanced capabilities including <b>Retrieval-Augmented Generation (RAG)</b>, <b>Chain-of-Thought reasoning</b>, <b>self-criticism and correction</b>, <b>efficient memory handling</b>, and <b>user-friendly natural language communication</b>.
-
-It is designed to function without requiring users to have prior knowledge of Control Theory, enabling them to input problems in plain language and receive complete, real-time solutions.
-
-To evaluate the system, we propose new performance metrics assessing both individual agents and the system as a whole. We test five categories of Control Theory problems and benchmark performance across three advanced LLMs. Additionally, we conduct a comprehensive qualitative conversational analysis covering all key services.
-
-Results show that the LLM-Agent-Controller successfully solved <b>83%</b> of general tasks, with individual agents achieving an average success rate of <b>87%</b>. This research demonstrates the potential of multi-agent LLM architectures to solve complex, domain-specific problems.
+Equipped with advanced capabilities such as Retrieval-Augmented Generation (RAG), Chain-of-Thought reasoning, self-critique and correction, and efficient memory management, the LLM-Agent-Controller offers accurate and context-aware responses. It is specifically designed for ease of use, requiring no prior knowledge of Control Theory. Users can simply describe their problems in plain language and receive comprehensive, real-time solutions tailored to their needs.
 </div>
 
 <!-- Features -->
