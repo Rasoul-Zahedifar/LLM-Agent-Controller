@@ -30,6 +30,9 @@
   <ol>
     <li>
       <a href="#about-the-product">About The Product</a>
+      <ul>
+        <li><a href="#features">Features</a></li>
+      </ul>
     </li>
     <li>
       <a href="#getting-started">Getting Started</a>
@@ -38,7 +41,13 @@
         <li><a href="#installation">Installation</a></li>
       </ul>
     </li>
-    <li><a href="#usage">Usage</a></li>
+    <li>
+      <a href="#usage">Usage</a>
+      <ul>
+        <li><a href="#example-queries">Example Queries</a></li>
+        <li><a href="#topics-covered">Topics Covered</a></li>
+      </ul>
+    </li>
     <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
@@ -57,6 +66,18 @@ To evaluate the system, we propose new performance metrics assessing both indivi
 
 Results show that the LLM-Agent-Controller successfully solved <b>83%</b> of general tasks, with individual agents achieving an average success rate of <b>87%</b>. This research demonstrates the potential of multi-agent LLM architectures to solve complex, domain-specific problems.
 </div>
+
+<!-- Features -->
+### Features
+
+<div align="justify"> 
+- 🧠 Natural language Q&A for control systems concepts  
+- 📘 Supports undergraduate and graduate-level control theory  
+- 🧮 Solves differential equations, transfer functions, stability analysis, etc.  
+- 📊 Visualizes key concepts (block diagrams, Bode plots, etc.)  
+- 🧑‍🏫 Provides detailed, pedagogical explanations—not just answers  
+- 🌐 Accessible via a web interface / CLI / API *(customize based on your product)*  
+ </div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -95,6 +116,32 @@ pip install -r requirements.txt
 ## Usage
 
 <div align="justify"> After installation, run the main application script or interface. You can input plain-language control theory problems, and the system will interpret, analyze, and solve them using its agent architecture. </div>
+
+<!-- Example Queries -->
+### Example Queries
+
+<div align="justify"> 
+"What is the transfer function of a mass-spring-damper system?"
+
+"How do you determine the stability of a system using the Routh-Hurwitz criterion?"
+
+"Explain the difference between open-loop and closed-loop systems with examples."
+ </div>
+
+<!-- Topics Covered -->
+### Topics Covered
+
+<div align="justify"> 
+Classical Control (Laplace domain, root locus, frequency response)
+
+Modern Control (state-space, controllability, observability)
+
+System modeling and simulation
+
+Time and frequency domain analysis
+
+PID controllers and tuning methods
+ </div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
