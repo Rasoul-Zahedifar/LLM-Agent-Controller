@@ -18,10 +18,10 @@
 *** for contributors-url, forks-url, etc. This is an optional, concise syntax you may use.
 *** https://www.markdownguide.org/basic-syntax/#reference-style-links
 -->
-[![Contributors][contributors-shield]][contributors-url]
+<!-- [![Contributors][contributors-shield]][contributors-url]
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
+[![Issues][issues-shield]][issues-url] -->
 
 
 <!-- TABLE OF CONTENTS -->
@@ -29,7 +29,7 @@
   <summary>Table of Contents</summary>
   <ol>
     <li>
-      <a href="#about-the-project">About The Project</a>
+      <a href="#about-the-product">About The Product</a>
     </li>
     <li>
       <a href="#getting-started">Getting Started</a>
@@ -39,19 +39,24 @@
       </ul>
     </li>
     <li><a href="#usage">Usage</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
     <li><a href="#contact">Contact</a></li>
-    <li><a href="#Reference">Reference</a></li>
   </ol>
 </details>
 
 
+<!-- ABOUT THE PRODUCT -->
+## About The Product
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
+<div align="justify"> This study presents the <b>LLM-Agent-Controller</b>, a multi-agent large language model (LLM) system developed to address a wide range of problems in control engineering (Control Theory). The system integrates a central controller agent with multiple specialized auxiliary agents responsible for tasks such as controller design, model representation, control analysis, time-domain response, and simulation.
 
-<div align="justify"> this is about. </div>
+A supervisor oversees high-level decision-making and workflow coordination, enhancing the system’s reliability and efficiency. The LLM-Agent-Controller incorporates advanced capabilities including <b>Retrieval-Augmented Generation (RAG)</b>, <b>Chain-of-Thought reasoning</b>, <b>self-criticism and correction</b>, <b>efficient memory handling</b>, and <b>user-friendly natural language communication</b>.
+
+It is designed to function without requiring users to have prior knowledge of Control Theory, enabling them to input problems in plain language and receive complete, real-time solutions.
+
+To evaluate the system, we propose new performance metrics assessing both individual agents and the system as a whole. We test five categories of Control Theory problems and benchmark performance across three advanced LLMs. Additionally, we conduct a comprehensive qualitative conversational analysis covering all key services.
+
+Results show that the LLM-Agent-Controller successfully solved <b>83%</b> of general tasks, with individual agents achieving an average success rate of <b>87%</b>. This research demonstrates the potential of multi-agent LLM architectures to solve complex, domain-specific problems.
+</div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -60,20 +65,26 @@
 <!-- GETTING STARTED -->
 ## Getting Started
 
-In order to apply the codes, you may need to follow the steps below:
+In order to apply the code, follow the setup instructions below:
 
 
 <!-- PREREQUISITES -->
 ### Prerequisites
 
-<div align="justify"> You need to </div>
+<div align="justify"> - Python 3.8+  
+- Access to an LLM API (e.g., OpenAI)  
+- Git installed </div>
 
 
 
 <!-- INSTALLATION -->
 ### Installation
 
-<div align="justify"> You need to </div>
+```bash
+git clone https://github.com/Rasoul-Zahedifar/LLM-Agent-Controller.git
+cd LLM-Agent-Controller
+pip install -r requirements.txt
+```
 
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -83,7 +94,7 @@ In order to apply the codes, you may need to follow the steps below:
 <!-- USAGE EXAMPLES -->
 ## Usage
 
-<div align="justify"> You need to </div>
+<div align="justify"> After installation, run the main application script or interface. You can input plain-language control theory problems, and the system will interpret, analyze, and solve them using its agent architecture. </div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
