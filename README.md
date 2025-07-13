@@ -101,8 +101,8 @@ In order to apply the code, follow the setup instructions below:
 ### Prerequisites
 
 <div align="justify"> 
-- Python 3.8+  
-- Access to an LLM API (e.g., OpenAI)  
+- Python 3.8+  <br>
+- Access to an LLM API (e.g., OpenAI)  <br>
 - Git installed 
 </div>
 
@@ -115,6 +115,7 @@ In order to apply the code, follow the setup instructions below:
 git clone https://github.com/Rasoul-Zahedifar/LLM-Agent-Controller.git
 cd LLM-Agent-Controller
 pip install -r requirements.txt
+streamlit run main.py
 ```
 
 
