@@ -180,7 +180,7 @@ Here are some sample queries you can ask the LLM-Agent-Controller:
 
 Rasoul Zahedifar - rasoul.zahedifar75@gmail.com
 
-Sayyed Ali Mirghasemi - sam717269@gmail.com
+Seyed Ali Mirghasemi - sam717269@gmail.com
 
 GitHub Link: [https://github.com/LLM-Agent-Controller](https://github.com/Rasoul-Zahedifar/LLM-Agent-Controller/tree/main)
 
