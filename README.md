@@ -56,7 +56,8 @@
 <!-- ABOUT THE PRODUCT -->
 ## About The Product
 
-<div align="justify"> The **LLM-Agent-Controller**, developed by **AIDACS**, is a multi-agent large language model chatbot designed to assist with questions in **Control Engineering**. Users can interact with the system in natural language and receive real-time answers in their preferred format, including PDF, plain text, and more.
+<div align="justify"> 
+The LLM-Agent-Controller, developed by AIDACS, is a multi-agent large language model (LLM) chatbot designed to assist with questions in Control Engineering. Users can interact with the system in natural language and receive real-time answers in their preferred format, including PDF, plain text, and more.
 The system features a central controller agent that coordinates several specialized auxiliary agents, each responsible for key tasks such as controller design, model representation, control analysis, time-domain response, and simulation.
 
 Equipped with advanced capabilities such as Retrieval-Augmented Generation (RAG), Chain-of-Thought reasoning, self-critique and correction, and efficient memory management, the LLM-Agent-Controller offers accurate and context-aware responses. It is specifically designed for ease of use, requiring no prior knowledge of Control Theory. Users can simply describe their problems in plain language and receive comprehensive, real-time solutions tailored to their needs.
@@ -65,13 +66,25 @@ Equipped with advanced capabilities such as Retrieval-Augmented Generation (RAG)
 <!-- Features -->
 ### Features
 
-<div align="justify"> 
-- 🧠 Natural language Q&A for control systems concepts  
-- 📘 Supports undergraduate and graduate-level control theory  
-- 🧮 Solves differential equations, transfer functions, stability analysis, etc.  
-- 📊 Visualizes key concepts (block diagrams, Bode plots, etc.)  
-- 🧑‍🏫 Provides detailed, pedagogical explanations—not just answers  
-- 🌐 Accessible via a web interface / CLI / API *(customize based on your product)*  
+<div align="justify">
+
+- **Universal LLM Agent for Control Theory:**  
+  The first powerful multi-agent LLM system specifically designed for Control Theory, offering comprehensive tools for controller design, system modeling, time- and frequency-domain simulations, and stability analysis.
+
+- **Multi-Agent Framework for Adaptability and Versatility:**  
+  A novel architecture where multiple specialized LLM agents collaborate under a central supervisor, ensuring robust, flexible workflows that efficiently handle diverse user requests.
+
+- **Retrieval-Augmented Generation (RAG) Knowledge Support:**  
+  Integrates external knowledge bases to retrieve relevant, trusted information, providing accurate, context-aware, and comprehensive responses tailored to user queries.
+
+- **Advanced Reasoning and Workflow Optimization:**  
+  Employs sophisticated reasoning techniques like Chain-of-Thought (CoT) and Tree-of-Thought (ToT), dynamically adapting workflows to improve decision-making and deliver precise, reliable results.
+
+- **Self-Correcting Mechanism for Robustness:**  
+  Automatically verifies the accuracy of its responses and detects potential errors during execution, ensuring consistent and reliable performance.
+
+- **End-to-End User-Friendly Interaction:**  
+  Allows natural language queries without prior Control Theory expertise, supports memory for personalized interactions, and offers flexible communication modes (voice, text) and output formats (PDF, plain text, multiple languages).
  </div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -87,9 +100,11 @@ In order to apply the code, follow the setup instructions below:
 <!-- PREREQUISITES -->
 ### Prerequisites
 
-<div align="justify"> - Python 3.8+  
+<div align="justify"> 
+- Python 3.8+  
 - Access to an LLM API (e.g., OpenAI)  
-- Git installed </div>
+- Git installed 
+</div>
 
 
 
@@ -110,33 +125,52 @@ pip install -r requirements.txt
 <!-- USAGE EXAMPLES -->
 ## Usage
 
-<div align="justify"> After installation, run the main application script or interface. You can input plain-language control theory problems, and the system will interpret, analyze, and solve them using its agent architecture. </div>
+<div align="justify"> 
+After installation, run the main application script. You can input plain-language control theory problems, and the system will interpret, analyze, and solve them using its agent architecture. 
+</div>
 
 <!-- Example Queries -->
 ### Example Queries
 
 <div align="justify"> 
-"What is the transfer function of a mass-spring-damper system?"
+Here are some sample queries you can ask the LLM-Agent-Controller:
 
-"How do you determine the stability of a system using the Routh-Hurwitz criterion?"
+- **"Compute the step response** of a system with transfer function `num = [1]`, `den = [1, 2, 1]`."
 
-"Explain the difference between open-loop and closed-loop systems with examples."
- </div>
+- **"Use Ackermann's formula** to place the poles of a system with  
+  `A = [[0, 1], [-2, -3]]`,  
+  `B = [[0], [1]]`,  
+  at `[-1, -2]`."
+
+- **"Plot the Nyquist diagram** for a system with transfer function `num = [1]`, `den = [1, 2, 1]`."
+</div>
 
 <!-- Topics Covered -->
 ### Topics Covered
 
-<div align="justify"> 
-Classical Control (Laplace domain, root locus, frequency response)
+- **System Modeling:**  
+  Linear and nonlinear input/output systems in both state-space and frequency domains.
 
-Modern Control (state-space, controllability, observability)
+- **Simulation and Analysis:**  
+  Time-domain (step, impulse, forced) and frequency-domain (Bode, Nyquist, Nichols) responses.
 
-System modeling and simulation
+- **Interconnections:**  
+  Block diagram algebra for serial, parallel, and feedback configurations.
 
-Time and frequency domain analysis
+- **Control Analysis:**  
+  Stability, reachability, observability, phase plane analysis, root locus, and stability margins.
 
-PID controllers and tuning methods
- </div>
+- **Control Design Techniques:**  
+  Eigenvalue placement, LQR, H₂, H∞, and model predictive control (MPC/RHC).
+
+- **Trajectory Generation:**  
+  Optimal control methods and differential flatness for planning and tracking.
+
+- **Model Reduction:**  
+  Balanced realizations and Hankel singular value analysis for simplified system representations.
+
+- **State Estimation:**  
+  Kalman filter (LQE), maximum likelihood estimation (MLE), and moving horizon estimation (MHE).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
