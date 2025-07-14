@@ -186,7 +186,7 @@ You can upload `PDF` or `TXT` files in the Streamlit interface. Uploaded files a
 ```bash
 uploaded_docs/
 
-
+```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
