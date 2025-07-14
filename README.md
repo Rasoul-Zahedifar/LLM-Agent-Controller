@@ -92,31 +92,100 @@ Equipped with advanced capabilities such as Retrieval-Augmented Generation (RAG)
 
 
 <!-- GETTING STARTED -->
-## Getting Started
+---
 
-In order to apply the code, follow the setup instructions below:
+## 🚀 Getting Started
 
+This guide explains how to set up and run the **LLM-Agent Controller** — a Streamlit-based interface for interacting with multiple cooperative agents using LLMs, visualizations, and document handling.
 
-<!-- PREREQUISITES -->
-### Prerequisites
+---
 
-<div align="justify"> 
-- Python 3.8+  <br>
-- Access to an LLM API (e.g., OpenAI)  <br>
-- Git installed 
-</div>
+### ✅ Requirements
 
+Make sure you have the following installed:
 
+- Python 3.11.x
+- pip (latest)
+- Git
+- OpenAI API Key
+- Docker *(optional)*
 
-<!-- INSTALLATION -->
-### Installation
+---
+
+### 📦 Installation (Without Docker)
+
+1. **Clone the repository**:
+
+    ```bash
+    git clone https://github.com/Rasoul-Zahedifar/LLM-Agent-Controller.git
+    cd LLM-Agent-Controller
+    ```
+
+2. **Create a virtual environment** *(recommended)*:
+
+    ```bash
+    python -m venv .venv
+    source .venv/bin/activate      # On Windows: .venv\Scripts\activate
+    ```
+
+3. **Install Python dependencies**:
+
+    ```bash
+    pip install --upgrade pip
+    pip install -r requirements.txt
+    ```
+
+4. **Set your API key**:
+
+    Create a `.env` file in the root directory:
+
+    ```bash
+    echo OPENAI_API_KEY=your_api_key_here > .env
+    ```
+
+5. **Run the Streamlit app**:
+
+    ```bash
+    streamlit run main.py
+    ```
+
+    Open [http://localhost:8501](http://localhost:8501) in your browser.
+
+---
+
+### 🐳 Running with Docker (Recommended)
+
+1. **Build the Docker image**:
+
+    ```bash
+    docker build -t llm-agents-app .
+    ```
+
+2. **Set up the `.env` file**:
+
+    In the root folder (same level as `Dockerfile`), create a file named `.env`:
+
+    ```env
+    OPENAI_API_KEY=your_api_key_here
+    ```
+
+3. **Run the container**:
+
+    ```bash
+    docker run -p 8501:8501 --env-file .env llm-agents-app
+    ```
+
+    Open [http://localhost:8501](http://localhost:8501)
+
+---
+
+### 📁 Uploading Files
+
+You can upload `PDF` or `TXT` files in the Streamlit interface. Uploaded files are saved in:
 
 ```bash
-git clone https://github.com/Rasoul-Zahedifar/LLM-Agent-Controller.git
-cd LLM-Agent-Controller
-pip install -r requirements.txt
-streamlit run main.py
-```
+uploaded_docs/
+
 
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
