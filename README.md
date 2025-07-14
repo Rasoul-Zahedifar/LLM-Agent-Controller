@@ -162,13 +162,20 @@ Make sure you have the following installed:
 
 ### 🐳 Running with Docker (Recommended)
 
-1. **Build the Docker image**:
+1. **Clone the repository**:
+
+    ```bash
+    git clone https://github.com/Rasoul-Zahedifar/LLM-Agent-Controller.git
+    cd LLM-Agent-Controller
+    ```
+
+2. **Build the Docker image**:
 
     ```bash
     docker build -t llm-agents-app .
     ```
 
-2. **Set up the `.env` file**:
+3. **Set up the `.env` file**:
 
     In the root folder (same level as `Dockerfile`), create a file named `.env`:
 
@@ -176,7 +183,7 @@ Make sure you have the following installed:
     OPENAI_API_KEY=your_api_key_here
     ```
 
-3. **Run the container**:
+4. **Run the container**:
 
     ```bash
     docker run -p 8501:8501 --env-file .env llm-agents-app
