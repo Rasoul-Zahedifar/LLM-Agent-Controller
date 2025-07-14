@@ -108,6 +108,7 @@ Make sure you have the following installed:
 - pip (latest)
 - Git
 - OpenAI API Key
+- Conda *(optional)*
 - Docker *(optional)*
 
 ---
@@ -127,15 +128,21 @@ Make sure you have the following installed:
     python -m venv .venv
     source .venv/bin/activate      # On Windows: .venv\Scripts\activate
     ```
+    or
+   
+    ```bash
+    conda create -n llm-agents python=3.11
+    conda activate llm-agents
+    ```
 
-3. **Install Python dependencies**:
+4. **Install Python dependencies**:
 
     ```bash
     pip install --upgrade pip
     pip install -r requirements.txt
     ```
 
-4. **Set your API key**:
+5. **Set your API key**:
 
     Create a `.env` file in the root directory:
 
@@ -143,7 +150,7 @@ Make sure you have the following installed:
     echo OPENAI_API_KEY=your_api_key_here > .env
     ```
 
-5. **Run the Streamlit app**:
+6. **Run the Streamlit app**:
 
     ```bash
     streamlit run main.py
@@ -185,7 +192,6 @@ You can upload `PDF` or `TXT` files in the Streamlit interface. Uploaded files a
 
 ```bash
 uploaded_docs/
-
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
