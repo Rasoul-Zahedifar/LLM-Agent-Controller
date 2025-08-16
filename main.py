@@ -105,7 +105,7 @@ if 'username' not in st.session_state:
 
 if not st.session_state.logged_in:
     # App UI
-    st.title("🔐 Welcome to Your App")
+    st.title("🔐 Hiiiiiiiiiiiiiiiii Welcome to Your App")
 
     auth_option = st.radio("Choose an option", ["Login", "Signup"], horizontal=True)
 
