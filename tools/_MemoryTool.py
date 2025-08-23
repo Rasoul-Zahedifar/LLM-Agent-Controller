@@ -15,21 +15,23 @@ embeddings = init_embeddings("openai:text-embedding-3-small")
 var.memory_saved = ""
 
 def storage_memory(conversation: str):
+    if var.store_memory_flag:
+        user_id = "user"
+        config = {
+            "configurable": {},
+            "user_id": user_id,
+            "memory_id": str(tt.time()),
+        }
+        
+        namespace = (user_id, "memories")
+        var.mem_store.put(
+        namespace,
+        config,
+        {"conversation": conversation + f" Final Result: {var.memory_saved}"})
+        return "The memory has been updated."
+    else:
+       return "This is the start of the conversation. There is no data to store."
 
-    user_id = "user"
-    config = {
-        "configurable": {},
-        "user_id": user_id,
-        "memory_id": str(tt.time()),
-    }
-    
-    namespace = (user_id, "memories")
-    var.mem_store.put(
-    namespace,
-    config,
-    {"conversation": conversation + f" Final Result: {var.memory_saved}"})
-
-    return "The memory has been updated."
 
 def recall_memory(query):
 

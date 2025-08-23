@@ -34,6 +34,7 @@ mem_store = InMemoryStore(index={"embed": embeddings, "dims": 1536})
 quer = " "
 
 flag_memory = 0
+store_memory_flag = False
 
 input_query = " "
 obs_planner = " "
@@ -81,6 +82,8 @@ show_text = ""
 fflag = 0
 
 file_path = ""
+
+out_dir = ""
 
 llm = ChatOpenAI(model="gpt-4", temperature=0)
 memory = ConversationBufferMemory(return_messages=True)

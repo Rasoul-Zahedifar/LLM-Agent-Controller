@@ -1,6 +1,7 @@
 from agents._Supervisor import State
 from config.config import verbose_writer, metrics
 from agents._ControllerAgent import controller_prompt, CustomAgentExecutor
+import agents._ControllerAgent
 from langchain_core.messages import HumanMessage
 from tools._ControllerTool import controller_tools
 from langchain.agents import create_react_agent
@@ -26,7 +27,7 @@ def controller_node(state: State):
       "If the critic does not approve your answer, it gives back to you to revise your answer." \
       f"you must also pass this to tool: {state['messages'][0].content}"
       controller_agent = create_react_agent(llm, controller_tools, controller_prompt)
-      controller_agent_executor = CustomAgentExecutor(agent=controller_agent, tools=controller_tools, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
+      controller_agent_executor = agents._ControllerAgent.CustomAgentExecutor(agent=controller_agent, tools=controller_tools, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
       # if fl == 1:
       #   result = controller_agent_executor.invoke({"input": f"{control_sys}"})
       # else:
@@ -53,7 +54,7 @@ def controller_node(state: State):
           current_fig = plt.gcf()  # Get the current figure
           if len(current_fig.get_axes()) > 0 and len(current_fig.get_axes()[0].get_lines()) > 0:
               global index_image
-              plt.savefig(f"Output_dir/Images/img_{var.index_image}")
+              plt.savefig(f"{var.out_dir}/Images/img_{var.index_image}")
               plt.show()
 
 

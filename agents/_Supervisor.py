@@ -70,6 +70,7 @@ def make_node(llm: BaseChatModel, members: list[str], prompt = " ") -> str:
 
         if not state['messages'][-1].name:
           goto = "memory"
+          var.store_memory_flag = False
         else:
           msg = """Check the prompt for keywords:
                   - If it contains "research", route to the researcher.
@@ -82,6 +83,7 @@ def make_node(llm: BaseChatModel, members: list[str], prompt = " ") -> str:
           # response = llm.with_structured_output(Router).invoke(messages)
           # goto = response["next"]
         #   var.file_path = "uploaded_files/Sys_Control"
+          var.store_memory_flag = True
           if not (var.file_path == ""):
             goto = "retriever"
           else:
