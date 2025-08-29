@@ -1,2 +1,11 @@
 confirm
 
+Hiiiiiiiiiiiiiiiiiii
+
+پاسخ پله برای سیستم با num=[2,5] و den=[1,3,4] رسم خواهد شد. 
+
+ The step response for the system with num=[2,5] and den=[1,3,4] will be plotted. 
+
+ The step response for the system with num=[2,5] and den=[1,3,4] will be plotted.
+
+ Plot the step response for the system with num=[2,5] and den=[1,3,4].

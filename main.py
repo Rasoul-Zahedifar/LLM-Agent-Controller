@@ -847,5 +847,4 @@ with col2:
                 ii += 1
 
 # ---------- Footer ----------
-st.markdown("<div class='footer'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM_Agents Controller [May 2025].</div>", unsafe_allow_html=True)
-st.markdown(aaa)
+st.markdown("<div class='footer'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [َAugust 2025].</div>", unsafe_allow_html=True)
