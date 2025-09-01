@@ -343,7 +343,7 @@ def run_graph_and_render(username: str, session_id: str, graph_input_en: str, di
     # per-user/session output dir
     out_dir = Path("user_data") / username / "Output" / session_id
     var.out_dir = out_dir
-    var.flag = 0
+    var.parser_flag = 0
     if out_dir.exists(): shutil.rmtree(out_dir)
     (out_dir / "Images").mkdir(parents=True, exist_ok=True)
 
@@ -363,58 +363,58 @@ def run_graph_and_render(username: str, session_id: str, graph_input_en: str, di
             steps = []
             trial_count = 0
             trial_limit = 10
-            try:
-                var.input = graph_input_en
-                for s in supervisor_graph.stream(
-                    {"messages": [("user", graph_input_en)], "recursion_limit": 2},
-                    config=config,
-                    subgraphs=True,
-                ):
-                    if trial_count >= trial_limit: break
-                    node = next(iter(s[1]))
-                    node_data = s[1][node]
-                    full_msg_obj = node_data["messages"][-1]
-                    msg_obj = node_data["messages"][-1].content[0]
-                    text = safe_extract_text(msg_obj)
-                    nxt = node_data.get("next", "")
+            # try:
+            var.input = graph_input_en
+            for s in supervisor_graph.stream(
+                {"messages": [("user", graph_input_en)], "recursion_limit": 2},
+                config=config,
+                subgraphs=True,
+            ):
+                if trial_count >= trial_limit: break
+                node = next(iter(s[1]))
+                node_data = s[1][node]
+                full_msg_obj = node_data["messages"][-1]
+                msg_obj = node_data["messages"][-1].content[0]
+                text = safe_extract_text(msg_obj)
+                nxt = node_data.get("next", "")
 
-                    # with st.chat_message("assistant"):
-                    st.markdown(f"#### 🧩 Agent: {node}\n\n{text}")
-                    # image_path = f"Output_dir/Images/img_{index_image}.png"
-                    if node == "controller" and os.path.exists(f"{var.out_dir}/Images/img_{var.index_image}.png"):
-                        st.image(f"{var.out_dir}/Images/img_{var.index_image}.png")
-                    
-                    with open(f"Output_dir/a2.txt", "w") as yy:
-                        yy.write(f"{var.out_dir}/Images/img_{var.index_image}.png\n\n")
-                    if nxt:
-                        st.markdown(f"➡️ **Next Agent:** {nxt}")
-                    st.markdown("---")
+                # with st.chat_message("assistant"):
+                st.markdown(f"#### 🧩 Agent: {node}\n\n{text}")
+                # image_path = f"Output_dir/Images/img_{index_image}.png"
+                if node == "controller" and os.path.exists(f"{var.out_dir}/Images/img_{var.index_image}.png"):
+                    st.image(f"{var.out_dir}/Images/img_{var.index_image}.png")
+                
+                with open(f"Output_dir/a2.txt", "w") as yy:
+                    yy.write(f"{var.out_dir}/Images/img_{var.index_image}.png\n\n")
+                if nxt:
+                    st.markdown(f"➡️ **Next Agent:** {nxt}")
+                st.markdown("---")
 
-                    step_payload = {
-                        "agent": node,
-                        "message": text,
-                        "verbose": "",
-                        "next": nxt,
-                        "image": f"{var.out_dir}/Images/img_{var.index_image}.png" if (node == "controller" and os.path.exists(f"{var.out_dir}/Images/img_{var.index_image}.png")) else None,
-                        "pdf": None
-                    }
-                    if trial_count == 0:
-                        # store both for the first step
-                        step_payload["input_query_user"] = display_input_user
-                        step_payload["input_query_en"] = display_input_en
+                step_payload = {
+                    "agent": node,
+                    "message": text,
+                    "verbose": "",
+                    "next": nxt,
+                    "image": f"{var.out_dir}/Images/img_{var.index_image}.png" if (node == "controller" and os.path.exists(f"{var.out_dir}/Images/img_{var.index_image}.png")) else None,
+                    "pdf": None
+                }
+                if trial_count == 0:
+                    # store both for the first step
+                    step_payload["input_query_user"] = display_input_user
+                    step_payload["input_query_en"] = display_input_en
 
-                    steps.append(step_payload)
+                steps.append(step_payload)
 
-                    try: _ = Pricing(graph_input_en, text)
-                    except Exception: pass
+                try: _ = Pricing(graph_input_en, text)
+                except Exception: pass
 
-                    if "Arrangement" not in metrics: metrics["Arrangement"] = {"count": 0}
-                    metrics["Arrangement"]["count"] = metrics["Arrangement"].get("count", 0) + 1
-                    trial_count += 1
-                break
+                if "Arrangement" not in metrics: metrics["Arrangement"] = {"count": 0}
+                metrics["Arrangement"]["count"] = metrics["Arrangement"].get("count", 0) + 1
+                trial_count += 1
+            break
 
-            except Exception as e:
-                st.error(f"❗️Error running the graph: {e}")
+            # except Exception as e:
+                # st.error(f"❗️Error running the graph: {e}")
 
         if "Trial" not in metrics: metrics["Trial"] = {"count": 0}
         metrics["Trial"]["count"] = metrics["Trial"].get("count", 0) + 1
@@ -833,7 +833,7 @@ with col2:
                     xx.write(f"{image_path}\n\n")
                     xx.write(f"{var.result_store}\n\n")
                     xx.write(f"{var.result_store2}\n\n")
-                    xx.write(f"{var.flag}\n\n")
+                    xx.write(f"{var.parser_flag}\n\n")
                 if pdf_path_local and os.path.exists(pdf_path_local):
                     with open(pdf_path_local, "rb") as f:
                         b64 = base64.b64encode(f.read()).decode()

@@ -20,7 +20,7 @@ action_parser = " "
 
 result_store = []
 result_store2 = []
-flag = 0
+parser_flag = 0
 
 index_image = 1
 iteration = 1

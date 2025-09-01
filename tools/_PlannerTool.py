@@ -181,7 +181,7 @@ class PlannerTool(BaseTool):
                 # Convert SS to TF before frequency domain analysis
                 tool_sequence = []
                 tool_sequence.append(analysis_tools[objective])
-            elif system_type == "TF" and objective in ["lqr"]:
+            elif system_type == "TF" and objective in ["lqr", "acker", "place"]:
                 # Convert SS to TF before frequency domain analysis
                 tool_sequence.append("control.tf2ss")
                 tool_sequence.append(analysis_tools[objective])
