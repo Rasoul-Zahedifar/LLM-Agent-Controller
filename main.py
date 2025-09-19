@@ -1143,7 +1143,7 @@ with c1:
 with c2:
     ui_mode = st.session_state.display_mode
     if ui_mode == "step":
-        st.markdown("### Step Mode (Guided, Chat-Only)")
+        st.markdown("### Teaching Mode")
         msgs = st.session_state.sessions.get(st.session_state.active_session, [])
         cards = [m for m in msgs if m.get("role") == "step_side"]
         plan = step_plan_for(st.session_state.active_session)
@@ -1233,4 +1233,5 @@ with c2:
 
 # Footer
 st.markdown("<div class='footer' style='text-align:center;color:#888;margin-top:24px;font-size:0.9rem;'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [August 2025].</div>", unsafe_allow_html=True)
+
 
