@@ -472,30 +472,38 @@ def plan_curriculum(user_question: str) -> Dict[str, Any]:
     Each step includes: title, concept, explainer_md, expression_keywords, check_question,
     expected_answer (short), acceptance_criteria (3 concise bullets).
     """
-    prompt = f"""
-You are a control-systems instructor. Build a minimal curriculum to guide a student from basics to answer their question.
-Return STRICT JSON ONLY:
+    prompt = """
+You are a domain-expert CONTROL SYSTEMS instructor and exam coach. Your job is to design a **minimal, goal-driven learning plan** that takes a student from the exact fundamentals they need to the **final answer to their specific question**.
 
-{{
+Return **STRICT JSON ONLY** matching this schema (no extra keys, no prose):
+
+{
   "target_summary": "one sentence of the *final outcome* the student wants",
   "steps": [
-    {{
-      "title": "3-6 words",
-      "concept": "one-sentence concept focus",
-      "explainer_md": "2-4 sentences of concise teaching",
-      "expression_keywords": ["3 short search terms tied to *this* step"],
-      "check_question": "one Socratic question for THIS step",
-      "expected_answer": "short ideal answer for this step",
-      "acceptance_criteria": ["3 crisp bullets the student's answer must satisfy"]
-    }}
+    {
+      "title": "3-6 words, imperative, scoped",
+      "concept": "one-sentence concept focus for THIS step only",
+      "explainer_md": "2–4 sentences. Include exactly one concrete equation or tiny numeric example if applicable. Use inline LaTeX like ω_n, ζ, G(s). No forward references.",
+      "expression_keywords": ["3 terse, step-scoped search terms; no duplicates across steps"],
+      "check_question": "ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; no multi-part; no hints.",
+      "expected_answer": "short exact answer that directly answers check_question (equation, numeric value with units, or precise statement).",
+      "acceptance_criteria": ["3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'."]
+    }
   ]
-}}
+}
 
-Build 4–7 steps that *start with fundamentals* (e.g., define step input) and progress logically (model form, parameters, dynamic response, measures like overshoot/settling, finally answer). Be specific to the user's question.
+Hard rules:
+- Produce **4–7 steps**. Start at just-enough fundamentals **relevant to the user’s question**, then progress logically: input/definitions → modeling form (transfer function or state-space, whichever fits the question) → parameter identification/assumptions → dynamic analysis (poles, stability, time response/metrics IF relevant) → design/verification IF needed → **final step must directly answer the user’s question** (refer back to prior steps).
+- Keep variables consistent across steps and reuse symbols from the question. If the user gave numbers, propagate them; otherwise stay symbolic.
+- Only include metrics (overshoot, settling time, etc.) **if they are actually needed** for the user’s goal.
+- No external links, no code fences, no images. JSON only.
+- If the question is ambiguous, state the **minimal assumption** in `target_summary` in parentheses, e.g., "(assume unity feedback)".
 
-User question:
+User question:"""+f"""
 {user_question}
+
 """
+    
     raw = get_llm().predict(prompt).strip()
     data = _json_from_text(raw)
     steps = data.get("steps") or []
@@ -538,7 +546,7 @@ def evaluate_answer(user_answer: str, step: Dict[str, Any]) -> Dict[str, Any]:
     Decide whether to move to next step or stay and scaffold.
     """
     prompt = f"""
-You evaluate a student's answer for a control-systems step.
+You evaluate a student's answer for a CONTROL SYSTEMS step.
 
 STEP:
 {json.dumps(step, ensure_ascii=False)}
@@ -546,16 +554,22 @@ STEP:
 STUDENT_ANSWER:
 {user_answer}
 
-Return STRICT JSON ONLY:
-{{
+Return **STRICT JSON ONLY**:
+"""+"""
+{
   "assessment": "correct" | "partially-correct" | "incorrect",
-  "feedback_md": "2–5 sentences: precise, supportive; if wrong, point out missing criteria",
-  "move_next": true|false,
-  "revised_question": "optional revised single question if staying on same step"
-}}
-Rules:
-- If ≥2 acceptance_criteria are clearly met, allow "partially-correct".
-- Move to next step only if all acceptance criteria are satisfied OR if partially-correct but further details will be covered in the next step anyway.
+  "feedback_md": "2–5 sentences: precise, supportive, and *actionable*. Name which criteria were met/missed; show the exact missing term, unit, or equation fragment when relevant. Do NOT introduce new topics beyond this step.",
+  "move_next": true | false,
+  "revised_question": "single, tightly-scoped question that targets the **first unmet criterion**; answerable in one short response; no multi-part; no hints."
+}
+
+Rubric:
+- Compare the student's answer to `expected_answer` and `acceptance_criteria` **literally** (variables, units, conditions).
+- If ≥2 acceptance_criteria are clearly met, you may use "partially-correct".
+- **Move to next step** only if: all criteria are satisfied, OR it is "partially-correct" and the remaining detail will be covered explicitly in the next step.
+- Keep variable names consistent with the step. If units are required by a criterion, they must be present.
+- Feedback should point to **exact fixes** (e.g., “include ζ in the denominator as 2ζω_n s”) rather than general advice.
+
 """
     raw = get_llm().predict(prompt).strip()
     data = _json_from_text(raw)
@@ -890,6 +904,14 @@ with c1:
 
                 st.session_state.sessions[sid] = messages
                 save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
+                
+                # --- FIX: generate title in STEP mode on first turn ---
+                if st.session_state.session_titles.get(sid, "Untitled") == "Untitled":
+                    generated = generate_title_from_messages(llm, messages)
+                    st.session_state.session_titles[sid] = generated or f"Session {sid[:6]}"
+                    save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
+                # ------------------------------------------------------
+
                 st.rerun()
 
             else:
@@ -970,6 +992,14 @@ with c1:
 
                 st.session_state.sessions[sid] = messages
                 save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
+                
+                # --- FIX: keep title updated in STEP mode on subsequent turns ---
+                if st.session_state.session_titles.get(sid, "Untitled") == "Untitled":
+                    generated = generate_title_from_messages(llm, messages)
+                    st.session_state.session_titles[sid] = generated or f"Session {sid[:6]}"
+                    save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
+                # ----------------------------------------------------------------
+
                 st.rerun()
 
     # ---------------- NON-STEP MODES: unchanged orchestrator/graph path ----------------
