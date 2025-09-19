@@ -860,7 +860,7 @@ with c1:
     # ---------------- STEP MODE: chat-only with curriculum ----------------
     if st.session_state.display_mode == "step":
         # FIRST input in step mode defines the target question & builds plan
-        user_text = st.chat_input("Ask your control question (e.g., 'How does ζ affect percent overshoot in step response?')")
+        user_text = st.chat_input("Ask your question.")
         if user_text:
             # store user message
             messages.append({"role": "user", "content": user_text})
@@ -1150,7 +1150,7 @@ with c2:
         progress = step_progress_for(st.session_state.active_session)
 
         if plan is None or not cards:
-            st.info("Ask your control question in the chat on the left. I’ll build a short learning path and guide you step by step.")
+            st.info("Ask your question.")
         else:
             total = cards[-1].get("total_steps", len(plan.get("steps", [])))
             for card in cards:
@@ -1233,3 +1233,4 @@ with c2:
 
 # Footer
 st.markdown("<div class='footer' style='text-align:center;color:#888;margin-top:24px;font-size:0.9rem;'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [August 2025].</div>", unsafe_allow_html=True)
+
