@@ -801,8 +801,8 @@ for sid in reversed(list(st.session_state.sessions.keys())):
 # Display mode
 DISPLAY_MODES = {
     "Agent mode": "agent",
-    "Final result": "final",
-    "Step-by-step": "step",  # only this changes behavior
+    "Result-only mode": "final",
+    "Teaching mode": "step",  # only this changes behavior
 }
 st.session_state.setdefault("display_mode", "agent")
 
@@ -1233,5 +1233,6 @@ with c2:
 
 # Footer
 st.markdown("<div class='footer' style='text-align:center;color:#888;margin-top:24px;font-size:0.9rem;'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [August 2025].</div>", unsafe_allow_html=True)
+
 
 
