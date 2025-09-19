@@ -2,10 +2,10 @@ confirm
 
 Hiiiiiiiiiiiiiiiiiii
 
-The step response of the system described by the differential equation y''(t) + 4y'(t) + 3y = u will be plotted. 
+The step response of a system with the transfer function num=[1], den=[5, 4, 2] will be computed. 
 
- The step response of the system, which is defined by the differential equation y''(t) + 4y'(t) + 3y = u, will be graphed. 
+ The step response of a system with the transfer function, where the numerator is [1] and the denominator is [5, 4, 2], will be calculated. 
 
- The step response of the system, which is defined by the differential equation y''(t) + 4y'(t) + 3y = u, will be graphed.
+ The step response of a system with the transfer function, where the numerator is [1] and the denominator is [5, 4, 2], will be calculated.
 
- y.diff(t,2) + 4*y.diff(t,1) + 3*y = u
+ num=[1], den=[5, 4, 2]

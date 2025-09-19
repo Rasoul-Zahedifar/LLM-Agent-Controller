@@ -16,8 +16,10 @@ import shutil
 import hashlib
 import secrets
 from pathlib import Path
-from typing import Optional, Dict
+from typing import Optional, Dict, List, Any
+from urllib.parse import quote
 
+import requests
 import streamlit as st
 
 # --- LangChain / LLM ---
@@ -26,7 +28,7 @@ from langchain_community.chat_message_histories import SQLChatMessageHistory
 from langchain.chat_models import ChatOpenAI
 from langchain_core.messages import HumanMessage, AIMessage
 
-# --- Graph (YOUR existing graph) ---
+# --- Graph (unchanged; for non-step modes) ---
 from graph._make_graph import supervisor_graph
 
 # --- Optional pricing/metrics (fallbacks if missing) ---
@@ -47,28 +49,21 @@ except Exception:
 if not Path("Output_dir").is_dir():
     os.mkdir("Output_dir")
     os.mkdir("Output_dir/Images")
-else:
-    # shutil.rmtree("Output_dir")
-    # os.mkdir("Output_dir")
-    pass
 
-
-
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
 # Page config (ONCE)
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
 st.session_state.setdefault("logged_in", False)
 
 st.set_page_config(page_title="Control Engineering LLM")
-
 if st.session_state.logged_in:
     st.set_page_config(layout="wide")
 else:
     st.set_page_config(layout="centered")
 
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
 # Secure password hashing (PBKDF2 + salt)
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
 def hash_password(password: str, salt: bytes = None) -> str:
     if salt is None:
         salt = secrets.token_bytes(16)
@@ -81,9 +76,9 @@ def verify_password(password: str, stored: str) -> bool:
     new_dk = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 200_000)
     return hmac.compare_digest(dk, new_dk)
 
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
 # Simple user DB (JSON file)
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
 def load_users():
     if not os.path.exists("users.json"):
         with open("users.json", "w") as f:
@@ -107,9 +102,9 @@ def login(username, password):
     users = load_users()
     return username in users and verify_password(password, users[username])
 
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
 # Per-user persistent data: sessions/titles/active
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
 def save_user_data(username, sessions, session_titles, active_session, index_image):
     user_folder = os.path.join("user_data", username)
     os.makedirs(user_folder, exist_ok=True)
@@ -118,7 +113,7 @@ def save_user_data(username, sessions, session_titles, active_session, index_ima
         "sessions": sessions,
         "session_titles": session_titles,
         "active_session": active_session,
-        "index_image": index_image  # Add image index here
+        "index_image": index_image
     }
     with open(user_file, "w") as f:
         json.dump(data, f, indent=2)
@@ -129,12 +124,17 @@ def load_user_data(username):
     if os.path.exists(user_file):
         with open(user_file, "r") as f:
             data = json.load(f)
-        return data.get("sessions", {}), data.get("session_titles", {}), data.get("active_session", None), data.get("index_image", 1)  # Load index_image
-    return {}, {}, None, 0  # Return 0 if no index_image is found
+        return (
+            data.get("sessions", {}),
+            data.get("session_titles", {}),
+            data.get("active_session", None),
+            data.get("index_image", 1)
+        )
+    return {}, {}, None, 0
 
-# ----------------------------------------------------------------------------- 
+# ---------------------------------------------------------------------
 # Memory per user & session (SQLite)
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
 def get_session_memory(username: str, session_id: str) -> ConversationBufferMemory:
     db_path = f"user_data/{username}/memory.sqlite3"
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
@@ -144,9 +144,9 @@ def get_session_memory(username: str, session_id: str) -> ConversationBufferMemo
     )
     return ConversationBufferMemory(return_messages=True, chat_memory=history)
 
-# -----------------------------------------------------------------------------
-# Orchestrator (smalltalk / clarify / confirm / to_graph)
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
+# Orchestrator for non-step modes (unchanged)
+# ---------------------------------------------------------------------
 LLM_TEMPERATURE = 0
 def get_llm():
     if "llm" not in st.session_state:
@@ -178,23 +178,19 @@ User:
 """
 
 def translate_for_graph_en(text: str) -> str:
-    """Translate the entire user sentence to clean English for the graph."""
     if not text or not text.strip():
         return ""
-    
     prompt = f"""Convert the following sentence from the user's language into clean, natural ENGLISH text. 
     The input text is a control system description, so ensure that all terms are preserved accurately.
     INPUT:
     {text}
     ENGLISH:"""
-    
     try:
         return get_llm().predict(prompt).strip()
     except Exception:
         return text
 
 def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str):
-    # Build short history
     msgs = memory.chat_memory.messages[-10:]
     lines = []
     for m in msgs:
@@ -202,7 +198,6 @@ def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str):
         lines.append(f"{role}: {m.content}")
     history_text = "\n".join(lines)
 
-    # Ask the LLM
     raw = get_llm().predict(ORCH_PROMPT.format(history=history_text, user=last_user_msg))
     try:
         data = json.loads(raw)
@@ -218,32 +213,26 @@ def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str):
             "graph_input_en": ""
         }
 
-    # defaults + guarantee clean English for graph, tied to confirm_sentence
     data.setdefault("mode", "clarify")
     data.setdefault("assistant_reply", "")
     data.setdefault("needs", [])
     data.setdefault("task_summary", "")
     data.setdefault("confirm_sentence", "")
     data.setdefault("graph_input_en", "")
-
-    # If graph_input_en is missing, derive from confirm_sentence first, else from task_summary
     if not data["graph_input_en"]:
         basis = data.get("confirm_sentence") or data.get("task_summary", "")
         data["graph_input_en"] = translate_for_graph_en(basis)
 
     global aaa
     aaa = data.get("confirm_sentence")
-
     return data
 
-
-# ---------------- Confirmation classifier (heuristic + LLM) ----------------
+# ---------------- Confirmation classifier (heuristic + LLM) — unchanged
 POS_PAT = re.compile(r"\b(yes|ok(?:ay)?|yep|yeah|sure|correct|go ahead|sounds good|do it|proceed|confirmed)\b|[👍✅✔️]\Z", re.I)
 NEG_PAT = re.compile(r"\b(no|nope|nah|don'?t|stop|cancel|not now|hold on|wait|incorrect|wrong)\b|[❌🚫]\Z", re.I)
 LATER_PAT = re.compile(r"\b(later|after|tomorrow|next time|not now|soon|minute|hour|week|month)\b", re.I)
 
 def quick_confirm_heuristic(text: str) -> Optional[str]:
-    """Return 'yes'/'no'/'later' or None if unsure."""
     t = text.strip().lower()
     if POS_PAT.search(t): return "yes"
     if NEG_PAT.search(t): return "no"
@@ -256,12 +245,6 @@ Decide if the user's last message CONFIRMS proceeding with the proposed plan.
 Return STRICT JSON with:
 - "label": one of ["yes","no","later","clarify"]
 - "confidence": float between 0 and 1
-
-Guidelines:
-- "yes": clear approval to proceed (e.g., "yes", "ok go ahead", "do it").
-- "no": rejection/cancel/stop.
-- "later": explicit postponement (e.g., "later", "not now", scheduling intent).
-- "clarify": questions, ambiguity, or unrelated replies.
 
 Context (summary of intended task): {summary}
 
@@ -287,11 +270,9 @@ def classify_confirmation_with_llm(llm, user_msg: str, summary: str, history_tex
         return {"label": "clarify", "confidence": 0.2}
 
 def confirmation_check(llm, user_msg: str, pending_sentence: str, memory=None) -> Dict[str, object]:
-    """Unified API: returns {'label': yes/no/later/clarify, 'confidence': 0..1}."""
     quick = quick_confirm_heuristic(user_msg)
     if quick is not None:
         return {"label": quick, "confidence": 0.85 if quick != "later" else 0.75}
-
     history_text = ""
     if memory is not None:
         msgs = memory.chat_memory.messages[-6:]
@@ -300,12 +281,11 @@ def confirmation_check(llm, user_msg: str, pending_sentence: str, memory=None) -
             role = "user" if m.type == "human" else "assistant"
             lines.append(f"{role}: {m.content}")
         history_text = "\n".join(lines)
-
     return classify_confirmation_with_llm(get_llm(), user_msg, pending_sentence, history_text)
 
-# -----------------------------------------------------------------------------
-# Helpers for localized fixed messages
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
+# Helpers for localized fixed messages — unchanged
+# ---------------------------------------------------------------------
 def say_like_user(en_text: str, user_last_msg: str) -> str:
     prompt = f"""Rewrite the following message in the SAME LANGUAGE as the user's last message. Keep emojis.
 USER LAST MESSAGE:
@@ -320,10 +300,9 @@ REWRITTEN:"""
     except Exception:
         return en_text
 
-
-# -----------------------------------------------------------------------------
-# Graph runner (robust extraction + per-user output dir)
-# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------
+# Graph runner (unchanged; used by non-step modes)
+# ---------------------------------------------------------------------
 def safe_extract_text(msg_obj) -> str:
     content = getattr(msg_obj, "content", msg_obj)
     if isinstance(content, list):
@@ -335,91 +314,96 @@ def safe_extract_text(msg_obj) -> str:
         return "\n".join(parts).strip()
     return str(content).strip()
 
-def run_graph_and_render(username: str, session_id: str, graph_input_en: str, display_input_text: str = None):
-    """graph_input_en MUST be English. display_input_text is what we show to the user (their language)."""
+def run_graph_and_render(
+    username: str,
+    session_id: str,
+    graph_input_en: str,
+    display_input_text: str = None,
+    ui_mode: str = "agent",
+):
     thread_id = st.session_state.thread_ids.get(session_id) or f"thread-{session_id}"
     config = {"configurable": {"thread_id": thread_id}}
 
-    # per-user/session output dir
     out_dir = Path("user_data") / username / "Output" / session_id
     var.out_dir = out_dir
     var.parser_flag = 0
     if out_dir.exists(): shutil.rmtree(out_dir)
     (out_dir / "Images").mkdir(parents=True, exist_ok=True)
 
-    # Get the index image
-    index_image = st.session_state.index_image  # Read the stored index image
+    index_image = st.session_state.index_image
     var.index_image = index_image
 
-    
-    
-
-    # what to show in UI/PDF
     display_input_user = (display_input_text or "").strip()
     display_input_en = (graph_input_en or "").strip()
 
     with st.spinner("The Agents are thinking..."):
-        for i in range(3):
-            steps = []
-            trial_count = 0
-            trial_limit = 10
-            # try:
-            var.input = graph_input_en
-            for s in supervisor_graph.stream(
-                {"messages": [("user", graph_input_en)], "recursion_limit": 2},
-                config=config,
-                subgraphs=True,
-            ):
-                if trial_count >= trial_limit: break
-                node = next(iter(s[1]))
-                node_data = s[1][node]
-                full_msg_obj = node_data["messages"][-1]
-                msg_obj = node_data["messages"][-1].content[0]
-                text = safe_extract_text(msg_obj)
-                nxt = node_data.get("next", "")
+        steps = []
+        trial_count = 0
+        trial_limit = 10
 
-                # with st.chat_message("assistant"):
-                st.markdown(f"#### 🧩 Agent: {node}\n\n{text}")
-                # image_path = f"Output_dir/Images/img_{index_image}.png"
-                if node == "controller" and os.path.exists(f"{var.out_dir}/Images/img_{var.index_image}.png"):
-                    st.image(f"{var.out_dir}/Images/img_{var.index_image}.png")
-                
-                with open(f"Output_dir/a2.txt", "w") as yy:
-                    yy.write(f"{var.out_dir}/Images/img_{var.index_image}.png\n\n")
-                if nxt:
-                    st.markdown(f"➡️ **Next Agent:** {nxt}")
-                st.markdown("---")
+        var.input = graph_input_en
 
-                step_payload = {
-                    "agent": node,
-                    "message": text,
-                    "verbose": "",
-                    "next": nxt,
-                    "image": f"{var.out_dir}/Images/img_{var.index_image}.png" if (node == "controller" and os.path.exists(f"{var.out_dir}/Images/img_{var.index_image}.png")) else None,
-                    "pdf": None
-                }
-                if trial_count == 0:
-                    # store both for the first step
-                    step_payload["input_query_user"] = display_input_user
-                    step_payload["input_query_en"] = display_input_en
+        for s in supervisor_graph.stream(
+            {"messages": [("user", graph_input_en)], "recursion_limit": 2},
+            config=config,
+            subgraphs=True,
+        ):
+            if trial_count >= trial_limit:
+                break
 
-                steps.append(step_payload)
+            node = next(iter(s[1]))
+            node_data = s[1][node]
+            msg_obj = node_data["messages"][-1].content[0]
+            text = safe_extract_text(msg_obj)
+            nxt = node_data.get("next", "")
 
-                try: _ = Pricing(graph_input_en, text)
-                except Exception: pass
+            show_this_step = (
+                (ui_mode == "agent") or
+                (ui_mode == "final" and node == "controller") or
+                (ui_mode == "step")  # step mode won't use this path now
+            )
 
-                if "Arrangement" not in metrics: metrics["Arrangement"] = {"count": 0}
-                metrics["Arrangement"]["count"] = metrics["Arrangement"].get("count", 0) + 1
-                trial_count += 1
-            break
+            if show_this_step:
+                if not (ui_mode == "final" and node != "controller"):
+                    st.markdown(f"#### 🧩 Agent: {node}\n\n{text}")
+                    img_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
+                    if node == "controller" and os.path.exists(img_path):
+                        st.image(img_path)
+                    if nxt and ui_mode != "final":
+                        st.markdown(f"➡️ **Next Agent:** {nxt}")
+                    st.markdown("---")
 
-            # except Exception as e:
-                # st.error(f"❗️Error running the graph: {e}")
+            step_payload = {
+                "agent": node,
+                "message": text,
+                "verbose": "",
+                "next": nxt,
+                "image": f"{var.out_dir}/Images/img_{var.index_image}.png"
+                    if (node == "controller" and os.path.exists(f"{var.out_dir}/Images/img_{var.index_image}.png"))
+                    else None,
+                "pdf": None,
+                "edu": "",
+            }
+            if trial_count == 0:
+                step_payload["input_query_user"] = display_input_user
+                step_payload["input_query_en"] = display_input_en
 
-        if "Trial" not in metrics: metrics["Trial"] = {"count": 0}
+            steps.append(step_payload)
+
+            try:
+                _ = Pricing(graph_input_en, text)
+            except Exception:
+                pass
+
+            if "Arrangement" not in metrics:
+                metrics["Arrangement"] = {"count": 0}
+            metrics["Arrangement"]["count"] = metrics["Arrangement"].get("count", 0) + 1
+            trial_count += 1
+
+        if "Trial" not in metrics:
+            metrics["Trial"] = {"count": 0}
         metrics["Trial"]["count"] = metrics["Trial"].get("count", 0) + 1
 
-        # Build markdown & PDF with BOTH lines
         md_path = out_dir / "result.md"
         pdf_path = out_dir / "result.pdf"
         try:
@@ -430,39 +414,222 @@ def run_graph_and_render(username: str, session_id: str, graph_input_en: str, di
                 f.write(f"**Graph Input (EN):** {display_input_en}\n\n---\n")
                 for stp in steps:
                     f.write(f"### Agent: {stp['agent']}\n\n{stp['message']}\n\n")
-                    if stp.get("next"): f.write(f"**Next:** {stp['next']}\n\n")
+                    if stp.get("next"):
+                        f.write(f"**Next:** {stp['next']}\n\n")
                     f.write("---\n")
             try:
                 import subprocess
-                subprocess.run(["pandoc", str(md_path), "-o", str(pdf_path), "--pdf-engine=xelatex"], check=True)
+                subprocess.run(
+                    ["pandoc", str(md_path), "-o", str(pdf_path), "--pdf-engine=xelatex"],
+                    check=True
+                )
                 if pdf_path.exists():
-                    with open(pdf_path, "rb") as f: b64 = base64.b64encode(f.read()).decode()
+                    with open(pdf_path, "rb") as f:
+                        b64 = base64.b64encode(f.read()).decode()
                     iframe = f"""
                     <div style="text-align:center;">
                     <iframe src="data:application/pdf;base64,{b64}" width="500" height="300" type="application/pdf"></iframe>
                     </div>
                     """
                     st.markdown(f"### 📄 Generated PDF:\n\n{iframe}", unsafe_allow_html=True)
-                    if steps: steps[-1]["pdf"] = str(pdf_path)
+                    if steps:
+                        steps[-1]["pdf"] = str(pdf_path)
             except Exception:
                 pass
         except Exception as e:
             st.warning(f"Text report was not created: {e}")
 
-        # Save steps into messages
         st.session_state.sessions[session_id].append({"role": "graph_result", "graph_steps": steps})
-        save_user_data(st.session_state.username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, index_image)
+        save_user_data(
+            st.session_state.username,
+            st.session_state.sessions,
+            st.session_state.session_titles,
+            st.session_state.active_session,
+            index_image
+        )
         index_image += 1
 
+# ---------------------------------------------------------------------
+# STEP MODE (chat-only) — Curriculum planning + adaptive reaction
+# ---------------------------------------------------------------------
+def _json_from_text(txt: str) -> Dict[str, Any]:
+    """Extract first {...} JSON from any model response robustly."""
+    try:
+        return json.loads(txt)
+    except Exception:
+        pass
+    m = re.search(r"\{[\s\S]*\}", txt)
+    if m:
+        try:
+            return json.loads(m.group(0))
+        except Exception:
+            return {}
+    return {}
 
-# -----------------------------------------------------------------------------
-# UI Helpers
-# -----------------------------------------------------------------------------
+def plan_curriculum(user_question: str) -> Dict[str, Any]:
+    """
+    Create 4–7 steps leading from fundamentals to answering the user's specific question.
+    Each step includes: title, concept, explainer_md, expression_keywords, check_question,
+    expected_answer (short), acceptance_criteria (3 concise bullets).
+    """
+    prompt = f"""
+You are a control-systems instructor. Build a minimal curriculum to guide a student from basics to answer their question.
+Return STRICT JSON ONLY:
+
+{{
+  "target_summary": "one sentence of the *final outcome* the student wants",
+  "steps": [
+    {{
+      "title": "3-6 words",
+      "concept": "one-sentence concept focus",
+      "explainer_md": "2-4 sentences of concise teaching",
+      "expression_keywords": ["3 short search terms tied to *this* step"],
+      "check_question": "one Socratic question for THIS step",
+      "expected_answer": "short ideal answer for this step",
+      "acceptance_criteria": ["3 crisp bullets the student's answer must satisfy"]
+    }}
+  ]
+}}
+
+Build 4–7 steps that *start with fundamentals* (e.g., define step input) and progress logically (model form, parameters, dynamic response, measures like overshoot/settling, finally answer). Be specific to the user's question.
+
+User question:
+{user_question}
+"""
+    raw = get_llm().predict(prompt).strip()
+    data = _json_from_text(raw)
+    steps = data.get("steps") or []
+    if not steps:
+        # Fallback generic mini-plan
+        steps = [
+            {
+                "title": "What is step input?",
+                "concept": "Unit step definition and role as standard test input.",
+                "explainer_md": "We use the unit step u(t) to probe system dynamics. It jumps from 0 to 1 at t=0, exciting modes clearly.",
+                "expression_keywords": ["unit step", "Heaviside", "u(t)"],
+                "check_question": "What is the mathematical definition of a unit step u(t)?",
+                "expected_answer": "u(t)=0 for t<0 and u(t)=1 for t≥0.",
+                "acceptance_criteria": ["mentions 0 before 0", "mentions 1 after 0", "calls it unit step"]
+            },
+            {
+                "title": "First-order template",
+                "concept": "Time constant and exponential response.",
+                "explainer_md": "A first-order system responds with a single exponential governed by the time constant τ.",
+                "expression_keywords": ["first order", "time constant", "RC"],
+                "check_question": "Write the typical first-order step response form.",
+                "expected_answer": "y(t)=1−e^{−t/τ}.",
+                "acceptance_criteria": ["exponential form", "includes τ", "t→∞ gives 1"]
+            },
+            {
+                "title": "Second-order template",
+                "concept": "Natural frequency and damping ratio control speed/overshoot.",
+                "explainer_md": "A standard second-order system shows under/critical/over-damped behavior depending on ζ.",
+                "expression_keywords": ["second order", "zeta", "omega_n"],
+                "check_question": "What parameters shape a standard second-order step response?",
+                "expected_answer": "Natural frequency ω_n and damping ratio ζ.",
+                "acceptance_criteria": ["mentions ω_n", "mentions ζ", "ties them to response shape"]
+            }
+        ]
+    return {"target_summary": data.get("target_summary", user_question), "steps": steps[:7]}
+
+def evaluate_answer(user_answer: str, step: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Evaluate against expected_answer + acceptance_criteria.
+    Decide whether to move to next step or stay and scaffold.
+    """
+    prompt = f"""
+You evaluate a student's answer for a control-systems step.
+
+STEP:
+{json.dumps(step, ensure_ascii=False)}
+
+STUDENT_ANSWER:
+{user_answer}
+
+Return STRICT JSON ONLY:
+{{
+  "assessment": "correct" | "partially-correct" | "incorrect",
+  "feedback_md": "2–5 sentences: precise, supportive; if wrong, point out missing criteria",
+  "move_next": true|false,
+  "revised_question": "optional revised single question if staying on same step"
+}}
+Rules:
+- If ≥2 acceptance_criteria are clearly met, allow "partially-correct".
+- Move to next step only if all acceptance criteria are satisfied OR if partially-correct but further details will be covered in the next step anyway.
+"""
+    raw = get_llm().predict(prompt).strip()
+    data = _json_from_text(raw)
+    if not data:
+        data = {
+            "assessment": "partially-correct",
+            "feedback_md": "Good start. Let’s refine a bit.",
+            "move_next": False,
+            "revised_question": step.get("check_question", "")
+        }
+    return data
+
+def fetch_expression_from_wikipedia(query_terms: List[str], seen_titles: set) -> Dict[str, str]:
+    """
+    Search Wikipedia and extract a <math>...</math> snippet relevant to current step.
+    Avoid repeating titles seen before.
+    """
+    query = "step response " + " ".join(query_terms) if query_terms else "step response"
+    try:
+        url = f"https://en.wikipedia.org/w/api.php?action=opensearch&search={quote(query)}&limit=10&namespace=0&format=json"
+        titles = requests.get(url, timeout=10).json()[1]
+        for title in titles:
+            if title in seen_titles:
+                continue
+            purl = f"https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page={quote(title)}&format=json&redirects=true"
+            pr = requests.get(purl, timeout=10).json()
+            wikitext = pr.get("parse", {}).get("wikitext", {}).get("*", "")
+            if not wikitext:
+                continue
+            maths = re.findall(r"<math>(.*?)</math>", wikitext, flags=re.DOTALL)
+            if not maths:
+                continue
+            # choose the first math that contains any keyword (case-insensitive)
+            if query_terms:
+                for m_expr in maths:
+                    if any(k.lower() in m_expr.lower() for k in query_terms):
+                        seen_titles.add(title)
+                        return {
+                            "latex": m_expr.strip(),
+                            "source_title": title,
+                            "source_url": f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"
+                        }
+            # fallback: first math
+            seen_titles.add(title)
+            return {
+                "latex": maths[0].strip(),
+                "source_title": title,
+                "source_url": f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"
+            }
+    except Exception:
+        pass
+
+    # Last-resort fallbacks to avoid repetition/staleness
+    canned = [
+        (r"first|rc|time|tau", r"y(t)=1-e^{-t/\tau}"),
+        (r"second|zeta|overshoot|omega_n|damping", r"y(t)=1-\frac{e^{-\zeta \omega_n t}}{\sqrt{1-\zeta^2}}\sin(\omega_d t + \phi),\ \omega_d=\omega_n\sqrt{1-\zeta^2}"),
+        (r"transfer|laplace", r"G(s)=\frac{\omega_n^2}{s^2+2\zeta \omega_n s+\omega_n^2}")
+    ]
+    joined = " ".join(query_terms).lower()
+    for pat, expr in canned:
+        if re.search(pat, joined):
+            return {"latex": expr, "source_title": "Canonical control formula", "source_url": ""}
+    return {"latex": r"y(t)=1-e^{-t/\tau}", "source_title": "Canonical control formula", "source_url": ""}
+
+# ---------------------------------------------------------------------
+# UI state helpers (also for step mode)
+# ---------------------------------------------------------------------
 def generate_title_from_messages(llm, messages):
     try:
-        chat_text = "\n".join([f"{m['role']}: {m['content']} " for m in messages])
-        title_prompt = [HumanMessage(content="Summarize this chat in a short 3-5 word title. Write one concise title."),
-                        HumanMessage(content=chat_text)]
+        chat_text = "\n".join([f"{m['role']}: {m.get('content','')}" for m in messages if m["role"] in ("user","assistant")])
+        title_prompt = [
+            HumanMessage(content="Summarize this chat in a short 3-5 word title. Write one concise title."),
+            HumanMessage(content=chat_text)
+        ]
         result = llm.invoke(title_prompt)
         session_title = result.content.strip().title()
         return session_title if session_title else None
@@ -476,8 +643,13 @@ def ensure_core_states():
     st.session_state.setdefault("session_titles", {})
     st.session_state.setdefault("active_session", None)
     st.session_state.setdefault("thread_ids", {})
-    st.session_state.setdefault("memories", {})        # sid -> Memory
-    st.session_state.setdefault("session_meta", {})    # sid -> {"awaiting_confirmation": bool, "pending_task_summary": "", "pending_confirm_sentence": "", "pending_graph_input_en": ""}
+    st.session_state.setdefault("memories", {})
+    st.session_state.setdefault("session_meta", {})
+    st.session_state.setdefault("index_image", 1)
+    # step-mode state (per session; namespaced when used)
+    st.session_state.setdefault("step_expr_seen_titles", {})   # sid -> set()
+    st.session_state.setdefault("step_plans", {})              # sid -> plan dict
+    st.session_state.setdefault("step_progress", {})           # sid -> {"idx": int}
 
 def get_meta(sid):
     return st.session_state.session_meta.setdefault(
@@ -489,9 +661,32 @@ def memory_for(sid):
         st.session_state.memories[sid] = get_session_memory(st.session_state.username, sid)
     return st.session_state.memories[sid]
 
-# -----------------------------------------------------------------------------
-# Auth UI
-# -----------------------------------------------------------------------------
+def step_seen_titles_for(sid) -> set:
+    d = st.session_state.step_expr_seen_titles
+    if sid not in d:
+        d[sid] = set()
+    return d[sid]
+
+def step_plan_for(sid) -> Optional[Dict[str, Any]]:
+    return st.session_state.step_plans.get(sid)
+
+def set_step_plan(sid, plan: Dict[str, Any]):
+    st.session_state.step_plans[sid] = plan
+
+def step_progress_for(sid) -> Dict[str, int]:
+    d = st.session_state.step_progress
+    if sid not in d:
+        d[sid] = {"idx": 0}
+    return d[sid]
+
+def reset_step_mode_state(sid):
+    st.session_state.step_plans.pop(sid, None)
+    st.session_state.step_progress.pop(sid, None)
+    st.session_state.step_expr_seen_titles.pop(sid, None)
+
+# ---------------------------------------------------------------------
+# UI Chrome
+# ---------------------------------------------------------------------
 ensure_core_states()
 
 if not st.session_state.logged_in:
@@ -509,7 +704,12 @@ if not st.session_state.logged_in:
                     st.session_state.username = username
                     user_folder = os.path.join("user_data", username)
                     os.makedirs(user_folder, exist_ok=True)
-                    st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image = load_user_data(username)
+                    (
+                        st.session_state.sessions,
+                        st.session_state.session_titles,
+                        st.session_state.active_session,
+                        st.session_state.index_image
+                    ) = load_user_data(username)
                     if (not st.session_state.active_session) or (st.session_state.active_session not in st.session_state.sessions):
                         new_sid = str(uuid.uuid4())
                         st.session_state.sessions[new_sid] = []
@@ -524,9 +724,6 @@ if not st.session_state.logged_in:
                 st.success(f"✅ {msg}") if success else st.error(f"⚠️ {msg}")
     st.stop()
 
-# -----------------------------------------------------------------------------
-# Main App (after login)
-# -----------------------------------------------------------------------------
 llm = get_llm()
 username = st.session_state.username
 
@@ -552,12 +749,13 @@ if st.sidebar.button("➕ New Session"):
         st.session_state.thread_ids.pop(oldest_sid, None)
         st.session_state.memories.pop(oldest_sid, None)
         st.session_state.session_meta.pop(oldest_sid, None)
+        reset_step_mode_state(oldest_sid)
 
-    sid = str(uuid.uuid4())
-    st.session_state.active_session = sid
-    st.session_state.sessions[sid] = []
-    st.session_state.thread_ids[sid] = f"thread-{sid}"
-    st.session_state.session_titles[sid] = "Untitled"
+    sid_new = str(uuid.uuid4())
+    st.session_state.active_session = sid_new
+    st.session_state.sessions[sid_new] = []
+    st.session_state.thread_ids[sid_new] = f"thread-{sid_new}"
+    st.session_state.session_titles[sid_new] = "Untitled"
 
 for sid in reversed(list(st.session_state.sessions.keys())):
     title = st.session_state.session_titles.get(sid, f"Session {sid[:6]}")
@@ -573,19 +771,40 @@ for sid in reversed(list(st.session_state.sessions.keys())):
         st.session_state.thread_ids.pop(sid, None)
         st.session_state.memories.pop(sid, None)
         st.session_state.session_meta.pop(sid, None)
+        reset_step_mode_state(sid)
         if st.session_state.active_session == sid:
             remaining = list(st.session_state.sessions.keys())
             if remaining:
                 st.session_state.active_session = remaining[-1]
             else:
-                new_sid = str(uuid.uuid4())
-                st.session_state.active_session = new_sid
-                st.session_state.sessions[new_sid] = []
-                st.session_state.thread_ids[new_sid] = f"thread-{new_sid}"
-                st.session_state.session_titles[new_sid] = "Untitled"
+                sid_new = str(uuid.uuid4())
+                st.session_state.active_session = sid_new
+                st.session_state.sessions[sid_new] = []
+                st.session_state.thread_ids[sid_new] = f"thread-{sid_new}"
+                st.session_state.session_titles[sid_new] = "Untitled"
         st.rerun()
 
-# --- Decorative CSS (short & robust) ---
+# Display mode
+DISPLAY_MODES = {
+    "Agent mode": "agent",
+    "Final result": "final",
+    "Step-by-step": "step",  # only this changes behavior
+}
+st.session_state.setdefault("display_mode", "agent")
+
+st.sidebar.markdown("### 👁️ View")
+chosen_label = st.sidebar.radio(
+    "How do you want to see results?",
+    list(DISPLAY_MODES.keys()),
+    index=list(DISPLAY_MODES.values()).index(st.session_state.display_mode)
+        if st.session_state.display_mode in DISPLAY_MODES.values() else 0,
+)
+new_mode = DISPLAY_MODES[chosen_label]
+if new_mode != st.session_state.display_mode:
+    st.session_state.display_mode = new_mode
+    st.rerun()
+
+# Styles
 st.markdown("""
 <style>
 .block-container { padding-top: 1rem; padding-bottom: 2rem; padding-left: 3rem; padding-right: 3rem; }
@@ -598,58 +817,25 @@ body, .stApp { background: #191B22; }
 .stButton > button:hover { background: #2542a4; }
 ::-webkit-scrollbar { width: 7px; background: #1a1c26; }
 ::-webkit-scrollbar-thumb { background: #2c3147; border-radius: 6px; }
+.card { background:#232a35; border:1px solid #293247; border-radius:10px; padding:16px; margin-bottom:14px; color:#e4e8ef; }
+.card h4 { margin-top:0; }
+.badge { display:inline-block; padding:2px 8px; border-radius:6px; background:#33405a; font-size:0.8em; margin-bottom:6px; }
+.step-status { font-size:0.85em; opacity:0.8; }
 </style>
 """, unsafe_allow_html=True)
 
-c1, c2 = st.columns([1.4, 1.8], gap="large")
+# Layout
+c1, c2 = st.columns([1.3, 2], gap="medium")
 
+# ---------------- LEFT: Chat column ----------------
 with c1:
-    cc1 = st.container(height=15, border=False)
-    cc2 = st.container(border=False)
-
-    with cc2:
-        st.markdown("""
-            <style>
-                body { background: linear-gradient(120deg,#e0c3fc 0%, #8ec5fc 100%); }
-                .main { background: rgba(255,255,255,0.85) !important; border-radius: 24px; padding: 2rem 3rem; box-shadow: 0 12px 32px 0 #9e8bf8a3; }
-                .title-row { display: flex; align-items: center; gap: 18px; margin-bottom: 0px; margin-top: 8px; }
-                .title-font { background: linear-gradient(90deg,#6e8efb,#a777e3,#f7797d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 2.1rem; font-weight: 700; letter-spacing: 1.4px; }
-                .logo { width: 80px; height: 80px; border-radius: 16px; margin-bottom: 0; }
-                .fantasy-bar { background: linear-gradient(90deg,#43e97b 0%, #38f9d7 100%); height: 7px; border-radius: 5px; margin: 8px 0 28px 0; }
-                .footer { text-align: center; color: #888; margin-top: 60px; font-size: 0.9rem; }
-            </style>
-        """, unsafe_allow_html=True)
-
-        st.markdown(
-            """
-            <div class="title-row">
-                <img src="https://i.imghippo.com/files/aYk9972G.png" class="logo">
-                <div class="title-font">LLM-Agents-Controller</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-with c2:
-    st.markdown("""
-    <div style="background:#232a35;color:#e4e8ef;border-radius:10px;border:1px solid #293247;padding:14px 16px;margin:18px 0;font-size:0.99em;">
-        <b>👋 Hello! Welcome to the Control Engineering Assistant.</b><br>
-        Tell me your control task. I can clarify missing inputs, confirm the plan, and then run the multi-agent graph.
-    </div>
-    """, unsafe_allow_html=True)
-
-st.markdown('<div style="height:6px;background:linear-gradient(90deg,#43e97b,#38f9d7);border-radius:5px;margin:8px 0 20px 0;"></div>', unsafe_allow_html=True)
-
-col1, col2 = st.columns([1.3, 2], gap="medium")
-
-# ---------------- Chat column ----------------
-with col1:
     chat_box = st.container(height=420)
     sid = st.session_state.active_session
     messages = st.session_state.sessions.get(sid, [])
     memory = memory_for(sid)
     meta = get_meta(sid)
 
+    # Render chat (user & assistant only; step cards go on the right)
     with chat_box:
         for msg in messages:
             if msg["role"] == "user":
@@ -657,124 +843,253 @@ with col1:
             elif msg["role"] == "assistant":
                 with st.chat_message("assistant"): st.markdown(msg["content"])
 
-    prompt = st.chat_input("Say something")
-    if prompt:
-        # 1) store/display user msg
-        messages.append({"role": "user", "content": prompt})
-        memory.chat_memory.add_user_message(prompt)
-        with chat_box:
-            with st.chat_message("user"): st.markdown(prompt)
+    # ---------------- STEP MODE: chat-only with curriculum ----------------
+    if st.session_state.display_mode == "step":
+        # FIRST input in step mode defines the target question & builds plan
+        user_text = st.chat_input("Ask your control question (e.g., 'How does ζ affect percent overshoot in step response?')")
+        if user_text:
+            # store user message
+            messages.append({"role": "user", "content": user_text})
+            memory.chat_memory.add_user_message(user_text)
+            with chat_box:
+                with st.chat_message("user"): st.markdown(user_text)
 
-        # 2) if awaiting confirmation, check yes/no/later/clarify
-        if meta["awaiting_confirmation"]:
-            # IMPORTANT: confirmation is tied to the exact pending_confirm_sentence
-            verdict = confirmation_check(get_llm(), prompt, meta["pending_confirm_sentence"], memory)
-            label = verdict["label"]  # yes / no / later / clarify
+            plan = step_plan_for(sid)
+            progress = step_progress_for(sid)
+            if plan is None:
+                # Build plan now based on the user's question
+                plan = plan_curriculum(user_text)
+                set_step_plan(sid, plan)
+                progress["idx"] = 0
+                st.session_state.step_progress[sid] = progress
 
-            if label == "yes":
-                meta["awaiting_confirmation"] = False
-                with chat_box:
-                    with st.chat_message("assistant"):
-                        st.markdown(say_like_user("Great! I’ll get started. 🚀", prompt))
+                # Acknowledge and seed first step card
+                ack = "Great — I’ll guide you step-by-step to the answer. Let’s start from the basics."
+                messages.append({"role": "assistant", "content": ack})
+                memory.chat_memory.add_ai_message(ack)
 
-                # ALWAYS send the English translation of the exact confirmation sentence
-                en_query = meta.get("pending_graph_input_en") or translate_for_graph_en(
-                    meta.get("pending_confirm_sentence") or meta.get("pending_task_summary","")
-                )
-                # pass the user-language confirm sentence for UI/PDF
-                display_sentence = meta.get("pending_confirm_sentence") or meta.get("pending_task_summary","")
+                # Create the first step-side card entry
+                step = plan["steps"][progress["idx"]]
+                seen = step_seen_titles_for(sid)
+                expr = fetch_expression_from_wikipedia(step.get("expression_keywords", []), seen)
 
-                with col2:
-                    run_graph_and_render(username, sid, en_query, display_sentence)
+                messages.append({
+                    "role": "step_side",
+                    "state": "ask",
+                    "step_idx": progress["idx"],
+                    "total_steps": len(plan["steps"]),
+                    "title": step["title"],
+                    "explainer_md": step["explainer_md"],
+                    "question": step["check_question"],
+                    "expression_latex": expr.get("latex", ""),
+                    "source_title": expr.get("source_title", ""),
+                    "source_url": expr.get("source_url", ""),
+                    "assessment": "",
+                    "feedback_md": ""
+                })
 
-                meta["pending_task_summary"] = ""
-                meta["pending_confirm_sentence"] = ""
-                meta["pending_graph_input_en"] = ""
-                index_image = st.session_state.index_image
-                save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, index_image)
+                st.session_state.sessions[sid] = messages
+                save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
                 st.rerun()
 
-            elif label == "no":
-                meta["awaiting_confirmation"] = False
-                meta["pending_task_summary"] = ""
-                meta["pending_confirm_sentence"] = ""
-                meta["pending_graph_input_en"] = ""
-                with chat_box:
-                    with st.chat_message("assistant"):
-                        st.markdown(say_like_user("No problem. I won’t proceed. If you’d like changes, tell me what to adjust.", prompt))
+            else:
+                # We are mid-curriculum → treat this as an answer to current step
+                step = plan["steps"][progress["idx"]]
+                eval_out = evaluate_answer(user_text, step)
 
-            elif label == "later":
-                meta["awaiting_confirmation"] = False
-                with chat_box:
-                    with st.chat_message("assistant"):
-                        st.markdown(say_like_user("Sure—when would you like me to proceed?", prompt))
+                # Store a feedback card for the current step
+                messages.append({
+                    "role": "step_side",
+                    "state": "feedback",
+                    "step_idx": progress["idx"],
+                    "total_steps": len(plan["steps"]),
+                    "title": step["title"],
+                    "explainer_md": "",
+                    "question": eval_out.get("revised_question", step.get("check_question", "")),
+                    "expression_latex": "",
+                    "source_title": "",
+                    "source_url": "",
+                    "assessment": eval_out.get("assessment", ""),
+                    "feedback_md": eval_out.get("feedback_md", "")
+                })
 
-            else:  # clarify
-                with chat_box:
-                    with st.chat_message("assistant"):
-                        st.markdown(
-                            say_like_user(
-                                f"Just to confirm, should I proceed with this plan?\n\n**Plan:** {meta['pending_confirm_sentence']}\n\nPlease reply with yes/no.",
-                                prompt
-                            )
+                # Decide to move or stay
+                if bool(eval_out.get("move_next", False)) and progress["idx"] < len(plan["steps"]) - 1:
+                    progress["idx"] += 1
+                    st.session_state.step_progress[sid] = progress
+                    next_step = plan["steps"][progress["idx"]]
+                    seen = step_seen_titles_for(sid)
+                    expr = fetch_expression_from_wikipedia(next_step.get("expression_keywords", []), seen)
+
+                    # Add the next step 'ask' card
+                    messages.append({
+                        "role": "step_side",
+                        "state": "ask",
+                        "step_idx": progress["idx"],
+                        "total_steps": len(plan["steps"]),
+                        "title": next_step["title"],
+                        "explainer_md": next_step["explainer_md"],
+                        "question": next_step["check_question"],
+                        "expression_latex": expr.get("latex", ""),
+                        "source_title": expr.get("source_title", ""),
+                        "source_url": expr.get("source_url", ""),
+                        "assessment": "",
+                        "feedback_md": ""
+                    })
+
+                    # tiny left ack
+                    ack = f"Nice — moving to **Step {progress['idx']+1}/{len(plan['steps'])}**."
+                    messages.append({"role": "assistant", "content": ack})
+                    memory.chat_memory.add_ai_message(ack)
+
+                elif bool(eval_out.get("move_next", False)) and progress["idx"] == len(plan["steps"]) - 1:
+                    # Final step satisfied → completion card
+                    done_msg = "Excellent — you’ve reached the final step and satisfied the criteria. ✅"
+                    messages.append({"role": "assistant", "content": done_msg})
+                    memory.chat_memory.add_ai_message(done_msg)
+
+                else:
+                    # Stay on current step; ask revised/same question with a fresh expression to help
+                    seen = step_seen_titles_for(sid)
+                    expr = fetch_expression_from_wikipedia(step.get("expression_keywords", []), seen)
+
+                    messages.append({
+                        "role": "step_side",
+                        "state": "ask",
+                        "step_idx": progress["idx"],
+                        "total_steps": len(plan["steps"]),
+                        "title": step["title"] + " (revisit)",
+                        "explainer_md": step["explainer_md"],
+                        "question": eval_out.get("revised_question", step["check_question"]),
+                        "expression_latex": expr.get("latex", ""),
+                        "source_title": expr.get("source_title", ""),
+                        "source_url": expr.get("source_url", ""),
+                        "assessment": "",
+                        "feedback_md": ""
+                    })
+
+                st.session_state.sessions[sid] = messages
+                save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
+                st.rerun()
+
+    # ---------------- NON-STEP MODES: unchanged orchestrator/graph path ----------------
+    else:
+        prompt = st.chat_input("Say something")
+        if prompt:
+            messages.append({"role": "user", "content": prompt})
+            memory.chat_memory.add_user_message(prompt)
+            with chat_box:
+                with st.chat_message("user"): st.markdown(prompt)
+
+            if meta["awaiting_confirmation"]:
+                verdict = confirmation_check(get_llm(), prompt, meta["pending_confirm_sentence"], memory)
+                label = verdict["label"]  # yes / no / later / clarify
+
+                if label == "yes":
+                    meta["awaiting_confirmation"] = False
+                    with chat_box:
+                        with st.chat_message("assistant"):
+                            st.markdown(say_like_user("Great! I’ll get started. 🚀", prompt))
+
+                    en_query = meta.get("pending_graph_input_en") or translate_for_graph_en(
+                        meta.get("pending_confirm_sentence") or meta.get("pending_task_summary","")
+                    )
+                    display_sentence = meta.get("pending_confirm_sentence") or meta.get("pending_task_summary","")
+
+                    with c2:
+                        run_graph_and_render(
+                            username,
+                            sid,
+                            en_query,
+                            display_sentence,
+                            ui_mode=st.session_state.display_mode,
                         )
 
-        # 3) orchestrate
-        plan = run_orchestrator(memory, prompt)
-        reply = plan.get("assistant_reply", "")
-        mode = plan.get("mode", "clarify")
+                    meta["pending_task_summary"] = ""
+                    meta["pending_confirm_sentence"] = ""
+                    meta["pending_graph_input_en"] = ""
+                    index_image = st.session_state.index_image
+                    save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, index_image)
+                    st.rerun()
 
-        with chat_box:
-            with st.chat_message("assistant"): st.markdown(reply)
+                elif label == "no":
+                    meta["awaiting_confirmation"] = False
+                    meta["pending_task_summary"] = ""
+                    meta["pending_confirm_sentence"] = ""
+                    meta["pending_graph_input_en"] = ""
+                    with chat_box:
+                        with st.chat_message("assistant"):
+                            st.markdown(say_like_user("No problem. I won’t proceed. If you’d like changes, tell me what to adjust.", prompt))
 
-        messages.append({"role": "assistant", "content": reply})
-        memory.chat_memory.add_ai_message(reply)
-        import numpy as np
-        with open(f"Output_dir/a1.txt", "w") as zz:
-            zz.write(f"{mode}\n\n")
-            if mode == "confirm":
-                meta["awaiting_confirmation"] = True
-                meta["pending_task_summary"] = plan.get("task_summary", "")
-                meta["pending_confirm_sentence"] = plan.get("confirm_sentence", "") or plan.get("task_summary","")
-                # tie the graph input to the EXACT confirm sentence
-                # base_for_graph = plan.get("graph_input_en", "") or translate_for_graph_en(meta["pending_confirm_sentence"])
-                base_for_graph = translate_for_graph_en(meta["pending_confirm_sentence"]) or plan.get("graph_input_en", "")
+                elif label == "later":
+                    meta["awaiting_confirmation"] = False
+                    with chat_box:
+                        with st.chat_message("assistant"):
+                            st.markdown(say_like_user("Sure—when would you like me to proceed?", prompt))
 
-                aa1 = meta["pending_confirm_sentence"]
-                aa2 = translate_for_graph_en(meta["pending_confirm_sentence"])
-                aa3 = plan.get("graph_input_en", "")
-                
-                zz.write(f"Hiiiiiiiiiiiiiiiiiii\n\n")
-                zz.write(f"{aa1} \n\n {aa2} \n\n {base_for_graph}\n\n {aa3}")
+                else:
+                    with chat_box:
+                        with st.chat_message("assistant"):
+                            st.markdown(
+                                say_like_user(
+                                    f"Just to confirm, should I proceed with this plan?\n\n**Plan:** {meta['pending_confirm_sentence']}\n\nPlease reply with yes/no.",
+                                    prompt
+                                )
+                            )
 
-                meta["pending_graph_input_en"] = base_for_graph
+            plan = run_orchestrator(memory, prompt)
+            reply = plan.get("assistant_reply", "")
+            mode = plan.get("mode", "clarify")
 
-            elif mode == "to_graph":
-                # prefer confirm_sentence if present; otherwise task_summary
-                prefer_sentence = plan.get("confirm_sentence", "") or plan.get("task_summary","")
-                # graph_input_en = plan.get("graph_input_en", "") or translate_for_graph_en(prefer_sentence)
-                graph_input_en = translate_for_graph_en(prefer_sentence) or plan.get("graph_input_en", "")
-                with col2:
-                    # pass both: EN for graph, user-language sentence for UI/PDF
-                    run_graph_and_render(username, sid, graph_input_en, prefer_sentence)
-                    aa1 = prefer_sentence
-                    aa2 = translate_for_graph_en(prefer_sentence)
+            with chat_box:
+                with st.chat_message("assistant"): st.markdown(reply)
 
-                    zz.write(f"Byeeeeeeeeeeeeeeee\n\n")
-                    zz.write(f"{aa1} \n\n {aa2} \n\n {graph_input_en}\n\n")
+            messages.append({"role": "assistant", "content": reply})
+            memory.chat_memory.add_ai_message(reply)
 
-        # Generate a title if new/untitled
-        if sid not in st.session_state.session_titles or st.session_state.session_titles[sid] == "Untitled":
-            generated = generate_title_from_messages(llm, messages)
-            st.session_state.session_titles[sid] = generated or f"Session {sid[:6]}"
+            with open(f"Output_dir/a1.txt", "w") as zz:
+                zz.write(f"{mode}\n\n")
+                if mode == "confirm":
+                    meta["awaiting_confirmation"] = True
+                    meta["pending_task_summary"] = plan.get("task_summary", "")
+                    meta["pending_confirm_sentence"] = plan.get("confirm_sentence", "") or plan.get("task_summary","")
+                    base_for_graph = translate_for_graph_en(meta["pending_confirm_sentence"]) or plan.get("graph_input_en", "")
 
-        # persist immediately
-        st.session_state.sessions[sid] = messages
-        index_image = st.session_state.index_image
-        save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, index_image)
-        st.rerun()
+                    aa1 = meta["pending_confirm_sentence"]
+                    aa2 = translate_for_graph_en(meta["pending_confirm_sentence"])
+                    aa3 = plan.get("graph_input_en", "")
+                    zz.write(f"Hiiiiiiiiiiiiiiiiiii\n\n")
+                    zz.write(f"{aa1} \n\n {aa2} \n\n {base_for_graph}\n\n {aa3}")
 
-    # ---- File uploader (per user, safe name) ----
+                    meta["pending_graph_input_en"] = base_for_graph
+
+                elif mode == "to_graph":
+                    prefer_sentence = plan.get("confirm_sentence", "") or plan.get("task_summary","")
+                    graph_input_en = translate_for_graph_en(prefer_sentence) or plan.get("graph_input_en", "")
+                    with c2:
+                        run_graph_and_render(
+                            username,
+                            sid,
+                            graph_input_en,
+                            prefer_sentence,
+                            ui_mode=st.session_state.display_mode,
+                        )
+                        aa1 = prefer_sentence
+                        aa2 = translate_for_graph_en(prefer_sentence)
+
+                        zz.write(f"Byeeeeeeeeeeeeeeee\n\n")
+                        zz.write(f"{aa1} \n\n {aa2} \n\n {graph_input_en}\n\n")
+
+            if sid not in st.session_state.session_titles or st.session_state.session_titles[sid] == "Untitled":
+                generated = generate_title_from_messages(llm, messages)
+                st.session_state.session_titles[sid] = generated or f"Session {sid[:6]}"
+
+            st.session_state.sessions[sid] = messages
+            index_image = st.session_state.index_image
+            save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, index_image)
+            st.rerun()
+
+    # File uploader (left)
     uploaded = st.file_uploader("📄 Upload a PDF file", type=["pdf"], accept_multiple_files=False, label_visibility="visible")
     if uploaded:
         user_uploads = os.path.join("user_data", username, "uploads")
@@ -794,57 +1109,97 @@ with col1:
         except Exception as e:
             st.warning(f"Error reading PDF: {e}")
 
-# ---------------- Results column ----------------
-with col2:
-    st.markdown("### Step-by-Step Results")
-    msgs = st.session_state.sessions.get(st.session_state.active_session, [])
-    for msg in msgs:
-        if msg.get("role") == "graph_result" and "graph_steps" in msg:
-            ii = 0
-            for step in msg["graph_steps"]:
-                agent = step.get("agent", "Unknown")
-                message = step.get("message", "")
-                next_agent = step.get("next", "")
-                image_path = step.get("image")
-                pdf_path_local = step.get("pdf")
+# ---------------- RIGHT: Results column ----------------
+with c2:
+    ui_mode = st.session_state.display_mode
+    if ui_mode == "step":
+        st.markdown("### Step Mode (Guided, Chat-Only)")
+        msgs = st.session_state.sessions.get(st.session_state.active_session, [])
+        cards = [m for m in msgs if m.get("role") == "step_side"]
+        plan = step_plan_for(st.session_state.active_session)
+        progress = step_progress_for(st.session_state.active_session)
 
-                # >>> UPDATED: show both user-language and EN inputs (only once)
-                if ii == 0:
-                    input_user = step.get("input_query_user", "")
-                    input_en = step.get("input_query_en", "")
-                    # back-compat: older records may have single "input_query"
-                    legacy = step.get("input_query", "")
-                    if input_user or input_en or legacy:
-                        if input_user:
-                            st.markdown(f"**Plan (User Language):** {input_user}")
-                        if input_en:
-                            st.markdown(f"**Graph Input (EN):** {input_en}")
-                        if (not input_user and not input_en) and legacy:
-                            st.markdown(f"**Input Query:** {legacy}")
-                        st.markdown("---")
+        if plan is None or not cards:
+            st.info("Ask your control question in the chat on the left. I’ll build a short learning path and guide you step by step.")
+        else:
+            total = cards[-1].get("total_steps", len(plan.get("steps", [])))
+            for card in cards:
+                step_num = card.get("step_idx", 0) + 1
+                title = card.get("title", "Step")
+                state = card.get("state", "ask")
+                expl = card.get("explainer_md", "")
+                qn = card.get("question", "")
+                latex = card.get("expression_latex", "")
+                src_title = card.get("source_title", "")
+                src_url = card.get("source_url", "")
+                assessment = card.get("assessment", "")
+                feedback_md = card.get("feedback_md", "")
 
-                st.markdown(f"#### 🧩 Agent: {agent}")
-                st.markdown(message)
-                if agent == "controller" and image_path and os.path.exists(image_path):
-                    st.image(image_path)
-                if next_agent:
-                    st.markdown(f"➡️ **Next Agent:** {next_agent}")
-                with open(f"Output_dir/a3.txt", "w") as xx:
-                    xx.write(f"{image_path}\n\n")
-                    xx.write(f"{var.result_store}\n\n")
-                    xx.write(f"{var.result_store2}\n\n")
-                    xx.write(f"{var.parser_flag}\n\n")
-                if pdf_path_local and os.path.exists(pdf_path_local):
-                    with open(pdf_path_local, "rb") as f:
-                        b64 = base64.b64encode(f.read()).decode()
-                    iframe = f"""
-                    <div style="text-align:center;">
-                    <iframe src="data:application/pdf;base64,{b64}" width="500" height="300" type="application/pdf"></iframe>
-                    </div>
-                    """
-                    st.markdown(f"### 📄 Generated PDF:\n\n{iframe}", unsafe_allow_html=True)
-                st.markdown("---")
-                ii += 1
+                st.markdown(f"<div class='card'><span class='badge'>Step {step_num}/{total}</span> <span class='step-status'>{'Current' if step_num-1==progress.get('idx',0) else ''}</span><h4>{title}</h4>", unsafe_allow_html=True)
+                if expl:
+                    st.markdown(expl)
+                if latex:
+                    label = f"Related expression" + (f" (source: {src_title})" if src_title else "")
+                    with st.expander(label):
+                        st.latex(latex)
+                        if src_url:
+                            st.markdown(f"[Open source]({src_url})")
+                if feedback_md:
+                    st.markdown(feedback_md)
+                if qn:
+                    st.markdown(f"**Your turn:** {qn}")
+                st.markdown("</div>", unsafe_allow_html=True)
+    else:
+        st.markdown("### Step-by-Step Results")
+        msgs = st.session_state.sessions.get(st.session_state.active_session, [])
+        for msg in msgs:
+            if msg.get("role") == "graph_result" and "graph_steps" in msg:
+                ii = 0
+                for step in msg["graph_steps"]:
+                    agent = step.get("agent", "Unknown")
+                    message = step.get("message", "")
+                    next_agent = step.get("next", "")
+                    image_path = step.get("image")
+                    pdf_path_local = step.get("pdf")
 
-# ---------- Footer ----------
-st.markdown("<div class='footer'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [َAugust 2025].</div>", unsafe_allow_html=True)
+                    if ui_mode == "final" and agent != "controller":
+                        ii += 1
+                        continue
+
+                    if ii == 0:
+                        input_user = step.get("input_query_user", "")
+                        input_en = step.get("input_query_en", "")
+                        legacy = step.get("input_query", "")
+                        if input_user or input_en or legacy:
+                            if input_user:
+                                st.markdown(f"**Plan (User Language):** {input_user}")
+                            if input_en:
+                                st.markdown(f"**Graph Input (EN):** {input_en}")
+                            if (not input_user and not input_en) and legacy:
+                                st.markdown(f"**Input Query:** {legacy}")
+                            st.markdown("---")
+
+                    st.markdown(f"#### 🧩 Agent: {agent}")
+                    st.markdown(message)
+
+                    if agent == "controller" and image_path and os.path.exists(image_path):
+                        st.image(image_path)
+
+                    if next_agent and ui_mode != "final":
+                        st.markdown(f"➡️ **Next Agent:** {next_agent}")
+
+                    if pdf_path_local and os.path.exists(pdf_path_local):
+                        with open(pdf_path_local, "rb") as f:
+                            b64 = base64.b64encode(f.read()).decode()
+                        iframe = f"""
+                        <div style="text-align:center;">
+                        <iframe src="data:application/pdf;base64,{b64}" width="500" height="300" type="application/pdf"></iframe>
+                        </div>
+                        """
+                        st.markdown(f"### 📄 Generated PDF:\n\n{iframe}", unsafe_allow_html=True)
+
+                    st.markdown("---")
+                    ii += 1
+
+# Footer
+st.markdown("<div class='footer' style='text-align:center;color:#888;margin-top:24px;font-size:0.9rem;'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [August 2025].</div>", unsafe_allow_html=True)

@@ -1,1 +1,3 @@
-num=[1], den=[1, 4, 3]
+The input string describes a transfer function. Therefore, the output should be:
+
+num=[1], den=[1, 2, 1]
