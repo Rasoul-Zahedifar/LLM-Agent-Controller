@@ -925,9 +925,9 @@ with c1:
                     "state": "feedback",
                     "step_idx": progress["idx"],
                     "total_steps": len(plan["steps"]),
-                    "title": step["title"],
+                    "title": "",  # don't repeat title here
                     "explainer_md": "",
-                    "question": eval_out.get("revised_question", step.get("check_question", "")),
+                    "question": "",  # feedback only, no new question here
                     "expression_latex": "",
                     "source_title": "",
                     "source_url": "",
@@ -1164,8 +1164,12 @@ with c2:
                 src_url = card.get("source_url", "")
                 assessment = card.get("assessment", "")
                 feedback_md = card.get("feedback_md", "")
-
-                st.markdown(f"<div class='card'><span class='badge'>Step {step_num}/{total}</span> <span class='step-status'>{'Current' if step_num-1==progress.get('idx',0) else ''}</span><h4>{title}</h4>", unsafe_allow_html=True)
+                if title:
+                    st.markdown(f"<div class='card'><span class='badge'>Step {step_num}/{total}</span> "
+                                f"<span class='step-status'>{'Current' if step_num-1==progress.get('idx',0) else ''}</span>"
+                                f"<h4>{title}</h4>", unsafe_allow_html=True)
+                else:
+                    st.markdown(f"<div class='card'><span class='badge'>Step {step_num}/{total}</span>", unsafe_allow_html=True)                
                 if expl:
                     st.markdown(expl)
                 if latex:
@@ -1233,6 +1237,7 @@ with c2:
 
 # Footer
 st.markdown("<div class='footer' style='text-align:center;color:#888;margin-top:24px;font-size:0.9rem;'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [August 2025].</div>", unsafe_allow_html=True)
+
 
 
 
