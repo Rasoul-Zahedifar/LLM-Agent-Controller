@@ -301,7 +301,7 @@ REWRITTEN:"""
         return en_text
 
 # ---------------------------------------------------------------------
-# Graph runner (unchanged; used by non-step modes)
+# Graph runner (used by non-step modes and final reveal)
 # ---------------------------------------------------------------------
 def safe_extract_text(msg_obj) -> str:
     content = getattr(msg_obj, "content", msg_obj)
@@ -360,7 +360,7 @@ def run_graph_and_render(
             show_this_step = (
                 (ui_mode == "agent") or
                 (ui_mode == "final" and node == "controller") or
-                (ui_mode == "step")  # step mode won't use this path now
+                (ui_mode == "step")
             )
 
             if show_this_step:
@@ -487,7 +487,8 @@ Return **STRICT JSON ONLY** matching this schema (no extra keys, no prose):
       "expression_keywords": ["3 terse, step-scoped search terms; no duplicates across steps"],
       "check_question": "ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; no multi-part; no hints.",
       "expected_answer": "short exact answer that directly answers check_question (equation, numeric value with units, or precise statement).",
-      "acceptance_criteria": ["3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'."]
+      "acceptance_criteria": ["3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'.",
+      "hint_md": "1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols."]
     }
   ]
 }
@@ -543,7 +544,8 @@ User question:"""+f"""
 def evaluate_answer(user_answer: str, step: Dict[str, Any]) -> Dict[str, Any]:
     """
     Evaluate against expected_answer + acceptance_criteria.
-    Decide whether to move to next step or stay and scaffold.
+    EASY MODE: Always progress to the next step (move_next=True),
+    but return supportive, actionable feedback.
     """
     prompt = f"""
 You evaluate a student's answer for a CONTROL SYSTEMS step.
@@ -554,33 +556,60 @@ STEP:
 STUDENT_ANSWER:
 {user_answer}
 
-Return **STRICT JSON ONLY**:
+Return STRICT JSON ONLY:
 """+"""
 {
   "assessment": "correct" | "partially-correct" | "incorrect",
-  "feedback_md": "2–5 sentences: precise, supportive, and *actionable*. Name which criteria were met/missed; show the exact missing term, unit, or equation fragment when relevant. Do NOT introduce new topics beyond this step.",
-  "move_next": true | false,
-  "revised_question": "single, tightly-scoped question that targets the **first unmet criterion**; answerable in one short response; no multi-part; no hints."
+  "feedback_md": "2–5 sentences: precise, supportive, and actionable.",
+  "move_next": true,
+  "revised_question": "single, tightly-scoped question"
 }
-
-Rubric:
-- Compare the student's answer to `expected_answer` and `acceptance_criteria` **literally** (variables, units, conditions).
-- If ≥2 acceptance_criteria are clearly met, you may use "partially-correct".
-- **Move to next step** only if: all criteria are satisfied, OR it is "partially-correct" and the remaining detail will be covered explicitly in the next step.
-- Keep variable names consistent with the step. If units are required by a criterion, they must be present.
-- Feedback should point to **exact fixes** (e.g., “include ζ in the denominator as 2ζω_n s”) rather than general advice.
-
 """
-    raw = get_llm().predict(prompt).strip()
-    data = _json_from_text(raw)
-    if not data:
-        data = {
-            "assessment": "partially-correct",
-            "feedback_md": "Good start. Let’s refine a bit.",
-            "move_next": False,
-            "revised_question": step.get("check_question", "")
-        }
-    return data
+    try:
+        raw = get_llm().predict(prompt).strip()
+        data = _json_from_text(raw) or {}
+    except Exception:
+        data = {}
+
+    # Fallback baseline
+    out = {
+        "assessment": data.get("assessment", "partially-correct"),
+        "feedback_md": data.get("feedback_md", "Good try — here’s what you might have missed."),
+        "move_next": True,  # always advance
+        "revised_question": data.get("revised_question", step.get("check_question", ""))
+    }
+    # Force easy progression even if LLM tries to block
+    out["move_next"] = True
+    return out
+
+def generate_final_result(plan: Dict[str, Any], chat_messages: List[Dict[str, Any]]) -> str:
+    """
+    (Optional) Text fallback final. We keep it, but we use graph for the real final.
+    """
+    try:
+        convo = "\n".join(
+            f"{m['role']}: {m.get('content','')}"
+            for m in chat_messages
+            if m.get("role") in ("user", "assistant")
+        )
+        prompt = f"""
+You are a CONTROL SYSTEMS instructor. The student has completed the planned steps.
+Produce the FINAL RESULT as a concise, self-contained answer in markdown (5–12 lines).
+If equations are needed, use inline LaTeX (e.g., ω_n, ζ, G(s), y(t)).
+Do not ask questions. Do not add new requirements.
+
+Target summary:
+{plan.get('target_summary','(none)')}
+
+Step skeleton (titles + expected answers):
+{json.dumps([{'title': s.get('title',''), 'expected_answer': s.get('expected_answer','')} for s in plan.get('steps', [])], ensure_ascii=False)}
+
+Recent student/assistant context:
+{convo}
+"""
+        return get_llm().predict(prompt).strip()
+    except Exception:
+        return "Final result: ✅ The objective stated in the target summary has been achieved."
 
 def fetch_expression_from_wikipedia(query_terms: List[str], seen_titles: set) -> Dict[str, str]:
     """
@@ -602,7 +631,6 @@ def fetch_expression_from_wikipedia(query_terms: List[str], seen_titles: set) ->
             maths = re.findall(r"<math>(.*?)</math>", wikitext, flags=re.DOTALL)
             if not maths:
                 continue
-            # choose the first math that contains any keyword (case-insensitive)
             if query_terms:
                 for m_expr in maths:
                     if any(k.lower() in m_expr.lower() for k in query_terms):
@@ -612,7 +640,6 @@ def fetch_expression_from_wikipedia(query_terms: List[str], seen_titles: set) ->
                             "source_title": title,
                             "source_url": f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"
                         }
-            # fallback: first math
             seen_titles.add(title)
             return {
                 "latex": maths[0].strip(),
@@ -622,7 +649,7 @@ def fetch_expression_from_wikipedia(query_terms: List[str], seen_titles: set) ->
     except Exception:
         pass
 
-    # Last-resort fallbacks to avoid repetition/staleness
+    # Fallbacks
     canned = [
         (r"first|rc|time|tau", r"y(t)=1-e^{-t/\tau}"),
         (r"second|zeta|overshoot|omega_n|damping", r"y(t)=1-\frac{e^{-\zeta \omega_n t}}{\sqrt{1-\zeta^2}}\sin(\omega_d t + \phi),\ \omega_d=\omega_n\sqrt{1-\zeta^2}"),
@@ -663,7 +690,10 @@ def ensure_core_states():
     # step-mode state (per session; namespaced when used)
     st.session_state.setdefault("step_expr_seen_titles", {})   # sid -> set()
     st.session_state.setdefault("step_plans", {})              # sid -> plan dict
-    st.session_state.setdefault("step_progress", {})           # sid -> {"idx": int}
+    st.session_state.setdefault("step_progress", {})           # sid -> {"idx": int, "done": bool}
+    # cache for final graph
+    st.session_state.setdefault("step_graph_display", "")
+    st.session_state.setdefault("step_graph_input_en", "")
 
 def get_meta(sid):
     return st.session_state.session_meta.setdefault(
@@ -690,13 +720,33 @@ def set_step_plan(sid, plan: Dict[str, Any]):
 def step_progress_for(sid) -> Dict[str, int]:
     d = st.session_state.step_progress
     if sid not in d:
-        d[sid] = {"idx": 0}
+        d[sid] = {"idx": 0, "done": False}
     return d[sid]
 
 def reset_step_mode_state(sid):
     st.session_state.step_plans.pop(sid, None)
     st.session_state.step_progress.pop(sid, None)
     st.session_state.step_expr_seen_titles.pop(sid, None)
+
+def make_hint(step: Dict[str, Any]) -> str:
+    """
+    Build a short, non-spoiler hint for the step's check_question.
+    Priority: concept -> first sentence of explainer -> lightly masked expected_answer.
+    """
+    concept = (step.get("concept") or "").strip()
+    if concept:
+        return f"Hint: {concept}"
+
+    expl = (step.get("explainer_md") or "").strip()
+    if expl:
+        first = expl.split(".")[0].strip()
+        return f"Hint: {first}."
+
+    # Fallback: mask most tokens in expected_answer
+    import re
+    ea = (step.get("expected_answer") or "").strip()
+    masked = re.sub(r"\b(\w{3,})\b", lambda m: m.group(0)[0] + "…"*(max(1, len(m.group(0))//2)), ea)
+    return f"Hint: {masked}" if masked else "Hint: Think about the step’s key variables and definitions."
 
 # ---------------------------------------------------------------------
 # UI Chrome
@@ -802,7 +852,7 @@ for sid in reversed(list(st.session_state.sessions.keys())):
 DISPLAY_MODES = {
     "Agent mode": "agent",
     "Result-only mode": "final",
-    "Teaching mode": "step",  # only this changes behavior
+    "Teaching mode": "step",
 }
 st.session_state.setdefault("display_mode", "agent")
 
@@ -870,12 +920,18 @@ with c1:
 
             plan = step_plan_for(sid)
             progress = step_progress_for(sid)
+
             if plan is None:
                 # Build plan now based on the user's question
                 plan = plan_curriculum(user_text)
                 set_step_plan(sid, plan)
                 progress["idx"] = 0
+                progress["done"] = False
                 st.session_state.step_progress[sid] = progress
+
+                # Cache a display sentence + English graph input for final graph run
+                st.session_state.step_graph_display = plan.get("target_summary", user_text)
+                st.session_state.step_graph_input_en = translate_for_graph_en(st.session_state.step_graph_display)
 
                 # Acknowledge and seed first step card
                 ack = "Great — I’ll guide you step-by-step to the answer. Let’s start from the basics."
@@ -884,9 +940,6 @@ with c1:
 
                 # Create the first step-side card entry
                 step = plan["steps"][progress["idx"]]
-                seen = step_seen_titles_for(sid)
-                expr = fetch_expression_from_wikipedia(step.get("expression_keywords", []), seen)
-
                 messages.append({
                     "role": "step_side",
                     "state": "ask",
@@ -895,48 +948,36 @@ with c1:
                     "title": step["title"],
                     "explainer_md": step["explainer_md"],
                     "question": step["check_question"],
-                    "expression_latex": expr.get("latex", ""),
-                    "source_title": expr.get("source_title", ""),
-                    "source_url": expr.get("source_url", ""),
                     "assessment": "",
-                    "feedback_md": ""
+                    "feedback_md": "",
+                    "hint_md": step.get("hint_md", ""),
                 })
 
                 st.session_state.sessions[sid] = messages
                 save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
                 
-                # --- FIX: generate title in STEP mode on first turn ---
+                # --- generate title in STEP mode on first turn ---
                 if st.session_state.session_titles.get(sid, "Untitled") == "Untitled":
                     generated = generate_title_from_messages(llm, messages)
                     st.session_state.session_titles[sid] = generated or f"Session {sid[:6]}"
                     save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
-                # ------------------------------------------------------
 
                 st.rerun()
 
             else:
+                # DONE GUARD: if finished, don't re-enter evaluation
+                if progress.get("done"):
+                    st.session_state.sessions[sid] = messages
+                    save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
+                    st.rerun()
+
                 # We are mid-curriculum → treat this as an answer to current step
                 step = plan["steps"][progress["idx"]]
-                eval_out = evaluate_answer(user_text, step)
+                eval_out = evaluate_answer(user_text, step) or {}
+                if not isinstance(eval_out, dict): eval_out = {}
 
-                # Store a feedback card for the current step
-                messages.append({
-                    "role": "step_side",
-                    "state": "feedback",
-                    "step_idx": progress["idx"],
-                    "total_steps": len(plan["steps"]),
-                    "title": "",  # don't repeat title here
-                    "explainer_md": "",
-                    "question": "",  # feedback only, no new question here
-                    "expression_latex": "",
-                    "source_title": "",
-                    "source_url": "",
-                    "assessment": eval_out.get("assessment", ""),
-                    "feedback_md": eval_out.get("feedback_md", "")
-                })
-
-                # Decide to move or stay
-                if bool(eval_out.get("move_next", False)) and progress["idx"] < len(plan["steps"]) - 1:
+                # Decide to move or stay (EASY MODE -> always move next)
+                if progress["idx"] < len(plan["steps"]) - 1:
                     progress["idx"] += 1
                     st.session_state.step_progress[sid] = progress
                     next_step = plan["steps"][progress["idx"]]
@@ -952,11 +993,9 @@ with c1:
                         "title": next_step["title"],
                         "explainer_md": next_step["explainer_md"],
                         "question": next_step["check_question"],
-                        "expression_latex": expr.get("latex", ""),
-                        "source_title": expr.get("source_title", ""),
-                        "source_url": expr.get("source_url", ""),
                         "assessment": "",
-                        "feedback_md": ""
+                        "feedback_md": "",
+                        "hint_md": next_step.get("hint_md") or make_hint(next_step),
                     })
 
                     # tiny left ack
@@ -964,45 +1003,45 @@ with c1:
                     messages.append({"role": "assistant", "content": ack})
                     memory.chat_memory.add_ai_message(ack)
 
-                elif bool(eval_out.get("move_next", False)) and progress["idx"] == len(plan["steps"]) - 1:
-                    # Final step satisfied → completion card
-                    done_msg = "Excellent — you’ve reached the final step and satisfied the criteria. ✅"
+                else:
+                    # Final step satisfied → completion + agentic final result
+                    done_msg = "Excellent — you’ve reached the final step. Here is the final result."
                     messages.append({"role": "assistant", "content": done_msg})
                     memory.chat_memory.add_ai_message(done_msg)
 
-                else:
-                    # Stay on current step; ask revised/same question with a fresh expression to help
-                    seen = step_seen_titles_for(sid)
-                    expr = fetch_expression_from_wikipedia(step.get("expression_keywords", []), seen)
+                    # Mark finished to prevent repeats
+                    progress["done"] = True
+                    st.session_state.step_progress[sid] = progress
 
-                    messages.append({
-                        "role": "step_side",
-                        "state": "ask",
-                        "step_idx": progress["idx"],
-                        "total_steps": len(plan["steps"]),
-                        "title": step["title"] + " (revisit)",
-                        "explainer_md": step["explainer_md"],
-                        "question": eval_out.get("revised_question", step["check_question"]),
-                        "expression_latex": expr.get("latex", ""),
-                        "source_title": expr.get("source_title", ""),
-                        "source_url": expr.get("source_url", ""),
-                        "assessment": "",
-                        "feedback_md": ""
-                    })
+                    # Prepare the graph input (cached or derived)
+                    display_sentence = (st.session_state.get("step_graph_display") or
+                                        plan.get("target_summary", "") or
+                                        "Solve the user’s control task.")
+                    graph_input_en = (st.session_state.get("step_graph_input_en") or
+                                      translate_for_graph_en(display_sentence))
+
+                    # Run the agentic graph NOW; render only final controller output
+                    with c2:
+                        run_graph_and_render(
+                            username,
+                            sid,
+                            graph_input_en,
+                            display_sentence,
+                            ui_mode="final",  # show final/controller only
+                        )
 
                 st.session_state.sessions[sid] = messages
                 save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
                 
-                # --- FIX: keep title updated in STEP mode on subsequent turns ---
+                # --- keep title updated in STEP mode on subsequent turns ---
                 if st.session_state.session_titles.get(sid, "Untitled") == "Untitled":
                     generated = generate_title_from_messages(llm, messages)
                     st.session_state.session_titles[sid] = generated or f"Session {sid[:6]}"
                     save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
-                # ----------------------------------------------------------------
 
                 st.rerun()
 
-    # ---------------- NON-STEP MODES: unchanged orchestrator/graph path ----------------
+    # ---------------- NON-STEP MODES: orchestrator/graph path ----------------
     else:
         prompt = st.chat_input("Say something")
         if prompt:
@@ -1012,6 +1051,7 @@ with c1:
                 with st.chat_message("user"): st.markdown(prompt)
 
             if meta["awaiting_confirmation"]:
+
                 verdict = confirmation_check(get_llm(), prompt, meta["pending_confirm_sentence"], memory)
                 label = verdict["label"]  # yes / no / later / clarify
 
@@ -1143,48 +1183,103 @@ with c1:
 with c2:
     ui_mode = st.session_state.display_mode
     if ui_mode == "step":
-        st.markdown("### Teaching Mode")
         msgs = st.session_state.sessions.get(st.session_state.active_session, [])
         cards = [m for m in msgs if m.get("role") == "step_side"]
         plan = step_plan_for(st.session_state.active_session)
         progress = step_progress_for(st.session_state.active_session)
-
+        st.markdown("### Teaching mode")
         if plan is None or not cards:
-            st.info("Ask your question.")
+            pass
         else:
             total = cards[-1].get("total_steps", len(plan.get("steps", [])))
             for card in cards:
-                step_num = card.get("step_idx", 0) + 1
-                title = card.get("title", "Step")
                 state = card.get("state", "ask")
-                expl = card.get("explainer_md", "")
-                qn = card.get("question", "")
-                latex = card.get("expression_latex", "")
-                src_title = card.get("source_title", "")
-                src_url = card.get("source_url", "")
-                assessment = card.get("assessment", "")
-                feedback_md = card.get("feedback_md", "")
-                if title:
-                    st.markdown(f"<div class='card'><span class='badge'>Step {step_num}/{total}</span> "
-                                f"<span class='step-status'>{'Current' if step_num-1==progress.get('idx',0) else ''}</span>"
-                                f"<h4>{title}</h4>", unsafe_allow_html=True)
+
+                # Gather content
+                expl = (card.get("explainer_md") or "").strip()
+                qn = (card.get("question") or "").strip()
+                feedback_md = (card.get("feedback_md") or "").strip()
+
+                # Skip rendering empty non-ask cards
+                if not any([expl, qn, feedback_md]):
+                    continue
+
+                # ASK cards: show step badge
+                if state == "ask":
+                    step_num = min(card.get("step_idx", 0) + 1, total)
+                    st.markdown(
+                        f"<div class='card'><span class='badge'>Step {step_num}/{total}</span> "
+                        f"<span class='step-status'>{'Current' if step_num-1==progress.get('idx',0) else ''}</span>"
+                        f"<h4>{card.get('title','Step')}</h4>", unsafe_allow_html=True
+                    )
                 else:
-                    st.markdown(f"<div class='card'><span class='badge'>Step {step_num}/{total}</span>", unsafe_allow_html=True)                
+                    # Feedback / others: no badge
+                    title = (card.get("title") or "Feedback").strip()
+                    st.markdown("<div class='card'>", unsafe_allow_html=True)
+                    st.markdown(f"<h4>{title}</h4>")
+
+                # Body
                 if expl:
                     st.markdown(expl)
-                if latex:
-                    label = f"Related expression" + (f" (source: {src_title})" if src_title else "")
-                    with st.expander(label):
-                        st.latex(latex)
-                        if src_url:
-                            st.markdown(f"[Open source]({src_url})")
+                
                 if feedback_md:
                     st.markdown(feedback_md)
                 if qn:
                     st.markdown(f"**Your turn:** {qn}")
+                hint = (card.get("hint_md") or "").strip()
+                if hint:
+                    with st.expander("💡 Hint"):
+                        st.markdown(hint)
                 st.markdown("</div>", unsafe_allow_html=True)
+
+            # If finished, render the latest agentic final (controller-only) inline
+            if progress.get("done"):
+                # Find the last graph_result
+                last_graph = None
+                for m in reversed(msgs):
+                    if m.get("role") == "graph_result" and "graph_steps" in m:
+                        last_graph = m
+                        break
+
+                if last_graph:
+                    steps = last_graph.get("graph_steps", [])
+                    for stp in steps:
+                        if stp.get("agent") == "controller":
+                            st.markdown("<div class='card'><span class='badge'>🏁 Final result</span><h4>Outcome</h4>", unsafe_allow_html=True)
+
+                            input_user = (stp.get("input_query_user") or "").strip()
+                            input_en = (stp.get("input_query_en") or "").strip()
+                            if input_user:
+                                st.markdown(f"**Plan (User Language):** {input_user}")
+                            if input_en:
+                                st.markdown(f"**Graph Input (EN):** {input_en}")
+                            if input_user or input_en:
+                                st.markdown("---")
+
+                            message = (stp.get("message") or "").strip()
+                            if message:
+                                st.markdown(message)
+
+                            image_path = stp.get("image")
+                            if image_path and os.path.exists(image_path):
+                                st.image(image_path)
+
+                            pdf_path_local = stp.get("pdf")
+                            if pdf_path_local and os.path.exists(pdf_path_local):
+                                with open(pdf_path_local, "rb") as f:
+                                    b64 = base64.b64encode(f.read()).decode()
+                                iframe = f"""
+                                <div style="text-align:center;">
+                                <iframe src="data:application/pdf;base64,{b64}" width="500" height="300" type="application/pdf"></iframe>
+                                </div>
+                                """
+                                st.markdown(f"### 📄 Generated PDF:\n\n{iframe}", unsafe_allow_html=True)
+
+                            st.markdown("</div>", unsafe_allow_html=True)
+                            break  # only one controller panel
+
     else:
-        st.markdown("### Step-by-Step Results")
+        st.markdown("### Agent mode" if ui_mode == "agent" else "### Result-only mode")
         msgs = st.session_state.sessions.get(st.session_state.active_session, [])
         for msg in msgs:
             if msg.get("role") == "graph_result" and "graph_steps" in msg:
@@ -1237,7 +1332,3 @@ with c2:
 
 # Footer
 st.markdown("<div class='footer' style='text-align:center;color:#888;margin-top:24px;font-size:0.9rem;'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [August 2025].</div>", unsafe_allow_html=True)
-
-
-
-
