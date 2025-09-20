@@ -85,6 +85,7 @@ Thumbs.db
 !.env.example
 *.secret
 *.key
+agent
 
 # ------------------------
 # Docker
