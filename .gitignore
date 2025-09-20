@@ -62,6 +62,7 @@ yarn.lock
 /.cache
 /.vite
 coverage/
+/users.json
 
 # ------------------------
 # IDEs / Editors
@@ -85,7 +86,6 @@ Thumbs.db
 !.env.example
 *.secret
 *.key
-agent
 
 # ------------------------
 # Docker
