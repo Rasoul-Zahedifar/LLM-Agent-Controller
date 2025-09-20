@@ -105,7 +105,7 @@ def login(username, password):
 # ---------------------------------------------------------------------
 # Per-user persistent data: sessions/titles/active
 # ---------------------------------------------------------------------
-def save_user_data(username, sessions, session_titles, active_session, index_image):
+def save_user_data(username, sessions, session_titles, active_session, index_image, step_states=None):
     user_folder = os.path.join("user_data", username)
     os.makedirs(user_folder, exist_ok=True)
     user_file = os.path.join(user_folder, "sessions.json")
@@ -113,7 +113,9 @@ def save_user_data(username, sessions, session_titles, active_session, index_ima
         "sessions": sessions,
         "session_titles": session_titles,
         "active_session": active_session,
-        "index_image": index_image
+        "index_image": index_image,
+        # NEW: persist teaching mode state per session
+        "step_states": step_states or {},
     }
     with open(user_file, "w") as f:
         json.dump(data, f, indent=2)
@@ -128,18 +130,24 @@ def load_user_data(username):
             data.get("sessions", {}),
             data.get("session_titles", {}),
             data.get("active_session", None),
-            data.get("index_image", 1)
+            data.get("index_image", 1),
+            data.get("step_states", {})  # NEW
         )
-    return {}, {}, None, 0
+    return {}, {}, None, 0, {}
 
 # ---------------------------------------------------------------------
 # Memory per user & session (SQLite)
 # ---------------------------------------------------------------------
-def get_session_memory(username: str, session_id: str) -> ConversationBufferMemory:
+def get_session_memory(username: str, session_id: str, mode: str = "agent") -> ConversationBufferMemory:
+    """
+    Create a durable, per-user, per-session, per-mode memory.
+    mode: "agent" (Agent/Result-only) | "step" (Teaching mode)
+    """
     db_path = f"user_data/{username}/memory.sqlite3"
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    # include mode in the message_history session_id so modes are fully isolated
     history = SQLChatMessageHistory(
-        session_id=f"{username}:{session_id}",
+        session_id=f"{username}:{session_id}:{mode}",
         connection_string=f"sqlite:///{db_path}",
     )
     return ConversationBufferMemory(return_messages=True, chat_memory=history)
@@ -441,11 +449,12 @@ def run_graph_and_render(
 
         st.session_state.sessions[session_id].append({"role": "graph_result", "graph_steps": steps})
         save_user_data(
-            st.session_state.username,
+            username,
             st.session_state.sessions,
             st.session_state.session_titles,
             st.session_state.active_session,
-            index_image
+            st.session_state.index_image,
+            step_states=collect_step_states(),
         )
         index_image += 1
 
@@ -469,7 +478,7 @@ def _json_from_text(txt: str) -> Dict[str, Any]:
 def plan_curriculum(user_question: str) -> Dict[str, Any]:
     """
     Create 4–7 steps leading from fundamentals to answering the user's specific question.
-    Each step includes: title, concept, explainer_md, expression_keywords, check_question,
+    Each step includes: title, concept, explainer_md, check_question,
     expected_answer (short), acceptance_criteria (3 concise bullets).
     """
     prompt = """
@@ -484,7 +493,6 @@ Return **STRICT JSON ONLY** matching this schema (no extra keys, no prose):
       "title": "3-6 words, imperative, scoped",
       "concept": "one-sentence concept focus for THIS step only",
       "explainer_md": "2–4 sentences. Include exactly one concrete equation or tiny numeric example if applicable. Use inline LaTeX like ω_n, ζ, G(s). No forward references.",
-      "expression_keywords": ["3 terse, step-scoped search terms; no duplicates across steps"],
       "check_question": "ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; no multi-part; no hints.",
       "expected_answer": "short exact answer that directly answers check_question (equation, numeric value with units, or precise statement).",
       "acceptance_criteria": ["3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'.",
@@ -515,7 +523,6 @@ User question:"""+f"""
                 "title": "What is step input?",
                 "concept": "Unit step definition and role as standard test input.",
                 "explainer_md": "We use the unit step u(t) to probe system dynamics. It jumps from 0 to 1 at t=0, exciting modes clearly.",
-                "expression_keywords": ["unit step", "Heaviside", "u(t)"],
                 "check_question": "What is the mathematical definition of a unit step u(t)?",
                 "expected_answer": "u(t)=0 for t<0 and u(t)=1 for t≥0.",
                 "acceptance_criteria": ["mentions 0 before 0", "mentions 1 after 0", "calls it unit step"]
@@ -524,7 +531,6 @@ User question:"""+f"""
                 "title": "First-order template",
                 "concept": "Time constant and exponential response.",
                 "explainer_md": "A first-order system responds with a single exponential governed by the time constant τ.",
-                "expression_keywords": ["first order", "time constant", "RC"],
                 "check_question": "Write the typical first-order step response form.",
                 "expected_answer": "y(t)=1−e^{−t/τ}.",
                 "acceptance_criteria": ["exponential form", "includes τ", "t→∞ gives 1"]
@@ -533,7 +539,6 @@ User question:"""+f"""
                 "title": "Second-order template",
                 "concept": "Natural frequency and damping ratio control speed/overshoot.",
                 "explainer_md": "A standard second-order system shows under/critical/over-damped behavior depending on ζ.",
-                "expression_keywords": ["second order", "zeta", "omega_n"],
                 "check_question": "What parameters shape a standard second-order step response?",
                 "expected_answer": "Natural frequency ω_n and damping ratio ζ.",
                 "acceptance_criteria": ["mentions ω_n", "mentions ζ", "ties them to response shape"]
@@ -610,57 +615,6 @@ Recent student/assistant context:
         return get_llm().predict(prompt).strip()
     except Exception:
         return "Final result: ✅ The objective stated in the target summary has been achieved."
-
-def fetch_expression_from_wikipedia(query_terms: List[str], seen_titles: set) -> Dict[str, str]:
-    """
-    Search Wikipedia and extract a <math>...</math> snippet relevant to current step.
-    Avoid repeating titles seen before.
-    """
-    query = "step response " + " ".join(query_terms) if query_terms else "step response"
-    try:
-        url = f"https://en.wikipedia.org/w/api.php?action=opensearch&search={quote(query)}&limit=10&namespace=0&format=json"
-        titles = requests.get(url, timeout=10).json()[1]
-        for title in titles:
-            if title in seen_titles:
-                continue
-            purl = f"https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&page={quote(title)}&format=json&redirects=true"
-            pr = requests.get(purl, timeout=10).json()
-            wikitext = pr.get("parse", {}).get("wikitext", {}).get("*", "")
-            if not wikitext:
-                continue
-            maths = re.findall(r"<math>(.*?)</math>", wikitext, flags=re.DOTALL)
-            if not maths:
-                continue
-            if query_terms:
-                for m_expr in maths:
-                    if any(k.lower() in m_expr.lower() for k in query_terms):
-                        seen_titles.add(title)
-                        return {
-                            "latex": m_expr.strip(),
-                            "source_title": title,
-                            "source_url": f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"
-                        }
-            seen_titles.add(title)
-            return {
-                "latex": maths[0].strip(),
-                "source_title": title,
-                "source_url": f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"
-            }
-    except Exception:
-        pass
-
-    # Fallbacks
-    canned = [
-        (r"first|rc|time|tau", r"y(t)=1-e^{-t/\tau}"),
-        (r"second|zeta|overshoot|omega_n|damping", r"y(t)=1-\frac{e^{-\zeta \omega_n t}}{\sqrt{1-\zeta^2}}\sin(\omega_d t + \phi),\ \omega_d=\omega_n\sqrt{1-\zeta^2}"),
-        (r"transfer|laplace", r"G(s)=\frac{\omega_n^2}{s^2+2\zeta \omega_n s+\omega_n^2}")
-    ]
-    joined = " ".join(query_terms).lower()
-    for pat, expr in canned:
-        if re.search(pat, joined):
-            return {"latex": expr, "source_title": "Canonical control formula", "source_url": ""}
-    return {"latex": r"y(t)=1-e^{-t/\tau}", "source_title": "Canonical control formula", "source_url": ""}
-
 # ---------------------------------------------------------------------
 # UI state helpers (also for step mode)
 # ---------------------------------------------------------------------
@@ -700,10 +654,13 @@ def get_meta(sid):
         sid, {"awaiting_confirmation": False, "pending_task_summary": "", "pending_confirm_sentence": "", "pending_graph_input_en": ""}
     )
 
-def memory_for(sid):
-    if sid not in st.session_state.memories:
-        st.session_state.memories[sid] = get_session_memory(st.session_state.username, sid)
-    return st.session_state.memories[sid]
+def memory_for(sid, mode: str = None):
+    if mode is None:
+        mode = "step" if st.session_state.display_mode == "step" else "agent"
+    key = f"{sid}:{mode}"
+    if key not in st.session_state.memories:
+        st.session_state.memories[key] = get_session_memory(st.session_state.username, sid, mode)
+    return st.session_state.memories[key]
 
 def step_seen_titles_for(sid) -> set:
     d = st.session_state.step_expr_seen_titles
@@ -727,6 +684,8 @@ def reset_step_mode_state(sid):
     st.session_state.step_plans.pop(sid, None)
     st.session_state.step_progress.pop(sid, None)
     st.session_state.step_expr_seen_titles.pop(sid, None)
+    # drop cached teaching memory handle (durable store remains on disk)
+    st.session_state.memories.pop(f"{sid}:step", None)
 
 def make_hint(step: Dict[str, Any]) -> str:
     """
@@ -748,6 +707,38 @@ def make_hint(step: Dict[str, Any]) -> str:
     masked = re.sub(r"\b(\w{3,})\b", lambda m: m.group(0)[0] + "…"*(max(1, len(m.group(0))//2)), ea)
     return f"Hint: {masked}" if masked else "Hint: Think about the step’s key variables and definitions."
 
+def collect_step_states() -> dict:
+    """
+    Serialize the teaching mode per-session state to a JSON-safe dict.
+    """
+    out = {}
+    for sid, plan in st.session_state.step_plans.items():
+        out[sid] = out.get(sid, {})
+        out[sid]["plan"] = plan
+    for sid, prog in st.session_state.step_progress.items():
+        out[sid] = out.get(sid, {})
+        out[sid]["progress"] = prog
+    # sets are not JSON-serializable → store as lists
+    for sid, seen in st.session_state.step_expr_seen_titles.items():
+        out[sid] = out.get(sid, {})
+        out[sid]["seen_titles"] = sorted(list(seen))
+    return out
+
+def load_step_states(step_states: dict):
+    """
+    Populate session_state from persisted teaching mode state.
+    """
+    st.session_state.step_plans = {}
+    st.session_state.step_progress = {}
+    st.session_state.step_expr_seen_titles = {}
+    for sid, blob in (step_states or {}).items():
+        plan = blob.get("plan")
+        prog = blob.get("progress") or {"idx": 0, "done": False}
+        seen = set(blob.get("seen_titles") or [])
+        if plan:
+            st.session_state.step_plans[sid] = plan
+        st.session_state.step_progress[sid] = prog
+        st.session_state.step_expr_seen_titles[sid] = seen
 # ---------------------------------------------------------------------
 # UI Chrome
 # ---------------------------------------------------------------------
@@ -772,8 +763,10 @@ if not st.session_state.logged_in:
                         st.session_state.sessions,
                         st.session_state.session_titles,
                         st.session_state.active_session,
-                        st.session_state.index_image
+                        st.session_state.index_image,
+                        persisted_step_states
                     ) = load_user_data(username)
+                    load_step_states(persisted_step_states)
                     if (not st.session_state.active_session) or (st.session_state.active_session not in st.session_state.sessions):
                         new_sid = str(uuid.uuid4())
                         st.session_state.sessions[new_sid] = []
@@ -795,7 +788,14 @@ username = st.session_state.username
 st.sidebar.success(f"👋 Welcome, {username}!")
 if st.sidebar.button("🚪 Logout"):
     index_image = st.session_state.index_image
-    save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, index_image)
+    save_user_data(
+        username,
+        st.session_state.sessions,
+        st.session_state.session_titles,
+        st.session_state.active_session,
+        index_image,
+        step_states=collect_step_states(),
+    )
     st.session_state.logged_in = False
     st.session_state.username = ""
     st.session_state.sessions = {}
@@ -836,6 +836,17 @@ for sid in reversed(list(st.session_state.sessions.keys())):
         st.session_state.memories.pop(sid, None)
         st.session_state.session_meta.pop(sid, None)
         reset_step_mode_state(sid)
+        persisted = collect_step_states()
+        if sid in persisted:
+            persisted.pop(sid, None)
+        save_user_data(
+            username,
+            st.session_state.sessions,
+            st.session_state.session_titles,
+            st.session_state.active_session,
+            st.session_state.index_image,
+            step_states=persisted,
+        )
         if st.session_state.active_session == sid:
             remaining = list(st.session_state.sessions.keys())
             if remaining:
@@ -896,7 +907,7 @@ with c1:
     chat_box = st.container(height=420)
     sid = st.session_state.active_session
     messages = st.session_state.sessions.get(sid, [])
-    memory = memory_for(sid)
+    memory = memory_for(sid, "agent")
     meta = get_meta(sid)
 
     # Render chat (user & assistant only; step cards go on the right)
@@ -954,21 +965,40 @@ with c1:
                 })
 
                 st.session_state.sessions[sid] = messages
-                save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
-                
+                save_user_data(
+                    username,
+                    st.session_state.sessions,
+                    st.session_state.session_titles,
+                    st.session_state.active_session,
+                    st.session_state.index_image,
+                    step_states=collect_step_states(),
+                )
                 # --- generate title in STEP mode on first turn ---
                 if st.session_state.session_titles.get(sid, "Untitled") == "Untitled":
                     generated = generate_title_from_messages(llm, messages)
                     st.session_state.session_titles[sid] = generated or f"Session {sid[:6]}"
-                    save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
-
+                    save_user_data(
+                        username,
+                        st.session_state.sessions,
+                        st.session_state.session_titles,
+                        st.session_state.active_session,
+                        st.session_state.index_image,
+                        step_states=collect_step_states(),
+                    )
                 st.rerun()
 
             else:
                 # DONE GUARD: if finished, don't re-enter evaluation
                 if progress.get("done"):
                     st.session_state.sessions[sid] = messages
-                    save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
+                    save_user_data(
+                        username,
+                        st.session_state.sessions,
+                        st.session_state.session_titles,
+                        st.session_state.active_session,
+                        st.session_state.index_image,
+                        step_states=collect_step_states(),
+                    )
                     st.rerun()
 
                 # We are mid-curriculum → treat this as an answer to current step
@@ -982,8 +1012,6 @@ with c1:
                     st.session_state.step_progress[sid] = progress
                     next_step = plan["steps"][progress["idx"]]
                     seen = step_seen_titles_for(sid)
-                    expr = fetch_expression_from_wikipedia(next_step.get("expression_keywords", []), seen)
-
                     # Add the next step 'ask' card
                     messages.append({
                         "role": "step_side",
@@ -1031,14 +1059,26 @@ with c1:
                         )
 
                 st.session_state.sessions[sid] = messages
-                save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
-                
+                save_user_data(
+                    username,
+                    st.session_state.sessions,
+                    st.session_state.session_titles,
+                    st.session_state.active_session,
+                    st.session_state.index_image,
+                    step_states=collect_step_states(),
+                )
                 # --- keep title updated in STEP mode on subsequent turns ---
                 if st.session_state.session_titles.get(sid, "Untitled") == "Untitled":
                     generated = generate_title_from_messages(llm, messages)
                     st.session_state.session_titles[sid] = generated or f"Session {sid[:6]}"
-                    save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, st.session_state.index_image)
-
+                    save_user_data(
+                        username,
+                        st.session_state.sessions,
+                        st.session_state.session_titles,
+                        st.session_state.active_session,
+                        st.session_state.index_image,
+                        step_states=collect_step_states(),
+                    )
                 st.rerun()
 
     # ---------------- NON-STEP MODES: orchestrator/graph path ----------------
@@ -1079,7 +1119,14 @@ with c1:
                     meta["pending_confirm_sentence"] = ""
                     meta["pending_graph_input_en"] = ""
                     index_image = st.session_state.index_image
-                    save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, index_image)
+                    save_user_data(
+                        username,
+                        st.session_state.sessions,
+                        st.session_state.session_titles,
+                        st.session_state.active_session,
+                        st.session_state.index_image,
+                        step_states=collect_step_states(),
+                    )
                     st.rerun()
 
                 elif label == "no":
@@ -1156,7 +1203,14 @@ with c1:
 
             st.session_state.sessions[sid] = messages
             index_image = st.session_state.index_image
-            save_user_data(username, st.session_state.sessions, st.session_state.session_titles, st.session_state.active_session, index_image)
+            save_user_data(
+                username,
+                st.session_state.sessions,
+                st.session_state.session_titles,
+                st.session_state.active_session,
+                st.session_state.index_image,
+                step_states=collect_step_states(),
+            )
             st.rerun()
 
     # File uploader (left)
