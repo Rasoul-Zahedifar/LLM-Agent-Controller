@@ -1,6 +1,7 @@
 # ------------------------
 # Python / Django backend
 # ------------------------
+Output_dir/
 user_data/
 __pycache__/
 *.py[cod]
