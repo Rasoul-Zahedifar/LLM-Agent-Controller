@@ -978,6 +978,9 @@ body, .stApp { background: #191B22; }
 .card h4 { margin-top:0; }
 .badge { display:inline-block; padding:2px 8px; border-radius:6px; background:#33405a; font-size:0.8em; margin-bottom:6px; }
 .step-status { font-size:0.85em; opacity:0.8; }
+section[data-testid="stHeader"], div[data-testid="stToolbar"], header {
+    display: none !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
