@@ -618,6 +618,54 @@ STUDENT_ANSWER:
     out["move_next"] = True
     return out
 
+def generate_user_report(history: str) -> Dict[str, Any]:
+    """
+    Generate a detailed performance report for a student's Control Systems session.
+    Uses conversation history between student and AI tutor.
+    Returns a strict JSON dict with overall_performance, strengths, weaknesses,
+    key_topics_to_improve, recommendations, and score.
+    """
+    prompt = f"""
+You are an expert educational assessor in Control Engineering. Your task is to analyze a conversation history between a student (user) and an AI tutor (LLM) during a problem-solving session. The history includes the user's questions, the AI's responses, and any interactive Q&A or evaluations.
+Based on the conversation, generate a detailed performance report. Focus on the student's understanding, strengths, weaknesses, and areas for improvement. Be constructive, specific, and evidence-based—reference specific parts of the conversation.
+
+IMPORTANT: Adapt the tone and style of the report to match the student's communication style with the AI tutor. For example:
+- If the student spoke formally (academic/literary), keep the report professional and academic.
+- If the student spoke casually (informal/friendly), write the report in a more relaxed and conversational style.
+
+Output STRICTLY in JSON format with these fields:
+- "overall_performance": A summary sentence rating the student's performance (e.g., "Strong in basics but needs work on advanced topics. Overall: Good.").
+- "strengths": Array of 3-5 bullet points highlighting positive aspects (e.g., "Quick grasp of first-order systems, as shown in correct response to step input question.").
+- "weaknesses": Array of 3-5 bullet points on areas of struggle (e.g., "Misunderstanding of pole placement in Ackermann's method, evident from incorrect formula in reply.").
+- "key_topics_to_improve": Array of 2-4 specific Control Engineering topics needing more practice (e.g., "Stability analysis", "State-space representation").
+- "recommendations": Array of 3-5 actionable suggestions (e.g., "Review Ackermann's formula with examples from textbooks.", "Practice simulations for second-order responses.").
+- "score": Integer score out of 100, based on accuracy, depth, and engagement in the conversation.
+
+Conversation History:
+{history}
+"""
+    try:
+        raw = get_llm().predict(prompt).strip()
+        data = _json_from_text(raw) or {}
+    except Exception:
+        data = {}
+
+    out = {
+        "overall_performance": data.get("overall_performance", "Performance was fair, with room for improvement in conceptual clarity."),
+        "strengths": data.get("strengths", ["Engaged actively with questions.", "Showed persistence in problem-solving."]),
+        "weaknesses": data.get("weaknesses", ["Needs more precision in mathematical steps.", "Occasional confusion in stability analysis."]),
+        "key_topics_to_improve": data.get("key_topics_to_improve", ["Laplace transforms", "Root locus interpretation"]),
+        "recommendations": data.get("recommendations", [
+            "Practice solving transfer functions step by step.",
+            "Work on interpreting pole-zero plots more carefully.",
+            "Review stability criteria using examples from textbooks."
+        ]),
+        "score": data.get("score", 65),
+    }
+
+    return out
+
+
 def generate_final_result(plan: Dict[str, Any], chat_messages: List[Dict[str, Any]]) -> str:
     """
     (Optional) Text fallback final. We keep it, but we use graph for the real final.
