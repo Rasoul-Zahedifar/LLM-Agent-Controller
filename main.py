@@ -484,7 +484,10 @@ def plan_curriculum(user_question: str) -> Dict[str, Any]:
     prompt = """
 You are a domain-expert CONTROL SYSTEMS instructor and exam coach. Your job is to design a **minimal, goal-driven learning plan** that takes a student from the exact fundamentals they need to the **final answer to their specific question**.
 
-Return **STRICT JSON ONLY** matching this schema (no extra keys, no prose):
+Before answering:
+- Apply the **Cognitive Verifier Pattern**: silently generate sub-questions you need to clarify the problem, combine them, and use that reasoning to create the plan.
+
+Return **STRICT JSON ONLY** matching the following schema (no extra keys, no prose). Validate the JSON against the schema before returning. If invalid, silently fix and retry.:
 
 {
   "target_summary": "one sentence of the *final outcome* the student wants",
@@ -495,18 +498,18 @@ Return **STRICT JSON ONLY** matching this schema (no extra keys, no prose):
       "explainer_md": "2–4 sentences. Include exactly one concrete equation or tiny numeric example if applicable. Use inline LaTeX like ω_n, ζ, G(s). No forward references.",
       "check_question": "ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; no multi-part; no hints.",
       "expected_answer": "short exact answer that directly answers check_question (equation, numeric value with units, or precise statement).",
-      "acceptance_criteria": ["3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'.",
-      "hint_md": "1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols."]
+      "acceptance_criteria": ["3 measurable bullets for check_question: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'."],
+      "hint_md": "1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols."
     }
   ]
 }
 
 Hard rules:
-- Produce **4–7 steps**. Start at just-enough fundamentals **relevant to the user’s question**, then progress logically: input/definitions → modeling form (transfer function or state-space, whichever fits the question) → parameter identification/assumptions → dynamic analysis (poles, stability, time response/metrics IF relevant) → design/verification IF needed → **final step must directly answer the user’s question** (refer back to prior steps).
-- Keep variables consistent across steps and reuse symbols from the question. If the user gave numbers, propagate them; otherwise stay symbolic.
-- Only include metrics (overshoot, settling time, etc.) **if they are actually needed** for the user’s goal.
-- No external links, no code fences, no images. JSON only.
+- Produce **4–7 steps**. Start at just-enough fundamentals **relevant to the user’s question**, then progress logically: input/definitions → modeling form (transfer function or state-space, whichever fits the question) → parameter identification/assumptions → dynamic analysis (poles, stability, time response/metrics and frequency response IF relevant) → design/verification IF needed → **final step must directly answer the user’s question** (refer back to prior steps).
+- Keep variables consistent across steps and reuse symbols from the question. If the user gave numbers, propagate them; otherwise stay symbolic. Do not introduce new variables unless necessary; if introduced, define them immediately.
+- Only include metrics (overshoot, settling time, rise time etc.) **if they are actually needed** for the user’s goal.
 - If the question is ambiguous, state the **minimal assumption** in `target_summary` in parentheses, e.g., "(assume unity feedback)".
+- No external links, no code fences, no images. JSON only. If user asks again, directly generate new JSON.
 
 User question:"""+f"""
 {user_question}
