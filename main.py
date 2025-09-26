@@ -555,23 +555,20 @@ def evaluate_answer(user_answer: str, step: Dict[str, Any]) -> Dict[str, Any]:
     EASY MODE: Always progress to the next step (move_next=True),
     but return supportive, actionable feedback.
     """
-    prompt = f"""
+    prompt = """
 You are an expert CONTROL SYSTEMS tutor and grader. Read the STEP and the STUDENT_ANSWER below.
 Use the STEP fields 'expected_answer', 'acceptance_criteria', 'check_question', and any 'hints' when present.
-
 TASK:
 1. Compare the STUDENT_ANSWER to the STEP's expected_answer and acceptance_criteria.
 2. Identify which acceptance criteria are satisfied and which are not.
 3. Produce concise, constructive feedback that helps the student learn: identify specific errors, missing concepts, one targeted hint (not the full answer), and a short corrective worked solution or outline.
 4. Provide a recommended 'move_next' (true/false) — whether the student should progress — but do NOT output chain-of-thought. Output only the JSON described below.
-
 Consider:
 - numeric answers: check units, sign, magnitude, formulas used, and tolerances
 - derivations: check logic, key steps, assumptions, boundary conditions
 - clearly connect each error to evidence in the student's answer where possible
 - be supportive and actionable (2–5 sentences in feedback_md)
 - when STEP lacks metadata (expected_answer/acceptance_criteria), note that in missing_concepts
-
 Return STRICT JSON ONLY (no extra text, no explanation). Follow this schema exactly:
 {
   "assessment": "correct" | "partially-correct" | "incorrect",
@@ -585,18 +582,15 @@ Return STRICT JSON ONLY (no extra text, no explanation). Follow this schema exac
   "worked_solution": "concise corrective solution or step-outline (<=150 words)",
   "move_next": true|false,
   "revised_question": "single tightly-scoped question (1 sentence)"
-}
-
+}"""+f"""
 EXTRA RULES:
 - Keep all text concise. feedback_md must be actionable (tell the student *what* to check and *how* to fix it).
 - If you refer to numeric tolerance, reproduce the tolerance from acceptance_criteria when available.
 - If acceptance_criteria exist, explicitly state which criteria passed/failed in 'errors' or 'missing_concepts'.
 - If STEP lacks expected_answer or acceptance_criteria, set assessment to 'partially-correct', confidence to ~0.4, and list "insufficient step metadata" in missing_concepts.
 - Do not output anything other than valid JSON.
-
 STEP:
 {json.dumps(step, ensure_ascii=False)}
-
 STUDENT_ANSWER:
 {user_answer}
 """
