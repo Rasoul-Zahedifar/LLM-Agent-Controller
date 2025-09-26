@@ -724,6 +724,8 @@ def ensure_core_states():
     # cache for final graph
     st.session_state.setdefault("step_graph_display", "")
     st.session_state.setdefault("step_graph_input_en", "")
+    # Initialize display_mode to avoid AttributeError
+    st.session_state.setdefault("display_mode", "agent")
 
 def get_meta(sid):
     return st.session_state.session_meta.setdefault(
@@ -935,26 +937,6 @@ for sid in reversed(list(st.session_state.sessions.keys())):
                 st.session_state.session_titles[sid_new] = "Untitled"
         st.rerun()
 
-# Display mode
-DISPLAY_MODES = {
-    "Agent mode": "agent",
-    "Result-only mode": "final",
-    "Teaching mode": "step",
-}
-st.session_state.setdefault("display_mode", "agent")
-
-st.sidebar.markdown("### 👁️ View")
-chosen_label = st.sidebar.radio(
-    "How do you want to see results?",
-    list(DISPLAY_MODES.keys()),
-    index=list(DISPLAY_MODES.values()).index(st.session_state.display_mode)
-        if st.session_state.display_mode in DISPLAY_MODES.values() else 0,
-)
-new_mode = DISPLAY_MODES[chosen_label]
-if new_mode != st.session_state.display_mode:
-    st.session_state.display_mode = new_mode
-    st.rerun()
-
 # Styles
 st.markdown("""
 <style>
@@ -974,6 +956,28 @@ body, .stApp { background: #191B22; }
 .step-status { font-size:0.85em; opacity:0.8; }
 section[data-testid="stHeader"], div[data-testid="stToolbar"], header {
     display: none !important;
+}
+
+/* Styles for mode selection box */
+div[data-testid="stExpander"] {  /* Targeting the expander for mode selection */
+    background: #232a35; 
+    border: 1px solid #293247; 
+    border-radius: 10px; 
+    padding: 10px;  /* Reduced padding for compactness */
+    margin-top: 16px; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+div[data-testid="stExpander"] label {  /* Radio labels */
+    font-size: 0.95em;  /* Smaller font size */
+    color: #e4e8ef; 
+    font-weight: 500;
+    padding: 0 8px;  /* Reduced padding for tighter spacing */
+}
+div[data-testid="stExpander"] .stRadio > div {  /* Horizontal radio buttons */
+    display: flex;
+    flex-wrap: nowrap;  /* Prevent wrapping to ensure single line */
+    gap: 10px;  /* Reduced gap between radio buttons */
+    justify-content: space-between;  /* Distribute space evenly */
 }
 </style>
 """, unsafe_allow_html=True)
@@ -1311,6 +1315,27 @@ with c1:
             _ = loader.load()
         except Exception as e:
             st.warning(f"Error reading PDF: {e}")
+    
+    # Display mode selection 
+    DISPLAY_MODES = {
+        "Agent mode": "agent",
+        "Result-only mode": "final",
+        "Teaching mode": "step",
+    }
+    st.session_state.setdefault("display_mode", "agent")
+
+    with st.expander("👁️ How do you want to see results?", expanded=True):
+        chosen_label = st.radio(
+            "",
+            list(DISPLAY_MODES.keys()),
+            index=list(DISPLAY_MODES.values()).index(st.session_state.display_mode)
+                if st.session_state.display_mode in DISPLAY_MODES.values() else 0,
+            horizontal=True, 
+        )
+        new_mode = DISPLAY_MODES[chosen_label]
+        if new_mode != st.session_state.display_mode:
+            st.session_state.display_mode = new_mode
+            st.rerun()
 
 # ---------------- RIGHT: Results column ----------------
 with c2:
