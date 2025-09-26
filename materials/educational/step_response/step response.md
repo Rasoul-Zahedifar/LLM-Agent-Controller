@@ -40,7 +40,9 @@ y(t) = K \left(1 - e^{-\tfrac{t}{\tau}}\right), \quad t \geq 0
   - At \(t = \tau\), the response reaches about **63% of the final value**.  
   - As \(t \to \infty\), \(y(t) \to K\). 
   
-![first-order system plot](images/pic3.jpg)
+<div align="center">
+  <img src="pic2.jpg" alt="first-order system plot" />
+</div>
 
 ---
 
@@ -72,7 +74,9 @@ where:
 **d) Undamped (\(\zeta = 0\))**
 - Pure sinusoidal oscillation, never settles. 
 
-![different damping ratios](images/pic4.jpg)
+<div align="center">
+  <img src="pic3.jpg" alt="different damping ratios" />
+</div>
 
 
 
@@ -82,7 +86,9 @@ where:
 
 For an **underdamped second-order system** \((0 < \zeta < 1)\), the step response has several important characteristics:
 
-![step response characteristics](images/pic1.jpg)
+<div align="center">
+  <img src="pic1.jpg" alt="step response characteristics" />
+</div>
 
 ---
 
@@ -247,8 +253,7 @@ fprintf('--- MATLAB stepinfo ---\n');
 disp(S)
 
 ``` 
-
----
+<div align="center"> <img src="pic4.svg" alt="matlab code plot" /> </div>
 
 ## Conclusion  
 
