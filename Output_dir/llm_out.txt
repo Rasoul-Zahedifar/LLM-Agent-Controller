@@ -1,2 +1,0 @@
-num: [1] (type: list)
-den: [1, 2, 1] (type: list)
