@@ -552,7 +552,7 @@ def evaluate_answer(user_answer: str, step: Dict[str, Any]) -> Dict[str, Any]:
     EASY MODE: Always progress to the next step (move_next=True),
     but return supportive, actionable feedback.
     """
-    prompt = f"""
+    prompt = """
 You are an expert CONTROL SYSTEMS tutor and grader. Read the STEP and the STUDENT_ANSWER below.
 Use the STEP fields 'expected_answer', 'acceptance_criteria', 'check_question', and any 'hints' when present.
 
@@ -582,7 +582,7 @@ Return STRICT JSON ONLY (no extra text, no explanation). Follow this schema exac
   "worked_solution": "concise corrective solution or step-outline (<=150 words)",
   "move_next": true|false,
   "revised_question": "single tightly-scoped question (1 sentence)"
-}
+}"""+f"""
 
 EXTRA RULES:
 - Keep all text concise. feedback_md must be actionable (tell the student *what* to check and *how* to fix it).
@@ -618,16 +618,21 @@ STUDENT_ANSWER:
     out["move_next"] = True
     return out
 
-def generate_user_report(history: str) -> Dict[str, Any]:
+def generate_user_report(history) -> Dict[str, Any]:
     """
     Generate a detailed performance report for a student's Control Systems session.
     Uses conversation history between student and AI tutor.
     Returns a strict JSON dict with overall_performance, strengths, weaknesses,
     key_topics_to_improve, recommendations, and score.
     """
+
     prompt = f"""
 You are an expert educational assessor in Control Engineering. Your task is to analyze a conversation history between a student (user) and an AI tutor (LLM) during a problem-solving session. The history includes the user's questions, the AI's responses, and any interactive Q&A or evaluations.
 Based on the conversation, generate a detailed performance report. Focus on the student's understanding, strengths, weaknesses, and areas for improvement. Be constructive, specific, and evidence-based—reference specific parts of the conversation.
+The input is a JSON object where:
+- Each key (e.g., UUID) represents one conversation thread.
+- Each thread is a list of messages with fields "role" (either "user" or "assistant") and "content".
+- Ignore any messages where "role" is not "user" or "assistant".
 
 IMPORTANT: Adapt the tone and style of the report to match the student's communication style with the AI tutor. For example:
 - If the student spoke formally (academic/literary), keep the report professional and academic.
@@ -642,7 +647,7 @@ Output STRICTLY in JSON format with these fields:
 - "score": Integer score out of 100, based on accuracy, depth, and engagement in the conversation.
 
 Conversation History:
-{history}
+{json.dumps(history, ensure_ascii=False)}
 """
     try:
         raw = get_llm().predict(prompt).strip()
@@ -957,6 +962,41 @@ new_mode = DISPLAY_MODES[chosen_label]
 if new_mode != st.session_state.display_mode:
     st.session_state.display_mode = new_mode
     st.rerun()
+
+
+@st.dialog("📊 Student Performance Report")
+def show_report(report):
+    # Top summary compact
+    st.metric("Score", f"{report['score']} / 100")
+    st.markdown("### 📝 Overall Performance")
+    st.info(report["overall_performance"])
+
+    # Tabs for details
+    tab1, tab2, tab3, tab4 = st.tabs(["✅ Strengths", "⚠️ Weaknesses", "📚 Key Topics", "💡 Recommendations"])
+
+    with tab1:
+        for s in report["strengths"]:
+            st.markdown(f"- {s}")
+
+    with tab2:
+        for w in report["weaknesses"]:
+            st.markdown(f"- {w}")
+
+    with tab3:
+        for k in report["key_topics_to_improve"]:
+            st.markdown(f"- {k}")
+
+    with tab4:
+        for r in report["recommendations"]:
+            st.markdown(f"- {r}")
+if(st.sidebar.button("View Report")):
+    sessions = load_user_data(st.session_state.username)[0]
+    history = {
+        key: [item for item in items if item.get("role") in ["user", "assistant"]]  # Just keep the conversation between user and assistant
+        for key, items in sessions.items()
+    }
+    show_report(generate_user_report(history))
+    
 
 # Styles
 st.markdown("""
