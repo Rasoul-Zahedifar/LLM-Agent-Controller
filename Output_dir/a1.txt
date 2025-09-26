@@ -1,11 +1,4 @@
-confirm
+to_graph
 
-Hiiiiiiiiiiiiiiiiiii
+Byeeeeeeeeeeeeeeee
 
-The step response of a system with a transfer function like 1/(s^2+2s+1) will be plotted. 
-
- The step response of a system that has a transfer function similar to 1/(s^2+2s+1) will be graphed. 
-
- The step response of a system that has a transfer function similar to 1/(s^2+2s+1) will be graphed.
-
- plot step response of system with tf like 1/(s^2+2s+1)
