@@ -553,22 +553,49 @@ def evaluate_answer(user_answer: str, step: Dict[str, Any]) -> Dict[str, Any]:
     but return supportive, actionable feedback.
     """
     prompt = f"""
-You evaluate a student's answer for a CONTROL SYSTEMS step.
+You are an expert CONTROL SYSTEMS tutor and grader. Read the STEP and the STUDENT_ANSWER below.
+Use the STEP fields 'expected_answer', 'acceptance_criteria', 'check_question', and any 'hints' when present.
+
+TASK:
+1. Compare the STUDENT_ANSWER to the STEP's expected_answer and acceptance_criteria.
+2. Identify which acceptance criteria are satisfied and which are not.
+3. Produce concise, constructive feedback that helps the student learn: identify specific errors, missing concepts, one targeted hint (not the full answer), and a short corrective worked solution or outline.
+4. Provide a recommended 'move_next' (true/false) — whether the student should progress — but do NOT output chain-of-thought. Output only the JSON described below.
+
+Consider:
+- numeric answers: check units, sign, magnitude, formulas used, and tolerances
+- derivations: check logic, key steps, assumptions, boundary conditions
+- clearly connect each error to evidence in the student's answer where possible
+- be supportive and actionable (2–5 sentences in feedback_md)
+- when STEP lacks metadata (expected_answer/acceptance_criteria), note that in missing_concepts
+
+Return STRICT JSON ONLY (no extra text, no explanation). Follow this schema exactly:
+{
+  "assessment": "correct" | "partially-correct" | "incorrect",
+  "confidence": number,
+  "feedback_md": "string",
+  "errors": [
+    {"short": "label", "why": "1-2 sentences", "evidence": "quote or point to student's line"}
+  ],
+  "missing_concepts": ["short items"],
+  "targeted_hint": "one short hint sentence (nudges but doesn't give full solution)",
+  "worked_solution": "concise corrective solution or step-outline (<=150 words)",
+  "move_next": true|false,
+  "revised_question": "single tightly-scoped question (1 sentence)"
+}
+
+EXTRA RULES:
+- Keep all text concise. feedback_md must be actionable (tell the student *what* to check and *how* to fix it).
+- If you refer to numeric tolerance, reproduce the tolerance from acceptance_criteria when available.
+- If acceptance_criteria exist, explicitly state which criteria passed/failed in 'errors' or 'missing_concepts'.
+- If STEP lacks expected_answer or acceptance_criteria, set assessment to 'partially-correct', confidence to ~0.4, and list "insufficient step metadata" in missing_concepts.
+- Do not output anything other than valid JSON.
 
 STEP:
 {json.dumps(step, ensure_ascii=False)}
 
 STUDENT_ANSWER:
 {user_answer}
-
-Return STRICT JSON ONLY:
-"""+"""
-{
-  "assessment": "correct" | "partially-correct" | "incorrect",
-  "feedback_md": "2–5 sentences: precise, supportive, and actionable.",
-  "move_next": true,
-  "revised_question": "single, tightly-scoped question"
-}
 """
     try:
         raw = get_llm().predict(prompt).strip()
@@ -576,11 +603,15 @@ Return STRICT JSON ONLY:
     except Exception:
         data = {}
 
-    # Fallback baseline
     out = {
         "assessment": data.get("assessment", "partially-correct"),
-        "feedback_md": data.get("feedback_md", "Good try — here’s what you might have missed."),
-        "move_next": True,  # always advance
+        "confidence": data.get("confidence", 0.5),
+        "feedback_md": data.get("feedback_md", "Good attempt — here's what to check next: verify units, signs, and the primary assumption behind your model."),
+        "errors": data.get("errors", []),
+        "missing_concepts": data.get("missing_concepts", []),
+        "targeted_hint": data.get("targeted_hint", "Re-examine the sign of the feedback path and recompute the closed-loop pole locations."),
+        "worked_solution": data.get("worked_solution", ""),
+        "move_next": data.get("move_next", True),
         "revised_question": data.get("revised_question", step.get("check_question", ""))
     }
     # Force easy progression even if LLM tries to block
