@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Course Material</title>
+
+  <style>
+    :root{
+      --bg-page:#FAFAFA; --text:#1f2937; --muted:#4b5563;
+      --card:#ffffff; --shadow:0 10px 25px rgba(0,0,0,.08);
+      --radius:16px; --link:#1f4fd1;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+         background:var(--bg-page); color:var(--text)}
+    .container{max-width:900px; margin:auto; padding:32px 18px}
+    header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px}
+    header a{ text-decoration:none; color:var(--link); font-weight:600 }
+    .card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+           padding:28px; min-height:60vh }
+    .content :is(h1,h2,h3){ margin-top:1.2em }
+    .content pre{ background:#111827; color:#e5e7eb; padding:14px; border-radius:10px; overflow:auto }
+    .loading{ color:var(--muted) }
+    .error{ color:#b91c1c; font-weight:600 }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(','\\)']],
+      displayMath: [['\\[','\\]']],
+    }
+  };
+  </script>
+  <script id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="index.html">← Back to courses</a>
+      <span id="courseTitle" class="muted"></span>
+    </header>
+
+    <div class="card">
+      <div id="content" class="content">
+        <p class="loading">Loading course material…</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const slug = params.get('slug'); 
+
+    const COURSE_FILES = {
+      'acker meth': 'content/ackermann.md',
+      'step response': 'content/step-response.md'
+    };
+
+    const prettyTitle = {
+      'ackermann': "Ackermann's Formulas",
+      'step-response': 'Step Response'
+    }[slug] || 'Course';
+
+    document.getElementById('courseTitle').textContent = prettyTitle;
+
+    async function loadMarkdown() {
+      const mdPath = COURSE_FILES[slug];
+      const container = document.getElementById('content');
+
+      if (!mdPath) {
+        container.innerHTML = '<p class="error">Unknown course.</p>';
+        return;
+      }
+
+      try {
+        const res = await fetch(mdPath);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        let md = await res.text();
+
+        const mdDir = "content/"; 
+        md = md.replace(/<img\s+([^>]*?)src=["'](?!https?:\/\/|\/)([^"']+)["']([^>]*)>/g,
+          function(_, before, src, after){
+            return `<img ${before}src="${mdDir}${src}"${after}>`;
+          }
+        );
+
+        const html = marked.parse(md);
+        container.innerHTML = html;
+
+        if (window.MathJax) {
+          MathJax.typesetPromise([container]);
+        }
+
+      } catch (err) {
+        container.innerHTML = '<p class="error">Failed to load material. Make sure the .md file exists and you are serving the files over a local server.</p>';
+        console.error(err);
+      }
+    }
+
+    loadMarkdown();
+  </script>
+</body>
+</html>

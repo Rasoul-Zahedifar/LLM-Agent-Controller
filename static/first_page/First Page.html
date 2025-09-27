@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Selectable Cards</title>
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0d1b2a;
+      font-family: 'Poppins', Arial, sans-serif;
+    }
+
+    .card-container {
+      display: flex;
+      gap: 20px;
+    }
+
+    .card {
+      width: 180px;
+      height: 250px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s, border 0.3s;
+      user-select: none;
+      text-align: center;
+      text-transform: capitalize;
+      padding:70px; /* large padding */
+      background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(0,0,0,0.2));
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3), inset 0 -3px 10px rgba(255,255,255,0.1);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: visible; /* allows icon to grow without being clipped */
+    }
+
+    .card-icon {
+      width: 130px;   /* initial icon size */
+      height: 130px;
+      object-fit: contain;
+      transition: transform 0.5s ease;
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3));
+      margin-bottom: 50px; /* fixed spacing between icon and text */
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4), inset 0 -3px 12px rgba(255,255,255,0.15);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .card:hover .card-icon {
+      transform: scale(1.5); /* scale up on hover */
+    }
+
+    .card.selected {
+      border: 2px solid rgba(242, 255, 0, 0.7);
+    }
+
+    /* card colors */
+    .flash {
+      background: linear-gradient(145deg,#2a9d8f, #2cbd8d );
+    }
+    .controller {
+      background: linear-gradient(145deg, #457b9d, #1d4e89);
+    }
+    .education {
+      background: linear-gradient(145deg, #ce3743,  #d88d8d);  
+    }
+
+    /* typewriter animation for text */
+    .card-text {
+      position: relative;
+      overflow: hidden;
+      white-space: nowrap;
+      margin: 0;
+      letter-spacing: 0.05em;
+    }
+
+    .card:hover .card-text,
+    .card.animate-text .card-text {
+      animation: typing 1s steps(30);
+    }
+
+    @keyframes typing {
+      from { width: 0 }
+      to { width: 100% }
+    }
+
+    /* pulse animation on hover */
+    .card:hover .card-text {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card-container">
+    <div class="card flash">
+      <img src="flash1.png" alt="Flash Icon" class="card-icon">
+      <p class="card-text">Flash Cart</p>
+    </div>
+    <div class="card controller">
+      <img src="controller solver.svg" alt="Controller Icon" class="card-icon">
+      <p class="card-text">LLM-Agent-Controller</p>
+    </div>
+    <div class="card education">
+      <img src="book.svg" alt="Education Icon" class="card-icon">
+      <p class="card-text">Education</p>
+    </div>
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        cards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+      });
+
+      // repeat text typing animation every few seconds
+      setInterval(() => {
+        card.classList.add('animate-text');
+        setTimeout(() => {
+          card.classList.remove('animate-text');
+        }, 1200); // animation duration
+      }, 3000); // every 3 seconds
+    });
+  </script>
+</body>
+</html>

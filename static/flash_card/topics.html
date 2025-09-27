@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Control Topics</title>
+
+  <!-- فونت Poppins -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-page: #0D1B2A;
+      --teal-1:#2A9D8F;
+      --teal-2:#2CBD8D;
+      --text:#ffffff;
+      --shadow:0 8px 20px rgba(0,0,0,.25);
+      --borderW:6px;
+    }
+
+    * { box-sizing: border-box; }
+    html,body{ height:100%; margin:0; }
+    body{
+      font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      background: var(--bg-page);
+      color: var(--text);
+      padding: 48px 20px; 
+    }
+
+    .wrapper {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      padding: 0 10px;
+    }
+
+    header{ text-align:center; margin-bottom: 28px; }
+    header h1{ margin:0 0 8px; font-size: clamp(30px, 3.5vw, 40px); }
+    header p{ margin:0; font-size: clamp(20px, 2.2vw, 22px); }
+
+    /* Grid */
+    .topics{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 200px));
+      gap: 24px;
+      justify-content: center;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    .blob-pill{
+      position: relative;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      border: var(--borderW) solid var(--teal-1);
+      color: var(--text);            
+      background: transparent;     
+      box-shadow: var(--shadow);
+      display:flex; align-items:center; justify-content:center;
+      text-align:center; padding: 20px;
+      cursor: pointer;
+      overflow: hidden;           
+      transition: color .45s ease, transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .blob-pill:hover{
+      color: #fff;           
+      border-color: var(--teal-2);
+      transform: translateY(-6px) scale(1.05);
+      box-shadow: 0 12px 25px rgba(0,0,0,.35);
+    }
+
+    .blob-pill__label{
+      position: relative;
+      z-index: 2;                     
+      font-size: 20px; line-height: 1.3; margin: 0;
+    }
+
+    .blob-pill__inner{
+      z-index: 1;
+      overflow: hidden;
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: transparent;          
+    }
+    .blob-pill__blobs{
+      position: relative; display: block; height: 100%;
+      filter: url('#goo');             
+    }
+    .blob-pill__blob{
+      position: absolute;
+      top: var(--borderW);
+      width: 25%; height: 100%;
+      background: linear-gradient(145deg, var(--teal-1), var(--teal-2));
+      border-radius: 100%;
+      transform: translate3d(0,150%,0) scale(1.4);
+      transition: transform .45s;
+    }
+
+    .blob-pill__blob:nth-child(1){ left: 0%;    transition-delay: .00s; }
+    .blob-pill__blob:nth-child(2){ left: 25%;   transition-delay: .08s; }
+    .blob-pill__blob:nth-child(3){ left: 50%;   transition-delay: .16s; }
+    .blob-pill__blob:nth-child(4){ left: 75%;   transition-delay: .24s; }
+
+    .blob-pill:hover .blob-pill__blob{
+      transform: translate3d(0,0,0) scale(1.4);
+    }
+
+    @media (max-width: 500px){
+      .blob-pill{ width: 140px; height: 140px; padding: 15px; }
+      .blob-pill__label{ font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper" aria-label="Control Topics">
+    <header>
+      <h1>Flashcard</h1>
+      <p>Choose the topic you want to explore:</p>
+    </header>
+
+    <section class="topics">
+
+      <a href="System Characteristics.html">
+        <article class="blob-pill">
+          <h3 class="blob-pill__label">System Characteristics</h3>
+          <span class="blob-pill__inner">
+            <span class="blob-pill__blobs">
+              <span class="blob-pill__blob"></span>
+              <span class="blob-pill__blob"></span>
+              <span class="blob-pill__blob"></span>
+              <span class="blob-pill__blob"></span>
+            </span>
+          </span>
+        </article>
+      </a>
+
+      <a href="Steady-State Error.html">
+        <article class="blob-pill">
+          <h3 class="blob-pill__label">Steady-State Error</h3>
+          <span class="blob-pill__inner">
+            <span class="blob-pill__blobs">
+              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
+            </span>
+          </span>
+        </article>
+      </a>
+
+      <a href="Time Response.html">
+        <article class="blob-pill">
+          <h3 class="blob-pill__label">Time Response</h3>
+          <span class="blob-pill__inner">
+            <span class="blob-pill__blobs">
+              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
+            </span>
+          </span>
+        </article>
+      </a>
+
+      <a href="Stability Analysis.html">
+        <article class="blob-pill">
+          <h3 class="blob-pill__label">Stability Analysis</h3>
+          <span class="blob-pill__inner">
+            <span class="blob-pill__blobs">
+              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
+            </span>
+          </span>
+        </article>
+      </a>
+
+      <a href="Bode Plot.html">
+        <article class="blob-pill">
+          <h3 class="blob-pill__label">Bode Plot</h3>
+          <span class="blob-pill__inner">
+            <span class="blob-pill__blobs">
+              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
+            </span>
+          </span>
+        </article>
+      </a>
+
+      <a href="Root Locus.html">
+        <article class="blob-pill">
+          <h3 class="blob-pill__label">Root Locus</h3>
+          <span class="blob-pill__inner">
+            <span class="blob-pill__blobs">
+              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
+            </span>
+          </span>
+        </article>
+      </a>
+
+      <a href="PID Controller.html">
+        <article class="blob-pill">
+          <h3 class="blob-pill__label">PID Controller</h3>
+          <span class="blob-pill__inner">
+            <span class="blob-pill__blobs">
+              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
+            </span>
+          </span>
+        </article>
+      </a>
+
+      <a href="Optimal Control.html">
+        <article class="blob-pill">
+          <h3 class="blob-pill__label">Optimal Control</h3>
+          <span class="blob-pill__inner">
+            <span class="blob-pill__blobs">
+              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
+            </span>
+          </span>
+        </article>
+      </a>
+
+    </section>
+  </div>
+
+  <svg xmlns="http://www.w3.org/2000/svg" version="1.1" style="position:absolute; width:0; height:0;">
+    <defs>
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"></feGaussianBlur>
+        <feColorMatrix in="blur" mode="matrix"
+          values="1 0 0 0 0
+                  0 1 0 0 0
+                  0 0 1 0 0
+                  0 0 0 21 -7" result="goo"></feColorMatrix>
+        <feBlend in2="goo" in="SourceGraphic" result="mix"></feBlend>
+      </filter>
+    </defs>
+  </svg>
+</body>
+</html>
