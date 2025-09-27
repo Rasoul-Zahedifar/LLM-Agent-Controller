@@ -214,8 +214,8 @@ def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str):
     history_text = "\n".join(lines)
 
     raw = var.get_llm().predict(ORCH_PROMPT.format(history=history_text, user=last_user_msg))
-    with open("llm2.txt", "w") as ll:
-        ll.write(f"#res: {raw}\n\n")
+    # with open("llm2.txt", "w") as ll:
+    #     ll.write(f"#res: {raw}\n\n")
 
     import re, json
     def clean_json_output(raw: str):
@@ -227,8 +227,8 @@ def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str):
     try:
         # data = json.loads(raw)
         data = clean_json_output(raw)
-        with open("llm2.txt", "w") as ll:
-            ll.write(f"# json.loads res: {raw}\n\n")
+        # with open("llm2.txt", "w") as ll:
+        #     ll.write(f"# json.loads res: {raw}\n\n")
         if not isinstance(data, dict):
             raise ValueError("not a dict")
     except Exception:

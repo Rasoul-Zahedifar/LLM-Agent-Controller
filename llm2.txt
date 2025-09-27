@@ -1,2 +1,0 @@
-# json.loads res: {"mode": "confirm", "assistant_reply": "You want to plot the impulse response for the system with transfer function 3/(4s^2+3s+1), correct?", "task_summary": "Plot impulse response for given transfer function", "confirm_sentence": "The impulse response for the system with transfer function 3/(4s^2+3s+1) will be plotted.", "graph_input_en": "Plot impulse response for 3/(4s^2+3s+1)"}
-
