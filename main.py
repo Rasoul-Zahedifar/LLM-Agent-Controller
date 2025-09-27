@@ -916,40 +916,6 @@ for sid in reversed(list(st.session_state.sessions.keys())):
                 st.session_state.session_titles[sid_new] = "Untitled"
         st.rerun()
 
-@st.dialog("📊 Student Performance Report")
-def show_report(report):
-    # Top summary compact
-    st.metric("Score", f"{report['score']} / 100")
-    st.markdown("### 📝 Overall Performance")
-    st.info(report["overall_performance"])
-
-    # Tabs for details
-    tab1, tab2, tab3, tab4 = st.tabs(["✅ Strengths", "⚠️ Weaknesses", "📚 Key Topics", "💡 Recommendations"])
-
-    with tab1:
-        for s in report["strengths"]:
-            st.markdown(f"- {s}")
-
-    with tab2:
-        for w in report["weaknesses"]:
-            st.markdown(f"- {w}")
-
-    with tab3:
-        for k in report["key_topics_to_improve"]:
-            st.markdown(f"- {k}")
-
-    with tab4:
-        for r in report["recommendations"]:
-            st.markdown(f"- {r}")
-# View Report button with icon
-if st.sidebar.button("📊 View Report", key="view_report"):
-    sessions = load_user_data(st.session_state.username)[0]
-    history = {
-        key: [item for item in items if item.get("role") in ["user", "assistant"]]
-        for key, items in sessions.items()
-    }
-    show_report(generate_user_report(history))
-
 # Logout button with icon (moved near bottom)
 if st.sidebar.button("🚪 Logout", key="logout"):
     index_image = st.session_state.index_image
@@ -987,10 +953,10 @@ body, .stApp { background: #191B22; }
 .stButton > button:hover { background: #2542a4; }
 ::-webkit-scrollbar { width: 7px; background: #1a1c26; }
 ::-webkit-scrollbar-thumb { background: #2c3147; border-radius: 6px; }
-.card { background:#232a35; border:1px solid #293247; border-radius:10px; padding:16px; margin-bottom:14px; color:#e4e8ef; }
-.card h4 { margin-top:0; }
-.badge { display:inline-block; padding:2px 8px; border-radius:6px; background:#33405a; font-size:0.8em; margin-bottom:6px; }
-.step-status { font-size:0.85em; opacity:0.8; }
+.card { background: #232a35; border: 1px solid #293247; border-radius: 10px; padding: 16px; margin-bottom: 14px; color: #e4e8ef; }
+.card h4 { margin-top: 0; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #33405a; font-size: 0.8em; margin-bottom: 6px; }
+.step-status { font-size: 0.85em; opacity: 0.8; }
 section[data-testid="stHeader"], div[data-testid="stToolbar"], header {
     display: none !important;
 }
@@ -1075,6 +1041,27 @@ div[data-testid="stExpander"] .stRadio > div {
     flex-wrap: nowrap; 
     gap: 10px; 
     justify-content: space-between;
+}
+
+/* Dedicated style for View Report button */
+.report-button {
+    display: flex;
+    justify-content: center;
+}
+
+.report-button > button {
+    background: #2e7d32;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 1em;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s ease, transform 0.2s ease;
+    width: auto;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -1433,6 +1420,42 @@ with c1:
         if new_mode != st.session_state.display_mode:
             st.session_state.display_mode = new_mode
             st.rerun()
+
+    @st.dialog("📊 Student Performance Report")
+    def show_report(report):
+        # Top summary compact
+        st.metric("Score", f"{report['score']} / 100")
+        st.markdown("### 📝 Overall Performance")
+        st.info(report["overall_performance"])
+
+        # Tabs for details
+        tab1, tab2, tab3, tab4 = st.tabs(["✅ Strengths", "⚠️ Weaknesses", "📚 Key Topics", "💡 Recommendations"])
+
+        with tab1:
+            for s in report["strengths"]:
+                st.markdown(f"- {s}")
+
+        with tab2:
+            for w in report["weaknesses"]:
+                st.markdown(f"- {w}")
+
+        with tab3:
+            for k in report["key_topics_to_improve"]:
+                st.markdown(f"- {k}")
+
+        with tab4:
+            for r in report["recommendations"]:
+                st.markdown(f"- {r}")
+
+    # View Report button with enhanced style
+    with st.container():
+        if st.button("📊 View Performance Report", key="view_report", help="See your learning progress"):
+            sessions = load_user_data(st.session_state.username)[0]
+            history = {
+                key: [item for item in items if item.get("role") in ["user", "assistant"]]
+                for key, items in sessions.items()
+            }
+            show_report(generate_user_report(history))
 
 # ---------------- RIGHT: Results column ----------------
 with c2:
