@@ -1,0 +1,2 @@
+# json.loads res: {"mode": "smalltalk", "assistant_reply": "Hello! How can I assist you today?", "task_summary": "Awaiting user's task"}
+

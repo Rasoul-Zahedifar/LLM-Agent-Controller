@@ -1,1 +1,1 @@
-The output is: num=[1], den=[1, 2, 1]
+num=[1], den=[1, 2, 1]

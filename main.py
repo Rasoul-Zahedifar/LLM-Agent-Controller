@@ -31,6 +31,9 @@ from langchain_core.messages import HumanMessage, AIMessage
 # --- Graph (unchanged; for non-step modes) ---
 from graph._make_graph import supervisor_graph
 
+# --- Load LLM config ---
+from config.config import load_config, update_active_llm, update_llm_params
+
 # --- Optional pricing/metrics (fallbacks if missing) ---
 try:
     from config.config import Pricing, metrics
@@ -38,13 +41,13 @@ except Exception:
     Pricing = lambda *a, **k: 0.0
     metrics = {"Arrangement": {"count": 0}, "Trial": {"count": 0}}
 
-# --- Optional API key import (if you keep it in config.variables) ---
-try:
-    from config import variables as var
-    if getattr(var, "api_key", None):
-        os.environ["OPENAI_API_KEY"] = var.api_key
-except Exception:
-    pass
+# # --- Optional API key import (if you keep it in config.variables) ---
+# try:
+#     from config import variables as var
+#     if getattr(var, "api_key", None):
+#         os.environ["OPENAI_API_KEY"] = var.api_key
+# except Exception:
+#     pass
 
 if not Path("Output_dir").is_dir():
     os.mkdir("Output_dir")
@@ -155,21 +158,24 @@ def get_session_memory(username: str, session_id: str, mode: str = "agent") -> C
 # ---------------------------------------------------------------------
 # Orchestrator for non-step modes (unchanged)
 # ---------------------------------------------------------------------
-LLM_TEMPERATURE = 0
-def get_llm():
-    if "llm" not in st.session_state:
-        st.session_state.llm = ChatOpenAI(model="gpt-4", temperature=LLM_TEMPERATURE)
-    return st.session_state.llm
+# LLM_TEMPERATURE = 0
+# def get_llm():
+#     if "llm" not in st.session_state:
+#         st.session_state.llm = ChatOpenAI(model="gpt-4", temperature=LLM_TEMPERATURE)
+#     return st.session_state.llm
 
 ORCH_PROMPT = """
-You are a multilingual assistant (just persian or english based on user language) for control systems. Read the chat history and the last user message.
+You are an assistant for control systems. Read the chat history and the last user message.
+
+Return ONLY a raw JSON object with the required fields. 
+Do NOT include code fences, markdown, or extra text. 
 
 Return a STRICT JSON with fields:
 - mode: one of ["smalltalk","clarify","confirm","to_graph"]
-- assistant_reply: reply in the SAME LANGUAGE as the user's last message (friendly, concise)
+- assistant_reply: reply in English (friendly, concise)
 - needs: array of missing fields (optional)
-- task_summary: short summary of the intended task (in the user's language)
-- confirm_sentence: ONE declarative sentence (in the user's language) that states exactly what will be done and is the sentence we will ask the user to confirm. No questions, no extra fluff.
+- task_summary: short summary of the intended task (in English)
+- confirm_sentence: ONE declarative sentence (in English) that states exactly what will be done and is the sentence we will ask the user to confirm. No questions, no extra fluff.
 - graph_input_en: English text to send to the graph that corresponds to the confirm_sentence (STRICTLY num/den or state-space if applicable). No quotes, no meta.
 
 Rules:
@@ -185,6 +191,7 @@ User:
 {user}
 """
 
+
 def translate_for_graph_en(text: str) -> str:
     if not text or not text.strip():
         return ""
@@ -194,7 +201,7 @@ def translate_for_graph_en(text: str) -> str:
     {text}
     ENGLISH:"""
     try:
-        return get_llm().predict(prompt).strip()
+        return var.get_llm().predict(prompt).strip()
     except Exception:
         return text
 
@@ -206,9 +213,22 @@ def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str):
         lines.append(f"{role}: {m.content}")
     history_text = "\n".join(lines)
 
-    raw = get_llm().predict(ORCH_PROMPT.format(history=history_text, user=last_user_msg))
+    raw = var.get_llm().predict(ORCH_PROMPT.format(history=history_text, user=last_user_msg))
+    with open("llm2.txt", "w") as ll:
+        ll.write(f"#res: {raw}\n\n")
+
+    import re, json
+    def clean_json_output(raw: str):
+        # remove ```json ... ```
+        raw = re.sub(r"^```json\s*", "", raw.strip())
+        raw = re.sub(r"```$", "", raw.strip())
+        return json.loads(raw)
+
     try:
-        data = json.loads(raw)
+        # data = json.loads(raw)
+        data = clean_json_output(raw)
+        with open("llm2.txt", "w") as ll:
+            ll.write(f"# json.loads res: {raw}\n\n")
         if not isinstance(data, dict):
             raise ValueError("not a dict")
     except Exception:
@@ -289,7 +309,7 @@ def confirmation_check(llm, user_msg: str, pending_sentence: str, memory=None) -
             role = "user" if m.type == "human" else "assistant"
             lines.append(f"{role}: {m.content}")
         history_text = "\n".join(lines)
-    return classify_confirmation_with_llm(get_llm(), user_msg, pending_sentence, history_text)
+    return classify_confirmation_with_llm(var.get_llm(), user_msg, pending_sentence, history_text)
 
 # ---------------------------------------------------------------------
 # Helpers for localized fixed messages — unchanged
@@ -304,7 +324,7 @@ MESSAGE TO REWRITE (English):
 
 REWRITTEN:"""
     try:
-        return get_llm().predict(prompt).strip()
+        return var.get_llm().predict(prompt).strip()
     except Exception:
         return en_text
 
@@ -473,7 +493,7 @@ def _json_from_text(txt: str) -> Dict[str, Any]:
             return json.loads(m.group(0))
         except Exception:
             return {}
-    return {}
+    return {}  
 
 def plan_curriculum(user_question: str) -> Dict[str, Any]:
     """
@@ -483,12 +503,7 @@ def plan_curriculum(user_question: str) -> Dict[str, Any]:
     """
     prompt = """
 You are a domain-expert CONTROL SYSTEMS instructor and exam coach. Your job is to design a **minimal, goal-driven learning plan** that takes a student from the exact fundamentals they need to the **final answer to their specific question**.
-
-Before answering:
-- Apply the **Cognitive Verifier Pattern**: silently generate sub-questions you need to clarify the problem, combine them, and use that reasoning to create the plan.
-
-Return **STRICT JSON ONLY** matching the following schema (no extra keys, no prose). Validate the JSON against the schema before returning. If invalid, silently fix and retry.:
-
+Return **STRICT JSON ONLY** matching this schema (no extra keys, no prose):
 {
   "target_summary": "one sentence of the *final outcome* the student wants",
   "steps": [
@@ -498,25 +513,22 @@ Return **STRICT JSON ONLY** matching the following schema (no extra keys, no pro
       "explainer_md": "2–4 sentences. Include exactly one concrete equation or tiny numeric example if applicable. Use inline LaTeX like ω_n, ζ, G(s). No forward references.",
       "check_question": "ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; no multi-part; no hints.",
       "expected_answer": "short exact answer that directly answers check_question (equation, numeric value with units, or precise statement).",
-      "acceptance_criteria": ["3 measurable bullets for check_question: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'."],
-      "hint_md": "1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols."
+      "acceptance_criteria": ["3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'.",
+      "hint_md": "1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols."]
     }
   ]
 }
-
 Hard rules:
-- Produce **4–7 steps**. Start at just-enough fundamentals **relevant to the user’s question**, then progress logically: input/definitions → modeling form (transfer function or state-space, whichever fits the question) → parameter identification/assumptions → dynamic analysis (poles, stability, time response/metrics and frequency response IF relevant) → design/verification IF needed → **final step must directly answer the user’s question** (refer back to prior steps).
-- Keep variables consistent across steps and reuse symbols from the question. If the user gave numbers, propagate them; otherwise stay symbolic. Do not introduce new variables unless necessary; if introduced, define them immediately.
-- Only include metrics (overshoot, settling time, rise time etc.) **if they are actually needed** for the user’s goal.
+- Produce **4–7 steps**. Start at just-enough fundamentals **relevant to the user’s question**, then progress logically: input/definitions → modeling form (transfer function or state-space, whichever fits the question) → parameter identification/assumptions → dynamic analysis (poles, stability, time response/metrics IF relevant) → design/verification IF needed → **final step must directly answer the user’s question** (refer back to prior steps).
+- Keep variables consistent across steps and reuse symbols from the question. If the user gave numbers, propagate them; otherwise stay symbolic.
+- Only include metrics (overshoot, settling time, etc.) **if they are actually needed** for the user’s goal.
+- No external links, no code fences, no images. JSON only.
 - If the question is ambiguous, state the **minimal assumption** in `target_summary` in parentheses, e.g., "(assume unity feedback)".
-- No external links, no code fences, no images. JSON only. If user asks again, directly generate new JSON.
-
 User question:"""+f"""
 {user_question}
-
 """
-    
-    raw = get_llm().predict(prompt).strip()
+
+    raw = var.get_llm().predict(prompt).strip()
     data = _json_from_text(raw)
     steps = data.get("steps") or []
     if not steps:
@@ -555,23 +567,20 @@ def evaluate_answer(user_answer: str, step: Dict[str, Any]) -> Dict[str, Any]:
     EASY MODE: Always progress to the next step (move_next=True),
     but return supportive, actionable feedback.
     """
-    prompt = f"""
+    prompt = """
 You are an expert CONTROL SYSTEMS tutor and grader. Read the STEP and the STUDENT_ANSWER below.
 Use the STEP fields 'expected_answer', 'acceptance_criteria', 'check_question', and any 'hints' when present.
-
 TASK:
 1. Compare the STUDENT_ANSWER to the STEP's expected_answer and acceptance_criteria.
 2. Identify which acceptance criteria are satisfied and which are not.
 3. Produce concise, constructive feedback that helps the student learn: identify specific errors, missing concepts, one targeted hint (not the full answer), and a short corrective worked solution or outline.
 4. Provide a recommended 'move_next' (true/false) — whether the student should progress — but do NOT output chain-of-thought. Output only the JSON described below.
-
 Consider:
 - numeric answers: check units, sign, magnitude, formulas used, and tolerances
 - derivations: check logic, key steps, assumptions, boundary conditions
 - clearly connect each error to evidence in the student's answer where possible
 - be supportive and actionable (2–5 sentences in feedback_md)
 - when STEP lacks metadata (expected_answer/acceptance_criteria), note that in missing_concepts
-
 Return STRICT JSON ONLY (no extra text, no explanation). Follow this schema exactly:
 {
   "assessment": "correct" | "partially-correct" | "incorrect",
@@ -585,23 +594,20 @@ Return STRICT JSON ONLY (no extra text, no explanation). Follow this schema exac
   "worked_solution": "concise corrective solution or step-outline (<=150 words)",
   "move_next": true|false,
   "revised_question": "single tightly-scoped question (1 sentence)"
-}
-
+}"""+f"""
 EXTRA RULES:
 - Keep all text concise. feedback_md must be actionable (tell the student *what* to check and *how* to fix it).
 - If you refer to numeric tolerance, reproduce the tolerance from acceptance_criteria when available.
 - If acceptance_criteria exist, explicitly state which criteria passed/failed in 'errors' or 'missing_concepts'.
 - If STEP lacks expected_answer or acceptance_criteria, set assessment to 'partially-correct', confidence to ~0.4, and list "insufficient step metadata" in missing_concepts.
 - Do not output anything other than valid JSON.
-
 STEP:
 {json.dumps(step, ensure_ascii=False)}
-
 STUDENT_ANSWER:
 {user_answer}
 """
     try:
-        raw = get_llm().predict(prompt).strip()
+        raw = var.get_llm().predict(prompt).strip()
         data = _json_from_text(raw) or {}
     except Exception:
         data = {}
@@ -648,7 +654,7 @@ Conversation History:
 {history}
 """
     try:
-        raw = get_llm().predict(prompt).strip()
+        raw = var.get_llm().predict(prompt).strip()
         data = _json_from_text(raw) or {}
     except Exception:
         data = {}
@@ -694,7 +700,7 @@ Step skeleton (titles + expected answers):
 Recent student/assistant context:
 {convo}
 """
-        return get_llm().predict(prompt).strip()
+        return var.get_llm().predict(prompt).strip()
     except Exception:
         return "Final result: ✅ The objective stated in the target summary has been achieved."
 # ---------------------------------------------------------------------
@@ -863,7 +869,7 @@ if not st.session_state.logged_in:
                 st.success(f"✅ {msg}") if success else st.error(f"⚠️ {msg}")
     st.stop()
 
-llm = get_llm()
+llm = var.get_llm()
 username = st.session_state.username
 
 # Sidebar
@@ -1174,7 +1180,7 @@ with c1:
 
             if meta["awaiting_confirmation"]:
 
-                verdict = confirmation_check(get_llm(), prompt, meta["pending_confirm_sentence"], memory)
+                verdict = confirmation_check(var.get_llm(), prompt, meta["pending_confirm_sentence"], memory)
                 label = verdict["label"]  # yes / no / later / clarify
 
                 if label == "yes":
@@ -1468,3 +1474,56 @@ with c2:
 
 # Footer
 st.markdown("<div class='footer' style='text-align:center;color:#888;margin-top:24px;font-size:0.9rem;'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [August 2025].</div>", unsafe_allow_html=True)
+
+# ---------------------------------------------------------------------
+# Model selection in sidebar
+# ---------------------------------------------------------------------
+st.sidebar.markdown("### 🤖 LLM Model")
+
+# Load available models from config.json (keys starting with "llm_")
+config = load_config()
+model_keys = [k for k in config.keys() if k.startswith("llm_")]
+active_model = config["active_llm"]
+
+# Convert to human-friendly labels (optional: strip "llm_" prefix)
+labels = [k.replace("llm_", "").upper() for k in model_keys]
+key_to_label = dict(zip(model_keys, labels))
+label_to_key = {v: k for k, v in key_to_label.items()}
+
+# Current active label
+current_label = key_to_label[active_model]
+
+# Dropdown menu
+chosen_label = st.sidebar.selectbox(
+    "Select LLM model:",
+    options=labels,
+    index=labels.index(current_label) if current_label in labels else 0,
+)
+
+# If user picked a different model → update config and rerun
+chosen_key = label_to_key[chosen_label]
+if chosen_key != active_model:
+    update_active_llm(chosen_key)
+    provider_model_name = str(var.get_llm().predict("What's your provider model name?"))
+    # with open("llm.txt", "w") as l:
+    #     l.write(f"# active llm: {chosen_key}\n\nprovider_llm: {provider_model_name}")
+    
+    st.session_state.pop("llm", None)  # clear cached LLM so it reloads
+    st.rerun()
+
+# --- Temperature slider ---
+active_cfg = config[chosen_key]
+temperature = active_cfg.get("temperature", 0.0)
+
+new_temp = st.sidebar.slider(
+    "Sampling temperature:",
+    min_value=0.0,
+    max_value=1.0,
+    step=0.1,
+    value=temperature,
+)
+
+if new_temp != temperature:
+    update_llm_params(chosen_key, temperature=new_temp)
+    st.session_state.pop("llm", None)  # force reload
+    st.rerun()

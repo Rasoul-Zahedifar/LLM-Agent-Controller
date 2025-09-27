@@ -4,7 +4,7 @@ from langchain.agents import Tool
 from langchain_openai import ChatOpenAI
 import config.variables as var
 
-llm = ChatOpenAI(model='gpt-3.5-turbo', openai_api_key=var.api_key)
+llm = var.get_llm()
 
 #Reasoner Tool
 class COTReasoner:
