@@ -869,215 +869,31 @@ if not st.session_state.logged_in:
 llm = var.get_llm()
 username = st.session_state.username
 
-# Sidebar
-st.sidebar.markdown('<div class="sidebar-content">', unsafe_allow_html=True)  # Wrapper for flex layout
+@st.dialog("📊 Student Performance Report")
+def show_report(report):
+    # Top summary compact
+    st.metric("Score", f"{report['score']} / 100")
+    st.markdown("### 📝 Overall Performance")
+    st.info(report["overall_performance"])
 
-# New Session button with icon
-if st.sidebar.button("➕ New Chat", key="new_session"):
-    if len(st.session_state.sessions) >= 10:
-        oldest_sid = list(st.session_state.sessions.keys())[0]
-        st.session_state.sessions.pop(oldest_sid, None)
-        st.session_state.session_titles.pop(oldest_sid, None)
-        st.session_state.thread_ids.pop(oldest_sid, None)
-        st.session_state.memories.pop(oldest_sid, None)
-        st.session_state.session_meta.pop(oldest_sid, None)
-        reset_step_mode_state(oldest_sid)
+    # Tabs for details
+    tab1, tab2, tab3, tab4 = st.tabs(["✅ Strengths", "⚠️ Weaknesses", "📚 Key Topics", "💡 Recommendations"])
 
-    sid_new = str(uuid.uuid4())
-    st.session_state.active_session = sid_new
-    st.session_state.sessions[sid_new] = []
-    st.session_state.thread_ids[sid_new] = f"thread-{sid_new}"
-    st.session_state.session_titles[sid_new] = "Untitled"
+    with tab1:
+        for s in report["strengths"]:
+             st.markdown(f"- {s}")
 
-# Sessions list with icons
-st.sidebar.markdown("### 📂 Chats")
-for sid in reversed(list(st.session_state.sessions.keys())):
-    title = st.session_state.session_titles.get(sid, f"Session {sid[:6]}")
-    is_active = (sid == st.session_state.active_session)
-    icon = "🟢 " if is_active else "💬 "
-    col1, col2 = st.sidebar.columns([0.85, 0.15])
-    if col1.button(f"{icon}{title}", key=f"select_{sid}"):
-        st.session_state.active_session = sid
-        st.rerun()
-    if col2.button("🗑️", key=f"delete_{sid}"):
-        st.session_state.sessions.pop(sid, None)
-        st.session_state.session_titles.pop(sid, None)
-        st.session_state.thread_ids.pop(sid, None)
-        st.session_state.memories.pop(sid, None)
-        st.session_state.session_meta.pop(sid, None)
-        reset_step_mode_state(sid)
-        persisted = collect_step_states()
-        if sid in persisted:
-            persisted.pop(sid, None)
-        save_user_data(
-            username,
-            st.session_state.sessions,
-            st.session_state.session_titles,
-            st.session_state.active_session,
-            st.session_state.index_image,
-            step_states=persisted,
-        )
-        if st.session_state.active_session == sid:
-            remaining = list(st.session_state.sessions.keys())
-            if remaining:
-                st.session_state.active_session = remaining[-1]
-            else:
-                sid_new = str(uuid.uuid4())
-                st.session_state.active_session = sid_new
-                st.session_state.sessions[sid_new] = []
-                st.session_state.thread_ids[sid_new] = f"thread-{sid_new}"
-                st.session_state.session_titles[sid_new] = "Untitled"
-        st.rerun()
+    with tab2:
+        for w in report["weaknesses"]:
+            st.markdown(f"- {w}")
 
-# Logout button with icon (moved near bottom)
-if st.sidebar.button("🚪 Logout", key="logout"):
-    index_image = st.session_state.index_image
-    save_user_data(
-        username,
-        st.session_state.sessions,
-        st.session_state.session_titles,
-        st.session_state.active_session,
-        index_image,
-        step_states=collect_step_states(),
-    )
-    st.session_state.logged_in = False
-    st.session_state.username = ""
-    st.session_state.sessions = {}
-    st.session_state.session_titles = {}
-    st.session_state.active_session = None
-    st.session_state.thread_ids = {}
-    st.rerun()
+    with tab3:
+        for k in report["key_topics_to_improve"]:
+            st.markdown(f"- {k}")
 
-st.sidebar.markdown('</div>', unsafe_allow_html=True)
-
-# User name fixed at bottom with icon
-st.sidebar.markdown(f'<div class="user-footer">👤 {username}</div>', unsafe_allow_html=True)
-    
-# Styles
-st.markdown("""
-<style>
-.block-container { padding-top: 1rem; padding-bottom: 2rem; padding-left: 3rem; padding-right: 3rem; }
-body, .stApp { background: #191B22; }
-.stChatMessageContent { font-size: 1.08em; }
-.stTextInput > div > input, .stTextArea textarea {
-    background: #23273a; color: #f3f8ff; border: none; border-radius: 7px; font-size: 1.05em;
-}
-.stButton > button { background: #4363e7; color: #fff; border-radius: 6px; border: none; font-weight: 500; font-size: 1.05em; padding: 7px 0; }
-.stButton > button:hover { background: #2542a4; }
-::-webkit-scrollbar { width: 7px; background: #1a1c26; }
-::-webkit-scrollbar-thumb { background: #2c3147; border-radius: 6px; }
-.card { background: #232a35; border: 1px solid #293247; border-radius: 10px; padding: 16px; margin-bottom: 14px; color: #e4e8ef; }
-.card h4 { margin-top: 0; }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #33405a; font-size: 0.8em; margin-bottom: 6px; }
-.step-status { font-size: 0.85em; opacity: 0.8; }
-section[data-testid="stHeader"], div[data-testid="stToolbar"], header {
-    display: none !important;
-}
-
-/* Remove blue box/expander styles and modernize sidebar like ChatGPT */
-section[data-testid="stSidebar"] {
-    background-color: #1a1c26; /* Dark, minimal background */
-    border-right: 1px solid #2c3147;
-    padding: 16px 8px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    transition: width 0.3s ease-in-out; /* Smooth open/close animation */
-}
-section[data-testid="stSidebar"]:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2); /* Subtle hover shadow for depth */
-}
-section[data-testid="stSidebar"] > div > div > div > div { /* Target inner content */
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    justify-content: space-between;
-}
-.stSidebar .stButton > button, .stSidebar .stMarkdown { /* Flat, minimal buttons/items */
-    background: transparent;
-    border: none;
-    color: #e4e8ef;
-    text-align: left;
-    padding: 8px 12px;
-    border-radius: 6px;
-    transition: background 0.2s ease, color 0.2s ease; /* Smooth hover animations */
-    font-size: 0.95em;
-    display: flex;
-    align-items: center;
-    gap: 8px; /* Space for icons */
-    margin-bottom: 4px;
-}
-.stSidebar .stButton > button:hover, .stSidebar .stMarkdown:hover {
-    background: #2c3147;
-    color: #ffffff;
-}
-.stSidebar .session-item { /* Custom class for session list items */
-    cursor: pointer;
-    transition: transform 0.2s ease; /* Smooth hover scale */
-}
-.stSidebar .session-item:hover {
-    transform: scale(1.02);
-}
-.stSidebar .user-footer { /* Fixed user name at bottom */
-    padding: 12px;
-    border-top: 1px solid #2c3147;
-    text-align: center;
-    font-size: 0.9em;
-    color: #a0a8b8;
-    background: #1a1c26;
-    position: sticky;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-.stSidebar .user-footer:hover {
-    color: #ffffff;
-}
-
-/* Remove any expander styles to eliminate blue boxes */
-div[data-testid="stExpander"] {
-    background: transparent; 
-    border: none; 
-    border-radius: 0; 
-    padding: 0; 
-    margin: 0;
-    box-shadow: none;
-}
-div[data-testid="stExpander"] label {
-    font-size: 0.95em; 
-    color: #e4e8ef; 
-    font-weight: 400;
-    padding: 0;
-}
-div[data-testid="stExpander"] .stRadio > div {
-    display: flex;
-    flex-wrap: nowrap; 
-    gap: 10px; 
-    justify-content: space-between;
-}
-
-/* Dedicated style for View Report button */
-.report-button {
-    display: flex;
-    justify-content: center;
-}
-
-.report-button > button {
-    background: #2e7d32;
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 16px;
-    font-size: 1em;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: background 0.2s ease, transform 0.2s ease;
-    width: auto;
-}
-</style>
-""", unsafe_allow_html=True)
+    with tab4:
+        for r in report["recommendations"]:
+            st.markdown(f"- {r}")
 
 # Layout
 c1, c2 = st.columns([1.3, 2], gap="medium")
@@ -1434,42 +1250,6 @@ with c1:
             st.session_state.display_mode = new_mode
             st.rerun()
 
-    @st.dialog("📊 Student Performance Report")
-    def show_report(report):
-        # Top summary compact
-        st.metric("Score", f"{report['score']} / 100")
-        st.markdown("### 📝 Overall Performance")
-        st.info(report["overall_performance"])
-
-        # Tabs for details
-        tab1, tab2, tab3, tab4 = st.tabs(["✅ Strengths", "⚠️ Weaknesses", "📚 Key Topics", "💡 Recommendations"])
-
-        with tab1:
-            for s in report["strengths"]:
-                st.markdown(f"- {s}")
-
-        with tab2:
-            for w in report["weaknesses"]:
-                st.markdown(f"- {w}")
-
-        with tab3:
-            for k in report["key_topics_to_improve"]:
-                st.markdown(f"- {k}")
-
-        with tab4:
-            for r in report["recommendations"]:
-                st.markdown(f"- {r}")
-
-    # View Report button with enhanced style
-    with st.container():
-        if st.button("📊 View Performance Report", key="view_report", help="See your learning progress"):
-            sessions = load_user_data(st.session_state.username)[0]
-            history = {
-                key: [item for item in items if item.get("role") in ["user", "assistant"]]
-                for key, items in sessions.items()
-            }
-            show_report(generate_user_report(history))
-
 # ---------------- RIGHT: Results column ----------------
 with c2:
     ui_mode = st.session_state.display_mode
@@ -1622,49 +1402,31 @@ with c2:
                     st.markdown("---")
                     ii += 1
 
-# Footer
-st.markdown("<div class='footer' style='text-align:center;color:#888;margin-top:24px;font-size:0.9rem;'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [August 2025].</div>", unsafe_allow_html=True)
+# Sidebar
+st.sidebar.markdown('<div class="sidebar-content">', unsafe_allow_html=True)
 
-# ---------------------------------------------------------------------
-# Model selection in sidebar
-# ---------------------------------------------------------------------
-st.sidebar.markdown("### 🤖 LLM Model")
-
-# Load available models from config.json (keys starting with "llm_")
+# a. Select LLM model (dropdown)
 config = load_config()
 model_keys = [k for k in config.keys() if k.startswith("llm_")]
 active_model = config["active_llm"]
-
-# Convert to human-friendly labels (optional: strip "llm_" prefix)
 labels = [k.replace("llm_", "").upper() for k in model_keys]
 key_to_label = dict(zip(model_keys, labels))
 label_to_key = {v: k for k, v in key_to_label.items()}
-
-# Current active label
 current_label = key_to_label[active_model]
-
-# Dropdown menu
 chosen_label = st.sidebar.selectbox(
     "Select LLM model:",
     options=labels,
     index=labels.index(current_label) if current_label in labels else 0,
 )
-
-# If user picked a different model → update config and rerun
 chosen_key = label_to_key[chosen_label]
 if chosen_key != active_model:
     update_active_llm(chosen_key)
-    # provider_model_name = str(var.get_llm().predict("What's your provider model name?"))
-    # with open("llm.txt", "w") as l:
-    #     l.write(f"# active llm: {chosen_key}\n\nprovider_llm: {provider_model_name}")
-    
-    st.session_state.pop("llm", None)  # clear cached LLM so it reloads
+    st.session_state.pop("llm", None)  # Force reload
     st.rerun()
 
-# --- Temperature slider ---
+# b. Sampling temperature (slider)
 active_cfg = config[chosen_key]
 temperature = active_cfg.get("temperature", 0.0)
-
 new_temp = st.sidebar.slider(
     "Sampling temperature:",
     min_value=0.0,
@@ -1672,8 +1434,265 @@ new_temp = st.sidebar.slider(
     step=0.1,
     value=temperature,
 )
-
 if new_temp != temperature:
     update_llm_params(chosen_key, temperature=new_temp)
-    st.session_state.pop("llm", None)  # force reload
+    st.session_state.pop("llm", None)  # Force reload
     st.rerun()
+
+# View Performance Report button
+if st.sidebar.button("📊 View Performance Report", key="view_report", help="See your learning progress"):
+    sessions = load_user_data(st.session_state.username)[0]
+    history = {
+        key: [item for item in items if item.get("role") in ["user", "assistant"]]
+        for key, items in sessions.items()
+    }
+    show_report(generate_user_report(history))
+
+# c. New Session button with icon
+if st.sidebar.button("➕ New Chat", key="new_session"):
+    if len(st.session_state.sessions) >= 10:
+        oldest_sid = list(st.session_state.sessions.keys())[0]
+        st.session_state.sessions.pop(oldest_sid, None)
+        st.session_state.session_titles.pop(oldest_sid, None)
+        st.session_state.thread_ids.pop(oldest_sid, None)
+        st.session_state.memories.pop(oldest_sid, None)
+        st.session_state.session_meta.pop(oldest_sid, None)
+        reset_step_mode_state(oldest_sid)
+
+    sid_new = str(uuid.uuid4())
+    st.session_state.active_session = sid_new
+    st.session_state.sessions[sid_new] = []
+    st.session_state.thread_ids[sid_new] = f"thread-{sid_new}"
+    st.session_state.session_titles[sid_new] = "Untitled"
+
+# d. Sessions list
+for sid in reversed(list(st.session_state.sessions.keys())):
+    title = st.session_state.session_titles.get(sid, f"Session {sid[:6]}")
+    is_active = (sid == st.session_state.active_session)
+    icon = "🟢 " if is_active else "💬 "
+    col1, col2 = st.sidebar.columns([0.85, 0.15])
+    if col1.button(f"{icon}{title}", key=f"select_{sid}"):
+        st.session_state.active_session = sid
+        st.rerun()
+    if col2.button("🗑️", key=f"delete_{sid}"):
+        st.session_state.sessions.pop(sid, None)
+        st.session_state.session_titles.pop(sid, None)
+        st.session_state.thread_ids.pop(sid, None)
+        st.session_state.memories.pop(sid, None)
+        st.session_state.session_meta.pop(sid, None)
+        reset_step_mode_state(sid)
+        persisted = collect_step_states()
+        if sid in persisted:
+            persisted.pop(sid, None)
+        save_user_data(
+            username,
+            st.session_state.sessions,
+            st.session_state.session_titles,
+            st.session_state.active_session,
+            st.session_state.index_image,
+            step_states=persisted,
+        )
+        if st.session_state.active_session == sid:
+            remaining = list(st.session_state.sessions.keys())
+            if remaining:
+                st.session_state.active_session = remaining[-1]
+            else:
+                sid_new = str(uuid.uuid4())
+                st.session_state.active_session = sid_new
+                st.session_state.sessions[sid_new] = []
+                st.session_state.thread_ids[sid_new] = f"thread-{sid_new}"
+                st.session_state.session_titles[sid_new] = "Untitled"
+        st.rerun()
+
+# e. User Info and Logout (in a box)
+st.sidebar.markdown('<div class="user-box" style="border: 1px solid #2c3147; border-radius: 8px; padding: 10px; margin-top: 10px;">', unsafe_allow_html=True)
+col_user, col_logout = st.sidebar.columns([0.6, 0.4])
+with col_user:
+    st.markdown(f"<span style='color: #e4e8ef; font-size: 0.95em;'>👤 {username}</span>", unsafe_allow_html=True)
+with col_logout:
+    if st.button("🚪 Logout", key="logout_button"):
+        @st.dialog("Confirm Logout")
+        def confirm_logout():
+            st.warning("Are you sure you want to log out?")
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button("Yes", key="logout_confirm"):
+                    index_image = st.session_state.index_image
+                    save_user_data(
+                        username,
+                        st.session_state.sessions,
+                        st.session_state.session_titles,
+                        st.session_state.active_session,
+                        index_image,
+                        step_states=collect_step_states(),
+                    )
+                    st.session_state.logged_in = False
+                    st.session_state.username = ""
+                    st.session_state.sessions = {}
+                    st.session_state.session_titles = {}
+                    st.session_state.active_session = None
+                    st.session_state.thread_ids = {}
+                    st.rerun()
+            with col2:
+                if st.button("No", key="logout_cancel"):
+                    st.rerun()
+        confirm_logout()
+st.sidebar.markdown('</div>', unsafe_allow_html=True)
+
+st.sidebar.markdown('</div>', unsafe_allow_html=True)
+    
+# Styles
+st.markdown("""
+<style>
+.block-container { 
+    padding-top: 5rem; /* Start content below header */
+    padding-bottom: 2rem; 
+    padding-left: 3rem;
+    padding-right: 3rem; 
+}
+body, .stApp, [data-testid="stAppViewContainer"] {
+    background: #191B22;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+body, .stApp { background: #191B22; }
+.stChatMessageContent { font-size: 1.08em; }
+.stTextInput > div > input, .stTextArea textarea {
+    background: #23273a; color: #f3f8ff; border: none; border-radius: 7px; font-size: 1.05em;
+}
+.stButton > button { background: #4363e7; color: #fff; border-radius: 6px; border: none; font-weight: 500; font-size: 1.05em; padding: 7px 0; }
+.stButton > button:hover { background: #2542a4; }
+::-webkit-scrollbar { width: 7px; background: #1a1c26; }
+::-webkit-scrollbar-thumb { background: #2c3147; border-radius: 6px; }
+.card { background: #232a35; border: 1px solid #293247; border-radius: 10px; padding: 16px; margin-bottom: 14px; color: #e4e8ef; }
+.card h4 { margin-top: 0; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #33405a; font-size: 0.8em; margin-bottom: 6px; }
+.step-status { font-size: 0.85em; opacity: 0.8; }
+
+/* Sidebar styles */
+section[data-testid="stSidebar"] {
+    background-color: #2a2e3b;
+    border-right: 1px solid #2a2e3b;
+    padding: 16px 0 16px 8px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: width 0.3s ease-in-out;
+    z-index: 1000;
+    margin: 0 !important;  /* Remove sidebar margin */
+}
+section[data-testid="stSidebar"]:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+section[data-testid="stSidebar"] > div > div > div > div {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+}
+.stSidebar .stButton > button, .stSidebar .stMarkdown {
+    background: transparent;
+    border: none;
+    color: #e4e8ef;
+    text-align: left;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background 0.2s ease, color 0.2s ease;
+    font-size: 0.95em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+.stSidebar .stButton > button:hover, .stSidebar .stMarkdown:hover {
+    background: #2c3147;
+    color: #ffffff;
+}
+.stSidebar .session-item {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+.stSidebar .session-item:hover {
+    transform: scale(1.02);
+}
+.stSidebar .user-footer {
+    padding: 12px;
+    border-top: 1px solid #2c3147;
+    text-align: center;
+    font-size: 0.9em;
+    color: #a0a8b8;
+    background: #1a1c26;
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.stSidebar .user-footer:hover {
+    color: #ffffff;
+}
+            
+header[data-testid="stHeader"] {
+    background-color: #191b22 !important; 
+    padding: 0 !important; 
+    margin: 0 !important; 
+    border-bottom: 1px solid #2c3147;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+}
+
+/* Remove expander styles (remove default blue boxes) */
+div[data-testid="stExpander"] {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+}
+div[data-testid="stExpander"] label {
+    font-size: 0.95em;
+    color: #e4e8ef;
+    font-weight: 400;
+    padding: 0;
+}
+div[data-testid="stExpander"] .stRadio > div {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    justify-content: space-between;
+}
+
+/* View Report button style */
+.report-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%; 
+    padding: 0 10px; 
+}
+.report-button > button {
+    background: #2e7d32;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 1em;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s ease, transform 0.2s ease;
+    width: auto; 
+    margin: 0 auto; 
+}
+button[kind="secondary"][data-testid="baseButton-secondary"][key="logout_button"]:hover {
+    background: #b71c1c !important;
+    color: #ffffff !important;
+}
+</style>   
+""", unsafe_allow_html=True)
+
+# Footer
+st.markdown("<div class='footer' style='text-align:center;color:#888;margin-top:24px;font-size:0.9rem;'>Made by Rasoul Zahedifar, Seyed Ali Mirghasemi, Alireza Taheri<br/>LLM-Agents-Controller [August 2025].</div>", unsafe_allow_html=True)
