@@ -18,8 +18,8 @@ api_key = os.getenv("OPENAI_API_KEY")
 
 def get_llm():
     """Return the active LLM instance, cached in session_state."""
-    with open("llm.txt", "w") as l:
-        l.write("# active llm: test\n\n")
+    # with open("llm.txt", "w") as l:
+    #     l.write("# active llm: test\n\n")
     # if "llm" not in st.session_state:
     cfg = get_llm_config()
     model = cfg["model"]
@@ -29,20 +29,20 @@ def get_llm():
     if provider == "openai":
         api_key = os.getenv("OPENAI_API_KEY")
         st.session_state.llm = ChatOpenAI(model=model, temperature=temperature, openai_api_key=api_key)
-        with open("llm.txt", "w") as l:
-            l.write(f"# active llm: {model}\n\n")
+        # with open("llm.txt", "w") as l:
+        #     l.write(f"# active llm: {model}\n\n")
 
     elif provider == "deepseek":
         api_key = os.getenv("DEEPSEEK_API_KEY")
         st.session_state.llm = ChatOpenAI(model=model, temperature=temperature, openai_api_base="https://api.deepseek.com/v1", openai_api_key=api_key)
-        with open("llm.txt", "w") as l:
-            l.write(f"# active llm: {model}\n\n")
+        # with open("llm.txt", "w") as l:
+        #     l.write(f"# active llm: {model}\n\n")
     
     elif provider == "anthropic":
         api_key = os.getenv("CLAUDE_API_KEY")
         st.session_state.llm = ChatOpenAI(model=model, temperature=temperature, openai_api_base="https://api.anthropic.com/v1", openai_api_key=api_key)
-        with open("llm.txt", "w") as l:
-            l.write(f"# active llm: {model}\n\n")
+        # with open("llm.txt", "w") as l:
+        #     l.write(f"# active llm: {model}\n\n")
 
     else:
         raise ValueError(f"Unsupported provider: {provider}")

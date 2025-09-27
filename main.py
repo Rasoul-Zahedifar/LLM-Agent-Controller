@@ -1561,7 +1561,7 @@ chosen_label = st.sidebar.selectbox(
 chosen_key = label_to_key[chosen_label]
 if chosen_key != active_model:
     update_active_llm(chosen_key)
-    provider_model_name = str(var.get_llm().predict("What's your provider model name?"))
+    # provider_model_name = str(var.get_llm().predict("What's your provider model name?"))
     # with open("llm.txt", "w") as l:
     #     l.write(f"# active llm: {chosen_key}\n\nprovider_llm: {provider_model_name}")
     
