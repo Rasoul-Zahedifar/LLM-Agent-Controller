@@ -9,6 +9,8 @@ import config.variables as var
 from langchain_openai import ChatOpenAI
 
 llm = ChatOpenAI(model='gpt-3.5-turbo', openai_api_key=var.api_key)
+# llm = var.get_llm()
+
 
 def critic_node(state: State):
 

@@ -1,0 +1,105 @@
+{
+  "sessions": {
+    "a4848437-bb4e-4e04-bb4a-9e663ae37a68": [
+      {
+        "role": "user",
+        "content": "Hi"
+      },
+      {
+        "role": "assistant",
+        "content": "Hello! How can I assist you today?"
+      }
+    ],
+    "bfd7f3cc-ee7b-42f8-b496-9382d4cc2931": [
+      {
+        "role": "user",
+        "content": "plot impulse response for 3/(4s^2+3s+1)"
+      },
+      {
+        "role": "assistant",
+        "content": "You want to plot the impulse response for the system with transfer function 3/(4s^2+3s+1), correct?"
+      },
+      {
+        "role": "user",
+        "content": "yes"
+      },
+      {
+        "role": "graph_result",
+        "graph_steps": [
+          {
+            "agent": "supervisor",
+            "message": "",
+            "verbose": "",
+            "next": "memory",
+            "image": null,
+            "pdf": null,
+            "edu": "",
+            "input_query_user": "The impulse response for the system with transfer function 3/(4s^2+3s+1) will be plotted.",
+            "input_query_en": "The impulse response of the system, which has a transfer function of 3/(4s^2+3s+1), will be graphed."
+          },
+          {
+            "agent": "memory",
+            "message": "There is no previous conversation stored about the impulse response of the system with a transfer function of 3/(4s^2+3s+1). Please provide the necessary information.",
+            "verbose": "",
+            "next": "supervisor",
+            "image": null,
+            "pdf": null,
+            "edu": ""
+          },
+          {
+            "agent": "supervisor",
+            "message": "",
+            "verbose": "",
+            "next": "planner",
+            "image": null,
+            "pdf": null,
+            "edu": ""
+          },
+          {
+            "agent": "planner",
+            "message": "System Type: TF, Objective: impulse_response, Ordered Tools: ['control.tf', 'control.impulse_response']",
+            "verbose": "",
+            "next": "controller",
+            "image": null,
+            "pdf": null,
+            "edu": ""
+          },
+          {
+            "agent": "controller",
+            "message": "The impulse response of the system with the transfer function 3/(4s^2+3s+1) has been computed and graphed.",
+            "verbose": "",
+            "next": "critic",
+            "image": "user_data/z/Output/bfd7f3cc-ee7b-42f8-b496-9382d4cc2931/Images/img_0.png",
+            "pdf": null,
+            "edu": ""
+          },
+          {
+            "agent": "critic",
+            "message": "The output result is aligned with the input query. Pass the confirmation to the memory agent.",
+            "verbose": "",
+            "next": "memory",
+            "image": null,
+            "pdf": null,
+            "edu": ""
+          },
+          {
+            "agent": "memory",
+            "message": "The conversation has been successfully stored in memory for future reference.",
+            "verbose": "",
+            "next": "__end__",
+            "image": null,
+            "pdf": null,
+            "edu": ""
+          }
+        ]
+      }
+    ]
+  },
+  "session_titles": {
+    "a4848437-bb4e-4e04-bb4a-9e663ae37a68": "\"Greeting And Offer Of Assistance\"",
+    "bfd7f3cc-ee7b-42f8-b496-9382d4cc2931": "Untitled"
+  },
+  "active_session": "bfd7f3cc-ee7b-42f8-b496-9382d4cc2931",
+  "index_image": 0,
+  "step_states": {}
+}

@@ -13,7 +13,7 @@ import config.variables as var
 from langchain_openai import ChatOpenAI
 
 llm = ChatOpenAI(model='gpt-4o', openai_api_key=var.api_key)
-
+# llm = var.get_llm()
 
 def controller_node(state: State):
   

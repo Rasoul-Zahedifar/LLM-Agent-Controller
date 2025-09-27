@@ -8,10 +8,46 @@ from langchain.chat_models import ChatOpenAI
 from langchain.prompts import PromptTemplate
 from langchain.chains import LLMChain
 
+from config.config import get_llm_config
+import streamlit as st
+
 from dotenv import load_dotenv
 load_dotenv()
 
 api_key = os.getenv("OPENAI_API_KEY")
+
+def get_llm():
+    """Return the active LLM instance, cached in session_state."""
+    # with open("llm.txt", "w") as l:
+    #     l.write("# active llm: test\n\n")
+    # if "llm" not in st.session_state:
+    cfg = get_llm_config()
+    model = cfg["model"]
+    temperature = cfg.get("temperature", 0.0)
+    provider = cfg.get("provider", "openai").lower()
+
+    if provider == "openai":
+        api_key = os.getenv("OPENAI_API_KEY")
+        st.session_state.llm = ChatOpenAI(model=model, temperature=temperature, openai_api_key=api_key)
+        # with open("llm.txt", "w") as l:
+        #     l.write(f"# active llm: {model}\n\n")
+
+    elif provider == "deepseek":
+        api_key = os.getenv("DEEPSEEK_API_KEY")
+        st.session_state.llm = ChatOpenAI(model=model, temperature=temperature, openai_api_base="https://api.deepseek.com/v1", openai_api_key=api_key)
+        # with open("llm.txt", "w") as l:
+        #     l.write(f"# active llm: {model}\n\n")
+    
+    elif provider == "anthropic":
+        api_key = os.getenv("CLAUDE_API_KEY")
+        st.session_state.llm = ChatOpenAI(model=model, temperature=temperature, openai_api_base="https://api.anthropic.com/v1", openai_api_key=api_key)
+        # with open("llm.txt", "w") as l:
+        #     l.write(f"# active llm: {model}\n\n")
+
+    else:
+        raise ValueError(f"Unsupported provider: {provider}")
+
+    return st.session_state.llm
 
 flag_iter = 0
 
@@ -85,7 +121,6 @@ file_path = ""
 
 out_dir = ""
 
-llm = ChatOpenAI(model="gpt-4", temperature=0)
 memory = ConversationBufferMemory(return_messages=True)
 
 # Step 2: Clarification Chain - Check if task is clear or needs clarification

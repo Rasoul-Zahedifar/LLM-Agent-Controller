@@ -9,6 +9,7 @@ from typing import Literal
 from langchain_openai import ChatOpenAI
 
 llm = ChatOpenAI(model='gpt-3.5-turbo', openai_api_key=var.api_key)
+# llm = var.get_llm()
 
 
 def memory_node(state: State):

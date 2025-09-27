@@ -9,6 +9,7 @@ from langchain_core.prompts import PromptTemplate
 from langchain_openai import ChatOpenAI
 
 llm = ChatOpenAI(model='gpt-4o', openai_api_key=var.api_key)
+# llm = var.get_llm()
 
 with open('config/agents.yaml', 'r') as f:
     agents_config = yaml.safe_load(f)['agents']
