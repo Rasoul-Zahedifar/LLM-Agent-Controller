@@ -870,27 +870,10 @@ llm = var.get_llm()
 username = st.session_state.username
 
 # Sidebar
-st.sidebar.success(f"👋 Welcome, {username}!")
-if st.sidebar.button("🚪 Logout"):
-    index_image = st.session_state.index_image
-    save_user_data(
-        username,
-        st.session_state.sessions,
-        st.session_state.session_titles,
-        st.session_state.active_session,
-        index_image,
-        step_states=collect_step_states(),
-    )
-    st.session_state.logged_in = False
-    st.session_state.username = ""
-    st.session_state.sessions = {}
-    st.session_state.session_titles = {}
-    st.session_state.active_session = None
-    st.session_state.thread_ids = {}
-    st.rerun()
+st.sidebar.markdown('<div class="sidebar-content">', unsafe_allow_html=True)  # Wrapper for flex layout
 
-st.sidebar.markdown("### 📂 Sessions")
-if st.sidebar.button("➕ New Session"):
+# New Session button with icon
+if st.sidebar.button("➕ New Chat", key="new_session"):
     if len(st.session_state.sessions) >= 10:
         oldest_sid = list(st.session_state.sessions.keys())[0]
         st.session_state.sessions.pop(oldest_sid, None)
@@ -906,15 +889,17 @@ if st.sidebar.button("➕ New Session"):
     st.session_state.thread_ids[sid_new] = f"thread-{sid_new}"
     st.session_state.session_titles[sid_new] = "Untitled"
 
+# Sessions list with icons
+st.sidebar.markdown("### 📂 Chats")
 for sid in reversed(list(st.session_state.sessions.keys())):
     title = st.session_state.session_titles.get(sid, f"Session {sid[:6]}")
     is_active = (sid == st.session_state.active_session)
-    col1, col2 = st.sidebar.columns([0.82, 0.18], gap="small")
-    btn_label = "🟢 " + title if is_active else title
-    if col1.button(btn_label, key=f"select_{sid}"):
+    icon = "🟢 " if is_active else "💬 "
+    col1, col2 = st.sidebar.columns([0.85, 0.15])
+    if col1.button(f"{icon}{title}", key=f"select_{sid}"):
         st.session_state.active_session = sid
         st.rerun()
-    if col2.button("❌", key=f"delete_{sid}"):
+    if col2.button("🗑️", key=f"delete_{sid}"):
         st.session_state.sessions.pop(sid, None)
         st.session_state.session_titles.pop(sid, None)
         st.session_state.thread_ids.pop(sid, None)
@@ -944,38 +929,29 @@ for sid in reversed(list(st.session_state.sessions.keys())):
                 st.session_state.session_titles[sid_new] = "Untitled"
         st.rerun()
 
-@st.dialog("📊 Student Performance Report")
-def show_report(report):
-    # Top summary compact
-    st.metric("Score", f"{report['score']} / 100")
-    st.markdown("### 📝 Overall Performance")
-    st.info(report["overall_performance"])
+# Logout button with icon (moved near bottom)
+if st.sidebar.button("🚪 Logout", key="logout"):
+    index_image = st.session_state.index_image
+    save_user_data(
+        username,
+        st.session_state.sessions,
+        st.session_state.session_titles,
+        st.session_state.active_session,
+        index_image,
+        step_states=collect_step_states(),
+    )
+    st.session_state.logged_in = False
+    st.session_state.username = ""
+    st.session_state.sessions = {}
+    st.session_state.session_titles = {}
+    st.session_state.active_session = None
+    st.session_state.thread_ids = {}
+    st.rerun()
 
-    # Tabs for details
-    tab1, tab2, tab3, tab4 = st.tabs(["✅ Strengths", "⚠️ Weaknesses", "📚 Key Topics", "💡 Recommendations"])
+st.sidebar.markdown('</div>', unsafe_allow_html=True)
 
-    with tab1:
-        for s in report["strengths"]:
-            st.markdown(f"- {s}")
-
-    with tab2:
-        for w in report["weaknesses"]:
-            st.markdown(f"- {w}")
-
-    with tab3:
-        for k in report["key_topics_to_improve"]:
-            st.markdown(f"- {k}")
-
-    with tab4:
-        for r in report["recommendations"]:
-            st.markdown(f"- {r}")
-if(st.sidebar.button("View Report")):
-    sessions = load_user_data(st.session_state.username)[0]
-    history = {
-        key: [item for item in items if item.get("role") in ["user", "assistant"]]  # Just keep the conversation between user and assistant
-        for key, items in sessions.items()
-    }
-    show_report(generate_user_report(history))
+# User name fixed at bottom with icon
+st.sidebar.markdown(f'<div class="user-footer">👤 {username}</div>', unsafe_allow_html=True)
     
 # Styles
 st.markdown("""
@@ -990,34 +966,115 @@ body, .stApp { background: #191B22; }
 .stButton > button:hover { background: #2542a4; }
 ::-webkit-scrollbar { width: 7px; background: #1a1c26; }
 ::-webkit-scrollbar-thumb { background: #2c3147; border-radius: 6px; }
-.card { background:#232a35; border:1px solid #293247; border-radius:10px; padding:16px; margin-bottom:14px; color:#e4e8ef; }
-.card h4 { margin-top:0; }
-.badge { display:inline-block; padding:2px 8px; border-radius:6px; background:#33405a; font-size:0.8em; margin-bottom:6px; }
-.step-status { font-size:0.85em; opacity:0.8; }
+.card { background: #232a35; border: 1px solid #293247; border-radius: 10px; padding: 16px; margin-bottom: 14px; color: #e4e8ef; }
+.card h4 { margin-top: 0; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #33405a; font-size: 0.8em; margin-bottom: 6px; }
+.step-status { font-size: 0.85em; opacity: 0.8; }
 section[data-testid="stHeader"], div[data-testid="stToolbar"], header {
     display: none !important;
 }
 
-/* Styles for mode selection box */
-div[data-testid="stExpander"] {  /* Targeting the expander for mode selection */
-    background: #232a35; 
-    border: 1px solid #293247; 
-    border-radius: 10px; 
-    padding: 10px;  /* Reduced padding for compactness */
-    margin-top: 16px; 
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+/* Remove blue box/expander styles and modernize sidebar like ChatGPT */
+section[data-testid="stSidebar"] {
+    background-color: #1a1c26; /* Dark, minimal background */
+    border-right: 1px solid #2c3147;
+    padding: 16px 8px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: width 0.3s ease-in-out; /* Smooth open/close animation */
 }
-div[data-testid="stExpander"] label {  /* Radio labels */
-    font-size: 0.95em;  /* Smaller font size */
-    color: #e4e8ef; 
-    font-weight: 500;
-    padding: 0 8px;  /* Reduced padding for tighter spacing */
+section[data-testid="stSidebar"]:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2); /* Subtle hover shadow for depth */
 }
-div[data-testid="stExpander"] .stRadio > div {  /* Horizontal radio buttons */
+section[data-testid="stSidebar"] > div > div > div > div { /* Target inner content */
     display: flex;
-    flex-wrap: nowrap;  /* Prevent wrapping to ensure single line */
-    gap: 10px;  /* Reduced gap between radio buttons */
-    justify-content: space-between;  /* Distribute space evenly */
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+}
+.stSidebar .stButton > button, .stSidebar .stMarkdown { /* Flat, minimal buttons/items */
+    background: transparent;
+    border: none;
+    color: #e4e8ef;
+    text-align: left;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background 0.2s ease, color 0.2s ease; /* Smooth hover animations */
+    font-size: 0.95em;
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Space for icons */
+    margin-bottom: 4px;
+}
+.stSidebar .stButton > button:hover, .stSidebar .stMarkdown:hover {
+    background: #2c3147;
+    color: #ffffff;
+}
+.stSidebar .session-item { /* Custom class for session list items */
+    cursor: pointer;
+    transition: transform 0.2s ease; /* Smooth hover scale */
+}
+.stSidebar .session-item:hover {
+    transform: scale(1.02);
+}
+.stSidebar .user-footer { /* Fixed user name at bottom */
+    padding: 12px;
+    border-top: 1px solid #2c3147;
+    text-align: center;
+    font-size: 0.9em;
+    color: #a0a8b8;
+    background: #1a1c26;
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.stSidebar .user-footer:hover {
+    color: #ffffff;
+}
+
+/* Remove any expander styles to eliminate blue boxes */
+div[data-testid="stExpander"] {
+    background: transparent; 
+    border: none; 
+    border-radius: 0; 
+    padding: 0; 
+    margin: 0;
+    box-shadow: none;
+}
+div[data-testid="stExpander"] label {
+    font-size: 0.95em; 
+    color: #e4e8ef; 
+    font-weight: 400;
+    padding: 0;
+}
+div[data-testid="stExpander"] .stRadio > div {
+    display: flex;
+    flex-wrap: nowrap; 
+    gap: 10px; 
+    justify-content: space-between;
+}
+
+/* Dedicated style for View Report button */
+.report-button {
+    display: flex;
+    justify-content: center;
+}
+
+.report-button > button {
+    background: #2e7d32;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 1em;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s ease, transform 0.2s ease;
+    width: auto;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -1376,6 +1433,42 @@ with c1:
         if new_mode != st.session_state.display_mode:
             st.session_state.display_mode = new_mode
             st.rerun()
+
+    @st.dialog("📊 Student Performance Report")
+    def show_report(report):
+        # Top summary compact
+        st.metric("Score", f"{report['score']} / 100")
+        st.markdown("### 📝 Overall Performance")
+        st.info(report["overall_performance"])
+
+        # Tabs for details
+        tab1, tab2, tab3, tab4 = st.tabs(["✅ Strengths", "⚠️ Weaknesses", "📚 Key Topics", "💡 Recommendations"])
+
+        with tab1:
+            for s in report["strengths"]:
+                st.markdown(f"- {s}")
+
+        with tab2:
+            for w in report["weaknesses"]:
+                st.markdown(f"- {w}")
+
+        with tab3:
+            for k in report["key_topics_to_improve"]:
+                st.markdown(f"- {k}")
+
+        with tab4:
+            for r in report["recommendations"]:
+                st.markdown(f"- {r}")
+
+    # View Report button with enhanced style
+    with st.container():
+        if st.button("📊 View Performance Report", key="view_report", help="See your learning progress"):
+            sessions = load_user_data(st.session_state.username)[0]
+            history = {
+                key: [item for item in items if item.get("role") in ["user", "assistant"]]
+                for key, items in sessions.items()
+            }
+            show_report(generate_user_report(history))
 
 # ---------------- RIGHT: Results column ----------------
 with c2:
