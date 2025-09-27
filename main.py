@@ -575,31 +575,26 @@ TASK:
 2. Identify which acceptance criteria are satisfied and which are not.
 3. Produce concise, constructive feedback that helps the student learn: identify specific errors, missing concepts, one targeted hint (not the full answer), and a short corrective worked solution or outline.
 4. Provide a recommended 'move_next' (true/false) — whether the student should progress — but do NOT output chain-of-thought. Output only the JSON described below.
+
 Consider:
 - numeric answers: check units, sign, magnitude, formulas used, and tolerances
 - derivations: check logic, key steps, assumptions, boundary conditions
 - clearly connect each error to evidence in the student's answer where possible
 - be supportive and actionable (2–5 sentences in feedback_md)
 - when STEP lacks metadata (expected_answer/acceptance_criteria), note that in missing_concepts
+
 Return STRICT JSON ONLY (no extra text, no explanation). Follow this schema exactly:
 {
   "assessment": "correct" | "partially-correct" | "incorrect",
-  "confidence": number,
-  "feedback_md": "string",
-  "errors": [
-    {"short": "label", "why": "1-2 sentences", "evidence": "quote or point to student's line"}
-  ],
-  "missing_concepts": ["short items"],
-  "targeted_hint": "one short hint sentence (nudges but doesn't give full solution)",
-  "worked_solution": "concise corrective solution or step-outline (<=150 words)",
+  "feedback_md": "2–5 sentences: precise and supportive",
   "move_next": true|false,
   "revised_question": "single tightly-scoped question (1 sentence)"
-}"""+f"""
+}
+
 EXTRA RULES:
-- Keep all text concise. feedback_md must be actionable (tell the student *what* to check and *how* to fix it).
-- If you refer to numeric tolerance, reproduce the tolerance from acceptance_criteria when available.
-- If acceptance_criteria exist, explicitly state which criteria passed/failed in 'errors' or 'missing_concepts'.
-- If STEP lacks expected_answer or acceptance_criteria, set assessment to 'partially-correct', confidence to ~0.4, and list "insufficient step metadata" in missing_concepts.
+- Always be concise, clear, and supportive.
+- If acceptance_criteria exist and the answer is partially-correct or incorrect, explain which were missed in the feedback.
+- If STEP lacks expected_answer or acceptance_criteria, set assessment to 'partially-correct' and in the feedback giving the correct answer.
 - Do not output anything other than valid JSON.
 STEP:
 {json.dumps(step, ensure_ascii=False)}
@@ -614,12 +609,7 @@ STUDENT_ANSWER:
 
     out = {
         "assessment": data.get("assessment", "partially-correct"),
-        "confidence": data.get("confidence", 0.5),
         "feedback_md": data.get("feedback_md", "Good attempt — here's what to check next: verify units, signs, and the primary assumption behind your model."),
-        "errors": data.get("errors", []),
-        "missing_concepts": data.get("missing_concepts", []),
-        "targeted_hint": data.get("targeted_hint", "Re-examine the sign of the feedback path and recompute the closed-loop pole locations."),
-        "worked_solution": data.get("worked_solution", ""),
         "move_next": data.get("move_next", True),
         "revised_question": data.get("revised_question", step.get("check_question", ""))
     }
@@ -627,16 +617,21 @@ STUDENT_ANSWER:
     out["move_next"] = True
     return out
 
-def generate_user_report(history: str) -> Dict[str, Any]:
+def generate_user_report(history) -> Dict[str, Any]:
     """
     Generate a detailed performance report for a student's Control Systems session.
     Uses conversation history between student and AI tutor.
     Returns a strict JSON dict with overall_performance, strengths, weaknesses,
     key_topics_to_improve, recommendations, and score.
     """
+
     prompt = f"""
 You are an expert educational assessor in Control Engineering. Your task is to analyze a conversation history between a student (user) and an AI tutor (LLM) during a problem-solving session. The history includes the user's questions, the AI's responses, and any interactive Q&A or evaluations.
 Based on the conversation, generate a detailed performance report. Focus on the student's understanding, strengths, weaknesses, and areas for improvement. Be constructive, specific, and evidence-based—reference specific parts of the conversation.
+The input is a JSON object where:
+- Each key (e.g., UUID) represents one conversation thread.
+- Each thread is a list of messages with fields "role" (either "user" or "assistant") and "content".
+- Ignore any messages where "role" is not "user" or "assistant".
 
 IMPORTANT: Adapt the tone and style of the report to match the student's communication style with the AI tutor. For example:
 - If the student spoke formally (academic/literary), keep the report professional and academic.
@@ -651,7 +646,7 @@ Output STRICTLY in JSON format with these fields:
 - "score": Integer score out of 100, based on accuracy, depth, and engagement in the conversation.
 
 Conversation History:
-{history}
+{json.dumps(history, ensure_ascii=False)}
 """
     try:
         raw = var.get_llm().predict(prompt).strip()
@@ -736,6 +731,8 @@ def ensure_core_states():
     # cache for final graph
     st.session_state.setdefault("step_graph_display", "")
     st.session_state.setdefault("step_graph_input_en", "")
+    # Initialize display_mode to avoid AttributeError
+    st.session_state.setdefault("display_mode", "agent")
 
 def get_meta(sid):
     return st.session_state.session_meta.setdefault(
@@ -947,26 +944,39 @@ for sid in reversed(list(st.session_state.sessions.keys())):
                 st.session_state.session_titles[sid_new] = "Untitled"
         st.rerun()
 
-# Display mode
-DISPLAY_MODES = {
-    "Agent mode": "agent",
-    "Result-only mode": "final",
-    "Teaching mode": "step",
-}
-st.session_state.setdefault("display_mode", "agent")
+@st.dialog("📊 Student Performance Report")
+def show_report(report):
+    # Top summary compact
+    st.metric("Score", f"{report['score']} / 100")
+    st.markdown("### 📝 Overall Performance")
+    st.info(report["overall_performance"])
 
-st.sidebar.markdown("### 👁️ View")
-chosen_label = st.sidebar.radio(
-    "How do you want to see results?",
-    list(DISPLAY_MODES.keys()),
-    index=list(DISPLAY_MODES.values()).index(st.session_state.display_mode)
-        if st.session_state.display_mode in DISPLAY_MODES.values() else 0,
-)
-new_mode = DISPLAY_MODES[chosen_label]
-if new_mode != st.session_state.display_mode:
-    st.session_state.display_mode = new_mode
-    st.rerun()
+    # Tabs for details
+    tab1, tab2, tab3, tab4 = st.tabs(["✅ Strengths", "⚠️ Weaknesses", "📚 Key Topics", "💡 Recommendations"])
 
+    with tab1:
+        for s in report["strengths"]:
+            st.markdown(f"- {s}")
+
+    with tab2:
+        for w in report["weaknesses"]:
+            st.markdown(f"- {w}")
+
+    with tab3:
+        for k in report["key_topics_to_improve"]:
+            st.markdown(f"- {k}")
+
+    with tab4:
+        for r in report["recommendations"]:
+            st.markdown(f"- {r}")
+if(st.sidebar.button("View Report")):
+    sessions = load_user_data(st.session_state.username)[0]
+    history = {
+        key: [item for item in items if item.get("role") in ["user", "assistant"]]  # Just keep the conversation between user and assistant
+        for key, items in sessions.items()
+    }
+    show_report(generate_user_report(history))
+    
 # Styles
 st.markdown("""
 <style>
@@ -984,6 +994,31 @@ body, .stApp { background: #191B22; }
 .card h4 { margin-top:0; }
 .badge { display:inline-block; padding:2px 8px; border-radius:6px; background:#33405a; font-size:0.8em; margin-bottom:6px; }
 .step-status { font-size:0.85em; opacity:0.8; }
+section[data-testid="stHeader"], div[data-testid="stToolbar"], header {
+    display: none !important;
+}
+
+/* Styles for mode selection box */
+div[data-testid="stExpander"] {  /* Targeting the expander for mode selection */
+    background: #232a35; 
+    border: 1px solid #293247; 
+    border-radius: 10px; 
+    padding: 10px;  /* Reduced padding for compactness */
+    margin-top: 16px; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+div[data-testid="stExpander"] label {  /* Radio labels */
+    font-size: 0.95em;  /* Smaller font size */
+    color: #e4e8ef; 
+    font-weight: 500;
+    padding: 0 8px;  /* Reduced padding for tighter spacing */
+}
+div[data-testid="stExpander"] .stRadio > div {  /* Horizontal radio buttons */
+    display: flex;
+    flex-wrap: nowrap;  /* Prevent wrapping to ensure single line */
+    gap: 10px;  /* Reduced gap between radio buttons */
+    justify-content: space-between;  /* Distribute space evenly */
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -1110,7 +1145,7 @@ with c1:
                         "explainer_md": next_step["explainer_md"],
                         "question": next_step["check_question"],
                         "assessment": "",
-                        "feedback_md": "",
+                        "feedback_md": eval_out["feedback_md"],
                         "hint_md": next_step.get("hint_md") or make_hint(next_step),
                     })
 
@@ -1320,6 +1355,27 @@ with c1:
             _ = loader.load()
         except Exception as e:
             st.warning(f"Error reading PDF: {e}")
+    
+    # Display mode selection 
+    DISPLAY_MODES = {
+        "Agent mode": "agent",
+        "Result-only mode": "final",
+        "Teaching mode": "step",
+    }
+    st.session_state.setdefault("display_mode", "agent")
+
+    with st.expander("👁️ How do you want to see results?", expanded=True):
+        chosen_label = st.radio(
+            "",
+            list(DISPLAY_MODES.keys()),
+            index=list(DISPLAY_MODES.values()).index(st.session_state.display_mode)
+                if st.session_state.display_mode in DISPLAY_MODES.values() else 0,
+            horizontal=True, 
+        )
+        new_mode = DISPLAY_MODES[chosen_label]
+        if new_mode != st.session_state.display_mode:
+            st.session_state.display_mode = new_mode
+            st.rerun()
 
 # ---------------- RIGHT: Results column ----------------
 with c2:
@@ -1360,12 +1416,13 @@ with c2:
                     st.markdown("<div class='card'>", unsafe_allow_html=True)
                     st.markdown(f"<h4>{title}</h4>")
 
+                if feedback_md:
+                    st.markdown(feedback_md)
+                    
                 # Body
                 if expl:
                     st.markdown(expl)
                 
-                if feedback_md:
-                    st.markdown(feedback_md)
                 if qn:
                     st.markdown(f"**Your turn:** {qn}")
                 hint = (card.get("hint_md") or "").strip()

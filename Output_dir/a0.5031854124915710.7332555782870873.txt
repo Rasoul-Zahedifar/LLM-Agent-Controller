@@ -1,3 +1,0 @@
-confirmHiiiiiiiiiiiiiiiiiiiThe step response for the system with numerator [1] and denominator [1, 2, 1] will be plotted. 
- The step response of the system, which has a numerator of [1] and a denominator of [1, 2, 1], will be graphed. 
- num = [1], den = [1, 2, 1]
