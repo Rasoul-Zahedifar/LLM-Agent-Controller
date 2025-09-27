@@ -1250,6 +1250,36 @@ with c1:
             st.session_state.display_mode = new_mode
             st.rerun()
 
+class StepperBar:
+    def __init__(self, steps, active_color='gray', completed_color='#4869EE', inactive_color='gray'):
+        self.steps = steps
+        self.current_step = 0
+        self.active_color = active_color
+        self.completed_color = completed_color
+        self.inactive_color = inactive_color
+
+    def set_current_step(self, step):
+        self.current_step = step
+
+    def display(self):
+        stepper_html = "<div style='display:flex; justify-content:space-between; margin-bottom: 12px; position: relative;'>"
+        for i, step in enumerate(self.steps):
+            color = self.completed_color if i < self.current_step else self.inactive_color
+            stepper_html += f"""
+            <div style='text-align:center; flex-grow:1; width:100%; z-index: 100;'>
+                <div style='width:30px; height:30px; border-radius:50%; background-color:{color}; display:inline-block;'></div>
+                <div>Step {i+1}</div>
+                <div style='max-width: 128px; font-size: 0.72em;'>{step.get("title", "")}</div>
+            </div>"""
+            if i < len(self.steps) - 1:
+                stepper_html += f"""
+                    <div style='position:relative; flex-grow:1; width:100%; max-width:56px;'>
+                        <div style='height:2px; background-color:{color}; position:absolute; top:15px; left:-16px; right:-16px;'>
+                        </div>
+                    </div>"""
+        stepper_html += "</div>"
+        return stepper_html
+
 # ---------------- RIGHT: Results column ----------------
 with c2:
     ui_mode = st.session_state.display_mode
@@ -1258,10 +1288,16 @@ with c2:
         cards = [m for m in msgs if m.get("role") == "step_side"]
         plan = step_plan_for(st.session_state.active_session)
         progress = step_progress_for(st.session_state.active_session)
+        stepperbar = None
         st.markdown("### Teaching mode")
+
         if plan is None or not cards:
             pass
         else:
+            steps = plan.get("steps", [])
+            stepperbar = StepperBar(steps)
+            stepperbar.set_current_step(len(steps)+1 if progress.get("done") else progress.get('idx',0))
+            st.markdown(stepperbar.display(), unsafe_allow_html=True)
             total = cards[-1].get("total_steps", len(plan.get("steps", [])))
             for card in cards:
                 state = card.get("state", "ask")
