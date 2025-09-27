@@ -113,13 +113,29 @@
 <body>
   <div class="wrapper" aria-label="Control Topics">
     <header>
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <a href="/" style="
+          display: inline-flex;
+          align-items: center;
+          padding: 10px 20px;
+          background: linear-gradient(145deg, #2a9d8f, #2cbd8d);
+          color: white;
+          text-decoration: none;
+          border-radius: 25px;
+          font-weight: 600;
+          transition: transform 0.2s, box-shadow 0.2s;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(0,0,0,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.2)'">
+          ← Back to Home
+        </a>
+      </div>
       <h1>Flashcard</h1>
       <p>Choose the topic you want to explore:</p>
     </header>
 
     <section class="topics">
 
-      <a href="System Characteristics.html">
+      <a href="/flashcard/system_characteristics.html">
         <article class="blob-pill">
           <h3 class="blob-pill__label">System Characteristics</h3>
           <span class="blob-pill__inner">
@@ -133,82 +149,68 @@
         </article>
       </a>
 
-      <a href="Steady-State Error.html">
-        <article class="blob-pill">
-          <h3 class="blob-pill__label">Steady-State Error</h3>
-          <span class="blob-pill__inner">
-            <span class="blob-pill__blobs">
-              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
-            </span>
+      <article class="blob-pill" style="opacity: 0.5; cursor: not-allowed;">
+        <h3 class="blob-pill__label">Steady-State Error</h3>
+        <span class="blob-pill__inner">
+          <span class="blob-pill__blobs">
+            <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
           </span>
-        </article>
-      </a>
+        </span>
+      </article>
 
-      <a href="Time Response.html">
-        <article class="blob-pill">
-          <h3 class="blob-pill__label">Time Response</h3>
-          <span class="blob-pill__inner">
-            <span class="blob-pill__blobs">
-              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
-            </span>
+      <article class="blob-pill" style="opacity: 0.5; cursor: not-allowed;">
+        <h3 class="blob-pill__label">Time Response</h3>
+        <span class="blob-pill__inner">
+          <span class="blob-pill__blobs">
+            <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
           </span>
-        </article>
-      </a>
+        </span>
+      </article>
 
-      <a href="Stability Analysis.html">
-        <article class="blob-pill">
-          <h3 class="blob-pill__label">Stability Analysis</h3>
-          <span class="blob-pill__inner">
-            <span class="blob-pill__blobs">
-              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
-            </span>
+      <article class="blob-pill" style="opacity: 0.5; cursor: not-allowed;">
+        <h3 class="blob-pill__label">Stability Analysis</h3>
+        <span class="blob-pill__inner">
+          <span class="blob-pill__blobs">
+            <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
           </span>
-        </article>
-      </a>
+        </span>
+      </article>
 
-      <a href="Bode Plot.html">
-        <article class="blob-pill">
-          <h3 class="blob-pill__label">Bode Plot</h3>
-          <span class="blob-pill__inner">
-            <span class="blob-pill__blobs">
-              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
-            </span>
+      <article class="blob-pill" style="opacity: 0.5; cursor: not-allowed;">
+        <h3 class="blob-pill__label">Bode Plot</h3>
+        <span class="blob-pill__inner">
+          <span class="blob-pill__blobs">
+            <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
           </span>
-        </article>
-      </a>
+        </span>
+      </article>
 
-      <a href="Root Locus.html">
-        <article class="blob-pill">
-          <h3 class="blob-pill__label">Root Locus</h3>
-          <span class="blob-pill__inner">
-            <span class="blob-pill__blobs">
-              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
-            </span>
+      <article class="blob-pill" style="opacity: 0.5; cursor: not-allowed;">
+        <h3 class="blob-pill__label">Root Locus</h3>
+        <span class="blob-pill__inner">
+          <span class="blob-pill__blobs">
+            <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
           </span>
-        </article>
-      </a>
+        </span>
+      </article>
 
-      <a href="PID Controller.html">
-        <article class="blob-pill">
-          <h3 class="blob-pill__label">PID Controller</h3>
-          <span class="blob-pill__inner">
-            <span class="blob-pill__blobs">
-              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
-            </span>
+      <article class="blob-pill" style="opacity: 0.5; cursor: not-allowed;">
+        <h3 class="blob-pill__label">PID Controller</h3>
+        <span class="blob-pill__inner">
+          <span class="blob-pill__blobs">
+            <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
           </span>
-        </article>
-      </a>
+        </span>
+      </article>
 
-      <a href="Optimal Control.html">
-        <article class="blob-pill">
-          <h3 class="blob-pill__label">Optimal Control</h3>
-          <span class="blob-pill__inner">
-            <span class="blob-pill__blobs">
-              <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
-            </span>
+      <article class="blob-pill" style="opacity: 0.5; cursor: not-allowed;">
+        <h3 class="blob-pill__label">Optimal Control</h3>
+        <span class="blob-pill__inner">
+          <span class="blob-pill__blobs">
+            <span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span><span class="blob-pill__blob"></span>
           </span>
-        </article>
-      </a>
+        </span>
+      </article>
 
     </section>
   </div>

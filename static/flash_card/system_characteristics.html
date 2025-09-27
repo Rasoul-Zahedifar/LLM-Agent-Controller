@@ -357,6 +357,25 @@
   </style>
 </head>
 <body>
+  <!-- Back Button -->
+  <div style="position: fixed; top: 20px; left: 20px; z-index: 1000;">
+    <a href="/flashcard" style="
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 20px;
+      background: linear-gradient(145deg, #2a9d8f, #2cbd8d);
+      color: white;
+      text-decoration: none;
+      border-radius: 25px;
+      font-weight: 600;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      font-family: 'Poppins', sans-serif;
+    " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(0,0,0,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.2)'">
+      ← Back to Topics
+    </a>
+  </div>
+
   <!-- Title Section -->
   <div class="title-container">
     <h1 class="main-title">System Characteristics</h1>

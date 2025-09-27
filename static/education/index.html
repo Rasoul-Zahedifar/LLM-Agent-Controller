@@ -120,6 +120,22 @@
 <body>
   <div class="wrapper" aria-label="Course Catalog">
     <header>
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <a href="/" style="
+          display: inline-flex;
+          align-items: center;
+          padding: 10px 20px;
+          background: linear-gradient(145deg, #ce3743, #d88d8d);
+          color: white;
+          text-decoration: none;
+          border-radius: 25px;
+          font-weight: 600;
+          transition: transform 0.2s, box-shadow 0.2s;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(0,0,0,0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.2)'">
+          ← Back to Home
+        </a>
+      </div>
       <h1>Our Control Systems Courses</h1>
       <p>Explore concise modules with hands-on intuition and clear examples.</p>
     </header>
@@ -131,7 +147,7 @@
       <h3>Ackermann's Formulas</h3>
       <p>Design full-state feedback controllers using Ackermann’s approach for controllable linear systems.</p>
       <div class="actions">
-      <a class="btn" href="course.html?slug=acker meth" aria-label="Learn more about Ackermann's Formulas">Learn more</a>
+      <a class="btn" href="/education/course.html?slug=acker meth" aria-label="Learn more about Ackermann's Formulas">Learn more</a>
       </div>
       </article>
       
@@ -140,7 +156,7 @@
       <h3>Step Response</h3>
       <p>Analyze time-domain behavior, overshoot, settling time, and steady-state error under step input.</p>
       <div class="actions">
-      <a class="btn" href="course.html?slug=step response" aria-label="Learn more about Step Response">Learn more</a>
+      <a class="btn" href="/education/course.html?slug=step response" aria-label="Learn more about Step Response">Learn more</a>
       </div>
       </article>
       
