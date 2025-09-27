@@ -558,37 +558,31 @@ def evaluate_answer(user_answer: str, step: Dict[str, Any]) -> Dict[str, Any]:
     prompt = """
 You are an expert CONTROL SYSTEMS tutor and grader. Read the STEP and the STUDENT_ANSWER below.
 Use the STEP fields 'expected_answer', 'acceptance_criteria', 'check_question', and any 'hints' when present.
+
 TASK:
 1. Compare the STUDENT_ANSWER to the STEP's expected_answer and acceptance_criteria.
-2. Identify which acceptance criteria are satisfied and which are not.
-3. Produce concise, constructive feedback that helps the student learn: identify specific errors, missing concepts, one targeted hint (not the full answer), and a short corrective worked solution or outline.
-4. Provide a recommended 'move_next' (true/false) — whether the student should progress — but do NOT output chain-of-thought. Output only the JSON described below.
-Consider:
-- numeric answers: check units, sign, magnitude, formulas used, and tolerances
-- derivations: check logic, key steps, assumptions, boundary conditions
-- clearly connect each error to evidence in the student's answer where possible
-- be supportive and actionable (2–5 sentences in feedback_md)
-- when STEP lacks metadata (expected_answer/acceptance_criteria), note that in missing_concepts
-Return STRICT JSON ONLY (no extra text, no explanation). Follow this schema exactly:
+2. Determine if the answer is correct, partially-correct, or incorrect.
+3. In feedback:
+   - Produce concise, constructive feedback that helps the student learn: identify specific errors, missing concepts, and a short corrective worked solution or outline.
+   - If correct: confirm correctness, highlight what was done well.
+   - If partially-correct or incorrect: explain what the student missed or overlooked, give encouragement, and then provide the correct answer.
+4. Provide a recommended 'move_next' (true/false) — whether the student should progress.
+5. Suggest a 'revised_question' that is a tightly-scoped version of the original to help the student refocus.
+
+Return STRICT JSON ONLY (no extra text, no explanation). Schema:
 {
   "assessment": "correct" | "partially-correct" | "incorrect",
-  "confidence": number,
-  "feedback_md": "string",
-  "errors": [
-    {"short": "label", "why": "1-2 sentences", "evidence": "quote or point to student's line"}
-  ],
-  "missing_concepts": ["short items"],
-  "targeted_hint": "one short hint sentence (nudges but doesn't give full solution)",
-  "worked_solution": "concise corrective solution or step-outline (<=150 words)",
+  "feedback_md": "2–5 sentences: precise and supportive",
   "move_next": true|false,
   "revised_question": "single tightly-scoped question (1 sentence)"
 }"""+f"""
+
 EXTRA RULES:
-- Keep all text concise. feedback_md must be actionable (tell the student *what* to check and *how* to fix it).
-- If you refer to numeric tolerance, reproduce the tolerance from acceptance_criteria when available.
-- If acceptance_criteria exist, explicitly state which criteria passed/failed in 'errors' or 'missing_concepts'.
-- If STEP lacks expected_answer or acceptance_criteria, set assessment to 'partially-correct', confidence to ~0.4, and list "insufficient step metadata" in missing_concepts.
+- Always be concise, clear, and supportive.
+- If acceptance_criteria exist and the answer is partially-correct or incorrect, explain which were missed in the feedback.
+- If STEP lacks expected_answer or acceptance_criteria, set assessment to 'partially-correct' and in the feedback giving the correct answer.
 - Do not output anything other than valid JSON.
+
 STEP:
 {json.dumps(step, ensure_ascii=False)}
 STUDENT_ANSWER:
@@ -602,12 +596,7 @@ STUDENT_ANSWER:
 
     out = {
         "assessment": data.get("assessment", "partially-correct"),
-        "confidence": data.get("confidence", 0.5),
         "feedback_md": data.get("feedback_md", "Good attempt — here's what to check next: verify units, signs, and the primary assumption behind your model."),
-        "errors": data.get("errors", []),
-        "missing_concepts": data.get("missing_concepts", []),
-        "targeted_hint": data.get("targeted_hint", "Re-examine the sign of the feedback path and recompute the closed-loop pole locations."),
-        "worked_solution": data.get("worked_solution", ""),
         "move_next": data.get("move_next", True),
         "revised_question": data.get("revised_question", step.get("check_question", ""))
     }
@@ -1143,7 +1132,7 @@ with c1:
                         "explainer_md": next_step["explainer_md"],
                         "question": next_step["check_question"],
                         "assessment": "",
-                        "feedback_md": "",
+                        "feedback_md": eval_out["feedback_md"],
                         "hint_md": next_step.get("hint_md") or make_hint(next_step),
                     })
 
@@ -1414,12 +1403,13 @@ with c2:
                     st.markdown("<div class='card'>", unsafe_allow_html=True)
                     st.markdown(f"<h4>{title}</h4>")
 
+                if feedback_md:
+                    st.markdown(feedback_md)
+                    
                 # Body
                 if expl:
                     st.markdown(expl)
                 
-                if feedback_md:
-                    st.markdown(feedback_md)
                 if qn:
                     st.markdown(f"**Your turn:** {qn}")
                 hint = (card.get("hint_md") or "").strip()
