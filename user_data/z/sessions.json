@@ -1,0 +1,20 @@
+{
+  "sessions": {
+    "a4848437-bb4e-4e04-bb4a-9e663ae37a68": [
+      {
+        "role": "user",
+        "content": "Hi"
+      },
+      {
+        "role": "assistant",
+        "content": "Hello! How can I assist you today?"
+      }
+    ]
+  },
+  "session_titles": {
+    "a4848437-bb4e-4e04-bb4a-9e663ae37a68": "\"Greeting And Offer Of Assistance\""
+  },
+  "active_session": "0a3be881-0727-47aa-a08d-3c97eab4b17b",
+  "index_image": 0,
+  "step_states": {}
+}

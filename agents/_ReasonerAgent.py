@@ -4,7 +4,7 @@ from langchain.agents import initialize_agent
 from langchain_openai import ChatOpenAI
 import config.variables as var
 
-llm = ChatOpenAI(model='gpt-3.5-turbo', openai_api_key=var.api_key)
+llm = var.get_llm()
 
 with open('config/agents.yaml', 'r') as f:
     agents_config = yaml.safe_load(f)['agents']

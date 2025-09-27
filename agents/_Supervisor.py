@@ -7,7 +7,7 @@ from langchain_openai import ChatOpenAI
 import config.variables as var
 from agents._RetrieverAgent import retriever_agent
 
-llm = ChatOpenAI(model='gpt-3.5-turbo', openai_api_key=var.api_key)
+llm = var.get_llm()
 
 agents_dict = {}
 agent_names = [

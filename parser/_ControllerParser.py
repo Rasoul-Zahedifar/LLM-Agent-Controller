@@ -5,9 +5,9 @@ import os
 import sympy as sp
 import control as ctrl
 
-llm_order = var.llm
-llm_parser = var.llm
-llm_ode = var.llm
+llm_order = var.get_llm()
+llm_parser = var.get_llm()
+llm_ode = var.get_llm()
 
 prompt_parser = """
 Classify the input string into one of two categories. Respond with ONLY the digit 1 or 2 (no quotes, no extra text):
