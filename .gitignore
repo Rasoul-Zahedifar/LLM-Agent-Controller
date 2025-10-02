@@ -2,7 +2,7 @@
 # Python / Django backend
 # ------------------------
 Output_dir/
-backend/user_data/
+user_data/
 project_structure.md
 __pycache__/
 *.py[cod]
