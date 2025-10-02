@@ -321,7 +321,7 @@ a {
 
 .title-container {
   text-align: center;
-  margin-bottom: 25px;
+  margin: 0 auto 25px;
   z-index: 10;
   width: 100%;
   max-width: 800px;
