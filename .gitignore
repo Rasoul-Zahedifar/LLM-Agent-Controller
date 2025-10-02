@@ -2,9 +2,10 @@
 # Python / Django backend
 # ------------------------
 Output_dir/
-backend/user_data/
-project_structure.md
+user_data/
 __pycache__/
+project_structure.md
+run.py
 *.py[cod]
 *$py.class
 
@@ -65,7 +66,7 @@ yarn.lock
 /.cache
 /.vite
 coverage/
-/users.json
+backend/users.json
 
 # ------------------------
 # IDEs / Editors
