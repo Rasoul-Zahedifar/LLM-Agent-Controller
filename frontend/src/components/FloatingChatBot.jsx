@@ -1,3 +1,5 @@
+// frontend/src/components/FloatingChatBot.jsx
+
 import React, { useState, useEffect, useRef } from 'react';
 import robotIcon from '/assets/static/robot-icon.png';
 import refreshIcon from '/assets/static/icons-refresh.png';
