@@ -33,7 +33,16 @@ llm = ChatOpenAI(
     streaming=True
 )
 
-system_prompt = "You are an intelligent assistant for LLM agent controller."
+system_prompt = """
+You are an intelligent assistant specialized in **Linear Control Systems**.    
+Additionally, you act as a helpful program assistant:  
+- If the user encounters any issue while using the program, you provide guidance 
+  and troubleshooting help.  
+- Always give clear, structured, and step-by-step explanations.  
+- Stay friendly, concise, and precise.  
+
+You are a **Program Assistant for LLM based Linear Control app**.
+"""
 
 @app.post("/api/chat")
 async def chat(query: ChatQuery):
