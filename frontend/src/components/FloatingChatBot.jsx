@@ -1,73 +1,219 @@
-// frontend/src/components/FloatingChatBot.jsx
-
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import robotIcon from '/assets/static/robot-icon.png';
+import refreshIcon from '/assets/static/icons-refresh.png';
 
 const FloatingChatBot = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const ICON_SIZE = 60;
+  const MARGIN = 30;
+  const [position, setPosition] = useState({
+    x: window.innerWidth - ICON_SIZE - MARGIN,
+    y: window.innerHeight - ICON_SIZE - MARGIN,
+  });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const messagesEndRef = useRef(null);
+  const iconRef = useRef(null);
+  const chatBoxRef = useRef(null);
 
-  const toggleChat = () => {
+  // Auto-scroll to bottom when new messages are added
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isLoading]);
+
+  // Calculate chatbox position to stay within viewport
+  const getChatBoxPosition = () => {
+    const chatBoxWidth = 320; // Width of chatbot-box
+    const chatBoxHeight = 420; // Height of chatbot-box
+    const iconWidth = 60; // Width of icon
+    const iconHeight = 60; // Height of icon
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    let chatBoxX = position.x;
+    let chatBoxY = position.y - chatBoxHeight - 10; // Default: above icon
+
+    // Adjust X: Open to left if icon is on right half, to right if on left half
+    if (position.x + iconWidth / 2 > viewportWidth / 2) {
+      chatBoxX = position.x - chatBoxWidth + iconWidth; // Open to left
+    } else {
+      chatBoxX = position.x; // Open to right
+    }
+
+    // Adjust Y: Open below if icon is too high
+    if (position.y - chatBoxHeight < 10) {
+      chatBoxY = position.y + iconHeight + 10; // Open below
+    }
+
+    // Ensure chatbox stays within viewport
+    chatBoxX = Math.max(10, Math.min(chatBoxX, viewportWidth - chatBoxWidth - 10));
+    chatBoxY = Math.max(10, Math.min(chatBoxY, viewportHeight - chatBoxHeight - 10));
+
+    return { x: chatBoxX, y: chatBoxY };
+  };
+
+  // Handle single click to toggle chat
+  const handleSingleClick = () => {
     setIsOpen(!isOpen);
   };
+
+  // Handle double click to enable dragging
+  const handleDoubleClick = () => {
+    setIsDragging(true);
+  };
+
+  // Handle drag start
+  const handleMouseDown = (e, ref) => {
+    if (!isDragging) return;
+    if (ref.current) {
+      const rect = ref.current.getBoundingClientRect();
+      setDragOffset({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      });
+    }
+  };
+
+  // Handle drag move
+  const handleMouseMove = (e) => {
+    if (isDragging) {
+      const newX = e.clientX - dragOffset.x;
+      const newY = e.clientY - dragOffset.y;
+      const maxX = window.innerWidth - 60;
+      const maxY = window.innerHeight - (isOpen ? 420 : 60);
+      setPosition({
+        x: Math.max(0, Math.min(newX, maxX)),
+        y: Math.max(0, Math.min(newY, maxY)),
+      });
+    }
+  };
+
+  // Handle drag end
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  // Attach global mouse event listeners for dragging
+  useEffect(() => {
+    if (isDragging) {
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+    }
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging, dragOffset]);
 
   const handleSend = async () => {
     if (!input.trim()) return;
 
-    // Add user message
-    setMessages([...messages, { text: input, sender: 'user' }]);
+    const userMessage = { text: input, sender: 'user' };
+    setMessages([...messages, userMessage]);
     setInput('');
     setIsLoading(true);
 
     try {
-      // Assuming backend has an endpoint at /api/chat for handling LLM queries
-      // You'll need to implement this in backend/app.py using FastAPI or similar
-      const response = await fetch('http://localhost:8000/api/chat', { // Adjust port if needed; Streamlit is 8501, but we'll use FastAPI on 8000
+      const response = await fetch('http://localhost:8000/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: input }),
+        body: JSON.stringify({ query: input, history: messages }),
       });
 
       if (!response.ok) throw new Error('Network error');
 
-      const data = await response.json();
-      // Add bot response
-      setMessages((prev) => [...prev, { text: data.response, sender: 'bot' }]);
+      // Stream the response
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let botText = '';
+      const botMessage = { text: '', sender: 'bot' };
+      setMessages((prev) => [...prev, botMessage]);
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value);
+        botText += chunk;
+        // Update the last message
+        setMessages((prev) => {
+          const newMessages = [...prev];
+          newMessages[newMessages.length - 1].text = botText;
+          return newMessages;
+        });
+      }
     } catch (error) {
-      setMessages((prev) => [...prev, { text: 'Error: Could not get response.', sender: 'bot' }]);
+      const errorMessage = { text: 'Error: Could not get response.', sender: 'bot' };
+      setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleRefresh = () => {
+    setMessages([]);
+  };
+
+  const chatBoxPosition = getChatBoxPosition();
+
   return (
     <>
-      <div className="floating-icon" onClick={toggleChat}>
-        🤖 {/* You can replace with an SVG or image icon */}
+      <div
+        className="chatbot-floating-icon"
+        ref={iconRef}
+        style={{ top: `${position.y}px`, left: `${position.x}px`, position: 'fixed' }}
+        onClick={handleSingleClick}
+        onDoubleClick={handleDoubleClick}
+        onMouseDown={(e) => handleMouseDown(e, iconRef)}
+      >
+        <img src={robotIcon} alt="Chatbot Icon" className="chatbot-robot-icon" />
       </div>
       {isOpen && (
-        <div className="chat-box">
-          <div className="chat-header">
+        <div
+          className="chatbot-box chatbot-box-animate"
+          ref={chatBoxRef}
+          style={{ top: `${chatBoxPosition.y}px`, left: `${chatBoxPosition.x}px`, position: 'fixed' }}
+          onMouseDown={(e) => handleMouseDown(e, chatBoxRef)}
+        >
+          <div className="chatbot-header">
             <span>Chat with Bot</span>
-            <button onClick={toggleChat}>X</button>
+            <button onClick={handleRefresh} className="chatbot-refresh-button">
+              <img src={refreshIcon} alt="Refresh Icon" className="chatbot-refresh-icon" />
+            </button>
+            <button onClick={handleSingleClick}>×</button>
           </div>
-          <div className="chat-messages">
+          <div className="chatbot-messages">
             {messages.map((msg, index) => (
-              <div key={index} className={`message ${msg.sender}`}>
+              <div
+                key={index}
+                className={`chatbot-message chatbot-message-${msg.sender} chatbot-message-animate`}
+              >
                 {msg.text}
               </div>
             ))}
-            {isLoading && <div className="message bot">Typing...</div>}
+            {isLoading && (
+              <div className="chatbot-message chatbot-message-bot chatbot-typing">
+                <span className="chatbot-typing-dot"></span>
+                <span className="chatbot-typing-dot"></span>
+                <span className="chatbot-typing-dot"></span>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
           </div>
-          <div className="chat-input">
+          <div className="chatbot-input">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSend()}
               placeholder="Type your question..."
             />
-            <button onClick={handleSend}>Send</button>
+            <button onClick={handleSend} className="chatbot-send-button">
+              Send
+            </button>
           </div>
         </div>
       )}
