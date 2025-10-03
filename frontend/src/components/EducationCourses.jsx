@@ -7,7 +7,7 @@ const EducationCourses = () => {
     {
       title: "Ackermann's Formulas",
       description: "Design full-state feedback controllers using Ackermann’s approach for controllable linear systems.",
-      slug: "acker meth",
+      slug: "ackermann",
       active: true,
     },
     {

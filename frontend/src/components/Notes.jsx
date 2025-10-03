@@ -2,58 +2,76 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { marked } from 'marked';
 
 const Notes = () => {
   const { slug } = useParams();
-  const [content, setContent] = useState('<p className="section-loading">Loading notes…</p>');
+  const [content, setContent] = useState('<p class="section-loading">Loading notes…</p>');
   const [title, setTitle] = useState('');
 
+  // Normalize the incoming slug (spaces -> hyphens, lowercase)
+  const canonicalSlug = String(slug || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')      // spaces -> hyphens
+    .replace(/-+/g, '-');      // collapse multiple hyphens
+
+  // Map *canonical* slugs to files under /public/content/
   const COURSE_FILES = {
-    'acker-meth': 'content/ackermann.md',
-    'step-response': 'content/step-response.md',
-    // Add more slugs as needed
+    'ackermann': 'content/ackermann.html',
+    'acker-meth': 'content/ackermann.html',
+    'step-response': 'content/step-response.html',
+    // Add more canonical slugs here...
   };
 
-  const prettyTitle = {
+  const TITLES = {
+    'ackermann': "Ackermann's Formulas Notes",
     'acker-meth': "Ackermann's Formulas Notes",
     'step-response': 'Step Response Notes',
-    // Add more
-  }[slug] || 'Notes';
+  };
+
+  const prettyTitle = TITLES[canonicalSlug] || 'Notes';
 
   useEffect(() => {
-    const loadMarkdown = async () => {
-      const mdPath = COURSE_FILES[slug];
-      if (!mdPath) {
-        setContent('<p className="section-error">Unknown course notes.</p>');
+    const loadHtml = async () => {
+      const filePath = COURSE_FILES[canonicalSlug];
+
+      if (!filePath) {
+        console.warn('[Notes] Unknown slug:', slug, '-> canonical:', canonicalSlug);
+        setContent('<p class="section-error">Unknown course notes.</p>');
         return;
       }
 
       try {
-        const res = await fetch(`/${mdPath}`);
+        // IMPORTANT: put your files under /public/content/ so /content/... is served
+        const res = await fetch(`/${filePath}`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        let md = await res.text();
 
-        const mdDir = "/assets/static/";
-        md = md.replace(/<img\s+([^>]*?)src=["'](?!https?:\/\/|\/)([^"']+)["']([^>]*)>/g,
-          (_, before, src, after) => `<img ${before}src="${mdDir}${src}"${after}>`
+        let html = await res.text();
+
+        // If your HTML uses relative <img src="..."> paths, prefix to your static dir (/public/assets/static/)
+        const staticDir = '/assets/static/';
+        html = html.replace(
+          /<img\s+([^>]*?)src=["'](?!https?:\/\/|\/)([^"']+)["']([^>]*)>/g,
+          (_, before, src, after) => `<img ${before}src="${staticDir}${src}"${after}>`
         );
 
-        const html = marked.parse(md);
         setContent(html);
-
-        if (window.MathJax) {
-          MathJax.typesetPromise();
-        }
       } catch (err) {
-        setContent('<p className="section-error">Failed to load notes.</p>');
-        console.error(err);
+        console.error('[Notes] Failed to load', filePath, err);
+        setContent('<p class="section-error">Failed to load notes.</p>');
       }
     };
 
     setTitle(prettyTitle);
-    loadMarkdown();
-  }, [slug]);
+    loadHtml();
+  }, [slug, canonicalSlug, prettyTitle]);
+
+  // 🔑 Re-typeset after content changes
+  useEffect(() => {
+    if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+      window.MathJax.typesetPromise();
+    }
+  }, [content]);
 
   return (
     <div className="section-wrapper">
@@ -62,7 +80,10 @@ const Notes = () => {
         <h1>{title}</h1>
       </header>
       <div className="section-card">
-        <div className="section-content" dangerouslySetInnerHTML={{ __html: content }} />
+        <div
+          className="section-content"
+          dangerouslySetInnerHTML={{ __html: content }}
+        />
       </div>
     </div>
   );

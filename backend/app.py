@@ -214,8 +214,6 @@ def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str):
     history_text = "\n".join(lines)
 
     raw = var.get_llm().predict(ORCH_PROMPT.format(history=history_text, user=last_user_msg))
-    # with open("llm2.txt", "w") as ll:
-    #     ll.write(f"#res: {raw}\n\n")
 
     import re, json
     def clean_json_output(raw: str):
@@ -227,8 +225,6 @@ def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str):
     try:
         # data = json.loads(raw)
         data = clean_json_output(raw)
-        # with open("llm2.txt", "w") as ll:
-        #     ll.write(f"# json.loads res: {raw}\n\n")
         if not isinstance(data, dict):
             raise ValueError("not a dict")
     except Exception:
@@ -342,6 +338,11 @@ def safe_extract_text(msg_obj) -> str:
         return "\n".join(parts).strip()
     return str(content).strip()
 
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.pagesizes import A4
+import base64
+
 def run_graph_and_render(
     username: str,
     session_id: str,
@@ -355,7 +356,8 @@ def run_graph_and_render(
     out_dir = Path("user_data") / username / "Output" / session_id
     var.out_dir = out_dir
     var.parser_flag = 0
-    if out_dir.exists(): shutil.rmtree(out_dir)
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
     (out_dir / "Images").mkdir(parents=True, exist_ok=True)
 
     index_image = st.session_state.index_image
@@ -432,41 +434,55 @@ def run_graph_and_render(
             metrics["Trial"] = {"count": 0}
         metrics["Trial"]["count"] = metrics["Trial"].get("count", 0) + 1
 
-        md_path = out_dir / "result.md"
+        # === ساخت PDF با ReportLab ===
         pdf_path = out_dir / "result.pdf"
         try:
-            with open(md_path, "w", encoding="utf-8") as f:
-                f.write("# Streaming Log\n\n")
-                if display_input_user:
-                    f.write(f"**Plan (User Language):** {display_input_user}\n\n")
-                f.write(f"**Graph Input (EN):** {display_input_en}\n\n---\n")
-                for stp in steps:
-                    f.write(f"### Agent: {stp['agent']}\n\n{stp['message']}\n\n")
-                    if stp.get("next"):
-                        f.write(f"**Next:** {stp['next']}\n\n")
-                    f.write("---\n")
-            try:
-                import subprocess
-                subprocess.run(
-                    ["pandoc", str(md_path), "-o", str(pdf_path), "--pdf-engine=xelatex"],
-                    check=True
-                )
-                if pdf_path.exists():
-                    with open(pdf_path, "rb") as f:
-                        b64 = base64.b64encode(f.read()).decode()
-                    iframe = f"""
-                    <div style="text-align:center;">
-                    <iframe src="data:application/pdf;base64,{b64}" width="500" height="300" type="application/pdf"></iframe>
-                    </div>
-                    """
-                    st.markdown(f"### 📄 Generated PDF:\n\n{iframe}", unsafe_allow_html=True)
-                    if steps:
-                        steps[-1]["pdf"] = str(pdf_path)
-            except Exception:
-                pass
-        except Exception as e:
-            st.warning(f"Text report was not created: {e}")
+            styles = getSampleStyleSheet()
+            doc = SimpleDocTemplate(str(pdf_path), pagesize=A4)
+            elements = []
 
+            elements.append(Paragraph("<b>Streaming Log</b>", styles["Title"]))
+            elements.append(Spacer(1, 12))
+            if display_input_user:
+                elements.append(Paragraph(f"<b>Plan (User Language):</b> {display_input_user}", styles["Normal"]))
+                elements.append(Spacer(1, 6))
+            elements.append(Paragraph(f"<b>Graph Input (EN):</b> {display_input_en}", styles["Normal"]))
+            elements.append(Spacer(1, 12))
+
+            for stp in steps:
+                elements.append(Paragraph(f"<b>Agent: {stp['agent']}</b>", styles["Heading2"]))
+                elements.append(Paragraph(stp["message"], styles["Normal"]))
+                if stp.get("image"):
+                    try:
+                        elements.append(Image(stp["image"], width=400, height=200))
+                    except Exception:
+                        pass
+                if stp.get("next"):
+                    elements.append(Paragraph(f"<b>Next:</b> {stp['next']}", styles["Italic"]))
+                elements.append(Spacer(1, 12))
+
+            doc.build(elements)
+
+            # نمایش PDF داخل Streamlit به صورت کامل و مرکز شده
+            if pdf_path and os.path.exists(pdf_path):
+                with open(pdf_path, "rb") as f:
+                    pdf_bytes = f.read()
+                b64 = base64.b64encode(pdf_bytes).decode()
+
+                pdf_display = f"""
+                <div style="display:flex; justify-content:center; align-items:center; height:90vh;">
+                    <iframe src="data:application/pdf;base64,{b64}" width="85%" height="100%" style="border:1px solid #ccc; box-shadow:0 6px 18px rgba(0,0,0,0.08);" type="application/pdf"></iframe>
+                </div>
+                """
+                st.markdown(pdf_display, unsafe_allow_html=True)
+
+                if steps:
+                    steps[-1]["pdf"] = str(pdf_path)
+
+        except Exception as e:
+            st.warning(f"PDF could not be created: {e}")
+
+        # ذخیره‌ی session state
         st.session_state.sessions[session_id].append({"role": "graph_result", "graph_steps": steps})
         save_user_data(
             username,
@@ -1098,6 +1114,7 @@ with c1:
                     with chat_box:
                         with st.chat_message("assistant"):
                             st.markdown(say_like_user("Great! I’ll get started. 🚀", prompt))
+                            messages.append({"role": "assistant", "content": "Great! I’ll get started. 🚀"})
 
                     en_query = meta.get("pending_graph_input_en") or translate_for_graph_en(
                         meta.get("pending_confirm_sentence") or meta.get("pending_task_summary","")
@@ -1162,38 +1179,31 @@ with c1:
             messages.append({"role": "assistant", "content": reply})
             memory.chat_memory.add_ai_message(reply)
 
-            with open(f"Output_dir/a1.txt", "w") as zz:
-                zz.write(f"{mode}\n\n")
-                if mode == "confirm":
-                    meta["awaiting_confirmation"] = True
-                    meta["pending_task_summary"] = plan.get("task_summary", "")
-                    meta["pending_confirm_sentence"] = plan.get("confirm_sentence", "") or plan.get("task_summary","")
-                    base_for_graph = translate_for_graph_en(meta["pending_confirm_sentence"]) or plan.get("graph_input_en", "")
+            if mode == "confirm":
+                meta["awaiting_confirmation"] = True
+                meta["pending_task_summary"] = plan.get("task_summary", "")
+                meta["pending_confirm_sentence"] = plan.get("confirm_sentence", "") or plan.get("task_summary","")
+                base_for_graph = translate_for_graph_en(meta["pending_confirm_sentence"]) or plan.get("graph_input_en", "")
 
-                    aa1 = meta["pending_confirm_sentence"]
-                    aa2 = translate_for_graph_en(meta["pending_confirm_sentence"])
-                    aa3 = plan.get("graph_input_en", "")
-                    zz.write(f"Hiiiiiiiiiiiiiiiiiii\n\n")
-                    zz.write(f"{aa1} \n\n {aa2} \n\n {base_for_graph}\n\n {aa3}")
+                aa1 = meta["pending_confirm_sentence"]
+                aa2 = translate_for_graph_en(meta["pending_confirm_sentence"])
+                aa3 = plan.get("graph_input_en", "")
 
-                    meta["pending_graph_input_en"] = base_for_graph
+                meta["pending_graph_input_en"] = base_for_graph
 
-                elif mode == "to_graph":
-                    prefer_sentence = plan.get("confirm_sentence", "") or plan.get("task_summary","")
-                    graph_input_en = translate_for_graph_en(prefer_sentence) or plan.get("graph_input_en", "")
-                    with c2:
-                        run_graph_and_render(
-                            username,
-                            sid,
-                            graph_input_en,
-                            prefer_sentence,
-                            ui_mode=st.session_state.display_mode,
-                        )
-                        aa1 = prefer_sentence
-                        aa2 = translate_for_graph_en(prefer_sentence)
-
-                        zz.write(f"Byeeeeeeeeeeeeeeee\n\n")
-                        zz.write(f"{aa1} \n\n {aa2} \n\n {graph_input_en}\n\n")
+            elif mode == "to_graph":
+                prefer_sentence = plan.get("confirm_sentence", "") or plan.get("task_summary","")
+                graph_input_en = translate_for_graph_en(prefer_sentence) or plan.get("graph_input_en", "")
+                with c2:
+                    run_graph_and_render(
+                        username,
+                        sid,
+                        graph_input_en,
+                        prefer_sentence,
+                        ui_mode=st.session_state.display_mode,
+                    )
+                    aa1 = prefer_sentence
+                    aa2 = translate_for_graph_en(prefer_sentence)
 
             if sid not in st.session_state.session_titles or st.session_state.session_titles[sid] == "Untitled":
                 generated = generate_title_from_messages(llm, messages)
@@ -1428,15 +1438,20 @@ with c2:
                         st.markdown(f"➡️ **Next Agent:** {next_agent}")
 
                     if pdf_path_local and os.path.exists(pdf_path_local):
+
                         with open(pdf_path_local, "rb") as f:
-                            b64 = base64.b64encode(f.read()).decode()
-                        iframe = f"""
-                        <div style="text-align:center;">
-                        <iframe src="data:application/pdf;base64,{b64}" width="500" height="300" type="application/pdf"></iframe>
+                            pdf_bytes = f.read()
+                        b64 = base64.b64encode(pdf_bytes).decode()
+
+                                                # دکمه دانلود PDF
+
+                        pdf_display = f"""
+                        <div style="display:flex; justify-content:center; align-items:center; height:90vh;">
+                            <iframe src="data:application/pdf;base64,{b64}" width="85%" height="100%" style="border:1px solid #ccc; box-shadow:0 6px 18px rgba(0,0,0,0.08);" type="application/pdf"></iframe>
                         </div>
                         """
-                        st.markdown(f"### 📄 Generated PDF:\n\n{iframe}", unsafe_allow_html=True)
-
+                        st.markdown(pdf_display, unsafe_allow_html=True)
+                        
                     st.markdown("---")
                     ii += 1
 
@@ -1502,6 +1517,8 @@ if st.sidebar.button("➕ New Chat", key="new_session"):
     st.session_state.sessions[sid_new] = []
     st.session_state.thread_ids[sid_new] = f"thread-{sid_new}"
     st.session_state.session_titles[sid_new] = "Untitled"
+    st.rerun()
+
 
 # d. Sessions list
 for sid in reversed(list(st.session_state.sessions.keys())):
