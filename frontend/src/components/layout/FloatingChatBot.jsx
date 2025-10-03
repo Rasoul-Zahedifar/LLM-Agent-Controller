@@ -21,7 +21,12 @@ const FloatingChatBot = () => {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 }); // Added for drag threshold
   const [hasMoved, setHasMoved] = useState(false); // Added to detect if drag occurred
   const [dragTarget, setDragTarget] = useState(null); // Added to distinguish drag source
+  const [isShaking, setIsShaking] = useState(false);
+  const [shakeCount, setShakeCount] = useState(0);
+  const previousDelta = useRef({ x: 0, y: 0 });
+  const previousPosition = useRef({ x: 0, y: 0 });
   const DRAG_THRESHOLD = 5; // Pixels to consider as drag
+  const SHAKE_THRESHOLD = 10; // Minimum delta to count as direction change
   const messagesEndRef = useRef(null);
   const iconRef = useRef(null);
   const chatBoxRef = useRef(null);
@@ -33,6 +38,14 @@ const FloatingChatBot = () => {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isLoading]);
+
+  // Turn off shaking after 2 seconds
+  useEffect(() => {
+    if (isShaking) {
+      const timer = setTimeout(() => setIsShaking(false), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [isShaking]);
 
   // Calculate chatbox position to stay within viewport
   const getChatBoxPosition = () => {
@@ -81,6 +94,9 @@ const FloatingChatBot = () => {
       });
       setDragStart({ x: e.clientX, y: e.clientY });
       setHasMoved(false);
+      setShakeCount(0);
+      previousDelta.current = { x: 0, y: 0 };
+      previousPosition.current = position;
       setDragTarget(ref === iconRef ? 'icon' : 'header');
       setIsDragging(true);
     }
@@ -99,10 +115,29 @@ const FloatingChatBot = () => {
         const newY = e.clientY - dragOffset.y;
         const maxX = window.innerWidth - 60;
         const maxY = window.innerHeight - (isOpen ? 420 : 60);
-        setPosition({
-          x: Math.max(0, Math.min(newX, maxX)),
-          y: Math.max(0, Math.min(newY, maxY)),
-        });
+        const clampedX = Math.max(0, Math.min(newX, maxX));
+        const clampedY = Math.max(0, Math.min(newY, maxY));
+        setPosition({ x: clampedX, y: clampedY });
+
+        // Detect shake
+        const currentDeltaX = clampedX - previousPosition.current.x;
+        const currentDeltaY = clampedY - previousPosition.current.y;
+
+        if (
+          (Math.sign(currentDeltaX) !== Math.sign(previousDelta.current.x) &&
+            Math.abs(currentDeltaX) > SHAKE_THRESHOLD) ||
+          (Math.sign(currentDeltaY) !== Math.sign(previousDelta.current.y) &&
+            Math.abs(currentDeltaY) > SHAKE_THRESHOLD)
+        ) {
+          setShakeCount((prev) => prev + 1);
+        }
+
+        previousDelta.current = { x: currentDeltaX, y: currentDeltaY };
+        previousPosition.current = { x: clampedX, y: clampedY };
+
+        if (shakeCount >= 4 && !isShaking) {
+          setIsShaking(true);
+        }
       }
     }
   };
@@ -117,6 +152,7 @@ const FloatingChatBot = () => {
       }
       setHasMoved(false);
       setDragTarget(null);
+      setShakeCount(0);
     }
   };
 
@@ -130,7 +166,7 @@ const FloatingChatBot = () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, dragOffset, dragStart, hasMoved, dragTarget]);
+  }, [isDragging, dragOffset, dragStart, hasMoved, dragTarget, shakeCount, isShaking]);
 
   const handleSend = async () => {
     if (!input.trim()) return;
@@ -189,12 +225,20 @@ const FloatingChatBot = () => {
   return (
     <>
       <div
-        className="chatbot-floating-icon"
+        className={`chatbot-floating-icon ${isShaking ? 'shaking' : ''}`}
         ref={iconRef}
         style={{ top: `${position.y}px`, left: `${position.x}px`, position: 'fixed' }}
         onMouseDown={(e) => handleMouseDown(e, iconRef)}
       >
         <img src={robotIcon} alt="Chatbot Icon" className="chatbot-robot-icon" />
+        {isShaking && (
+          <div className="stars">
+            <span className="star star1">★</span>
+            <span className="star star2">★</span>
+            <span className="star star3">★</span>
+            <span className="star star4">★</span>
+          </div>
+        )}
       </div>
       {isOpen && (
         <div
