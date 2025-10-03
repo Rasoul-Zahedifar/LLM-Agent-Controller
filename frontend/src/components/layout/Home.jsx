@@ -6,6 +6,9 @@ import flashIcon from '../../assets/static/flash1.png';
 import controllerIcon from '../../assets/static/controller_solver.svg';
 import bookIcon from '../../assets/static/book.svg';
 
+// ⬇️ Add an icon image for feedback (PNG/SVG). Update the path/name to your file.
+import feedbackIcon from '../../assets/static/feedback.png';
+
 const Home = () => {
   const navigate = useNavigate();
   const cardsRef = useRef([]);
@@ -39,6 +42,13 @@ const Home = () => {
       title: 'Floating Chat Bot',
       description:
         'This floating icon represents the chat bot. You can drag it around the screen. Click on it to open the chat window where you can ask questions related to linear control systems or get assistance with the application.',
+      position: 'right',
+    },
+    {
+      targetSelector: '.feedback-floating-icon',
+      title: 'Floating Feedback Icon',
+      description:
+        'This floating icon allows you to provide feedback on the application. Click on it to open the feedback form where you can share your thoughts.',
       position: 'right',
     },
   ];
@@ -102,6 +112,8 @@ const Home = () => {
       });
       const chatBotIcons = document.querySelectorAll('.chatbot-floating-icon');
       chatBotIcons.forEach((el) => el.classList.remove('highlighted'));
+      const feedbackIcons = document.querySelectorAll('.feedback-floating-icon');
+      feedbackIcons.forEach((el) => el.classList.remove('highlighted'));
       if (targetEl) {
         targetEl.classList.add('highlighted');
       }
@@ -111,6 +123,8 @@ const Home = () => {
       });
       const chatBotIcons = document.querySelectorAll('.chatbot-floating-icon');
       chatBotIcons.forEach((el) => el.classList.remove('highlighted'));
+      const feedbackIcons = document.querySelectorAll('.feedback-floating-icon');
+      feedbackIcons.forEach((el) => el.classList.remove('highlighted'));
     }
   }, [isHelpActive, currentStep]);
 
@@ -171,6 +185,18 @@ const Home = () => {
           <img src={bookIcon} alt="Education Icon" className="card-icon" />
           <p className="card-text">Education</p>
         </div>
+      </div>
+
+      {/* Bottom-left circular feedback icon (image-based) */}
+      <div
+        className="feedback-floating-icon"
+        role="button"
+        tabIndex={0}
+        aria-label="Give Feedback"
+        onClick={() => navigate('/feedback')}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && navigate('/feedback')}
+      >
+        <img src={feedbackIcon} alt="Feedback" className="feedback-icon-img" />
       </div>
 
       {isHelpActive && (() => {

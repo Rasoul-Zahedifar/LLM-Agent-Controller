@@ -1982,3 +1982,133 @@ a {
   transform: scale(1.05);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
+
+
+/* Feedback Page Styles */
+
+.feedback-page {
+  max-width: 2000px;  /* wider than before (default was ~700px) */
+  margin: 20px auto;
+  padding: 18px;
+  background: #ffffff;
+  /* background: #34435f; */
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  /* color: var(--text); */
+  color: #ffffff;
+}
+
+.feedback-title {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 20px;
+  /* color: var(--text); */
+  color: #ffffff;
+}
+
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #264653;
+}
+
+.form-input,
+.form-textarea {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #4c696680;
+  background: #bbd8d480; /* grayish-blue background */
+  color: #000000;
+  font-size: 16px;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--teal-1);
+  box-shadow: 0 0 8px #12443e80;
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 20px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.btn {
+  padding: 20px 30px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(145deg, var(--teal-1), var(--teal-2));
+  color: #fff;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(42, 157, 143, 0.4);
+}
+
+.btn-secondary {
+  background: #444c5c;
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: #5a6270;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+
+
+/* Floating Feedback Icon (bottom-left) */
+.feedback-floating-icon {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;                /* left instead of right */
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #2A9D8F, #2CBD8D); /* uses your teal gradient */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  z-index: 999;              /* slightly below chatbot (1000) */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feedback-floating-icon:hover {
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.feedback-icon-img {
+  width: 34px;   /* tweak as needed based on your asset */
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
