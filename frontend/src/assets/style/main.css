@@ -65,7 +65,8 @@ body {
   transition: filter 0.5s ease-in-out;
 }
 
-.card.highlighted {
+.card.highlighted,
+.chatbot-floating-icon.highlighted {
   z-index: 1001; /* Above other cards but below tooltip */
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
   animation: highlightPulse 1.5s infinite;
@@ -225,21 +226,21 @@ body {
 }
 
 .card {
-  width: clamp(140px, 18vw, 180px);
-  height: clamp(200px, 25vw, 250px);
+  width: clamp(105px, 13.5vw, 135px);
+  height: clamp(150px, 18.75vw, 187.5px);
   border-radius: clamp(10px, 2vw, 20px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   color: #fff;
-  font-size: clamp(16px, 2vw, 20px);
+  font-size: clamp(12px, 1.5vw, 15px);
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.3s, box-shadow 0.3s, border 0.3s, filter 0.5s;
   text-align: center;
   text-transform: capitalize;
-  padding: clamp(30px, 7vw, 70px);
+  padding: clamp(22.5px, 5.25vw, 52.5px);
   background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(0,0,0,0.2));
   box-shadow: 0 6px 15px rgba(0,0,0,0.3), inset 0 -3px 10px rgba(255,255,255,0.1);
   border: 2px solid transparent;
@@ -248,12 +249,12 @@ body {
 }
 
 .card-icon {
-  width: clamp(80px, 13vw, 130px);
-  height: clamp(80px, 13vw, 130px);
+  width: clamp(60px, 9.75vw, 97.5px);
+  height: clamp(60px, 9.75vw, 97.5px);
   object-fit: contain;
   transition: transform 0.5s ease;
   filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3));
-  margin-bottom: clamp(20px, 5vw, 50px);
+  margin-bottom: clamp(15px, 3.75vw, 37.5px);
 }
 
 .card:hover {
@@ -316,17 +317,17 @@ body {
   }
 
   .card {
-    width: clamp(120px, 40vw, 160px);
-    height: clamp(180px, 50vw, 220px);
-    padding: clamp(20px, 5vw, 50px);
-    font-size: clamp(14px, 4vw, 18px);
+    width: clamp(90px, 30vw, 120px);
+    height: clamp(135px, 37.5vw, 165px);
+    padding: clamp(15px, 3.75vw, 37.5px);
+    font-size: clamp(10.5px, 3vw, 13.5px);
     border-radius: 15px;
   }
 
   .card-icon {
-    width: clamp(60px, 20vw, 100px);
-    height: clamp(60px, 20vw, 100px);
-    margin-bottom: clamp(15px, 4vw, 30px);
+    width: clamp(45px, 15vw, 75px);
+    height: clamp(45px, 15vw, 75px);
+    margin-bottom: clamp(11.25px, 3vw, 22.5px);
   }
 
   .card:hover .card-icon {
@@ -336,32 +337,32 @@ body {
 
 @media (max-width: 480px) {
   .card {
-    width: clamp(100px, 80vw, 140px);
-    height: clamp(160px, 60vw, 200px);
-    padding: clamp(15px, 4vw, 40px);
-    font-size: clamp(12px, 5vw, 16px);
+    width: clamp(75px, 60vw, 105px);
+    height: clamp(120px, 45vw, 150px);
+    padding: clamp(11.25px, 3vw, 30px);
+    font-size: clamp(9px, 3.75vw, 12px);
     border-radius: 12px;
   }
 
   .card-icon {
-    width: clamp(50px, 25vw, 80px);
-    height: clamp(50px, 25vw, 80px);
-    margin-bottom: clamp(10px, 3vw, 20px);
+    width: clamp(37.5px, 18.75vw, 60px);
+    height: clamp(37.5px, 18.75vw, 60px);
+    margin-bottom: clamp(7.5px, 2.25vw, 15px);
   }
 }
 
 @media (min-width: 1200px) {
   .card {
-    width: clamp(160px, 15vw, 200px);
-    height: clamp(220px, 20vw, 280px);
-    padding: clamp(50px, 6vw, 80px);
-    font-size: clamp(18px, 1.8vw, 22px);
+    width: clamp(120px, 11.25vw, 150px);
+    height: clamp(165px, 15vw, 210px);
+    padding: clamp(37.5px, 4.5vw, 60px);
+    font-size: clamp(13.5px, 1.35vw, 16.5px);
   }
 
   .card-icon {
-    width: clamp(100px, 12vw, 150px);
-    height: clamp(100px, 12vw, 150px);
-    margin-bottom: clamp(30px, 4vw, 60px);
+    width: clamp(75px, 9vw, 112.5px);
+    height: clamp(75px, 9vw, 112.5px);
+    margin-bottom: clamp(22.5px, 3vw, 45px);
   }
 }
 

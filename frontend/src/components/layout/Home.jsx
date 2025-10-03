@@ -12,31 +12,38 @@ const Home = () => {
   const [isHelpActive, setIsHelpActive] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
-const helpSteps = [
-  {
-    targetIndex: 0,
-    title: 'Flash Card',
-    description:
-      'In this section, you enter a menu where you can choose between different topics. By selecting a topic, you will be taken to a page containing flashcards that explain that subject. This way, you can review your desired topic effectively and strengthen your skills.',
-    position: 'right',
-  },
-  {
-    targetIndex: 1,
-    title: 'LLM-Agent-Controller',
-    description:
-      'In this section, you have a great teacher who can help you solve problems. You can either work through questions step by step together or simply ask your own questions and get the final solution directly.',
-    position: 'left',
-  },
-  {
-    targetIndex: 2,
-    title: 'Education',
-    description:
-      'By selecting this menu, you will access educational content in five different modes: following a guided learning procedure, browsing the question bank, taking quizzes only, watching educational videos only, or reading notes and written materials only.',
-    position: 'right',
-  },
-];
+  const helpSteps = [
+    {
+      targetIndex: 0,
+      title: 'Flash Card',
+      description:
+        'In this section, you enter a menu where you can choose between different topics. By selecting a topic, you will be taken to a page containing flashcards that explain that subject. This way, you can review your desired topic effectively and strengthen your skills.',
+      position: 'right',
+    },
+    {
+      targetIndex: 1,
+      title: 'LLM-Agent-Controller',
+      description:
+        'In this section, you have a great teacher who can help you solve problems. You can either work through questions step by step together or simply ask your own questions and get the final solution directly.',
+      position: 'left',
+    },
+    {
+      targetIndex: 2,
+      title: 'Education',
+      description:
+        'By selecting this menu, you will access educational content in five different modes: following a guided learning procedure, browsing the question bank, taking quizzes only, watching educational videos only, or reading notes and written materials only.',
+      position: 'right',
+    },
+    {
+      targetSelector: '.chatbot-floating-icon',
+      title: 'Floating Chat Bot',
+      description:
+        'This floating icon represents the chat bot. You can drag it around the screen. Click on it to open the chat window where you can ask questions related to linear control systems or get assistance with the application.',
+      position: 'right',
+    },
+  ];
 
-useEffect(() => {
+  useEffect(() => {
     const cards = cardsRef.current.filter(Boolean);
     const listeners = [];
     const intervals = [];
@@ -78,22 +85,32 @@ useEffect(() => {
   }, [navigate, isHelpActive]);
 
   useEffect(() => {
+    const getTargetElement = (stepIndex) => {
+      const step = helpSteps[stepIndex];
+      if (step.targetIndex !== undefined) {
+        return cardsRef.current[step.targetIndex];
+      } else if (step.targetSelector) {
+        return document.querySelector(step.targetSelector);
+      }
+      return null;
+    };
+
     if (isHelpActive) {
-      cardsRef.current.forEach((card, index) => {
-        if (card) {
-          if (index === helpSteps[currentStep].targetIndex) {
-            card.classList.add('highlighted');
-          } else {
-            card.classList.remove('highlighted');
-          }
-        }
+      const targetEl = getTargetElement(currentStep);
+      cardsRef.current.forEach((card) => {
+        if (card) card.classList.remove('highlighted');
       });
+      const chatBotIcons = document.querySelectorAll('.chatbot-floating-icon');
+      chatBotIcons.forEach((el) => el.classList.remove('highlighted'));
+      if (targetEl) {
+        targetEl.classList.add('highlighted');
+      }
     } else {
       cardsRef.current.forEach((card) => {
-        if (card) {
-          card.classList.remove('highlighted');
-        }
+        if (card) card.classList.remove('highlighted');
       });
+      const chatBotIcons = document.querySelectorAll('.chatbot-floating-icon');
+      chatBotIcons.forEach((el) => el.classList.remove('highlighted'));
     }
   }, [isHelpActive, currentStep]);
 
@@ -125,6 +142,16 @@ useEffect(() => {
     setCurrentStep(0);
   };
 
+  const getTargetElement = (stepIndex) => {
+    const step = helpSteps[stepIndex];
+    if (step.targetIndex !== undefined) {
+      return cardsRef.current[step.targetIndex];
+    } else if (step.targetSelector) {
+      return document.querySelector(step.targetSelector);
+    }
+    return null;
+  };
+
   return (
     <div className="home-container">
       <button className="help-button" onClick={startHelp}>
@@ -146,32 +173,46 @@ useEffect(() => {
         </div>
       </div>
 
-      {isHelpActive && (
-        <div className="help-overlay">
-          <div
-            className={`help-tooltip ${helpSteps[currentStep].position}`}
-            style={{
-              top: `${cardsRef.current[helpSteps[currentStep].targetIndex]?.getBoundingClientRect().top - 100}px`,
-              left: helpSteps[currentStep].position === 'right'
-                ? `${cardsRef.current[helpSteps[currentStep].targetIndex]?.getBoundingClientRect().right + 20}px`
-                : 'auto',
-              right: helpSteps[currentStep].position === 'left'
-                ? `${window.innerWidth - cardsRef.current[helpSteps[currentStep].targetIndex]?.getBoundingClientRect().left + 20}px`
-                : 'auto',
-              zIndex: 1002, // Ensure tooltip is above cards
-            }}
-          >
-            <h3>{helpSteps[currentStep].title}</h3>
-            <p>{helpSteps[currentStep].description}</p>
-            <div className="spiral-arrow"></div>
-            <div className="help-controls">
-              <button onClick={prevStep} disabled={currentStep === 0}>Back</button>
-              <button onClick={nextStep}>{currentStep === helpSteps.length - 1 ? 'Finish' : 'Next'}</button>
-              <button onClick={skipHelp}>Skip</button>
+      {isHelpActive && (() => {
+        const targetEl = getTargetElement(currentStep);
+        if (!targetEl) return null;
+        const rect = targetEl.getBoundingClientRect();
+        const tooltipWidth = 280;
+        const spaceRight = window.innerWidth - rect.right;
+        const spaceLeft = rect.left;
+        let effectivePosition = helpSteps[currentStep].position;
+        if (effectivePosition === 'right' && spaceRight < tooltipWidth + 20) {
+          if (spaceLeft >= tooltipWidth + 20) {
+            effectivePosition = 'left';
+          }
+        } else if (effectivePosition === 'left' && spaceLeft < tooltipWidth + 20) {
+          if (spaceRight >= tooltipWidth + 20) {
+            effectivePosition = 'right';
+          }
+        }
+        return (
+          <div className="help-overlay">
+            <div
+              className={`help-tooltip ${effectivePosition}`}
+              style={{
+                top: `${rect.top + (rect.height / 2) - 100}px`,
+                left: effectivePosition === 'right' ? `${rect.right + 20}px` : 'auto',
+                right: effectivePosition === 'left' ? `${window.innerWidth - rect.left + 20}px` : 'auto',
+                zIndex: 1002,
+              }}
+            >
+              <h3>{helpSteps[currentStep].title}</h3>
+              <p>{helpSteps[currentStep].description}</p>
+              <div className="spiral-arrow"></div>
+              <div className="help-controls">
+                <button onClick={prevStep} disabled={currentStep === 0}>Back</button>
+                <button onClick={nextStep}>{currentStep === helpSteps.length - 1 ? 'Finish' : 'Next'}</button>
+                <button onClick={skipHelp}>Skip</button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 };
