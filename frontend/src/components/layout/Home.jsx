@@ -12,26 +12,30 @@ const Home = () => {
   const [isHelpActive, setIsHelpActive] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
-  const helpSteps = [
-    {
-      targetIndex: 0,
-      title: 'Flash Card',
-      description: 'Dive into interactive flashcards to boost your learning and memory retention with fun quizzes and reviews!',
-      position: 'right',
-    },
-    {
-      targetIndex: 1,
-      title: 'LLM-Agent-Controller',
-      description: 'Explore the advanced LLM Agent Controller for managing and optimizing AI agents in your projects.',
-      position: 'left',
-    },
-    {
-      targetIndex: 2,
-      title: 'Education',
-      description: 'Access comprehensive educational resources, courses, and materials to enhance your knowledge.',
-      position: 'right',
-    },
-  ];
+const helpSteps = [
+  {
+    targetIndex: 0,
+    title: 'Flash Card',
+    description:
+      'In this section, you enter a menu where you can choose between different topics. By selecting a topic, you will be taken to a page containing flashcards that explain that subject. This way, you can review your desired topic effectively and strengthen your skills.',
+    position: 'right',
+  },
+  {
+    targetIndex: 1,
+    title: 'LLM-Agent-Controller',
+    description:
+      'In this section, you have a great teacher who can help you solve problems. You can either work through questions step by step together or simply ask your own questions and get the final solution directly.',
+    position: 'left',
+  },
+  {
+    targetIndex: 2,
+    title: 'Education',
+    description:
+      'By selecting this menu, you will access educational content in five different modes: following a guided learning procedure, browsing the question bank, taking quizzes only, watching educational videos only, or reading notes and written materials only.',
+    position: 'right',
+  },
+];
+
 
   useEffect(() => {
     const cards = cardsRef.current.filter(Boolean);
