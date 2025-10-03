@@ -1,6 +1,7 @@
 // frontend/src/components/FloatingChatBot.jsx
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom'; // Added to get the current pathname
 import robotIcon from '/assets/static/robot-icon.png';
 import refreshIcon from '/assets/static/icons-refresh.png';
 
@@ -20,6 +21,7 @@ const FloatingChatBot = () => {
   const messagesEndRef = useRef(null);
   const iconRef = useRef(null);
   const chatBoxRef = useRef(null);
+  const location = useLocation(); // Added for getting current pathname
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
@@ -124,7 +126,11 @@ const FloatingChatBot = () => {
       const response = await fetch('http://localhost:8000/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: input, history: messages }),
+        body: JSON.stringify({ 
+          query: input, 
+          history: messages,
+          current_page: location.pathname // Added: Send current page pathname to backend
+        }),
       });
 
       if (!response.ok) throw new Error('Network error');
