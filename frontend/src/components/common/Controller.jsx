@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import '../assets/style/main.css';
+import '../../assets/style/main.css';
 import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
 
