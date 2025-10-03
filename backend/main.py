@@ -33,9 +33,9 @@ class ChatQuery(BaseModel):
 def get_page_description(pathname: str) -> str:
     if pathname == "/":
         return """This is the Home page. It displays three interactive cards:
-- Flash Cart: Navigates to the flashcard topics page at /flashcard. It has an icon from '../assets/static/flash1.png' and the text 'Flash Cart'.
-- LLM-Agent-Controller: Redirects to an external Streamlit app at 'http://localhost:8501'. It has an icon from '../assets/static/controller_solver.svg' and the text 'LLM-Agent-Controller'.
-- Education: Navigates to the education courses page at /education. It has an icon from '../assets/static/book.svg' and the text 'Education'.
+- Flash Cart: Navigates to a page where you can choose from available topics, then access a section with educational flashcards for the selected topic.
+- LLM-Agent-Controller: Takes you to a page where you can submit linear control system problems, and the program will provide step-by-step solutions, final answers, or generate plots, and more.
+- Education: Leads to a menu where you can select a control systems topic. Choosing a topic provides access to notes, educational videos, a question bank, quizzes, and other resources to aid in the learning process.
 Each card animates its text every 3 seconds and can be selected on click to navigate."""
     elif pathname.startswith("/education/course/"):
         # Extract slug (even if pathname is a subpage, like /education/course/slug/question-bank)
