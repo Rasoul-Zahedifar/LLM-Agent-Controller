@@ -1,12 +1,36 @@
-// frontend/src/components/Video.jsx
-
 import { useParams, Link } from 'react-router-dom';
+import VideoPlayer from '../video/VideoPlayer';
+import ackermannVideo from "../../assets/static/ackermann.mp4"
+import polePlacementVideo from "../../assets/static/polePlacement.mp4"
+import stepResponseVideo from "../../assets/static/stepResponse.mp4"
+
+const video_urls = {
+    "ackermann": {
+        "videoURL": ackermannVideo
+    },
+    "pole-placement": {
+        "videoURL": polePlacementVideo
+    },
+    "step response": {
+        "videoURL": stepResponseVideo
+    }
+}
+
 
 const Video = () => {
   const { slug } = useParams();
+  const video = video_urls[slug]
 
-  // Sample video embed (replace with actual URLs)
-  const videoUrl = 'https://www.youtube.com/embed/dQw4w9WgXcQ'; // Placeholder
+  if(!video){
+    return (
+        <div className="section-wrapper">
+          <header className="section-header">
+            <Link to={`/education/course/${slug}`} className="section-back-link">← Back to Menu</Link>
+          </header>
+          No Video Found
+        </div>
+    )
+  }
 
   return (
     <div className="section-wrapper">
@@ -15,17 +39,7 @@ const Video = () => {
         <h1>Educational Video for {slug.replace(/-/g, ' ').toUpperCase()}</h1>
         <p>Watch the video to learn more about the topic.</p>
       </header>
-      <div className="video-container">
-        <iframe
-          width="560"
-          height="315"
-          src={videoUrl}
-          title="Educational Video"
-          frameBorder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-        ></iframe>
-      </div>
+      <VideoPlayer videoURL={video["videoURL"]}/>
     </div>
   );
 };

@@ -31,27 +31,32 @@ class ChatQuery(BaseModel):
 
 # Function to get page description (expandable: add more elif for new pages)
 def get_page_description(pathname: str) -> str:
+    common_suffix = "\nUse this context to guide the user on navigation, features, or issues. Always be helpful and reference Linear Control Systems where relevant."
+    
     if pathname == "/":
-        return """This is the Home page. It displays three interactive cards:
+        return """This is the Home page (components/layout/Home.jsx). It displays three interactive cards:
 - Flash Cart: Navigates to a page where you can choose from available topics, then access a section with educational flashcards for the selected topic.
 - LLM-Agent-Controller: Takes you to a page where you can submit linear control system problems, and the program will provide step-by-step solutions, final answers, or generate plots, and more.
 - Education: Leads to a menu where you can select a control systems topic. Choosing a topic provides access to notes, educational videos, a question bank, quizzes, and other resources to aid in the learning process.
-Each card animates its text every 3 seconds and can be selected on click to navigate."""
-    elif pathname.startswith("/education/course/"):
-        # Extract slug (even if pathname is a subpage, like /education/course/slug/question-bank)
-        slug = pathname.split("/education/course/")[1].split("/")[0]
-        formatted_slug = slug.replace("-", " ").upper()
-        return f"""This is the Course Menu page for the course with slug '{slug}'. The page includes:
-- A back link to the Courses page: ← Back to Courses, linking to /education.
-- A header with the course name: {formatted_slug} Menu.
-- A description: Select a section to explore the course content.
-- A grid of menu items, each as a card with icon, title, description, and link:
-  - Question Bank: Access a comprehensive bank of questions for practice and assessment. Icon: /assets/static/question-bank-icon.png. Links to /education/course/{slug}/question-bank.
-  - Notes: Detailed lecture notes and materials for in-depth study. Icon: /assets/static/notes-icon.png. Links to /education/course/{slug}/notes.
-  - Quiz: Interactive quizzes to test your knowledge and understanding. Icon: /assets/static/quiz-icon.png. Links to /education/course/{slug}/quiz.
-  - Educational Video: Watch instructional videos to enhance your learning experience. Icon: /assets/static/video-icon.png. Links to /education/course/{slug}/video."""
+Each card animates its text every 3 seconds and can be selected on click to navigate.""" + common_suffix
+    elif pathname == "/education":
+        return """This is the Education page (components/education/EducationCourses.jsx or CourseMenu.jsx). [""" + common_suffix
+    elif pathname == "/education/course":
+        return """This is the Course Material page (components/education/CourseMaterial.jsx). []""" + common_suffix
+    elif pathname == "/education/video":
+        return """This is the Video page (components/education/Video.jsx). []""" + common_suffix
+    elif pathname == "/education/notes":
+        return """This is the Notes page (components/education/Notes.jsx). []""" + common_suffix
+    elif pathname == "/education/questionbank":
+        return """This is the Question Bank page (components/education/QuestionBank.jsx). []""" + common_suffix
+    elif pathname == "/flashcard":
+        return """This is the Flashcard Topics page (components/flashcards/FlashCardTopics.jsx). []""" + common_suffix
+    elif pathname == "/flashcard/carousel":
+        return """This is the Flashcard Carousel page (components/flashcards/FlashCardCarousel.jsx). []""" + common_suffix
+    elif pathname == "/quiz":
+        return """This is the Quiz page (components/quiz/Quiz.jsx). []""" + common_suffix
     else:
-        return "This is an unknown page. The assistant does not have specific details about its content."
+        return """Unknown page. [Add general fallback description here.]""" + common_suffix
 
 # Configure LLM using the API key from .env
 llm = ChatOpenAI(
@@ -71,12 +76,16 @@ Additionally, you act as a helpful program assistant:
 You are a **Program Assistant for LLM based Linear Control app**.
 """
 
+instruct_concise = """
+Always provide concise responses. Only elaborate or provide more details if the user specifically asks for more explanation.
+"""
+
 @app.post("/api/chat")
 async def chat(query: ChatQuery):
     try:
         # Add page description to system_prompt
         page_desc = get_page_description(query.current_page)
-        full_system_prompt = system_prompt + f"\n\nCurrent Page Context:\nThe user is currently on the page: {query.current_page}\nDescription: {page_desc}\nUse this context to assist the user with questions related to the current page, such as explaining elements, navigation, or troubleshooting issues on this page."
+        full_system_prompt = system_prompt + f"\n\nCurrent Page Context:\nThe user is currently on the page: {query.current_page}\nDescription: {page_desc}" + instruct_concise
 
         # Prepare history as LangChain messages
         history_messages = []
@@ -104,3 +113,4 @@ async def chat(query: ChatQuery):
         return StreamingResponse(stream_response(), media_type="text/event-stream")
     except Exception as e:
         return {"response": f"Error: {str(e)}"}
+    
