@@ -10,6 +10,213 @@ body {
   font-family: 'Poppins', Arial, sans-serif;
 }
 
+/* home page css*/
+.home-container {
+  position: relative;
+}
+
+.help-button {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(145deg, #4caf50, #388e3c);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 24px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s, box-shadow 0.3s;
+  animation: shake 2s infinite ease-in-out;
+  z-index: 1001;
+}
+
+.help-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.help-button .hover-text {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 5px;
+  display: none;
+  white-space: nowrap;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.help-button:hover .hover-text {
+  display: block;
+}
+
+.help-active .card:not(.highlighted) {
+  filter: blur(5px);
+  transition: filter 0.5s ease-in-out;
+}
+
+.card.highlighted {
+  z-index: 1000;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+  animation: highlightPulse 1.5s infinite;
+}
+
+.help-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 999;
+  pointer-events: none;
+}
+
+.help-tooltip {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  max-width: 300px;
+  animation: fadeIn 0.5s ease-in-out, pulseGlow 2s infinite;
+  pointer-events: auto;
+  color: #333;
+  font-family: 'Arial', sans-serif;
+  z-index: 1001;
+}
+
+.help-tooltip h3 {
+  margin: 0 0 10px;
+  font-size: 1.2em;
+  color: #007bff;
+  animation: textReveal 1s ease-in-out;
+}
+
+.help-tooltip p {
+  margin: 0;
+  font-size: 1em;
+  animation: textReveal 1.5s ease-in-out;
+}
+
+.help-tooltip.right .spiral-arrow {
+  position: absolute;
+  left: -60px;
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.help-tooltip.left .spiral-arrow {
+  position: absolute;
+  right: -60px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.spiral-arrow {
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle, rgba(0,123,255,0.8) 0%, transparent 100%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  animation: spiralRotate 2s linear infinite, glow 1.5s infinite;
+}
+
+.help-controls {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 15px;
+  pointer-events: auto;
+  z-index: 1001;
+}
+
+.help-controls button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+  color: white;
+}
+
+.help-controls button:disabled {
+  background: gray;
+  cursor: not-allowed;
+}
+
+.help-controls button:nth-child(1) {
+  background: linear-gradient(145deg, #ffc107, #ff9800);
+}
+
+.help-controls button:nth-child(2) {
+  background: linear-gradient(145deg, #2196f3, #1976d2);
+}
+
+.help-controls button:nth-child(3) {
+  background: linear-gradient(145deg, #f44336, #d32f2f);
+}
+
+.help-controls button:hover:not(:disabled) {
+  transform: scale(1.1) rotate(2deg);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes shake {
+  0% { transform: rotate(0deg); }
+  10% { transform: rotate(5deg); }
+  20% { transform: rotate(-5deg); }
+  30% { transform: rotate(5deg); }
+  40% { transform: rotate(-5deg); }
+  50% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+  50% { box-shadow: 0 10px 40px rgba(0, 123, 255, 0.7); }
+  100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+}
+
+@keyframes textReveal {
+  from { clip-path: inset(0 100% 0 0); opacity: 0; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes spiralRotate {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.2); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes glow {
+  0% { filter: drop-shadow(0 0 5px rgba(0,123,255,0.5)); }
+  50% { filter: drop-shadow(0 0 20px rgba(0,123,255,1)); }
+  100% { filter: drop-shadow(0 0 5px rgba(0,123,255,0.5)); }
+}
+
+@keyframes highlightPulse {
+  0% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+  50% { box-shadow: 0 0 30px rgba(255, 255, 255, 1); }
+  100% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+}
+
+/* Existing CSS remains below */
+
 .card-container {
   display: flex;
   flex-wrap: wrap;
@@ -30,7 +237,7 @@ body {
   font-size: clamp(16px, 2vw, 20px);
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.3s, box-shadow 0.3s, border 0.3s;
+  transition: transform 0.3s, box-shadow 0.3s, border 0.3s, filter 0.5s;
   text-align: center;
   text-transform: capitalize;
   padding: clamp(30px, 7vw, 70px);
