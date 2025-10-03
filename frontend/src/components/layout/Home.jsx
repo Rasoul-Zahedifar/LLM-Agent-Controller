@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import flashIcon from '../assets/static/flash1.png';
-import controllerIcon from '../assets/static/controller_solver.svg';
-import bookIcon from '../assets/static/book.svg';
+import flashIcon from '../../assets/static/flash1.png';
+import controllerIcon from '../../assets/static/controller_solver.svg';
+import bookIcon from '../../assets/static/book.svg';
 
 const Home = () => {
   const navigate = useNavigate();

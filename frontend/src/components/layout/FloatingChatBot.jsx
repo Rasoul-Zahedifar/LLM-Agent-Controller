@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom'; // Added to get the current pathname
-import robotIcon from '/assets/static/robot-icon.png';
-import refreshIcon from '/assets/static/icons-refresh.png';
+import robotIcon from '../../assets/static/robot-icon.png';
+import refreshIcon from '../../assets/static/icons-refresh.png';
 
 const FloatingChatBot = () => {
   const [isOpen, setIsOpen] = useState(false);
