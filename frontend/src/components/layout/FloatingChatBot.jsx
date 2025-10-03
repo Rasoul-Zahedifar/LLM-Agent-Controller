@@ -18,19 +18,19 @@ const FloatingChatBot = () => {
   });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 }); // Added for drag threshold
-  const [hasMoved, setHasMoved] = useState(false); // Added to detect if drag occurred
-  const [dragTarget, setDragTarget] = useState(null); // Added to distinguish drag source
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 }); 
+  const [hasMoved, setHasMoved] = useState(false); 
+  const [dragTarget, setDragTarget] = useState(null); 
   const [isShaking, setIsShaking] = useState(false);
   const [shakeCount, setShakeCount] = useState(0);
   const previousDelta = useRef({ x: 0, y: 0 });
   const previousPosition = useRef({ x: 0, y: 0 });
-  const DRAG_THRESHOLD = 5; // Pixels to consider as drag
-  const SHAKE_THRESHOLD = 10; // Minimum delta to count as direction change
+  const DRAG_THRESHOLD = 5; 
+  const SHAKE_THRESHOLD = 10; 
   const messagesEndRef = useRef(null);
   const iconRef = useRef(null);
   const chatBoxRef = useRef(null);
-  const location = useLocation(); // Added for getting current pathname
+  const location = useLocation(); 
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
