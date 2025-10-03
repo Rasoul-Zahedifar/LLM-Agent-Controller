@@ -6,6 +6,9 @@ import flashIcon from '../../assets/static/flash1.png';
 import controllerIcon from '../../assets/static/controller_solver.svg';
 import bookIcon from '../../assets/static/book.svg';
 
+// ⬇️ Add an icon image for feedback (PNG/SVG). Update the path/name to your file.
+import feedbackIcon from '../../assets/static/feedback.png';
+
 const Home = () => {
   const navigate = useNavigate();
   const cardsRef = useRef([]);
@@ -36,8 +39,8 @@ const Home = () => {
         card.classList.add('animate-text');
         setTimeout(() => {
           card.classList.remove('animate-text');
-        }, 1200); // Animation duration
-      }, 3000); // Every 3 seconds
+        }, 1200);
+      }, 3000);
 
       intervals.push(interval);
     });
@@ -49,20 +52,34 @@ const Home = () => {
   }, [navigate]);
 
   return (
-    <div className="card-container">
-      <div className="card flash" ref={(el) => (cardsRef.current[0] = el)}>
-        <img src={flashIcon} alt="Flash Icon" className="card-icon" />
-        <p className="card-text">Flash Cart</p>
+    <>
+      <div className="card-container">
+        <div className="card flash" ref={(el) => (cardsRef.current[0] = el)}>
+          <img src={flashIcon} alt="Flash Icon" className="card-icon" />
+          <p className="card-text">Flash Cart</p>
+        </div>
+        <div className="card controller" ref={(el) => (cardsRef.current[1] = el)}>
+          <img src={controllerIcon} alt="Controller Icon" className="card-icon" />
+          <p className="card-text">LLM-Agent-Controller</p>
+        </div>
+        <div className="card education" ref={(el) => (cardsRef.current[2] = el)}>
+          <img src={bookIcon} alt="Education Icon" className="card-icon" />
+          <p className="card-text">Education</p>
+        </div>
       </div>
-      <div className="card controller" ref={(el) => (cardsRef.current[1] = el)}>
-        <img src={controllerIcon} alt="Controller Icon" className="card-icon" />
-        <p className="card-text">LLM-Agent-Controller</p>
+
+      {/* Bottom-left circular feedback icon (image-based) */}
+      <div
+        className="feedback-floating-icon"
+        role="button"
+        tabIndex={0}
+        aria-label="Give Feedback"
+        onClick={() => navigate('/feedback')}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && navigate('/feedback')}
+      >
+        <img src={feedbackIcon} alt="Feedback" className="feedback-icon-img" />
       </div>
-      <div className="card education" ref={(el) => (cardsRef.current[2] = el)}>
-        <img src={bookIcon} alt="Education Icon" className="card-icon" />
-        <p className="card-text">Education</p>
-      </div>
-    </div>
+    </>
   );
 };
 
