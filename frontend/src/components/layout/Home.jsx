@@ -178,28 +178,86 @@ const Home = () => {
         if (!targetEl) return null;
         const rect = targetEl.getBoundingClientRect();
         const tooltipWidth = 280;
+        const tooltipHeight = 200; // Approximate height, adjust if needed
+        const margin = 20;
         const spaceRight = window.innerWidth - rect.right;
         const spaceLeft = rect.left;
+        const spaceAbove = rect.top;
+        const spaceBelow = window.innerHeight - rect.bottom;
+
         let effectivePosition = helpSteps[currentStep].position;
-        if (effectivePosition === 'right' && spaceRight < tooltipWidth + 20) {
-          if (spaceLeft >= tooltipWidth + 20) {
+        let tooltipStyle = {
+          zIndex: 1002,
+        };
+
+        // Prioritize the preferred position
+        if (effectivePosition === 'right' && spaceRight >= tooltipWidth + margin) {
+          tooltipStyle.top = `${rect.top + (rect.height / 2) - (tooltipHeight / 2)}px`;
+          tooltipStyle.left = `${rect.right + margin}px`;
+          tooltipStyle.right = 'auto';
+        } else if (effectivePosition === 'left' && spaceLeft >= tooltipWidth + margin) {
+          tooltipStyle.top = `${rect.top + (rect.height / 2) - (tooltipHeight / 2)}px`;
+          tooltipStyle.right = `${window.innerWidth - rect.left + margin}px`;
+          tooltipStyle.left = 'auto';
+        } else {
+          // Fallback to opposite side if preferred not available
+          if (effectivePosition === 'right' && spaceLeft >= tooltipWidth + margin) {
             effectivePosition = 'left';
-          }
-        } else if (effectivePosition === 'left' && spaceLeft < tooltipWidth + 20) {
-          if (spaceRight >= tooltipWidth + 20) {
+            tooltipStyle.top = `${rect.top + (rect.height / 2) - (tooltipHeight / 2)}px`;
+            tooltipStyle.right = `${window.innerWidth - rect.left + margin}px`;
+            tooltipStyle.left = 'auto';
+          } else if (effectivePosition === 'left' && spaceRight >= tooltipWidth + margin) {
             effectivePosition = 'right';
+            tooltipStyle.top = `${rect.top + (rect.height / 2) - (tooltipHeight / 2)}px`;
+            tooltipStyle.left = `${rect.right + margin}px`;
+            tooltipStyle.right = 'auto';
+          } else {
+            // If neither left nor right has space, try top or bottom
+            if (spaceBelow >= tooltipHeight + margin) {
+              effectivePosition = 'bottom';
+              tooltipStyle.top = `${rect.bottom + margin}px`;
+              tooltipStyle.left = `${rect.left + (rect.width / 2) - (tooltipWidth / 2)}px`;
+              tooltipStyle.right = 'auto';
+            } else if (spaceAbove >= tooltipHeight + margin) {
+              effectivePosition = 'top';
+              tooltipStyle.bottom = `${window.innerHeight - rect.top + margin}px`;
+              tooltipStyle.left = `${rect.left + (rect.width / 2) - (tooltipWidth / 2)}px`;
+              tooltipStyle.right = 'auto';
+              tooltipStyle.top = 'auto';
+            } else {
+              // If no space anywhere, center it as a last resort and allow overflow if necessary
+              effectivePosition = 'center';
+              tooltipStyle.top = `${window.innerHeight / 2 - tooltipHeight / 2}px`;
+              tooltipStyle.left = `${window.innerWidth / 2 - tooltipWidth / 2}px`;
+              tooltipStyle.right = 'auto';
+            }
           }
         }
+
+        // Ensure tooltip doesn't go out of bounds
+        if (effectivePosition === 'right' || effectivePosition === 'left') {
+          // Clamp vertical position
+          const top = parseFloat(tooltipStyle.top);
+          if (top < 0) {
+            tooltipStyle.top = '0px';
+          } else if (top + tooltipHeight > window.innerHeight) {
+            tooltipStyle.top = `${window.innerHeight - tooltipHeight}px`;
+          }
+        } else if (effectivePosition === 'top' || effectivePosition === 'bottom') {
+          // Clamp horizontal position
+          const left = parseFloat(tooltipStyle.left);
+          if (left < 0) {
+            tooltipStyle.left = '0px';
+          } else if (left + tooltipWidth > window.innerWidth) {
+            tooltipStyle.left = `${window.innerWidth - tooltipWidth}px`;
+          }
+        }
+
         return (
           <div className="help-overlay">
             <div
               className={`help-tooltip ${effectivePosition}`}
-              style={{
-                top: `${rect.top + (rect.height / 2) - 100}px`,
-                left: effectivePosition === 'right' ? `${rect.right + 20}px` : 'auto',
-                right: effectivePosition === 'left' ? `${window.innerWidth - rect.left + 20}px` : 'auto',
-                zIndex: 1002,
-              }}
+              style={tooltipStyle}
             >
               <h3>{helpSteps[currentStep].title}</h3>
               <p>{helpSteps[currentStep].description}</p>

@@ -123,6 +123,24 @@ body {
   transform: translateY(-50%);
 }
 
+.help-tooltip.top .spiral-arrow {
+  position: absolute;
+  bottom: -60px;
+  left: 50%;
+  transform: translateX(-50%) rotate(90deg);
+}
+
+.help-tooltip.bottom .spiral-arrow {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-90deg);
+}
+
+.help-tooltip.center .spiral-arrow {
+  display: none; /* No arrow for center */
+}
+
 .spiral-arrow {
   width: 60px;
   height: 60px;
