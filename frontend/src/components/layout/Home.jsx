@@ -36,8 +36,7 @@ const helpSteps = [
   },
 ];
 
-
-  useEffect(() => {
+useEffect(() => {
     const cards = cardsRef.current.filter(Boolean);
     const listeners = [];
     const intervals = [];
@@ -159,16 +158,17 @@ const helpSteps = [
               right: helpSteps[currentStep].position === 'left'
                 ? `${window.innerWidth - cardsRef.current[helpSteps[currentStep].targetIndex]?.getBoundingClientRect().left + 20}px`
                 : 'auto',
+              zIndex: 1002, // Ensure tooltip is above cards
             }}
           >
             <h3>{helpSteps[currentStep].title}</h3>
             <p>{helpSteps[currentStep].description}</p>
             <div className="spiral-arrow"></div>
-          </div>
-          <div className="help-controls">
-            <button onClick={prevStep} disabled={currentStep === 0}>Back</button>
-            <button onClick={nextStep}>{currentStep === helpSteps.length - 1 ? 'Finish' : 'Next'}</button>
-            <button onClick={skipHelp}>Skip</button>
+            <div className="help-controls">
+              <button onClick={prevStep} disabled={currentStep === 0}>Back</button>
+              <button onClick={nextStep}>{currentStep === helpSteps.length - 1 ? 'Finish' : 'Next'}</button>
+              <button onClick={skipHelp}>Skip</button>
+            </div>
           </div>
         </div>
       )}

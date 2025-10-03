@@ -33,7 +33,7 @@ body {
   justify-content: center;
   transition: transform 0.3s, box-shadow 0.3s;
   animation: shake 5s infinite ease-in-out;
-  z-index: 1001;
+  z-index: 1003; /* Above everything */
 }
 
 .help-button:hover {
@@ -66,7 +66,7 @@ body {
 }
 
 .card.highlighted {
-  z-index: 1000;
+  z-index: 1001; /* Above other cards but below tooltip */
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
   animation: highlightPulse 1.5s infinite;
 }
@@ -77,7 +77,7 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 999;
+  z-index: 1000; /* Below tooltip and controls */
   pointer-events: none;
 }
 
@@ -85,26 +85,26 @@ body {
   position: absolute;
   background: rgba(255, 255, 255, 0.95);
   border-radius: 15px;
-  padding: 20px;
+  padding: 15px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  max-width: 300px;
+  max-width: 280px;
   animation: fadeIn 0.5s ease-in-out, pulseGlow 2s infinite;
   pointer-events: auto;
   color: #333;
   font-family: 'Arial', sans-serif;
-  z-index: 1001;
+  z-index: 1002; /* Above cards */
 }
 
 .help-tooltip h3 {
-  margin: 0 0 10px;
-  font-size: 1.2em;
+  margin: 0 0 8px;
+  font-size: 1.1em;
   color: #007bff;
   animation: textReveal 1s ease-in-out;
 }
 
 .help-tooltip p {
   margin: 0;
-  font-size: 1em;
+  font-size: 0.9em;
   animation: textReveal 1.5s ease-in-out;
 }
 
@@ -128,25 +128,24 @@ body {
   background: radial-gradient(circle, rgba(0,123,255,0.8) 0%, transparent 100%);
   clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
   animation: spiralRotate 2s linear infinite, glow 1.5s infinite;
+  z-index: 1002; /* Same as tooltip to ensure visibility */
 }
 
 .help-controls {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
-  gap: 15px;
+  gap: 10px;
+  margin-top: 15px;
+  justify-content: center;
   pointer-events: auto;
-  z-index: 1001;
 }
 
 .help-controls button {
-  padding: 10px 20px;
+  padding: 8px 16px;
   border: none;
   border-radius: 5px;
   cursor: pointer;
   font-weight: bold;
+  font-size: 0.9em;
   transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
   color: white;
 }
@@ -216,8 +215,6 @@ body {
   50% { box-shadow: 0 0 30px rgba(255, 255, 255, 1); }
   100% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
 }
-
-/* Existing CSS remains below */
 
 .card-container {
   display: flex;
