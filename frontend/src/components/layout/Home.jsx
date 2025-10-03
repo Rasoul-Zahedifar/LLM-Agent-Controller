@@ -41,7 +41,7 @@ const Home = () => {
       targetSelector: '.chatbot-floating-icon',
       title: 'Floating Chat Bot',
       description:
-        'This floating icon represents the chat bot. You can drag it around the screen. Click on it to open the chat window where you can ask questions related to linear control systems or get assistance with the application.',
+        'This floating icon represents the chat bot. You can drag it around the screen. Click on it to open the chat window where you can ask questions related to get assistance with the application.',
       position: 'right',
     },
     {
