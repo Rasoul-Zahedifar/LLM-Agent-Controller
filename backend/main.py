@@ -76,12 +76,16 @@ Additionally, you act as a helpful program assistant:
 You are a **Program Assistant for LLM based Linear Control app**.
 """
 
+instruct_concise = """
+Always provide concise responses. Only elaborate or provide more details if the user specifically asks for more explanation.
+"""
+
 @app.post("/api/chat")
 async def chat(query: ChatQuery):
     try:
         # Add page description to system_prompt
         page_desc = get_page_description(query.current_page)
-        full_system_prompt = system_prompt + f"\n\nCurrent Page Context:\nThe user is currently on the page: {query.current_page}\nDescription: {page_desc}\nUse this context to assist the user with questions related to the current page, such as explaining elements, navigation, or troubleshooting issues on this page."
+        full_system_prompt = system_prompt + f"\n\nCurrent Page Context:\nThe user is currently on the page: {query.current_page}\nDescription: {page_desc}" + instruct_concise
 
         # Prepare history as LangChain messages
         history_messages = []
@@ -109,3 +113,4 @@ async def chat(query: ChatQuery):
         return StreamingResponse(stream_response(), media_type="text/event-stream")
     except Exception as e:
         return {"response": f"Error: {str(e)}"}
+    

@@ -18,10 +18,19 @@ const FloatingChatBot = () => {
   });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 }); 
+  const [hasMoved, setHasMoved] = useState(false); 
+  const [dragTarget, setDragTarget] = useState(null); 
+  const [isShaking, setIsShaking] = useState(false);
+  const [shakeCount, setShakeCount] = useState(0);
+  const previousDelta = useRef({ x: 0, y: 0 });
+  const previousPosition = useRef({ x: 0, y: 0 });
+  const DRAG_THRESHOLD = 5; 
+  const SHAKE_THRESHOLD = 10; 
   const messagesEndRef = useRef(null);
   const iconRef = useRef(null);
   const chatBoxRef = useRef(null);
-  const location = useLocation(); // Added for getting current pathname
+  const location = useLocation(); 
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
@@ -29,6 +38,14 @@ const FloatingChatBot = () => {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isLoading]);
+
+  // Turn off shaking after 2 seconds
+  useEffect(() => {
+    if (isShaking) {
+      const timer = setTimeout(() => setIsShaking(false), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [isShaking]);
 
   // Calculate chatbox position to stay within viewport
   const getChatBoxPosition = () => {
@@ -61,45 +78,82 @@ const FloatingChatBot = () => {
     return { x: chatBoxX, y: chatBoxY };
   };
 
-  // Handle single click to toggle chat
-  const handleSingleClick = () => {
+  // Handle toggle chat (only if not dragging)
+  const handleToggle = () => {
     setIsOpen(!isOpen);
   };
 
-  // Handle double click to enable dragging
-  const handleDoubleClick = () => {
-    setIsDragging(true);
-  };
-
-  // Handle drag start
+  // Handle drag start on icon or chatbox header
   const handleMouseDown = (e, ref) => {
-    if (!isDragging) return;
+    e.preventDefault(); // Prevent text selection or other defaults
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
       setDragOffset({
         x: e.clientX - rect.left,
         y: e.clientY - rect.top,
       });
+      setDragStart({ x: e.clientX, y: e.clientY });
+      setHasMoved(false);
+      setShakeCount(0);
+      previousDelta.current = { x: 0, y: 0 };
+      previousPosition.current = position;
+      setDragTarget(ref === iconRef ? 'icon' : 'header');
+      setIsDragging(true);
     }
   };
 
   // Handle drag move
   const handleMouseMove = (e) => {
     if (isDragging) {
-      const newX = e.clientX - dragOffset.x;
-      const newY = e.clientY - dragOffset.y;
-      const maxX = window.innerWidth - 60;
-      const maxY = window.innerHeight - (isOpen ? 420 : 60);
-      setPosition({
-        x: Math.max(0, Math.min(newX, maxX)),
-        y: Math.max(0, Math.min(newY, maxY)),
-      });
+      const deltaX = Math.abs(e.clientX - dragStart.x);
+      const deltaY = Math.abs(e.clientY - dragStart.y);
+      if (deltaX > DRAG_THRESHOLD || deltaY > DRAG_THRESHOLD) {
+        setHasMoved(true);
+      }
+      if (hasMoved) {
+        const newX = e.clientX - dragOffset.x;
+        const newY = e.clientY - dragOffset.y;
+        const maxX = window.innerWidth - 60;
+        const maxY = window.innerHeight - (isOpen ? 420 : 60);
+        const clampedX = Math.max(0, Math.min(newX, maxX));
+        const clampedY = Math.max(0, Math.min(newY, maxY));
+        setPosition({ x: clampedX, y: clampedY });
+
+        // Detect shake
+        const currentDeltaX = clampedX - previousPosition.current.x;
+        const currentDeltaY = clampedY - previousPosition.current.y;
+
+        if (
+          (Math.sign(currentDeltaX) !== Math.sign(previousDelta.current.x) &&
+            Math.abs(currentDeltaX) > SHAKE_THRESHOLD) ||
+          (Math.sign(currentDeltaY) !== Math.sign(previousDelta.current.y) &&
+            Math.abs(currentDeltaY) > SHAKE_THRESHOLD)
+        ) {
+          setShakeCount((prev) => prev + 1);
+        }
+
+        previousDelta.current = { x: currentDeltaX, y: currentDeltaY };
+        previousPosition.current = { x: clampedX, y: clampedY };
+
+        if (shakeCount >= 4 && !isShaking) {
+          setIsShaking(true);
+        }
+      }
     }
   };
 
   // Handle drag end
   const handleMouseUp = () => {
-    setIsDragging(false);
+    if (isDragging) {
+      setIsDragging(false);
+      // If not moved (i.e., it was a click) and drag started on icon, toggle open/close
+      if (!hasMoved && dragTarget === 'icon') {
+        handleToggle();
+      }
+      setHasMoved(false);
+      setDragTarget(null);
+      setShakeCount(0);
+    }
   };
 
   // Attach global mouse event listeners for dragging
@@ -112,7 +166,7 @@ const FloatingChatBot = () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, dragOffset]);
+  }, [isDragging, dragOffset, dragStart, hasMoved, dragTarget, shakeCount, isShaking]);
 
   const handleSend = async () => {
     if (!input.trim()) return;
@@ -171,28 +225,36 @@ const FloatingChatBot = () => {
   return (
     <>
       <div
-        className="chatbot-floating-icon"
+        className={`chatbot-floating-icon ${isShaking ? 'shaking' : ''}`}
         ref={iconRef}
         style={{ top: `${position.y}px`, left: `${position.x}px`, position: 'fixed' }}
-        onClick={handleSingleClick}
-        onDoubleClick={handleDoubleClick}
         onMouseDown={(e) => handleMouseDown(e, iconRef)}
       >
         <img src={robotIcon} alt="Chatbot Icon" className="chatbot-robot-icon" />
+        {isShaking && (
+          <div className="stars">
+            <span className="star star1">★</span>
+            <span className="star star2">★</span>
+            <span className="star star3">★</span>
+            <span className="star star4">★</span>
+          </div>
+        )}
       </div>
       {isOpen && (
         <div
           className="chatbot-box chatbot-box-animate"
           ref={chatBoxRef}
           style={{ top: `${chatBoxPosition.y}px`, left: `${chatBoxPosition.x}px`, position: 'fixed' }}
-          onMouseDown={(e) => handleMouseDown(e, chatBoxRef)}
         >
-          <div className="chatbot-header">
+          <div 
+            className="chatbot-header"
+            onMouseDown={(e) => handleMouseDown(e, chatBoxRef)} // Allow dragging on header when open
+          >
             <span>Chat with Bot</span>
             <button onClick={handleRefresh} className="chatbot-refresh-button">
               <img src={refreshIcon} alt="Refresh Icon" className="chatbot-refresh-icon" />
             </button>
-            <button onClick={handleSingleClick}>×</button>
+            <button onClick={() => setIsOpen(false)}>×</button> {/* Changed to directly close */}
           </div>
           <div className="chatbot-messages">
             {messages.map((msg, index) => (
