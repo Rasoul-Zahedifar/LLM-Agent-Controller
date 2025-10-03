@@ -13,6 +13,14 @@ export default function VideoPlayer({
 }) {
     const { register, videoState } = useVideoController();
 
+    if(!videoURL){
+        return(
+            <div>
+                No Video Found
+            </div>
+        )
+    }
+
     return (
         <div className='video-container'>
             <video
