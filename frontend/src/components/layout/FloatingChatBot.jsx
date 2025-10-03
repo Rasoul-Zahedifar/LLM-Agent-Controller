@@ -1,4 +1,4 @@
-// frontend/src/components/FloatingChatBot.jsx
+// frontend/src/components/layout/FloatingChatBot.jsx
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom'; // Added to get the current pathname

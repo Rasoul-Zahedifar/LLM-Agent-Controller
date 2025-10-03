@@ -10,6 +10,242 @@ body {
   font-family: 'Poppins', Arial, sans-serif;
 }
 
+/* home page css*/
+.home-container {
+  position: relative;
+}
+
+.help-button {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(145deg, #4caf50, #388e3c);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 24px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s, box-shadow 0.3s;
+  animation: shake 5s infinite ease-in-out;
+  z-index: 1003; /* Above everything */
+}
+
+.help-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.help-button .hover-text {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 10px;
+  display: none;
+  white-space: nowrap;
+  font-size: 12px;
+  animation: fadeIn 0.3s ease-in-out;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.help-button:hover .hover-text {
+  display: block;
+}
+
+.help-active .card:not(.highlighted) {
+  filter: blur(5px);
+  transition: filter 0.5s ease-in-out;
+}
+
+.card.highlighted,
+.chatbot-floating-icon.highlighted {
+  z-index: 1001; /* Above other cards but below tooltip */
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+  animation: highlightPulse 1.5s infinite;
+}
+
+.help-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000; /* Below tooltip and controls */
+  pointer-events: none;
+}
+
+.help-tooltip {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  max-width: 280px;
+  animation: fadeIn 0.5s ease-in-out, pulseGlow 2s infinite;
+  pointer-events: auto;
+  color: #333;
+  font-family: 'Arial', sans-serif;
+  z-index: 1002; /* Above cards */
+}
+
+.help-tooltip h3 {
+  margin: 0 0 8px;
+  font-size: 1.1em;
+  color: #007bff;
+  animation: textReveal 1s ease-in-out;
+}
+
+.help-tooltip p {
+  margin: 0;
+  font-size: 0.9em;
+  font-family: 'Inter', 'Roboto', sans-serif;
+  line-height: 1.1;
+  color: #333;
+  animation: textReveal 1.5s ease-in-out;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.help-tooltip.right .spiral-arrow {
+  position: absolute;
+  left: -60px;
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.help-tooltip.left .spiral-arrow {
+  position: absolute;
+  right: -60px;
+  top: 70%;
+  transform: translateY(-50%);
+}
+
+.help-tooltip.left {
+  position: absolute;
+  transform: translateY(-10%);
+}
+
+
+.help-tooltip.top .spiral-arrow {
+  position: absolute;
+  bottom: -60px;
+  left: 50%;
+  transform: translateX(-50%) rotate(90deg);
+}
+
+.help-tooltip.bottom .spiral-arrow {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-90deg);
+}
+
+.help-tooltip.center .spiral-arrow {
+  display: none; /* No arrow for center */
+}
+
+.spiral-arrow {
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle, rgba(0,123,255,0.8) 0%, transparent 100%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  animation: spiralRotate 2s linear infinite, glow 1.5s infinite;
+  z-index: 1002; /* Same as tooltip to ensure visibility */
+}
+
+.help-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.help-controls button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 0.9em;
+  transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+  color: white;
+}
+
+.help-controls button:disabled {
+  background: gray;
+  cursor: not-allowed;
+}
+
+.help-controls button:nth-child(1) {
+  background: linear-gradient(145deg, #ffc107, #ff9800);
+}
+
+.help-controls button:nth-child(2) {
+  background: linear-gradient(145deg, #2196f3, #1976d2);
+}
+
+.help-controls button:nth-child(3) {
+  background: linear-gradient(145deg, #f44336, #d32f2f);
+}
+
+.help-controls button:hover:not(:disabled) {
+  transform: scale(1.1) rotate(2deg);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes shake {
+  0% { transform: rotate(0deg); }
+  10% { transform: rotate(3deg); }
+  20% { transform: rotate(-3deg); }
+  30% { transform: rotate(3deg); }
+  40% { transform: rotate(-3deg); }
+  50% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+  50% { box-shadow: 0 10px 40px rgba(0, 123, 255, 0.7); }
+  100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+}
+
+@keyframes textReveal {
+  from { clip-path: inset(0 100% 0 0); opacity: 0; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@keyframes spiralRotate {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.2); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes glow {
+  0% { filter: drop-shadow(0 0 5px rgba(0,123,255,0.5)); }
+  50% { filter: drop-shadow(0 0 20px rgba(0,123,255,1)); }
+  100% { filter: drop-shadow(0 0 5px rgba(0,123,255,0.5)); }
+}
+
+@keyframes highlightPulse {
+  0% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+  50% { box-shadow: 0 0 30px rgba(255, 255, 255, 1); }
+  100% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+}
+
 .card-container {
   display: flex;
   flex-wrap: wrap;
@@ -19,21 +255,21 @@ body {
 }
 
 .card {
-  width: clamp(140px, 18vw, 180px);
-  height: clamp(200px, 25vw, 250px);
+  width: clamp(105px, 13.5vw, 135px);
+  height: clamp(150px, 18.75vw, 187.5px);
   border-radius: clamp(10px, 2vw, 20px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   color: #fff;
-  font-size: clamp(16px, 2vw, 20px);
+  font-size: clamp(12px, 1.5vw, 15px);
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.3s, box-shadow 0.3s, border 0.3s;
+  transition: transform 0.3s, box-shadow 0.3s, border 0.3s, filter 0.5s;
   text-align: center;
   text-transform: capitalize;
-  padding: clamp(30px, 7vw, 70px);
+  padding: clamp(22.5px, 5.25vw, 52.5px);
   background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(0,0,0,0.2));
   box-shadow: 0 6px 15px rgba(0,0,0,0.3), inset 0 -3px 10px rgba(255,255,255,0.1);
   border: 2px solid transparent;
@@ -42,12 +278,12 @@ body {
 }
 
 .card-icon {
-  width: clamp(80px, 13vw, 130px);
-  height: clamp(80px, 13vw, 130px);
+  width: clamp(60px, 9.75vw, 97.5px);
+  height: clamp(60px, 9.75vw, 97.5px);
   object-fit: contain;
   transition: transform 0.5s ease;
   filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3));
-  margin-bottom: clamp(20px, 5vw, 50px);
+  margin-bottom: clamp(15px, 3.75vw, 37.5px);
 }
 
 .card:hover {
@@ -110,17 +346,17 @@ body {
   }
 
   .card {
-    width: clamp(120px, 40vw, 160px);
-    height: clamp(180px, 50vw, 220px);
-    padding: clamp(20px, 5vw, 50px);
-    font-size: clamp(14px, 4vw, 18px);
+    width: clamp(90px, 30vw, 120px);
+    height: clamp(135px, 37.5vw, 165px);
+    padding: clamp(15px, 3.75vw, 37.5px);
+    font-size: clamp(10.5px, 3vw, 13.5px);
     border-radius: 15px;
   }
 
   .card-icon {
-    width: clamp(60px, 20vw, 100px);
-    height: clamp(60px, 20vw, 100px);
-    margin-bottom: clamp(15px, 4vw, 30px);
+    width: clamp(45px, 15vw, 75px);
+    height: clamp(45px, 15vw, 75px);
+    margin-bottom: clamp(11.25px, 3vw, 22.5px);
   }
 
   .card:hover .card-icon {
@@ -130,32 +366,32 @@ body {
 
 @media (max-width: 480px) {
   .card {
-    width: clamp(100px, 80vw, 140px);
-    height: clamp(160px, 60vw, 200px);
-    padding: clamp(15px, 4vw, 40px);
-    font-size: clamp(12px, 5vw, 16px);
+    width: clamp(75px, 60vw, 105px);
+    height: clamp(120px, 45vw, 150px);
+    padding: clamp(11.25px, 3vw, 30px);
+    font-size: clamp(9px, 3.75vw, 12px);
     border-radius: 12px;
   }
 
   .card-icon {
-    width: clamp(50px, 25vw, 80px);
-    height: clamp(50px, 25vw, 80px);
-    margin-bottom: clamp(10px, 3vw, 20px);
+    width: clamp(37.5px, 18.75vw, 60px);
+    height: clamp(37.5px, 18.75vw, 60px);
+    margin-bottom: clamp(7.5px, 2.25vw, 15px);
   }
 }
 
 @media (min-width: 1200px) {
   .card {
-    width: clamp(160px, 15vw, 200px);
-    height: clamp(220px, 20vw, 280px);
-    padding: clamp(50px, 6vw, 80px);
-    font-size: clamp(18px, 1.8vw, 22px);
+    width: clamp(120px, 11.25vw, 150px);
+    height: clamp(165px, 15vw, 210px);
+    padding: clamp(37.5px, 4.5vw, 60px);
+    font-size: clamp(13.5px, 1.35vw, 16.5px);
   }
 
   .card-icon {
-    width: clamp(100px, 12vw, 150px);
-    height: clamp(100px, 12vw, 150px);
-    margin-bottom: clamp(30px, 4vw, 60px);
+    width: clamp(75px, 9vw, 112.5px);
+    height: clamp(75px, 9vw, 112.5px);
+    margin-bottom: clamp(22.5px, 3vw, 45px);
   }
 }
 
