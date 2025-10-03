@@ -1,17 +1,17 @@
 // Upfrontend/src/App.jsx 
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Home from './components/Home';
-import FlashCardTopics from './components/FlashCardTopics';
-import FlashCardCarousel from './components/FlashCardCarousel';
-import EducationCourses from './components/EducationCourses';
-import CourseMenu from './components/CourseMenu'; 
-import QuestionBank from './components/QuestionBank';
-import Notes from './components/Notes'; 
-import Quiz from './components/Quiz';
-import Video from './components/Video'; 
-import Controller from './components/Controller';
-import FloatingChatBot from './components/FloatingChatBot'; 
+import Home from './components/layout/Home';
+import FlashCardTopics from './components/flashcards/FlashCardTopics';
+import FlashCardCarousel from './components/flashcards/FlashCardCarousel';
+import EducationCourses from './components/education/EducationCourses';
+import CourseMenu from './components/education/CourseMenu'; 
+import QuestionBank from './components/education/QuestionBank';
+import Notes from './components/education/Notes'; 
+import Quiz from './components/quiz/Quiz';
+import Video from './components/education/Video'; 
+import Controller from './components/common/Controller';
+import FloatingChatBot from './components/layout/FloatingChatBot'; 
 
 function App() {
   return (
