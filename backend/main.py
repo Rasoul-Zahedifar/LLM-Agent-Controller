@@ -109,3 +109,4 @@ async def chat(query: ChatQuery):
         return StreamingResponse(stream_response(), media_type="text/event-stream")
     except Exception as e:
         return {"response": f"Error: {str(e)}"}
+    

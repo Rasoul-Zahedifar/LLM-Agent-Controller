@@ -1470,12 +1470,15 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: move;
+  cursor: grab; /* Changed to grab for drag indication */
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
   z-index: 1000;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
+.chatbot-floating-icon:active {
+  cursor: grabbing; /* Indicate dragging */
+}
 
 .chatbot-floating-icon:hover {
   transform: scale(1.1) rotate(5deg);
@@ -1520,7 +1523,11 @@ a {
   border-top-right-radius: 16px;
   font-weight: 600;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  cursor: move;
+  cursor: grab; /* Changed to grab for drag indication */
+}
+
+.chatbot-header:active {
+  cursor: grabbing; /* Indicate dragging */
 }
 
 .chatbot-header button {
