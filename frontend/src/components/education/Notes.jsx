@@ -20,6 +20,7 @@ const Notes = () => {
     'ackermann': 'content/ackermann.html',
     'acker-meth': 'content/ackermann.html',
     'step-response': 'content/step-response.html',
+    'pole-placement': 'content/pole-placement.html',
     // Add more canonical slugs here...
   };
 
@@ -27,6 +28,7 @@ const Notes = () => {
     'ackermann': "Ackermann's Formulas Notes",
     'acker-meth': "Ackermann's Formulas Notes",
     'step-response': 'Step Response Notes',
+    'pole-placement': 'Pole Placement'
   };
 
   const prettyTitle = TITLES[canonicalSlug] || 'Notes';

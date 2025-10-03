@@ -20,7 +20,7 @@ const EducationCourses = () => {
       title: "Pole Placement",
       description: "Place closed-loop poles to meet performance specs and ensure stability via state-space methods.",
       slug: "pole-placement",
-      active: false,
+      active: true,
     },
     {
       title: "Impulse Response",
