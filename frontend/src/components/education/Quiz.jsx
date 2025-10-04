@@ -75,7 +75,7 @@ const Quiz = ({ justShowContents = false }) => {
       })
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data])
+  }, [data, answers])
 
 
 
@@ -87,7 +87,7 @@ const Quiz = ({ justShowContents = false }) => {
     if (submitted) return;
     let newScore = 0;
     quizQuestions.forEach((q) => {
-      if (answers[q.id] === q.correct) newScore++;
+      if (answers[q.id] === q.correct_option) newScore++;
     });
     setScore(newScore);
     setSubmitted(true);
@@ -255,7 +255,7 @@ const Quiz = ({ justShowContents = false }) => {
             <div className="quiz-options">
               {q.options.map((opt, idx) => {
                 const chosen = answers[q.id];
-                const isCorrect = idx === q.correct;
+                const isCorrect = idx === q.correct_option;
                 const isChosenWrong = submitted && chosen === idx && !isCorrect;
 
                 return (
@@ -301,7 +301,7 @@ const Quiz = ({ justShowContents = false }) => {
                   <div
                     className="solution-inner"
                     dangerouslySetInnerHTML={{
-                      __html: q.answer || '<p>No answer provided yet.</p>',
+                      __html: q.solution || '<p>No answer provided yet.</p>',
                     }}
                   />
                 </div>

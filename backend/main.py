@@ -75,6 +75,20 @@ Each card animates its text every 3 seconds and can be selected on click to navi
     else:
         return """Unknown page. [Add general fallback description here.]""" + common_suffix
 
+def get_page_data(pagedata: dict) -> str:
+    data = pagedata.get("data", None)
+    answers = pagedata.get("answers", None)
+
+    data_str = str(data) if data is not None else ""
+    answers_str = str(answers) if answers is not None else None
+
+    if answers_str:
+        return f"""The following is the questions: {data_str}
+and the following is the answer of the user which the keys are the id of the questions and the values are the index of the options: {answers_str}
+"""
+    else:
+        return data_str
+
 llm = ChatOpenAI(
     model="gpt-4o-mini",
     api_key=os.getenv("OPENAI_API_KEY"),
@@ -173,7 +187,8 @@ def send_feedback_email(name: str, email: str, message: str, image: UploadFile =
 async def chat(query: ChatQuery):
     try:
         page_desc = get_page_description(query.current_page)
-        full_system_prompt = system_prompt + f"\n\nCurrent Page Context:\nThe user is currently on the page: {query.current_page}\nDescription: {page_desc}" + instruct_concise
+        page_data = get_page_data(query.page_data)
+        full_system_prompt = system_prompt + f"\n\nCurrent Page Context:\nThe user is currently on the page: {query.current_page}\nDescription: {page_desc}" + f"\nand here is the data for the page:\n{page_data}" + instruct_concise
 
         history_messages = []
         for msg in query.history:
