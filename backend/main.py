@@ -17,6 +17,7 @@ from email import encoders
 import bleach
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
+import json
 
 # Load environment variables from .env file
 load_dotenv()
@@ -94,80 +95,10 @@ instruct_concise = """
 Always provide concise responses. Only elaborate or provide more details if the user specifically asks for more explanation.
 """
 
-courses = [
-    {
-        "title": "Ackermann's Formulas",
-        "description": "Design full-state feedback controllers using Ackermann’s approach for controllable linear systems.",
-        "slug": "ackermann",
-        "active": True,
-    },
-    {
-        "title": "Step Response",
-        "description": "Analyze time-domain behavior, overshoot, settling time, and steady-state error under step input.",
-        "slug": "step response",
-        "active": True,
-    },
-    {
-        "title": "Pole Placement",
-        "description": "Place closed-loop poles to meet performance specs and ensure stability via state-space methods.",
-        "slug": "pole-placement",
-        "active": True,
-    },
-    {
-        "title": "Impulse Response",
-        "description": "Examine the output to a brief impulse to reveal intrinsic dynamics and stability characteristics.",
-        "slug": "impulse-response",
-        "active": False,
-    },
-    {
-        "title": "Gain & Phase Margins",
-        "description": "Quantify robustness to modeling errors using crossover frequencies and stability margins.",
-        "slug": "gain-phase-margins",
-        "active": False,
-    },
-    {
-        "title": "System Poles & Natural Modes",
-        "description": "Identify eigenvalues that determine stability and transient speed in time-domain behavior.",
-        "slug": "system-poles-modes",
-        "active": False,
-    },
-    {
-        "title": "Damping Ratios & Natural Frequencies",
-        "description": "Extract modal damping and frequencies to link pole locations with overshoot and settling time.",
-        "slug": "damping-ratios-frequencies",
-        "active": False,
-    },
-    {
-        "title": "System Zeros & Transmission Zeros",
-        "description": "Understand zeros’ role in shaping response, cancellations, and non-minimum phase effects.",
-        "slug": "system-zeros",
-        "active": False,
-    },
-    {
-        "title": "Pole-Zero Map Interpretation",
-        "description": "Plot poles/zeros on the complex plane to connect locations with time- and frequency-domain traits.",
-        "slug": "pole-zero-map",
-        "active": False,
-    },
-    {
-        "title": "Bode Plots & Frequency Response",
-        "description": "Use magnitude/phase vs. frequency to understand bandwidth, resonance, and robustness.",
-        "slug": "bode-plots",
-        "active": False,
-    },
-    {
-        "title": "Nyquist Plot & Stability Criterion",
-        "description": "Assess closed-loop stability via the encirclement of −1 and visualize loop dynamics.",
-        "slug": "nyquist",
-        "active": False,
-    },
-    {
-        "title": "Root Locus Design",
-        "description": "Track pole movement as gain varies to select gains that meet time-domain specs.",
-        "slug": "root-locus",
-        "active": False,
-    },
-]
+# Load courses from JSON file
+courses_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend/public/content/courses.json')
+with open(courses_path, 'r') as f:
+    courses = json.load(f)
 
 course_search_prompt = """
 You are a course recommendation assistant. Be concise.
@@ -179,7 +110,7 @@ User query: {query}
 
 Output exactly in this format:
 If match: MATCH:slug:message (e.g., MATCH:ackermann:We have this course! Redirecting...)
-If no match: NO_MATCH:suggested_slug:suggested_title:message (e.g., NO_MATCH:pole-placement:Pole Placement:We don't have that, but try Pole Placement.)
+If no match: NO_MATCH:suggested_slug:suggested_title:message (e.g., NO_MATCH:y:y:We don't have that, but try x.)
 
 Suggest the closest active course if no exact match. Only suggest active courses (active: True).
 """
@@ -196,7 +127,7 @@ def send_feedback_email(name: str, email: str, message: str, image: UploadFile =
         raise HTTPException(status_code=400, detail="Message must not exceed 1000 characters")
 
     sender_email = os.getenv("EMAIL_USERNAME")
-    receiver_email = "rasoul.zahedifar75@gmail.com"
+    receiver_email = "foadhades@gmail.com"
     password = os.getenv("EMAIL_PASSWORD")
 
     if not sender_email or not password:

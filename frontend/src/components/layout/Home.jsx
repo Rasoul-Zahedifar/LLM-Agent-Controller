@@ -6,6 +6,7 @@ import flashIcon from '../../assets/static/flash1.png';
 import controllerIcon from '../../assets/static/controller_solver.svg';
 import bookIcon from '../../assets/static/book.svg';
 import feedbackIcon from '../../assets/static/feedback.png';
+import searchIcon from '../../assets/static/icons-search.png';
 import axios from 'axios';
 
 const Home = () => {
@@ -13,7 +14,7 @@ const Home = () => {
   const cardsRef = useRef([]);
   const [isHelpActive, setIsHelpActive] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
-  const [isSearchActive, setIsSearchActive] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResponse, setSearchResponse] = useState(null);
 
@@ -179,13 +180,13 @@ const Home = () => {
     return null;
   };
 
-  const openSearch = () => {
-    setIsSearchActive(true);
+  const toggleSearch = () => {
+    setIsSearchOpen(!isSearchOpen);
     setSearchResponse(null);
   };
 
   const closeSearch = () => {
-    setIsSearchActive(false);
+    setIsSearchOpen(false);
     setSearchQuery('');
     setSearchResponse(null);
   };
@@ -215,8 +216,8 @@ const Home = () => {
         ?
         <span className="hover-text">Help Tour</span>
       </button>
-      <button className="search-button" onClick={openSearch}>
-        🔍
+      <button className="search-button" onClick={toggleSearch}>
+        <img src={searchIcon} alt="Search" style={{ width: '30px', height: '30px' }} />
         <span className="hover-text">Course Search</span>
       </button>
       <div className={`card-container ${isHelpActive ? 'help-active' : ''}`}>
@@ -345,35 +346,33 @@ const Home = () => {
         );
       })()}
 
-      {isSearchActive && (
-        <div className="search-modal-overlay">
-          <div className="search-modal">
-            <button className="close-button" onClick={closeSearch}>×</button>
-            <h2>Course Search</h2>
-            <form onSubmit={handleSearchSubmit}>
-              <input
-                type="text"
-                placeholder="What are you looking to learn?"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="search-input"
-              />
-              <button type="submit" className="submit-button">Search</button>
-            </form>
-            {searchResponse && (
-              <div className="search-response">
-                <p>{searchResponse.message}</p>
-                {searchResponse.suggestion && (
-                  <button
-                    onClick={() => navigate(`/education/course/${searchResponse.slug}`)}
-                    className="suggestion-button"
-                  >
-                    Go to {searchResponse.suggestion}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+      {isSearchOpen && (
+        <div className="search-dropdown">
+          <button className="close-button" onClick={closeSearch}>×</button>
+          <h2>Course Search</h2>
+          <form onSubmit={handleSearchSubmit}>
+            <input
+              type="text"
+              placeholder="What are you looking to learn?"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+            />
+            <button type="submit" className="submit-button">Search</button>
+          </form>
+          {searchResponse && (
+            <div className="search-response">
+              <p>{searchResponse.message}</p>
+              {searchResponse.suggestion && (
+                <button
+                  onClick={() => navigate(`/education/course/${searchResponse.slug}`)}
+                  className="suggestion-button"
+                >
+                  Go to {searchResponse.suggestion}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
