@@ -13,6 +13,7 @@ import Video from './components/education/Video';
 import Controller from './components/common/Controller';
 import FloatingChatBot from './components/layout/FloatingChatBot';
 import Feedback from './components/layout/Feedback';
+import Comprehensive from './components/education/Comprehensive';
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
         <Route path="/education/course/:slug/quiz" element={<Quiz />} />
         <Route path="/education/course/:slug/video" element={<Video />} />
         <Route path="/feedback" element={<Feedback />} />
+        <Route path="/education/course/:slug/comprehensive" element={<Comprehensive />} />
       </Routes>
     </Router>
   );
