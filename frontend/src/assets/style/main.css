@@ -1759,6 +1759,7 @@ a {
 
 /* Section Common Styles (for QuestionBank, Notes, Quiz, Video) */
 .section-wrapper {
+  width: 1000px;
   max-width: 1000px;
   margin: 40px auto;
   padding: 20px;
@@ -2423,7 +2424,6 @@ a {
   border: 1px solid #f5c6cb;
 }
 
-/* Section Header Styles (if needed for consistency) */
 .section-header {
   display: flex;
   flex-direction: column;
