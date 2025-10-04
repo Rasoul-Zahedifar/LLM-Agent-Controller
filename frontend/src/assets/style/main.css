@@ -2038,11 +2038,13 @@ a {
   border: none;
   cursor: pointer;
   display: flex;
+  position: absolute;
   align-items: center;
   justify-content: center;
   width: 24px;
   height: 24px;
   transition: transform 0.2s ease;
+  right: 12%;
 }
 
 .chatbot-refresh-button:hover {
