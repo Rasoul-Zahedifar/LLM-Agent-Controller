@@ -19,8 +19,8 @@ body {
   position: fixed;
   top: 20px;
   right: 20px;
-  width: 40px;
-  height: 40px;
+  width: 60px;
+  height: 60px;
   background: linear-gradient(145deg, #4caf50, #388e3c);
   color: white;
   border: none;
@@ -60,13 +60,55 @@ body {
   display: block;
 }
 
+.search-button {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 24px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.search-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.search-button .hover-text {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 10px;
+  display: none;
+  white-space: nowrap;
+  font-size: 12px;
+  animation: fadeIn 0.3s ease-in-out;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.search-button:hover .hover-text {
+  display: block;
+}
+
 .help-active .card:not(.highlighted) {
   filter: blur(5px);
   transition: filter 0.5s ease-in-out;
 }
 
 .card.highlighted,
-.chatbot-floating-icon.highlighted {
+.chatbot-floating-icon.highlighted,
+.feedback-floating-icon.highlighted,
+.search-button.highlighted {
   z-index: 1001; /* Above other cards but below tooltip */
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
   animation: highlightPulse 1.5s infinite;
@@ -93,19 +135,19 @@ body {
   pointer-events: auto;
   color: #333;
   font-family: 'Arial', sans-serif;
-  z-index: 1002; /* Above cards */
+  z-index: 1002; 
 }
 
 .help-tooltip h3 {
   margin: 0 0 8px;
-  font-size: 1.1em;
+  font-size: 1.25em;
   color: #007bff;
   animation: textReveal 1s ease-in-out;
 }
 
 .help-tooltip p {
   margin: 0;
-  font-size: 0.9em;
+  font-size: 1.2em;
   font-family: 'Inter', 'Roboto', sans-serif;
   line-height: 1.1;
   color: #333;
@@ -117,7 +159,7 @@ body {
 .help-tooltip.right .spiral-arrow {
   position: absolute;
   left: -60px;
-  top: 50%;
+  top: 33%;
   transform: translateY(-50%) rotate(180deg);
 }
 
@@ -130,7 +172,7 @@ body {
 
 .help-tooltip.left {
   position: absolute;
-  transform: translateY(-10%);
+  transform: translateY(-30%);
 }
 
 
@@ -393,6 +435,114 @@ body {
     height: clamp(75px, 9vw, 112.5px);
     margin-bottom: clamp(22.5px, 3vw, 45px);
   }
+}
+
+.search-wrapper {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1003;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: 70px; /* Below the button, adjust if needed */
+  left: 0;
+  background: linear-gradient(145deg, #ffffff, #f0f0f0);
+  border-radius: 20px;
+  padding: 20px;
+  max-width: 400px;
+  width: 300px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+  animation: fadeIn 0.3s ease-in-out;
+  z-index: 1004;
+}
+
+.close-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #aaa;
+  transition: color 0.3s, transform 0.3s;
+}
+
+.close-button:hover {
+  color: #f44336;
+  transform: rotate(90deg);
+}
+
+.search-dropdown h2 {
+  text-align: center;
+  color: #007bff;
+  margin-bottom: 15px;
+  font-size: 1.2em;
+}
+
+.search-input {
+  width: 93%;
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-bottom: 12px;
+  transition: border 0.3s, box-shadow 0.3s;
+  color: #333;
+  opacity: 0.8;
+}
+
+.search-input:focus {
+  border: 2px solid #007bff;
+  box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+  opacity: 1;
+  outline: none;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(145deg, #2196f3, #1976d2);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.submit-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 5px 15px rgba(0, 123, 255, 0.5);
+}
+
+.search-response {
+  margin-top: 15px;
+  text-align: center;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.search-response p {
+  color: #333;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.suggestion-button {
+  padding: 8px 16px;
+  background: linear-gradient(145deg, #4caf50, #388e3c);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.suggestion-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 5px 15px rgba(76, 175, 80, 0.5);
 }
 
 /* FlashCardTopics Page Styles */
@@ -1622,13 +1772,15 @@ a {
 }
 
 .section-back-link {
-  display: inline-block;
-  margin-bottom: 20px;
+  display: block; 
+  margin: 0 auto 20px auto; 
+  text-align: center; 
   color: #2a9d8f;
   text-decoration: none;
   font-weight: bold;
   transition: color 0.3s;
 }
+
 
 .section-back-link:hover {
   color: #21867a;
@@ -2022,25 +2174,21 @@ a {
 
 
 /* Feedback Page Styles */
-
 .feedback-page {
-  max-width: 2000px;  /* wider than before (default was ~700px) */
+  max-width: 800px; /* Reduced from 2000px for better readability */
   margin: 20px auto;
-  padding: 18px;
-  background: #ffffff;
-  /* background: #34435f; */
+  padding: 20px;
+  background: #f8f9fa; /* Light gray background for contrast */
   border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-  /* color: var(--text); */
-  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  color: #333; /* Dark text for readability */
 }
 
 .feedback-title {
   text-align: center;
   font-size: 2rem;
   margin-bottom: 20px;
-  /* color: var(--text); */
-  color: #ffffff;
+  color: #264653; /* Matches form-label color */
 }
 
 .feedback-form {
@@ -2065,21 +2213,96 @@ a {
   padding: 12px 14px;
   border-radius: 8px;
   border: 1px solid #4c696680;
-  background: #bbd8d480; /* grayish-blue background */
-  color: #000000;
+  background: #ffffff; /* White background for inputs */
+  color: #333;
   font-size: 16px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .form-input:focus,
 .form-textarea:focus {
   outline: none;
   border-color: var(--teal-1);
-  box-shadow: 0 0 8px #12443e80;
+  box-shadow: 0 0 8px rgba(42, 157, 143, 0.5);
 }
 
 .form-textarea {
   resize: vertical;
-  min-height: 20px;
+  min-height: 100px; /* Increased for better usability */
+}
+
+/* Image Upload Styles */
+.image-upload-container {
+  position: relative;
+  border: 2px dashed #4c696680;
+  border-radius: 8px;
+  padding: 20px;
+  background: #e9ecef;
+  text-align: center;
+  transition: border-color 0.3s ease, background 0.3s ease;
+  cursor: pointer;
+}
+
+.image-upload-container:hover {
+  border-color: var(--teal-1);
+  background: #f1f5f9;
+}
+
+.image-upload-input {
+  display: none; /* Hide default file input */
+}
+
+.image-upload-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+  color: #6c757d;
+  font-size: 16px;
+  cursor: pointer;
+  margin: 0;
+  width: 100%;
+}
+
+.image-upload-placeholder span {
+  pointer-events: none;
+}
+
+.image-preview {
+  position: relative;
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.image-preview img {
+  max-width: 100%;
+  max-height: 150px;
+  border-radius: 8px;
+  object-fit: contain;
+  border: 1px solid #dee2e6;
+}
+
+.remove-image-btn {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: #dc3545;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.3s ease;
+}
+
+.remove-image-btn:hover {
+  background: #c82333;
 }
 
 .form-actions {
@@ -2090,10 +2313,10 @@ a {
 }
 
 .btn {
-  padding: 20px 30px;
+  padding: 12px 30px;
   border: none;
   border-radius: 8px;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -2103,9 +2326,16 @@ a {
   color: #fff;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(42, 157, 143, 0.4);
+}
+
+.btn-primary:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .btn-secondary {
@@ -2116,25 +2346,24 @@ a {
 .btn-secondary:hover {
   background: #5a6270;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
-
-/* Floating Feedback Icon (bottom-left) */
+/* Floating Feedback Icon */
 .feedback-floating-icon {
   position: fixed;
   bottom: 20px;
-  left: 20px;                /* left instead of right */
+  left: 20px;
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #2A9D8F, #2CBD8D); /* uses your teal gradient */
+  background: linear-gradient(145deg, #2A9D8F, #2CBD8D);
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
   cursor: pointer;
-  z-index: 999;              /* slightly below chatbot (1000) */
+  z-index: 999;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -2144,8 +2373,75 @@ a {
 }
 
 .feedback-icon-img {
-  width: 34px;   /* tweak as needed based on your asset */
+  width: 34px;
   height: 34px;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+/* Status Messages */
+.status-message {
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+/* Section Header Styles (if needed for consistency) */
+.section-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+.section-back-link {
+  color: #264653;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.section-back-link:hover {
+  color: var(--teal-1);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .feedback-page {
+    margin: 10px;
+    padding: 15px;
+  }
+
+  .feedback-title {
+    font-size: 1.5rem;
+  }
+
+  .image-upload-placeholder {
+    height: 80px;
+    font-size: 14px;
+  }
+
+  .image-preview img {
+    max-height: 120px;
+  }
+
+  .btn {
+    padding: 10px 25px;
+    font-size: 14px;
+  }
 }

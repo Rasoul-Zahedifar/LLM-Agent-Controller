@@ -5,15 +5,18 @@ import { useNavigate } from 'react-router-dom';
 import flashIcon from '../../assets/static/flash1.png';
 import controllerIcon from '../../assets/static/controller_solver.svg';
 import bookIcon from '../../assets/static/book.svg';
-
-// ⬇️ Add an icon image for feedback (PNG/SVG). Update the path/name to your file.
 import feedbackIcon from '../../assets/static/feedback.png';
+import searchIcon from '../../assets/static/icons-search.png';
+import axios from 'axios';
 
 const Home = () => {
   const navigate = useNavigate();
   const cardsRef = useRef([]);
   const [isHelpActive, setIsHelpActive] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResponse, setSearchResponse] = useState(null);
 
   const helpSteps = [
     {
@@ -34,7 +37,7 @@ const Home = () => {
       targetIndex: 2,
       title: 'Education',
       description:
-        'By selecting this menu, you will access educational content in five different modes: following a guided learning procedure, browsing the question bank, taking quizzes only, watching educational videos only, or reading notes and written materials only.',
+        'By selecting this menu, you will access educational content in five different modes: following a guided learning procedure, browsing the question bank, taking quizzes, watching educational videos, or reading notes and written materials only.',
       position: 'right',
     },
     {
@@ -49,6 +52,13 @@ const Home = () => {
       title: 'Floating Feedback Icon',
       description:
         'This floating icon allows you to provide feedback on the application. Click on it to open the feedback form where you can share your thoughts.',
+      position: 'right',
+    },
+    {
+      targetSelector: '.search-button',
+      title: 'Course Search',
+      description:
+        'Click this button to search for courses. Type what you want to learn, and we\'ll guide you to the right course or suggest similar ones.',
       position: 'right',
     },
   ];
@@ -114,6 +124,8 @@ const Home = () => {
       chatBotIcons.forEach((el) => el.classList.remove('highlighted'));
       const feedbackIcons = document.querySelectorAll('.feedback-floating-icon');
       feedbackIcons.forEach((el) => el.classList.remove('highlighted'));
+      const searchButton = document.querySelector('.search-button');
+      if (searchButton) searchButton.classList.remove('highlighted');
       if (targetEl) {
         targetEl.classList.add('highlighted');
       }
@@ -125,6 +137,8 @@ const Home = () => {
       chatBotIcons.forEach((el) => el.classList.remove('highlighted'));
       const feedbackIcons = document.querySelectorAll('.feedback-floating-icon');
       feedbackIcons.forEach((el) => el.classList.remove('highlighted'));
+      const searchButton = document.querySelector('.search-button');
+      if (searchButton) searchButton.classList.remove('highlighted');
     }
   }, [isHelpActive, currentStep]);
 
@@ -166,12 +180,77 @@ const Home = () => {
     return null;
   };
 
+  const toggleSearch = () => {
+    setIsSearchOpen(!isSearchOpen);
+    setSearchResponse(null);
+  };
+
+  const closeSearch = () => {
+    setIsSearchOpen(false);
+    setSearchQuery('');
+    setSearchResponse(null);
+  };
+
+  const handleSearchSubmit = async (e) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+
+    try {
+      const response = await axios.post('http://localhost:8000/api/course_search', { query: searchQuery });
+      const data = response.data;
+      setSearchResponse(data);
+
+      if (data.match) {
+        setTimeout(() => {
+          navigate(`/education/course/${data.slug}`);
+        }, 1500); // Delay for user to see message
+      }
+    } catch (error) {
+      setSearchResponse({ message: 'An error occurred. Please try again.' });
+    }
+  };
+
   return (
     <div className="home-container">
       <button className="help-button" onClick={startHelp}>
         ?
         <span className="hover-text">Help Tour</span>
       </button>
+      <div className="search-wrapper">
+        <button className="search-button" onClick={toggleSearch}>
+          <img src={searchIcon} alt="Search" style={{ width: '40px', height: '40px' }} />
+          <span className="hover-text">Course Search</span>
+        </button>
+        {isSearchOpen && (
+          <div className="search-dropdown">
+            <button className="close-button" onClick={closeSearch}>×</button>
+            <h2>Course Search</h2>
+            <form onSubmit={handleSearchSubmit}>
+              <input
+                type="text"
+                placeholder="What are you looking to learn?"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="search-input"
+              />
+              <button type="submit" className="submit-button">Search</button>
+            </form>
+            {searchResponse && (
+              <div className="search-response">
+                <p>{searchResponse.message}</p>
+                {searchResponse.suggestion && (
+                  <button
+                    onClick={() => navigate(`/education/course/${searchResponse.slug}`)}
+                    className="suggestion-button"
+                  >
+                    Go to {searchResponse.suggestion}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       <div className={`card-container ${isHelpActive ? 'help-active' : ''}`}>
         <div className="card flash" ref={(el) => (cardsRef.current[0] = el)}>
           <img src={flashIcon} alt="Flash Icon" className="card-icon" />
