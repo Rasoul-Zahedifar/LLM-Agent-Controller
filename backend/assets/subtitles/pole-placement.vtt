@@ -1,0 +1,685 @@
+WEBVTT
+
+00:00:00.010 --> 00:00:03.150
+Today, we're tackling a really powerful idea in
+
+00:00:03.150 --> 00:00:05.650
+control engineering called pole placement.
+
+00:00:06.550 --> 00:00:08.150
+So think about this for a second.
+
+00:00:08.630 --> 00:00:10.990
+How do you take something that's totally unstable,
+
+00:00:11.290 --> 00:00:13.090
+you know, like a drone that's about to
+
+00:00:13.090 --> 00:00:15.730
+flip over, and make it rock solid stable?
+
+00:00:16.110 --> 00:00:18.170
+Or what about a system that works, but
+
+00:00:18.170 --> 00:00:20.190
+it's just so slow?
+
+00:00:20.710 --> 00:00:22.290
+How do you make it lightning fast?
+
+00:00:22.710 --> 00:00:24.910
+That's the central question in control engineering.
+
+00:00:25.290 --> 00:00:26.810
+And believe it or not, the answer is
+
+00:00:26.810 --> 00:00:27.950
+just really, really cool.
+
+00:00:28.490 --> 00:00:30.170
+All right, here's how we're gonna break it
+
+00:00:30.170 --> 00:00:30.390
+down.
+
+00:00:30.950 --> 00:00:32.910
+We'll start with the main challenge, then we'll
+
+00:00:32.910 --> 00:00:35.290
+dig into a system's hidden DNA, these things
+
+00:00:35.290 --> 00:00:35.890
+called poles.
+
+00:00:36.430 --> 00:00:38.590
+After that, we'll see how to basically design
+
+00:00:38.590 --> 00:00:40.890
+the perfect behavior for a system, and even
+
+00:00:40.890 --> 00:00:42.850
+see things we can't measure using something called
+
+00:00:42.850 --> 00:00:43.310
+an observer.
+
+00:00:43.890 --> 00:00:45.550
+We'll wrap it all up by seeing how
+
+00:00:45.550 --> 00:00:46.490
+this all comes together.
+
+00:00:46.870 --> 00:00:47.830
+Let's get into it.
+
+00:00:48.550 --> 00:00:51.010
+Okay, first things first, let's talk about the
+
+00:00:51.010 --> 00:00:52.250
+challenge of control.
+
+00:00:52.470 --> 00:00:55.350
+Basically, how we turn chaos into precision.
+
+00:00:56.250 --> 00:00:58.650
+So what's a controller even for?
+
+00:00:59.230 --> 00:01:01.230
+Really, it boils down to two main jobs.
+
+00:01:01.910 --> 00:01:03.870
+Job number one, make sure the system is
+
+00:01:03.870 --> 00:01:04.269
+stable.
+
+00:01:04.590 --> 00:01:05.810
+You know, it can't just fly off the
+
+00:01:05.810 --> 00:01:06.070
+handle.
+
+00:01:06.510 --> 00:01:09.130
+Job number two, make it hit specific targets.
+
+00:01:09.450 --> 00:01:11.030
+Maybe you need it to be super fast
+
+00:01:11.030 --> 00:01:12.190
+or crazy accurate.
+
+00:01:12.650 --> 00:01:14.230
+The controller is kind of like the brain
+
+00:01:14.230 --> 00:01:16.210
+of the operation, making all that happen.
+
+00:01:16.690 --> 00:01:18.230
+But to do any of that, you gotta
+
+00:01:18.230 --> 00:01:20.070
+understand what makes a system tick.
+
+00:01:20.370 --> 00:01:21.830
+It's personality, if you will.
+
+00:01:22.130 --> 00:01:23.610
+And that brings us to this idea of
+
+00:01:23.610 --> 00:01:26.450
+a system's hidden DNA, something we call poles.
+
+00:01:27.210 --> 00:01:29.290
+So what in the world are poles?
+
+00:01:29.510 --> 00:01:30.970
+The best way to think about them is
+
+00:01:30.970 --> 00:01:32.610
+like the DNA of a system.
+
+00:01:33.070 --> 00:01:36.130
+See, any system, a robot, a car, whatever,
+
+00:01:36.470 --> 00:01:38.430
+can be described by a set of math
+
+00:01:38.430 --> 00:01:40.370
+equations called a state matrix.
+
+00:01:40.870 --> 00:01:43.090
+The poles are these special numbers that come
+
+00:01:43.090 --> 00:01:45.230
+from that matrix, and where they land on
+
+00:01:45.230 --> 00:01:47.930
+a graph tells you literally everything you need
+
+00:01:47.930 --> 00:01:49.830
+to know about how that system is naturally
+
+00:01:49.830 --> 00:01:50.650
+going to behave.
+
+00:01:50.770 --> 00:01:51.670
+Is it jumpy?
+
+00:01:51.770 --> 00:01:52.490
+Is it slow?
+
+00:01:52.930 --> 00:01:54.450
+The poles tell the whole story.
+
+00:01:55.030 --> 00:01:56.430
+And check this out, because this is the
+
+00:01:56.430 --> 00:01:57.610
+most important part.
+
+00:01:58.070 --> 00:01:59.950
+If the system's poles are all on the
+
+00:01:59.950 --> 00:02:01.930
+left side of this graph, the system is
+
+00:02:01.930 --> 00:02:02.230
+stable.
+
+00:02:02.510 --> 00:02:03.970
+You can poke it, you can nudge it,
+
+00:02:04.070 --> 00:02:05.330
+and it'll always settle back down.
+
+00:02:05.810 --> 00:02:08.169
+But if even one of those poles crosses
+
+00:02:08.169 --> 00:02:09.990
+over to the right side, game over.
+
+00:02:10.190 --> 00:02:11.410
+The system is unstable.
+
+00:02:11.830 --> 00:02:13.450
+Its response will just blow up and go
+
+00:02:13.450 --> 00:02:13.890
+to infinity.
+
+00:02:14.470 --> 00:02:15.850
+So rule number one is simple.
+
+00:02:16.230 --> 00:02:18.030
+Keep the poles on the left.
+
+00:02:18.770 --> 00:02:20.650
+Okay, so if the location of the poles
+
+00:02:20.650 --> 00:02:22.950
+is the problem, can't we just move them?
+
+00:02:23.410 --> 00:02:24.750
+Well, it turns out we can.
+
+00:02:24.930 --> 00:02:26.650
+And that is the whole magic behind pole
+
+00:02:26.650 --> 00:02:26.930
+placement.
+
+00:02:27.250 --> 00:02:28.910
+Let's get into how we can design the
+
+00:02:28.910 --> 00:02:29.530
+perfect behavior.
+
+00:02:29.970 --> 00:02:32.190
+This is where things get really cool.
+
+00:02:32.590 --> 00:02:35.110
+Pole placement is basically a four-step recipe.
+
+00:02:35.690 --> 00:02:37.990
+Step one, you decide how you want the
+
+00:02:37.990 --> 00:02:38.790
+system to behave.
+
+00:02:39.210 --> 00:02:41.290
+You pick the perfect spot for the poles.
+
+00:02:42.090 --> 00:02:44.390
+Step two, you turn those spots into a
+
+00:02:44.390 --> 00:02:45.150
+target equation.
+
+00:02:45.870 --> 00:02:48.330
+Step three, and this is the key, you
+
+00:02:48.330 --> 00:02:51.150
+calculate something called the feedback gain, or K.
+
+00:02:51.710 --> 00:02:53.370
+Think of K as a set of super
+
+00:02:53.370 --> 00:02:54.550
+smart tuning knobs.
+
+00:02:55.170 --> 00:02:57.970
+And finally, step four, you apply the control
+
+00:02:57.970 --> 00:02:58.950
+using those knobs.
+
+00:02:59.370 --> 00:03:01.250
+And how do we actually do that?
+
+00:03:01.390 --> 00:03:04.450
+With this super simple-looking but powerful equation,
+
+00:03:04.810 --> 00:03:07.110
+U equals minus K times X.
+
+00:03:07.470 --> 00:03:09.050
+Here, U is what we tell the system
+
+00:03:09.050 --> 00:03:10.930
+to do, like apply this much voltage.
+
+00:03:11.430 --> 00:03:12.990
+X is what the system is doing right
+
+00:03:12.990 --> 00:03:14.390
+now, its current state.
+
+00:03:14.610 --> 00:03:16.510
+And K is that magic set of tuning
+
+00:03:16.510 --> 00:03:17.730
+knobs we just figured out.
+
+00:03:17.930 --> 00:03:20.370
+So you're constantly looking at the state, multiplying
+
+00:03:20.370 --> 00:03:22.610
+by K, and feeding back the perfect command
+
+00:03:22.610 --> 00:03:24.070
+to keep it exactly where you want it.
+
+00:03:24.950 --> 00:03:26.490
+Okay, let's make this real.
+
+00:03:26.810 --> 00:03:28.370
+Here's a before shot of a system.
+
+00:03:28.750 --> 00:03:30.710
+See, it's stable, which is fine.
+
+00:03:30.950 --> 00:03:32.310
+But man, is it slow.
+
+00:03:32.630 --> 00:03:34.190
+If you bump it, it takes a full
+
+00:03:34.190 --> 00:03:36.150
+14 seconds to settle down.
+
+00:03:36.570 --> 00:03:37.850
+I mean, in the world of high-tech
+
+00:03:37.850 --> 00:03:40.110
+engineering, 14 seconds is forever.
+
+00:03:41.030 --> 00:03:43.090
+Now, get ready for the after shot.
+
+00:03:43.090 --> 00:03:46.550
+We apply our pole placement controller, and bam!
+
+00:03:47.010 --> 00:03:48.890
+Look at that, the response is sharp, it's
+
+00:03:48.890 --> 00:03:51.370
+precise, and it settles in in just two
+
+00:03:51.370 --> 00:03:51.890
+seconds.
+
+00:03:52.290 --> 00:03:54.190
+That is a massive improvement.
+
+00:03:54.570 --> 00:03:56.710
+And the craziest part, we didn't touch the
+
+00:03:56.710 --> 00:03:57.010
+hardware.
+
+00:03:57.390 --> 00:03:59.710
+All we did was change its digital DNA
+
+00:03:59.710 --> 00:04:01.010
+by moving those poles.
+
+00:04:01.850 --> 00:04:04.230
+All right, this all sounds a little too
+
+00:04:04.230 --> 00:04:05.270
+good to be true, right?
+
+00:04:05.790 --> 00:04:07.690
+And there is one little catch.
+
+00:04:08.150 --> 00:04:09.730
+This is where we need to talk about
+
+00:04:09.730 --> 00:04:12.950
+seeing the unseen and the role of something
+
+00:04:12.950 --> 00:04:14.130
+called an observer.
+
+00:04:15.089 --> 00:04:18.130
+Remember that awesome equation, U equals minus KX?
+
+00:04:18.470 --> 00:04:20.350
+Well, it kind of relies on one big
+
+00:04:20.350 --> 00:04:23.050
+assumption, that you can measure everything about the
+
+00:04:23.050 --> 00:04:24.270
+system all at once.
+
+00:04:24.610 --> 00:04:26.370
+But what happens in the real world when
+
+00:04:26.370 --> 00:04:26.830
+you can't?
+
+00:04:27.210 --> 00:04:29.130
+What if you can measure where something is,
+
+00:04:29.330 --> 00:04:30.730
+but not how fast it's going?
+
+00:04:31.230 --> 00:04:33.930
+Suddenly, our perfect controller doesn't work anymore.
+
+00:04:34.590 --> 00:04:36.230
+The solution is actually really clever.
+
+00:04:36.550 --> 00:04:37.510
+It's called an observer.
+
+00:04:37.810 --> 00:04:39.190
+You can think of it as a virtual
+
+00:04:39.190 --> 00:04:39.610
+sensor.
+
+00:04:39.610 --> 00:04:41.870
+It's basically a piece of software that's a
+
+00:04:41.870 --> 00:04:43.290
+digital twin of your real system.
+
+00:04:43.630 --> 00:04:45.150
+It watches the inputs you give the real
+
+00:04:45.150 --> 00:04:46.810
+system, and it looks at the outputs you
+
+00:04:46.810 --> 00:04:47.310
+get back.
+
+00:04:47.630 --> 00:04:49.050
+And by comparing what it thinks should be
+
+00:04:49.050 --> 00:04:51.030
+happening to what is happening, it can make
+
+00:04:51.030 --> 00:04:52.910
+a really, really good guess about all the
+
+00:04:52.910 --> 00:04:54.070
+stuff you can't directly measure.
+
+00:04:54.610 --> 00:04:56.530
+So here's how the whole setup looks.
+
+00:04:56.870 --> 00:04:59.110
+You've got your observer, which is constantly creating
+
+00:04:59.110 --> 00:05:00.290
+an estimate of the state.
+
+00:05:00.390 --> 00:05:01.770
+We call it X hat, X with a
+
+00:05:01.770 --> 00:05:02.570
+little hat on top.
+
+00:05:02.890 --> 00:05:03.830
+And here's the trick.
+
+00:05:04.210 --> 00:05:06.650
+Instead of using the real in complete X
+
+00:05:06.650 --> 00:05:09.170
+in our control law, we use the observer's
+
+00:05:09.170 --> 00:05:10.670
+complete estimate X hat.
+
+00:05:11.070 --> 00:05:13.310
+So we're basically controlling the system based on
+
+00:05:13.310 --> 00:05:15.530
+our best educated guess of what it's doing.
+
+00:05:16.230 --> 00:05:17.750
+Okay, so wait, now it sounds like we
+
+00:05:17.750 --> 00:05:19.670
+have two big problems to solve, right?
+
+00:05:19.890 --> 00:05:22.150
+We have to design the controller, and we
+
+00:05:22.150 --> 00:05:23.350
+have to design the observer.
+
+00:05:23.710 --> 00:05:25.350
+You'd think that would be a total mess,
+
+00:05:25.690 --> 00:05:27.090
+but it's not.
+
+00:05:27.430 --> 00:05:29.650
+And that's thanks to a beautiful concept called
+
+00:05:29.650 --> 00:05:30.990
+the separation principle.
+
+00:05:31.490 --> 00:05:33.710
+So problem one is what we've already been
+
+00:05:33.710 --> 00:05:34.350
+talking about.
+
+00:05:34.650 --> 00:05:37.010
+Design the controller gain K to put the
+
+00:05:37.010 --> 00:05:39.390
+poles where you want them for awesome performance.
+
+00:05:39.710 --> 00:05:40.190
+Easy enough.
+
+00:05:40.810 --> 00:05:42.950
+Then you've got problem two, design the observer.
+
+00:05:43.450 --> 00:05:45.430
+This means picking a different gain, L, to
+
+00:05:45.430 --> 00:05:47.770
+make sure your state estimate gets really accurate
+
+00:05:47.770 --> 00:05:48.450
+really fast.
+
+00:05:48.710 --> 00:05:50.730
+You want your virtual sensor to lock onto
+
+00:05:50.730 --> 00:05:52.290
+the real state and not let go.
+
+00:05:52.990 --> 00:05:55.770
+So the big question is, does designing one
+
+00:05:55.770 --> 00:05:56.630
+mess up the other?
+
+00:05:56.930 --> 00:05:59.470
+And the answer, incredibly, is no.
+
+00:05:59.850 --> 00:06:02.150
+This is what the separation principle tells us.
+
+00:06:02.310 --> 00:06:04.030
+It says you can design your controller and
+
+00:06:04.030 --> 00:06:06.970
+design your observer completely separately, as two independent
+
+00:06:06.970 --> 00:06:07.510
+projects.
+
+00:06:07.810 --> 00:06:09.210
+Then you just plug them together, and the
+
+00:06:09.210 --> 00:06:10.230
+whole thing works perfectly.
+
+00:06:10.490 --> 00:06:11.910
+I mean, that is a huge deal.
+
+00:06:12.070 --> 00:06:14.310
+It makes a super complicated problem way, way
+
+00:06:14.310 --> 00:06:14.690
+simpler.
+
+00:06:15.310 --> 00:06:17.090
+All right, let's bring this all home and
+
+00:06:17.090 --> 00:06:19.330
+talk about why any of this math actually
+
+00:06:19.330 --> 00:06:20.550
+matters in the real world.
+
+00:06:21.070 --> 00:06:23.130
+I mean, this stuff isn't just theory in
+
+00:06:23.130 --> 00:06:23.630
+a textbook.
+
+00:06:24.190 --> 00:06:26.530
+Pole placement is the invisible engine behind so
+
+00:06:26.530 --> 00:06:27.910
+much of the tech we use every day.
+
+00:06:28.310 --> 00:06:30.050
+It's what's keeping a fighter jet from tumbling
+
+00:06:30.050 --> 00:06:30.730
+out of the sky.
+
+00:06:31.050 --> 00:06:32.650
+It's how a factory robot can move with
+
+00:06:32.650 --> 00:06:34.290
+such insane speed and precision.
+
+00:06:34.770 --> 00:06:36.710
+It's even in your car, helping with stability
+
+00:06:36.710 --> 00:06:37.130
+control.
+
+00:06:37.590 --> 00:06:39.330
+And get this, it's what lets a hard
+
+00:06:39.330 --> 00:06:41.250
+drive position its read slash write head over
+
+00:06:41.250 --> 00:06:43.110
+a space that's just nanometers wide.
+
+00:06:43.570 --> 00:06:44.530
+Just think about that.
+
+00:06:45.350 --> 00:06:46.930
+So, what's the bottom line here?
+
+00:06:47.490 --> 00:06:49.630
+Pole placement is like having a superpower.
+
+00:06:50.270 --> 00:06:52.950
+It gives engineers the ability to literally rewrite
+
+00:06:52.950 --> 00:06:54.730
+the laws of behavior for a system.
+
+00:06:55.150 --> 00:06:58.010
+By understanding its DNA, its poles, and knowing
+
+00:06:58.010 --> 00:06:59.550
+how to shift them around, we can take
+
+00:06:59.550 --> 00:07:01.910
+something clunky or unstable and make it fast,
+
+00:07:02.130 --> 00:07:03.550
+precise, and totally reliable.
+
+00:07:04.310 --> 00:07:05.610
+And that kind of leaves us with a
+
+00:07:05.610 --> 00:07:06.790
+huge question, doesn't it?
+
+00:07:07.030 --> 00:07:09.210
+We've gotten really good at designing the behavior
+
+00:07:09.210 --> 00:07:11.570
+of these physical systems, but as we move
+
+00:07:11.570 --> 00:07:13.790
+into a world of advanced AI and complex
+
+00:07:13.790 --> 00:07:15.470
+robotics, what's the next step?
+
+00:07:15.790 --> 00:07:17.730
+How do you design and control the behavior
+
+00:07:17.730 --> 00:07:19.410
+of something that's truly intelligent?
+
+00:07:19.990 --> 00:07:21.690
+What does pole placement even mean for an
+
+00:07:21.690 --> 00:07:21.970
+AI?
+
+00:07:22.650 --> 00:07:23.950
+That's something to chew on.
+
+00:07:24.330 --> 00:07:25.150
+Thanks for tuning in.

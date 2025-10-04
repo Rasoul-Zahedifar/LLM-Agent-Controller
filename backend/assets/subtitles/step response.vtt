@@ -1,0 +1,694 @@
+WEBVTT
+
+00:00:00.230 --> 00:00:02.190
+Hey there, and welcome to The Explainer.
+
+00:00:02.730 --> 00:00:05.170
+You ever wonder why things wobble?
+
+00:00:05.570 --> 00:00:07.230
+I mean, from a bridge shaking in the
+
+00:00:07.230 --> 00:00:09.530
+wind to the suspension in your car, there's
+
+00:00:09.530 --> 00:00:10.890
+this hidden force at play.
+
+00:00:11.490 --> 00:00:13.290
+Today, we're going to dive into the physics
+
+00:00:13.290 --> 00:00:15.510
+of wobbles and find out how a single
+
+00:00:15.510 --> 00:00:17.790
+number can be the difference between a smooth
+
+00:00:17.790 --> 00:00:19.570
+ride and a total disaster.
+
+00:00:20.290 --> 00:00:22.550
+Alright, let's kick things off with a real
+
+00:00:22.550 --> 00:00:22.990
+mystery.
+
+00:00:23.330 --> 00:00:25.390
+You're looking at the Tacoma Narrows Bridge back
+
+00:00:25.390 --> 00:00:26.070
+in 1940.
+
+00:00:26.630 --> 00:00:28.550
+So, how in the world can a massive
+
+00:00:28.550 --> 00:00:31.610
+structure, made of steel and concrete, just tear
+
+00:00:31.610 --> 00:00:33.430
+itself apart from nothing more than a steady
+
+00:00:33.430 --> 00:00:33.770
+wind?
+
+00:00:34.250 --> 00:00:36.410
+To figure that out, we've got to understand
+
+00:00:36.410 --> 00:00:38.790
+how systems respond when you, well, when you
+
+00:00:38.790 --> 00:00:39.210
+push them.
+
+00:00:39.490 --> 00:00:41.950
+So that brings us to section one, when
+
+00:00:41.950 --> 00:00:43.410
+structures start dancing.
+
+00:00:43.830 --> 00:00:45.870
+Yeah, to solve the mystery of that collapsing
+
+00:00:45.870 --> 00:00:47.690
+bridge, we first need to get a handle
+
+00:00:47.690 --> 00:00:49.030
+on the physics of wobbling.
+
+00:00:49.270 --> 00:00:50.710
+We're going to look at these hidden forces
+
+00:00:50.710 --> 00:00:52.930
+that make things sway and see how any
+
+00:00:52.930 --> 00:00:55.330
+system, whether it's a giant skyscraper or a
+
+00:00:55.330 --> 00:00:57.490
+tiny electrical circuit, reacts when it gets a
+
+00:00:57.490 --> 00:00:58.130
+sudden push.
+
+00:00:59.030 --> 00:01:01.710
+Okay, on to section two, a system's basic
+
+00:01:01.710 --> 00:01:02.110
+reflex.
+
+00:01:02.610 --> 00:01:04.450
+So, before we can wrap our heads around
+
+00:01:04.450 --> 00:01:06.590
+those really complex wobbles, we've got to go
+
+00:01:06.590 --> 00:01:07.250
+back to basics.
+
+00:01:07.470 --> 00:01:08.770
+We're going to start by looking at a
+
+00:01:08.770 --> 00:01:11.730
+system's simplest, most fundamental reaction to just being
+
+00:01:11.730 --> 00:01:12.310
+turned on.
+
+00:01:12.510 --> 00:01:15.110
+It's something engineers call the step response.
+
+00:01:15.730 --> 00:01:17.990
+So, what is a step response?
+
+00:01:18.330 --> 00:01:20.430
+Well, think of it like a system's reflex.
+
+00:01:20.690 --> 00:01:23.150
+You flip a switch, that's the step, and
+
+00:01:23.150 --> 00:01:24.790
+then you just watch what happens next.
+
+00:01:25.150 --> 00:01:27.570
+And trust me, this one simple idea, it's
+
+00:01:27.570 --> 00:01:29.550
+the key to understanding everything we're going to
+
+00:01:29.550 --> 00:01:30.010
+talk about.
+
+00:01:30.630 --> 00:01:32.490
+Now, engineers love to model this with a
+
+00:01:32.490 --> 00:01:34.030
+simple circuit, kind of like the one you
+
+00:01:34.030 --> 00:01:34.390
+see here.
+
+00:01:34.730 --> 00:01:37.530
+When that switch closes, see, the voltage doesn't
+
+00:01:37.530 --> 00:01:38.630
+just instantly appear.
+
+00:01:38.970 --> 00:01:41.310
+It follows that smooth curve, building up over
+
+00:01:41.310 --> 00:01:41.630
+time.
+
+00:01:41.990 --> 00:01:43.990
+This is what we'd call a classic first
+
+00:01:43.990 --> 00:01:44.710
+-order system.
+
+00:01:45.530 --> 00:01:47.910
+Okay, but graphs and circuits, they can feel
+
+00:01:47.910 --> 00:01:49.250
+a little bit, you know, abstract.
+
+00:01:49.830 --> 00:01:51.150
+Let's try and connect this to something we
+
+00:01:51.150 --> 00:01:53.190
+can actually see and feel in the real
+
+00:01:53.190 --> 00:01:53.510
+world.
+
+00:01:54.230 --> 00:01:56.470
+Just think about an old-school incandescent light
+
+00:01:56.470 --> 00:01:56.690
+bulb.
+
+00:01:56.890 --> 00:01:58.530
+When you flick that switch, it's not like,
+
+00:01:58.830 --> 00:02:00.590
+bam, full brightness, right?
+
+00:02:00.890 --> 00:02:03.250
+There's that tiny, tiny delay as the filament
+
+00:02:03.250 --> 00:02:03.790
+heats up.
+
+00:02:04.090 --> 00:02:06.570
+That gradual ramp-up in brightness, that's a
+
+00:02:06.570 --> 00:02:09.130
+perfect real-world example of a step response.
+
+00:02:09.750 --> 00:02:11.450
+And we actually have a way to measure
+
+00:02:11.450 --> 00:02:11.930
+this delay.
+
+00:02:12.530 --> 00:02:14.990
+It's called the time constant, and it's represented
+
+00:02:14.990 --> 00:02:16.410
+by the Greek letter tau.
+
+00:02:17.050 --> 00:02:19.890
+It's basically a specific milestone, the time it
+
+00:02:19.890 --> 00:02:22.250
+takes for that system to get about 63
+
+00:02:22.250 --> 00:02:24.190
+% of the way to its final steady
+
+00:02:24.190 --> 00:02:24.610
+state.
+
+00:02:24.910 --> 00:02:27.750
+And this table here shows you exactly how
+
+00:02:27.750 --> 00:02:28.210
+it works.
+
+00:02:28.610 --> 00:02:31.130
+After just one time constant, our little light
+
+00:02:31.130 --> 00:02:34.150
+bulb is already at 63.2% brightness.
+
+00:02:34.490 --> 00:02:35.170
+Pretty cool, right?
+
+00:02:35.470 --> 00:02:37.830
+After two of them, it's over 86%.
+
+00:02:37.830 --> 00:02:40.990
+It just follows this really predictable, smooth, exponential
+
+00:02:40.990 --> 00:02:43.530
+curve until, after about four or five time
+
+00:02:43.530 --> 00:02:45.430
+constants, it's pretty much at full brightness.
+
+00:02:45.850 --> 00:02:48.510
+This predictable delay is really the defining feature
+
+00:02:48.510 --> 00:02:50.690
+of these simple, first-order systems.
+
+00:02:51.350 --> 00:02:54.670
+All right, section three, the all-important wobble
+
+00:02:54.670 --> 00:02:55.070
+factor.
+
+00:02:55.490 --> 00:02:57.890
+So a simple delay is one thing, but
+
+00:02:57.890 --> 00:03:00.810
+a bridge or, say, your car's suspension, that's
+
+00:03:00.810 --> 00:03:01.710
+way more complex.
+
+00:03:02.030 --> 00:03:03.470
+They don't just turn on smoothly.
+
+00:03:03.870 --> 00:03:06.110
+They can bounce, they can overshoot where they're
+
+00:03:06.110 --> 00:03:07.890
+supposed to go, they can wobble.
+
+00:03:08.270 --> 00:03:10.110
+And this brings us into the much, much
+
+00:03:10.110 --> 00:03:12.410
+more interesting world of what we call second
+
+00:03:12.410 --> 00:03:13.130
+-order systems.
+
+00:03:13.670 --> 00:03:15.910
+And the difference in complexity here is just
+
+00:03:15.910 --> 00:03:16.590
+fascinating.
+
+00:03:17.010 --> 00:03:19.110
+That first-order light bulb, it was basically
+
+00:03:19.110 --> 00:03:21.470
+defined by just one number, its time constant.
+
+00:03:21.750 --> 00:03:24.630
+But a second-order system, it's more like
+
+00:03:24.630 --> 00:03:26.890
+a tug-of-war between two competing forces,
+
+00:03:27.130 --> 00:03:30.050
+its natural desire to wobble, and its ability
+
+00:03:30.050 --> 00:03:31.430
+to stop itself from wobbling.
+
+00:03:31.790 --> 00:03:33.690
+So let's meet those two forces.
+
+00:03:33.690 --> 00:03:36.110
+First, you've got the natural frequency.
+
+00:03:36.510 --> 00:03:38.270
+Just think of the natural rhythm a kid
+
+00:03:38.270 --> 00:03:39.470
+on a swing falls into.
+
+00:03:39.790 --> 00:03:41.670
+And then you have the damping factor.
+
+00:03:42.050 --> 00:03:43.390
+Now this is the crucial one.
+
+00:03:43.930 --> 00:03:45.930
+The damping factor is the system's built-in
+
+00:03:45.930 --> 00:03:48.350
+brakes, its ability to fight against that wobble
+
+00:03:48.350 --> 00:03:51.010
+and bring everything to a nice, calm stop.
+
+00:03:51.670 --> 00:03:54.430
+Which leads us right into section four, five
+
+00:03:54.430 --> 00:03:55.570
+flavors of response.
+
+00:03:55.930 --> 00:03:57.670
+And this is where it gets really, really
+
+00:03:57.670 --> 00:03:57.990
+cool.
+
+00:03:58.390 --> 00:04:01.770
+That one number, the damping factor, completely dictates
+
+00:04:01.770 --> 00:04:03.270
+how a system is going to act.
+
+00:04:03.530 --> 00:04:06.050
+Just by tweaking that single value, you can
+
+00:04:06.050 --> 00:04:08.990
+create this whole spectrum of different responses, from
+
+00:04:08.990 --> 00:04:11.730
+super slow and steady to, well, wild and
+
+00:04:11.730 --> 00:04:12.010
+shaky.
+
+00:04:12.770 --> 00:04:14.950
+So the value of that damping factor, which
+
+00:04:14.950 --> 00:04:16.890
+we call zeta, it determines everything.
+
+00:04:17.190 --> 00:04:19.329
+If zeta is greater than one, the system
+
+00:04:19.329 --> 00:04:20.269
+is over-damped.
+
+00:04:20.589 --> 00:04:22.790
+Think of a really heavy door closing slowly.
+
+00:04:23.170 --> 00:04:25.030
+If it's between zero and one, it's under
+
+00:04:25.030 --> 00:04:25.290
+-damped.
+
+00:04:25.530 --> 00:04:27.190
+It's going to overshoot and bounce around a
+
+00:04:27.190 --> 00:04:27.310
+bit.
+
+00:04:27.310 --> 00:04:29.850
+But if it's exactly one, you hit the
+
+00:04:29.850 --> 00:04:32.550
+sweet spot, the Goldilocks zone, critically damped.
+
+00:04:33.230 --> 00:04:35.310
+And this graph, this graph just shows it
+
+00:04:35.310 --> 00:04:36.030
+all perfectly.
+
+00:04:36.510 --> 00:04:38.630
+Imagine we give the exact same push to
+
+00:04:38.630 --> 00:04:39.750
+five different systems.
+
+00:04:40.030 --> 00:04:41.930
+They all start at zero, and they all
+
+00:04:41.930 --> 00:04:42.850
+want to get to one.
+
+00:04:43.210 --> 00:04:45.050
+But just look at how differently they get
+
+00:04:45.050 --> 00:04:45.330
+there.
+
+00:04:45.690 --> 00:04:47.430
+And it's all because of that one number,
+
+00:04:47.690 --> 00:04:48.550
+their damping factor.
+
+00:04:49.230 --> 00:04:52.410
+Okay, zero in on that magenta line, where
+
+00:04:52.410 --> 00:04:53.470
+zeta equals one.
+
+00:04:53.770 --> 00:04:55.370
+That's our critically damped system.
+
+00:04:55.370 --> 00:04:57.430
+See how it gets to the target value
+
+00:04:57.430 --> 00:05:00.230
+as fast as it possibly can, without overshooting
+
+00:05:00.230 --> 00:05:00.610
+at all?
+
+00:05:01.170 --> 00:05:01.950
+This is the dream.
+
+00:05:02.350 --> 00:05:04.330
+It's the ideal behavior for things like your
+
+00:05:04.330 --> 00:05:05.030
+car's suspension.
+
+00:05:05.490 --> 00:05:06.690
+You want it to soak up a bump
+
+00:05:06.690 --> 00:05:08.090
+quickly, but you don't want it to keep
+
+00:05:08.090 --> 00:05:09.670
+bouncing you up and down afterwards.
+
+00:05:10.270 --> 00:05:12.010
+Now let's compare that to the others.
+
+00:05:12.270 --> 00:05:14.250
+That yellow line, that's over-damped.
+
+00:05:14.630 --> 00:05:17.110
+Yeah, it's stable, it's safe, but man is
+
+00:05:17.110 --> 00:05:17.730
+it sluggish.
+
+00:05:17.970 --> 00:05:19.510
+It takes forever to get where it's going.
+
+00:05:19.750 --> 00:05:21.530
+And the red line, that's under-damped.
+
+00:05:21.890 --> 00:05:23.970
+It gets to the target super fast, but
+
+00:05:23.970 --> 00:05:26.050
+then it just blows right past it, oscillating
+
+00:05:26.050 --> 00:05:27.990
+like crazy before it finally settles down.
+
+00:05:28.210 --> 00:05:30.950
+It's fast, but it's also dangerously unstable.
+
+00:05:31.330 --> 00:05:34.310
+And now for section five, solving the bridge
+
+00:05:34.310 --> 00:05:34.810
+mystery.
+
+00:05:35.290 --> 00:05:38.150
+So we've talked about step response, natural frequency,
+
+00:05:38.410 --> 00:05:40.410
+and that all-important damping factor.
+
+00:05:40.790 --> 00:05:42.650
+Now let's put it all together.
+
+00:05:42.990 --> 00:05:44.810
+We finally have the tools we need to
+
+00:05:44.810 --> 00:05:46.450
+go back and figure out what on earth
+
+00:05:46.450 --> 00:05:47.430
+happened to that bridge.
+
+00:05:47.990 --> 00:05:50.170
+So on the left, you see the disaster
+
+00:05:50.170 --> 00:05:50.710
+itself.
+
+00:05:51.130 --> 00:05:52.810
+And on the right, you see the physics
+
+00:05:52.810 --> 00:05:53.790
+that explains it all.
+
+00:05:54.210 --> 00:05:56.670
+That graph shows what's called the frequency response.
+
+00:05:57.190 --> 00:05:58.750
+You see that huge, sharp peak?
+
+00:05:59.190 --> 00:06:00.790
+That's what happens when a system is very,
+
+00:06:00.890 --> 00:06:03.130
+very under-damped, when its damping factor is
+
+00:06:03.130 --> 00:06:04.070
+super close to zero.
+
+00:06:04.550 --> 00:06:07.170
+It has this enormous, outsized response when it
+
+00:06:07.170 --> 00:06:09.050
+gets pushed at exactly its natural frequency.
+
+00:06:09.470 --> 00:06:11.390
+And that is exactly what happened.
+
+00:06:11.950 --> 00:06:14.430
+The Tacoma Narrows Bridge was a severely under
+
+00:06:14.430 --> 00:06:15.050
+-damped system.
+
+00:06:15.550 --> 00:06:18.110
+It had this natural twisting frequency, and on
+
+00:06:18.110 --> 00:06:20.250
+that one fateful day, the wind just happened
+
+00:06:20.250 --> 00:06:22.350
+to be gusting at that exact frequency.
+
+00:06:22.870 --> 00:06:25.190
+With almost no damping to fight back, each
+
+00:06:25.190 --> 00:06:26.950
+push from the wind just added more and
+
+00:06:26.950 --> 00:06:29.410
+more energy, making the wobbles go bigger and
+
+00:06:29.410 --> 00:06:32.470
+bigger and bigger until the structure literally ripped
+
+00:06:32.470 --> 00:06:33.370
+itself to shreds.
+
+00:06:33.610 --> 00:06:35.370
+And if you think this is just some
+
+00:06:35.370 --> 00:06:38.130
+old lesson from a history book, think again.
+
+00:06:38.410 --> 00:06:41.450
+In the year 2000, London's brand new Millennium
+
+00:06:41.450 --> 00:06:43.530
+Bridge had to be shut down right after
+
+00:06:43.530 --> 00:06:45.990
+it opened because it swayed so much when
+
+00:06:45.990 --> 00:06:47.090
+people walked across it.
+
+00:06:47.310 --> 00:06:50.330
+The rhythm of everyone's footsteps just happened to
+
+00:06:50.330 --> 00:06:52.230
+sync up with the bridge's natural frequency.
+
+00:06:52.650 --> 00:06:55.310
+It was the exact same physics problem decades
+
+00:06:55.310 --> 00:06:55.710
+later.
+
+00:06:56.370 --> 00:06:58.610
+And this really brings us to the key
+
+00:06:58.610 --> 00:06:59.430
+takeaway here.
+
+00:06:59.930 --> 00:07:03.110
+Damping isn't just some abstract idea for engineers.
+
+00:07:03.490 --> 00:07:06.410
+It's a fundamental principle of safety and design.
+
+00:07:06.710 --> 00:07:09.110
+It's what keeps skyscrapers from swaying too much
+
+00:07:09.110 --> 00:07:10.790
+in the wind, it's what gives your car
+
+00:07:10.790 --> 00:07:13.270
+a smooth ride over potholes, and it's what
+
+00:07:13.270 --> 00:07:15.570
+lets a sensitive scientific instrument give you a
+
+00:07:15.570 --> 00:07:17.290
+quick, stable, accurate reading.
+
+00:07:17.770 --> 00:07:20.170
+Getting the damping just right is, well, it's
+
+00:07:20.170 --> 00:07:20.850
+absolutely critical.
+
+00:07:21.730 --> 00:07:23.730
+So, now that you get what damping is
+
+00:07:23.730 --> 00:07:25.230
+all about, I bet you're going to start
+
+00:07:25.230 --> 00:07:26.230
+seeing it everywhere.
+
+00:07:26.670 --> 00:07:28.010
+The next time you walk through one of
+
+00:07:28.010 --> 00:07:30.470
+those slow-closing doors or feel your car
+
+00:07:30.470 --> 00:07:31.930
+just soak up a bump in the road,
+
+00:07:32.110 --> 00:07:34.030
+you'll know what's really going on under the
+
+00:07:34.030 --> 00:07:34.230
+hood.
+
+00:07:34.730 --> 00:07:35.570
+So think about it.
+
+00:07:35.830 --> 00:07:37.970
+What systems in your world depend on getting
+
+00:07:37.970 --> 00:07:39.530
+that wobble factor just right?
+
+00:07:40.030 --> 00:07:41.770
+Thanks for joining me on The Explainer.

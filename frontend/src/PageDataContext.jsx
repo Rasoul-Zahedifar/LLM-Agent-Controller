@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from 'react';
+import { createContext, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 export const PageDataContextProvider = ({children})=>{
@@ -11,10 +11,6 @@ export const PageDataContextProvider = ({children})=>{
             page: location.pathname
         })
     }
-    
-    useEffect(()=>{
-        console.log(pageData)
-    }, [pageData])
 
     return(
         <PageDataContext.Provider value={{pageData, setPageData:updatePageData}}>

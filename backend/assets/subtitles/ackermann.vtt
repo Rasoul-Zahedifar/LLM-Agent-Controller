@@ -1,0 +1,652 @@
+WEBVTT
+
+00:00:00.190 --> 00:00:01.009
+Hey everyone and welcome.
+
+00:00:01.510 --> 00:00:03.350
+Today, we're going to jump right into a
+
+00:00:03.350 --> 00:00:06.790
+really powerful tool in modern control theory, Ackermann's
+
+00:00:06.790 --> 00:00:07.050
+formula.
+
+00:00:07.610 --> 00:00:09.510
+It's a super elegant solution to what can
+
+00:00:09.510 --> 00:00:10.690
+be a really tricky problem.
+
+00:00:11.270 --> 00:00:13.510
+So let's start with a big question.
+
+00:00:13.910 --> 00:00:16.270
+How do you take something that's naturally unstable,
+
+00:00:16.670 --> 00:00:18.210
+you know, like a rocket trying to balance
+
+00:00:18.210 --> 00:00:20.710
+on a massive pillar of fire, or a
+
+00:00:20.710 --> 00:00:23.130
+delicate surgical robot that needs to be perfectly
+
+00:00:23.130 --> 00:00:26.170
+still, and make it do exactly what you
+
+00:00:26.170 --> 00:00:26.430
+want?
+
+00:00:26.930 --> 00:00:28.090
+I mean, if you get it wrong, the
+
+00:00:28.090 --> 00:00:28.650
+rocket tumbles.
+
+00:00:28.930 --> 00:00:30.270
+But if you get it right, you're on
+
+00:00:30.270 --> 00:00:30.950
+your way to orbit.
+
+00:00:31.570 --> 00:00:33.250
+That's the challenge we're talking about today.
+
+00:00:34.170 --> 00:00:35.930
+To get a grip on this, you first
+
+00:00:35.930 --> 00:00:37.970
+have to understand a system's poles.
+
+00:00:38.530 --> 00:00:40.050
+The best way to think about poles is
+
+00:00:40.050 --> 00:00:42.050
+like a system's hidden personality traits.
+
+00:00:42.370 --> 00:00:44.270
+Seriously, they're what determine if it's going to
+
+00:00:44.270 --> 00:00:47.130
+be stable and predictable, or totally erratic and
+
+00:00:47.130 --> 00:00:47.970
+fly off the handle.
+
+00:00:48.530 --> 00:00:50.970
+Now mathematically, they're the eigenvalues of the system
+
+00:00:50.970 --> 00:00:51.570
+matrix A.
+
+00:00:51.850 --> 00:00:54.310
+But personality traits just feels right, doesn't it?
+
+00:00:54.950 --> 00:00:56.670
+And this really gets to the heart of
+
+00:00:56.670 --> 00:00:56.870
+it.
+
+00:00:57.370 --> 00:00:59.270
+On the left, you've got an unstable system.
+
+00:00:59.710 --> 00:01:01.410
+Its poles are in a bad spot, and
+
+00:01:01.410 --> 00:01:02.710
+its behavior just goes wild.
+
+00:01:03.349 --> 00:01:05.390
+Our entire goal, what you see on the
+
+00:01:05.390 --> 00:01:07.650
+right, is to literally pick up those poles
+
+00:01:07.650 --> 00:01:09.250
+and move them to a good spot.
+
+00:01:09.790 --> 00:01:12.170
+When we do that, the system becomes predictable,
+
+00:01:12.550 --> 00:01:14.950
+it settles down, and it actually becomes useful.
+
+00:01:15.690 --> 00:01:18.030
+This whole process, that's what we call pole
+
+00:01:18.030 --> 00:01:18.370
+placement.
+
+00:01:19.070 --> 00:01:21.750
+So how do we actually move these poles
+
+00:01:21.750 --> 00:01:22.130
+around?
+
+00:01:22.490 --> 00:01:23.970
+Well, for a long time, it was a
+
+00:01:23.970 --> 00:01:26.950
+very hands-on, manual process, a technique known
+
+00:01:26.950 --> 00:01:29.510
+as pole placement using full state feedback.
+
+00:01:30.170 --> 00:01:32.670
+The basic idea here is actually pretty genius
+
+00:01:32.670 --> 00:01:33.330
+in its simplicity.
+
+00:01:33.690 --> 00:01:35.890
+We're constantly measuring the state of our system,
+
+00:01:36.150 --> 00:01:38.230
+we'll call that x, and we feed that
+
+00:01:38.230 --> 00:01:40.990
+information right back into the system's input, u.
+
+00:01:41.270 --> 00:01:43.150
+The key is that we multiply the state
+
+00:01:43.150 --> 00:01:45.270
+by this special gain matrix, k.
+
+00:01:45.570 --> 00:01:47.370
+If we choose the right k, we can
+
+00:01:47.370 --> 00:01:49.310
+nudge the system in exactly the direction we
+
+00:01:49.310 --> 00:01:49.950
+need it to go.
+
+00:01:50.970 --> 00:01:53.210
+And here's where the magic happens in the
+
+00:01:53.210 --> 00:01:53.510
+math.
+
+00:01:53.850 --> 00:01:56.950
+That feedback completely changes the system's main equation.
+
+00:01:57.590 --> 00:02:00.810
+The original system matrix, A, becomes this new
+
+00:02:00.810 --> 00:02:02.530
+thing, A minus Bk.
+
+00:02:03.050 --> 00:02:04.770
+And since the poles are just a property
+
+00:02:04.770 --> 00:02:07.470
+of that matrix, by choosing k, we now
+
+00:02:07.470 --> 00:02:09.550
+have direct control over the poles.
+
+00:02:10.030 --> 00:02:12.750
+We can literally rewrite the system's personality.
+
+00:02:13.110 --> 00:02:13.610
+It's incredible.
+
+00:02:14.510 --> 00:02:16.210
+Okay, let's make this real with an example.
+
+00:02:16.810 --> 00:02:18.430
+Here we have a system that is definitely
+
+00:02:18.430 --> 00:02:19.130
+unstable.
+
+00:02:19.650 --> 00:02:21.830
+Its characteristic equation tells us it's just going
+
+00:02:21.830 --> 00:02:22.410
+to fly apart.
+
+00:02:22.830 --> 00:02:24.750
+We want to tame this thing, so we
+
+00:02:24.750 --> 00:02:25.150
+set a goal.
+
+00:02:25.510 --> 00:02:27.290
+Let's move its poles to minus 5 and
+
+00:02:27.290 --> 00:02:27.850
+minus 6.
+
+00:02:28.190 --> 00:02:30.610
+That corresponds to this new super stable equation
+
+00:02:30.610 --> 00:02:31.330
+we see at the bottom.
+
+00:02:31.830 --> 00:02:33.230
+So how do we find the gains to
+
+00:02:33.230 --> 00:02:33.570
+do that?
+
+00:02:33.870 --> 00:02:35.430
+Well, you roll up your sleeves and you
+
+00:02:35.430 --> 00:02:35.890
+do the algebra.
+
+00:02:36.210 --> 00:02:38.510
+You figure out the new characteristic equation with
+
+00:02:38.510 --> 00:02:41.530
+your unknown gains, k1 and k2, and then
+
+00:02:41.530 --> 00:02:43.230
+you just match it up, term by term,
+
+00:02:43.430 --> 00:02:45.010
+with the desired equation we just made.
+
+00:02:45.550 --> 00:02:47.310
+When you do that for this system, boom,
+
+00:02:47.690 --> 00:02:50.070
+k1 equals 14 and k2 is 57.
+
+00:02:50.530 --> 00:02:51.190
+Problem solved.
+
+00:02:52.090 --> 00:02:52.790
+Or is it?
+
+00:02:53.190 --> 00:02:54.930
+I mean, that was for a tiny little
+
+00:02:54.930 --> 00:02:55.790
+2x2 system.
+
+00:02:56.290 --> 00:02:57.890
+What if you're trying to control a fighter
+
+00:02:57.890 --> 00:03:00.490
+jet with hundreds of variables, or a massive
+
+00:03:00.490 --> 00:03:01.210
+chemical plant?
+
+00:03:01.570 --> 00:03:04.310
+That manual algebra becomes an absolute nightmare.
+
+00:03:04.830 --> 00:03:05.490
+It's tedious.
+
+00:03:05.870 --> 00:03:06.650
+It's prone to error.
+
+00:03:07.030 --> 00:03:07.970
+It's just not practical.
+
+00:03:08.430 --> 00:03:09.590
+There has to be a better way.
+
+00:03:10.170 --> 00:03:11.350
+And of course there is.
+
+00:03:11.790 --> 00:03:13.550
+Enter the hero of our story.
+
+00:03:13.910 --> 00:03:17.770
+A single, powerful, elegant formula from Jurgen Ackermann
+
+00:03:17.770 --> 00:03:20.050
+that does all of that horrible algebra for
+
+00:03:20.050 --> 00:03:22.030
+us in one clean shot.
+
+00:03:22.430 --> 00:03:23.810
+And here it is.
+
+00:03:24.150 --> 00:03:25.610
+This is Ackermann's formula.
+
+00:03:26.090 --> 00:03:29.450
+It just directly calculates the gain matrix k
+
+00:03:29.450 --> 00:03:30.310
+that we need.
+
+00:03:30.710 --> 00:03:32.930
+Now, it might look a little intimidating at
+
+00:03:32.930 --> 00:03:35.650
+first glance, but trust me, this is an
+
+00:03:35.650 --> 00:03:37.030
+engineer's best friend.
+
+00:03:37.430 --> 00:03:39.590
+It automates that whole messy process we just
+
+00:03:39.590 --> 00:03:40.070
+talked about.
+
+00:03:40.830 --> 00:03:42.250
+Let's just quickly break it down.
+
+00:03:42.570 --> 00:03:43.490
+That m term there?
+
+00:03:43.710 --> 00:03:45.970
+It's related to something called the controllability matrix.
+
+00:03:46.390 --> 00:03:48.450
+It basically asks a really important question.
+
+00:03:48.890 --> 00:03:50.790
+Is the steering wheel actually connected to the
+
+00:03:50.790 --> 00:03:51.050
+wheels?
+
+00:03:51.450 --> 00:03:53.790
+If your system isn't controllable, no formula in
+
+00:03:53.790 --> 00:03:54.650
+the world can fix it.
+
+00:03:54.990 --> 00:03:56.010
+And that phi term?
+
+00:03:56.190 --> 00:03:57.570
+That's where we plug in our goal.
+
+00:03:57.910 --> 00:03:59.870
+It's us telling the formula, here's the new
+
+00:03:59.870 --> 00:04:01.550
+personality I want the system to have.
+
+00:04:02.390 --> 00:04:05.750
+Okay, so we use Ackermann's formula, we calculate
+
+00:04:05.750 --> 00:04:07.490
+k, and we've done it.
+
+00:04:07.650 --> 00:04:09.330
+We've made the system stable.
+
+00:04:09.770 --> 00:04:11.190
+We tamed the beast.
+
+00:04:11.810 --> 00:04:13.710
+But there's a plot twist.
+
+00:04:14.310 --> 00:04:17.230
+Solving the stability problem actually reveals a whole
+
+00:04:17.230 --> 00:04:18.050
+new problem.
+
+00:04:18.450 --> 00:04:19.910
+One that's all about performance.
+
+00:04:20.690 --> 00:04:22.790
+So now we have to ask a totally
+
+00:04:22.790 --> 00:04:23.490
+different question.
+
+00:04:24.050 --> 00:04:25.790
+Yeah, the system is stable.
+
+00:04:26.010 --> 00:04:27.490
+It's not going to spiral out of control.
+
+00:04:27.490 --> 00:04:29.110
+But if we tell it to go to
+
+00:04:29.110 --> 00:04:31.290
+a value of 1, does it, you know,
+
+00:04:31.410 --> 00:04:32.370
+actually go to 1?
+
+00:04:32.630 --> 00:04:33.630
+Does it listen to us?
+
+00:04:34.430 --> 00:04:36.930
+And this graph just lays the problem bare.
+
+00:04:37.370 --> 00:04:39.370
+We gave our newly stable system a simple
+
+00:04:39.370 --> 00:04:39.810
+command.
+
+00:04:40.150 --> 00:04:40.810
+Go to 1.
+
+00:04:41.210 --> 00:04:42.530
+And that dotted blue line?
+
+00:04:42.850 --> 00:04:43.630
+That's what it did.
+
+00:04:44.030 --> 00:04:45.330
+I mean, sure, it's stable.
+
+00:04:45.530 --> 00:04:46.790
+It doesn't fly off to infinity.
+
+00:04:47.110 --> 00:04:49.830
+But it completely misses the mark, settling way
+
+00:04:49.830 --> 00:04:53.310
+down at negative 0.067. In the real
+
+00:04:53.310 --> 00:04:54.670
+world, that's a total failure.
+
+00:04:55.430 --> 00:04:57.470
+The official name for this problem is poor
+
+00:04:57.470 --> 00:04:57.970
+tracking.
+
+00:04:58.430 --> 00:05:01.350
+Our controller, the u equals minus kx part,
+
+00:05:01.530 --> 00:05:03.590
+is fantastic for stabilizing things.
+
+00:05:03.790 --> 00:05:04.970
+It's a great regulator.
+
+00:05:05.410 --> 00:05:07.330
+But it turns out it's a terrible listener
+
+00:05:07.330 --> 00:05:08.930
+when it comes to following commands.
+
+00:05:09.250 --> 00:05:11.430
+The final output is just wrong.
+
+00:05:11.990 --> 00:05:14.470
+So we need one last piece to this
+
+00:05:14.470 --> 00:05:14.710
+puzzle.
+
+00:05:14.990 --> 00:05:16.470
+We need a way to not only make
+
+00:05:16.470 --> 00:05:18.230
+the system stable, but to make sure it
+
+00:05:18.230 --> 00:05:19.670
+precisely follows our commands.
+
+00:05:20.270 --> 00:05:21.750
+This is where we get to the complete
+
+00:05:21.750 --> 00:05:22.190
+solution.
+
+00:05:22.870 --> 00:05:23.770
+And you know what?
+
+00:05:23.910 --> 00:05:25.630
+The fix is beautifully simple.
+
+00:05:26.110 --> 00:05:28.050
+We just tweak our control law a little
+
+00:05:28.050 --> 00:05:28.290
+bit.
+
+00:05:28.710 --> 00:05:30.950
+See, instead of just using the state, x,
+
+00:05:31.130 --> 00:05:33.630
+we now bring in our reference command, r.
+
+00:05:33.870 --> 00:05:35.750
+But we scale it first by this new
+
+00:05:35.750 --> 00:05:36.710
+factor, n.
+
+00:05:37.130 --> 00:05:39.910
+This little pre-scaling factor fixes that final
+
+00:05:39.910 --> 00:05:42.490
+error without messing up the beautiful stability we
+
+00:05:42.490 --> 00:05:43.210
+already achieved.
+
+00:05:44.010 --> 00:05:46.290
+And of course, we can calculate this n
+
+00:05:46.290 --> 00:05:47.210
+value precisely.
+
+00:05:47.410 --> 00:05:49.470
+For that same example system we've been using
+
+00:05:49.470 --> 00:05:51.870
+this whole time, the one little magic number
+
+00:05:51.870 --> 00:05:54.850
+that fixes this entire tracking problem, it turns
+
+00:05:54.850 --> 00:05:56.230
+out to be minus 15.
+
+00:05:57.070 --> 00:05:59.130
+And this right here is the payoff.
+
+00:05:59.630 --> 00:06:01.490
+Look at that solid green line.
+
+00:06:01.870 --> 00:06:04.170
+With that scaling factor n plugged in, the
+
+00:06:04.170 --> 00:06:05.550
+system isn't just stable anymore.
+
+00:06:05.830 --> 00:06:08.610
+It's fast, it's smooth, and it settles perfectly
+
+00:06:08.610 --> 00:06:10.690
+right on the target of one.
+
+00:06:11.030 --> 00:06:12.990
+Now that is a complete success.
+
+00:06:13.470 --> 00:06:15.770
+So let's just recap the whole workflow because
+
+00:06:15.770 --> 00:06:17.610
+it's a really powerful three-step process.
+
+00:06:18.170 --> 00:06:20.250
+First, you decide how you want your system
+
+00:06:20.250 --> 00:06:22.110
+to act by picking good pole locations.
+
+00:06:22.730 --> 00:06:24.970
+Second, you use Ackermann's formula to get the
+
+00:06:24.970 --> 00:06:26.230
+gain k that'll put them there.
+
+00:06:26.570 --> 00:06:28.830
+And third, you calculate that little scaling factor
+
+00:06:28.830 --> 00:06:30.930
+n to make sure your system actually hits
+
+00:06:30.930 --> 00:06:31.830
+the target you give it.
+
+00:06:32.510 --> 00:06:34.110
+And hey, don't just take my word for
+
+00:06:34.110 --> 00:06:35.210
+how critical this is.
+
+00:06:35.510 --> 00:06:38.750
+The source material from MIT's OpenCourseWare says it
+
+00:06:38.750 --> 00:06:39.170
+perfectly.
+
+00:06:39.830 --> 00:06:42.390
+Pole placement is a very powerful tool, and
+
+00:06:42.390 --> 00:06:43.890
+we will be using it for most of
+
+00:06:43.890 --> 00:06:44.350
+this course.
+
+00:06:44.970 --> 00:06:47.550
+This is foundational stuff for any control engineer.
+
+00:06:48.230 --> 00:06:50.310
+Which brings us to a final really interesting
+
+00:06:50.310 --> 00:06:50.650
+thought.
+
+00:06:51.130 --> 00:06:53.030
+We've just learned how to place a system's
+
+00:06:53.030 --> 00:06:54.530
+poles pretty much anywhere we want to get
+
+00:06:54.530 --> 00:06:55.870
+the stability and performance we're after.
+
+00:06:56.250 --> 00:06:58.030
+But that opens up a much deeper question,
+
+00:06:58.170 --> 00:06:58.530
+doesn't it?
+
+00:06:58.770 --> 00:07:00.290
+For any given job, how do we decide
+
+00:07:00.290 --> 00:07:01.790
+where the best place to put them is?
+
+00:07:02.230 --> 00:07:04.170
+Well, that's a fantastic story for another day.
