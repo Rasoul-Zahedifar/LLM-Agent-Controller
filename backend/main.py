@@ -110,7 +110,7 @@ User query: {query}
 
 Output exactly in this format:
 If match: MATCH:slug:message (e.g., MATCH:ackermann:We have this course! Redirecting...)
-If no match: NO_MATCH:suggested_slug:suggested_title:message (e.g., NO_MATCH:y:y:We don't have that, but try x.)
+If no match: NO_MATCH:suggested_slug:suggested_title:message (e.g., NO_MATCH:pole-placement:Pole Placement:We don't have that, but try Pole Placement.)
 
 Suggest the closest active course if no exact match. Only suggest active courses (active: True).
 """

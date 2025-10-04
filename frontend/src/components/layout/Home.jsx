@@ -216,10 +216,41 @@ const Home = () => {
         ?
         <span className="hover-text">Help Tour</span>
       </button>
-      <button className="search-button" onClick={toggleSearch}>
-        <img src={searchIcon} alt="Search" style={{ width: '30px', height: '30px' }} />
-        <span className="hover-text">Course Search</span>
-      </button>
+      <div className="search-wrapper">
+        <button className="search-button" onClick={toggleSearch}>
+          <img src={searchIcon} alt="Search" style={{ width: '30px', height: '30px' }} />
+          <span className="hover-text">Course Search</span>
+        </button>
+        {isSearchOpen && (
+          <div className="search-dropdown">
+            <button className="close-button" onClick={closeSearch}>×</button>
+            <h2>Course Search</h2>
+            <form onSubmit={handleSearchSubmit}>
+              <input
+                type="text"
+                placeholder="What are you looking to learn?"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="search-input"
+              />
+              <button type="submit" className="submit-button">Search</button>
+            </form>
+            {searchResponse && (
+              <div className="search-response">
+                <p>{searchResponse.message}</p>
+                {searchResponse.suggestion && (
+                  <button
+                    onClick={() => navigate(`/education/course/${searchResponse.slug}`)}
+                    className="suggestion-button"
+                  >
+                    Go to {searchResponse.suggestion}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       <div className={`card-container ${isHelpActive ? 'help-active' : ''}`}>
         <div className="card flash" ref={(el) => (cardsRef.current[0] = el)}>
           <img src={flashIcon} alt="Flash Icon" className="card-icon" />
@@ -345,36 +376,6 @@ const Home = () => {
           </div>
         );
       })()}
-
-      {isSearchOpen && (
-        <div className="search-dropdown">
-          <button className="close-button" onClick={closeSearch}>×</button>
-          <h2>Course Search</h2>
-          <form onSubmit={handleSearchSubmit}>
-            <input
-              type="text"
-              placeholder="What are you looking to learn?"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input"
-            />
-            <button type="submit" className="submit-button">Search</button>
-          </form>
-          {searchResponse && (
-            <div className="search-response">
-              <p>{searchResponse.message}</p>
-              {searchResponse.suggestion && (
-                <button
-                  onClick={() => navigate(`/education/course/${searchResponse.slug}`)}
-                  className="suggestion-button"
-                >
-                  Go to {searchResponse.suggestion}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 };
