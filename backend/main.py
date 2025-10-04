@@ -111,7 +111,7 @@ User query: {query}
 Your task:
 - Search for a course that matches the user's query, considering synonyms, partial matches, or related terms (e.g., "روت لوکاس" should match "Root Locus Design").
 - If an exact or close match is found, return the course's slug and a success message.
-- If no match is found, suggest the closest active course based on semantic similarity.
+- If no match is found, suggest the most semantically relevant active course. Consider the topic's relation to what the user asked about, not just defaulting to introductory topics.
 - Only consider courses where active: True.
 
 Output exactly in this format:
@@ -200,7 +200,13 @@ async def chat(query: ChatQuery):
 @app.post("/api/course_search")
 async def course_search(query: CourseQuery):
     try:
-        courses_list = "\n".join([f"- {c['title']}: {c['description']} (slug: {c['slug']}, active: {c['active']})" for c in courses])
+        # Filter active courses
+        active_courses = [c for c in courses if c.get('active', False)]
+        
+        if not active_courses:
+            return {"match": False, "slug": "", "suggestion": "", "message": "No active courses available at this time."}
+        
+        courses_list = "\n".join([f"- {c['title']}: {c['description']} (slug: {c['slug']}, active: {c['active']})" for c in active_courses])
         full_prompt = course_search_prompt.format(courses_list=courses_list, query=query.query)
         
         response = llm.invoke(full_prompt)
@@ -211,6 +217,13 @@ async def course_search(query: CourseQuery):
             return {"match": True, "slug": parts[1], "message": parts[2]}
         elif output.startswith("NO_MATCH:"):
             parts = output.split(":", 3)
+            # Validate that the suggested slug is actually from an active course
+            suggested_slug = parts[1]
+            if not any(c['slug'] == suggested_slug for c in active_courses):
+                # Fallback to first active course if LLM suggests invalid slug
+                suggested_slug = active_courses[0]['slug']
+                parts[1] = suggested_slug
+                parts[2] = active_courses[0]['title']
             return {"match": False, "slug": parts[1], "suggestion": parts[2], "message": parts[3]}
         else:
             raise ValueError("Invalid output format")
