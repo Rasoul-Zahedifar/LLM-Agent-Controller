@@ -42,6 +42,9 @@ class ChatQuery(BaseModel):
     history: list[dict]
     current_page: str
 
+class CourseQuery(BaseModel):
+    query: str
+
 def get_page_description(pathname: str) -> str:
     common_suffix = "\nUse this context to guide the user on navigation, features, or issues. Always be helpful and reference Linear Control Systems where relevant."
     
@@ -89,6 +92,96 @@ You are a **Program Assistant for LLM based Linear Control app**.
 
 instruct_concise = """
 Always provide concise responses. Only elaborate or provide more details if the user specifically asks for more explanation.
+"""
+
+courses = [
+    {
+        "title": "Ackermann's Formulas",
+        "description": "Design full-state feedback controllers using Ackermann’s approach for controllable linear systems.",
+        "slug": "ackermann",
+        "active": True,
+    },
+    {
+        "title": "Step Response",
+        "description": "Analyze time-domain behavior, overshoot, settling time, and steady-state error under step input.",
+        "slug": "step response",
+        "active": True,
+    },
+    {
+        "title": "Pole Placement",
+        "description": "Place closed-loop poles to meet performance specs and ensure stability via state-space methods.",
+        "slug": "pole-placement",
+        "active": True,
+    },
+    {
+        "title": "Impulse Response",
+        "description": "Examine the output to a brief impulse to reveal intrinsic dynamics and stability characteristics.",
+        "slug": "impulse-response",
+        "active": False,
+    },
+    {
+        "title": "Gain & Phase Margins",
+        "description": "Quantify robustness to modeling errors using crossover frequencies and stability margins.",
+        "slug": "gain-phase-margins",
+        "active": False,
+    },
+    {
+        "title": "System Poles & Natural Modes",
+        "description": "Identify eigenvalues that determine stability and transient speed in time-domain behavior.",
+        "slug": "system-poles-modes",
+        "active": False,
+    },
+    {
+        "title": "Damping Ratios & Natural Frequencies",
+        "description": "Extract modal damping and frequencies to link pole locations with overshoot and settling time.",
+        "slug": "damping-ratios-frequencies",
+        "active": False,
+    },
+    {
+        "title": "System Zeros & Transmission Zeros",
+        "description": "Understand zeros’ role in shaping response, cancellations, and non-minimum phase effects.",
+        "slug": "system-zeros",
+        "active": False,
+    },
+    {
+        "title": "Pole-Zero Map Interpretation",
+        "description": "Plot poles/zeros on the complex plane to connect locations with time- and frequency-domain traits.",
+        "slug": "pole-zero-map",
+        "active": False,
+    },
+    {
+        "title": "Bode Plots & Frequency Response",
+        "description": "Use magnitude/phase vs. frequency to understand bandwidth, resonance, and robustness.",
+        "slug": "bode-plots",
+        "active": False,
+    },
+    {
+        "title": "Nyquist Plot & Stability Criterion",
+        "description": "Assess closed-loop stability via the encirclement of −1 and visualize loop dynamics.",
+        "slug": "nyquist",
+        "active": False,
+    },
+    {
+        "title": "Root Locus Design",
+        "description": "Track pole movement as gain varies to select gains that meet time-domain specs.",
+        "slug": "root-locus",
+        "active": False,
+    },
+]
+
+course_search_prompt = """
+You are a course recommendation assistant. Be concise.
+
+Available courses:
+{courses_list}
+
+User query: {query}
+
+Output exactly in this format:
+If match: MATCH:slug:message (e.g., MATCH:ackermann:We have this course! Redirecting...)
+If no match: NO_MATCH:suggested_slug:suggested_title:message (e.g., NO_MATCH:pole-placement:Pole Placement:We don't have that, but try Pole Placement.)
+
+Suggest the closest active course if no exact match. Only suggest active courses (active: True).
 """
 
 def send_feedback_email(name: str, email: str, message: str, image: UploadFile = None):
@@ -168,6 +261,26 @@ async def chat(query: ChatQuery):
         return StreamingResponse(stream_response(), media_type="text/event-stream")
     except Exception:
         raise HTTPException(status_code=500, detail="An error occurred in chat processing")
+
+@app.post("/api/course_search")
+async def course_search(query: CourseQuery):
+    try:
+        courses_list = "\n".join([f"- {c['title']}: {c['description']} (slug: {c['slug']}, active: {c['active']})" for c in courses])
+        full_prompt = course_search_prompt.format(courses_list=courses_list, query=query.query)
+        
+        response = llm.invoke(full_prompt)
+        output = response.content.strip()
+        
+        if output.startswith("MATCH:"):
+            parts = output.split(":", 2)
+            return {"match": True, "slug": parts[1], "message": parts[2]}
+        elif output.startswith("NO_MATCH:"):
+            parts = output.split(":", 3)
+            return {"match": False, "slug": parts[1], "suggestion": parts[2], "message": parts[3]}
+        else:
+            raise ValueError("Invalid output format")
+    except Exception:
+        raise HTTPException(status_code=500, detail="An error occurred in course search")
 
 @app.post("/api/feedback")
 @limiter.limit("5/minute")

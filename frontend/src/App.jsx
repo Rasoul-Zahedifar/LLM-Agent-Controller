@@ -1,4 +1,4 @@
-// Upfrontend/src/App.jsx 
+// frontend/src/App.jsx
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Home from './components/layout/Home';
@@ -18,7 +18,7 @@ import Comprehensive from './components/education/Comprehensive';
 function App() {
   return (
     <Router>
-      <FloatingChatBot /> {/* Add it here to make it floating on all pages */}
+      <FloatingChatBot /> {}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/controller" element={<Controller />} />

@@ -5,14 +5,17 @@ import { useNavigate } from 'react-router-dom';
 import flashIcon from '../../assets/static/flash1.png';
 import controllerIcon from '../../assets/static/controller_solver.svg';
 import bookIcon from '../../assets/static/book.svg';
-
 import feedbackIcon from '../../assets/static/feedback.png';
+import axios from 'axios';
 
 const Home = () => {
   const navigate = useNavigate();
   const cardsRef = useRef([]);
   const [isHelpActive, setIsHelpActive] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+  const [isSearchActive, setIsSearchActive] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResponse, setSearchResponse] = useState(null);
 
   const helpSteps = [
     {
@@ -48,6 +51,13 @@ const Home = () => {
       title: 'Floating Feedback Icon',
       description:
         'This floating icon allows you to provide feedback on the application. Click on it to open the feedback form where you can share your thoughts.',
+      position: 'right',
+    },
+    {
+      targetSelector: '.search-button',
+      title: 'Course Search',
+      description:
+        'Click this button to search for courses. Type what you want to learn, and we\'ll guide you to the right course or suggest similar ones.',
       position: 'right',
     },
   ];
@@ -113,6 +123,8 @@ const Home = () => {
       chatBotIcons.forEach((el) => el.classList.remove('highlighted'));
       const feedbackIcons = document.querySelectorAll('.feedback-floating-icon');
       feedbackIcons.forEach((el) => el.classList.remove('highlighted'));
+      const searchButton = document.querySelector('.search-button');
+      if (searchButton) searchButton.classList.remove('highlighted');
       if (targetEl) {
         targetEl.classList.add('highlighted');
       }
@@ -124,6 +136,8 @@ const Home = () => {
       chatBotIcons.forEach((el) => el.classList.remove('highlighted'));
       const feedbackIcons = document.querySelectorAll('.feedback-floating-icon');
       feedbackIcons.forEach((el) => el.classList.remove('highlighted'));
+      const searchButton = document.querySelector('.search-button');
+      if (searchButton) searchButton.classList.remove('highlighted');
     }
   }, [isHelpActive, currentStep]);
 
@@ -165,11 +179,45 @@ const Home = () => {
     return null;
   };
 
+  const openSearch = () => {
+    setIsSearchActive(true);
+    setSearchResponse(null);
+  };
+
+  const closeSearch = () => {
+    setIsSearchActive(false);
+    setSearchQuery('');
+    setSearchResponse(null);
+  };
+
+  const handleSearchSubmit = async (e) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+
+    try {
+      const response = await axios.post('http://localhost:8000/api/course_search', { query: searchQuery });
+      const data = response.data;
+      setSearchResponse(data);
+
+      if (data.match) {
+        setTimeout(() => {
+          navigate(`/education/course/${data.slug}`);
+        }, 1500); // Delay for user to see message
+      }
+    } catch (error) {
+      setSearchResponse({ message: 'An error occurred. Please try again.' });
+    }
+  };
+
   return (
     <div className="home-container">
       <button className="help-button" onClick={startHelp}>
         ?
         <span className="hover-text">Help Tour</span>
+      </button>
+      <button className="search-button" onClick={openSearch}>
+        🔍
+        <span className="hover-text">Course Search</span>
       </button>
       <div className={`card-container ${isHelpActive ? 'help-active' : ''}`}>
         <div className="card flash" ref={(el) => (cardsRef.current[0] = el)}>
@@ -296,6 +344,38 @@ const Home = () => {
           </div>
         );
       })()}
+
+      {isSearchActive && (
+        <div className="search-modal-overlay">
+          <div className="search-modal">
+            <button className="close-button" onClick={closeSearch}>×</button>
+            <h2>Course Search</h2>
+            <form onSubmit={handleSearchSubmit}>
+              <input
+                type="text"
+                placeholder="What are you looking to learn?"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="search-input"
+              />
+              <button type="submit" className="submit-button">Search</button>
+            </form>
+            {searchResponse && (
+              <div className="search-response">
+                <p>{searchResponse.message}</p>
+                {searchResponse.suggestion && (
+                  <button
+                    onClick={() => navigate(`/education/course/${searchResponse.slug}`)}
+                    className="suggestion-button"
+                  >
+                    Go to {searchResponse.suggestion}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
