@@ -11,7 +11,8 @@ const FloatingChatBot = () => {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const ICON_SIZE = 60;
-  const MARGIN = 30;
+  const MARGIN = 25;
+  const CHATBOX_HEIGHT = 420;
   const [position, setPosition] = useState({
     x: window.innerWidth - ICON_SIZE - MARGIN,
     y: window.innerHeight - ICON_SIZE - MARGIN,
@@ -51,7 +52,7 @@ const FloatingChatBot = () => {
     }
   }, [isShaking]);
 
-  // Handle window resize to adjust position proportionally and clamp to viewport
+  // Handle window resize to adjust position proportionally and clamp to viewport with margins
   useEffect(() => {
     const handleResize = () => {
       const newWidth = window.innerWidth;
@@ -63,9 +64,9 @@ const FloatingChatBot = () => {
         let newX = ratioX * newWidth;
         let newY = ratioY * newHeight;
 
-        // Clamp to keep within new viewport bounds
-        newX = Math.max(0, Math.min(newX, newWidth - ICON_SIZE));
-        newY = Math.max(0, Math.min(newY, newHeight - ICON_SIZE));
+        // Clamp to keep within viewport with margins
+        newX = Math.max(MARGIN, Math.min(newX, newWidth - ICON_SIZE - MARGIN));
+        newY = Math.max(MARGIN, Math.min(newY, newHeight - ICON_SIZE - MARGIN));
 
         return { x: newX, y: newY };
       });
@@ -80,9 +81,9 @@ const FloatingChatBot = () => {
   // Calculate chatbox position to stay within viewport
   const getChatBoxPosition = () => {
     const chatBoxWidth = 320; // Width of chatbot-box
-    const chatBoxHeight = 420; // Height of chatbot-box
-    const iconWidth = 60; // Width of icon
-    const iconHeight = 60; // Height of icon
+    const chatBoxHeight = CHATBOX_HEIGHT; // Height of chatbot-box
+    const iconWidth = ICON_SIZE; // Width of icon
+    const iconHeight = ICON_SIZE; // Height of icon
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
 
@@ -101,9 +102,9 @@ const FloatingChatBot = () => {
       chatBoxY = position.y + iconHeight + 10; // Open below
     }
 
-    // Ensure chatbox stays within viewport
-    chatBoxX = Math.max(10, Math.min(chatBoxX, viewportWidth - chatBoxWidth - 10));
-    chatBoxY = Math.max(10, Math.min(chatBoxY, viewportHeight - chatBoxHeight - 10));
+    // Ensure chatbox stays within viewport with margins
+    chatBoxX = Math.max(MARGIN, Math.min(chatBoxX, viewportWidth - chatBoxWidth - MARGIN));
+    chatBoxY = Math.max(MARGIN, Math.min(chatBoxY, viewportHeight - chatBoxHeight - MARGIN));
 
     return { x: chatBoxX, y: chatBoxY };
   };
@@ -143,10 +144,10 @@ const FloatingChatBot = () => {
       if (hasMoved) {
         const newX = e.clientX - dragOffset.x;
         const newY = e.clientY - dragOffset.y;
-        const maxX = window.innerWidth - 60;
-        const maxY = window.innerHeight - (isOpen ? 420 : 60);
-        const clampedX = Math.max(0, Math.min(newX, maxX));
-        const clampedY = Math.max(0, Math.min(newY, maxY));
+        const maxX = window.innerWidth - ICON_SIZE - MARGIN;
+        const maxY = window.innerHeight - (isOpen ? CHATBOX_HEIGHT + MARGIN : ICON_SIZE + MARGIN);
+        const clampedX = Math.max(MARGIN, Math.min(newX, maxX));
+        const clampedY = Math.max(MARGIN, Math.min(newY, maxY));
         setPosition({ x: clampedX, y: clampedY });
 
         // Detect shake
@@ -280,7 +281,7 @@ const FloatingChatBot = () => {
             className="chatbot-header"
             onMouseDown={(e) => handleMouseDown(e, chatBoxRef)} // Allow dragging on header when open
           >
-            <span>Chat with Bot</span>
+            <span>Argo</span>
             <button onClick={handleRefresh} className="chatbot-refresh-button">
               <img src={refreshIcon} alt="Refresh Icon" className="chatbot-refresh-icon" />
             </button>
