@@ -59,19 +59,28 @@
     "problems": [
         {
             "id": 1,
-            "question": "",
-            "options": [],
-            "solution": "",
-            "correct_option": 10
-        },
-        {
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Root Locus Design for a Second-Order System\n</h2>  <div class=\"box\">\n    <p>Unity-feedback with</p>\n    \\[\n      G(s)H(s) = \\frac{K}{s(s+3)}.\n    \\]\n    <h2>Tasks</h2>\n    <ol>\n      <li><b>System Parameters:</b> Identify open-loop poles/zeros and number of branches.</li>\n      <li><b>Root Locus Structure:</b> Determine on which parts of the real axis the root locus lies.</li>\n      <li><b>Desired Performance:</b> Design for \\(\\zeta=0.6\\) and \\(T_s\\approx2.67\\,\\text{s}\\) (2% criterion).</li>\n      <li><b>Desired Poles:</b> Compute \\(\\omega_n\\) and desired complex poles.</li>\n      <li><b>Angle Condition:</b> Verify \\(\\angle G(s)=(2k+1)180^\\circ\\) at the desired poles.</li>\n      <li><b>Magnitude Condition:</b> Compute the gain using \\(K=|s|\\,|s+3|\\).</li>\n    </ol>\n    <p class=\"note\">You may verify with MATLAB/Octave <code>rlocus</code>.</p>\n  </div>\n</div>\n",
+            "options": [
+              "ω_n ≈ 2.50 rad/s; poles s ≈ -1.5 ± j2.0; K ≈ 6.25.",
+              "ω_n ≈ 3.33 rad/s; poles s ≈ -2 ± j2.67; K ≈ 11.1.",
+              "ω_n ≈ 2.50 rad/s; poles s ≈ -1.5 ± j2.0; K ≈ 5.00.",
+              "ω_n ≈ 2.67 rad/s; poles s ≈ -1.6 ± j2.0; K ≈ 6.25."
+            ],
+            "answer": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s)H(s)=\\dfrac{K}{s(s+3)} \\)</div>\n\n    <h3>1) System Parameters</h3>\n    <ul>\n      <li>Poles: \\(0, -3\\) (\\(n=2\\)); zeros: none (\\(m=0\\)); branches: \\(n-m=2\\).</li>\n    </ul>\n\n    <h3>2) Root Locus Structure</h3>\n    <p>On the real axis the locus lies over \\((-3,0)\\) and extends to \\(( -\\infty,-3)\\); branches go to infinity (no finite zeros).</p>\n\n    <h3>3) Specs to Poles</h3>\n    <p>With \\(T_s\\approx\\tfrac{4}{\\zeta\\omega_n}\\) and \\(\\zeta=0.6,\\ T_s=2.67\\,\\text{s}\\):\n    \\[\\omega_n=\\frac{4}{0.6\\cdot2.67}\\approx2.50\\,\\text{rad/s},\\quad\n      s_{1,2}=-\\zeta\\omega_n\\pm j\\,\\omega_n\\sqrt{1-\\zeta^2}= -1.5\\pm j2.0.\\]</p>\n\n    <h3>4) Angle Condition</h3>\n    <p>For \\(s=-1.5+j2.0\\):\n    \\[\\angle(s)=\\tan^{-1}\\!(\\tfrac{2}{-1.5})=126.87^\\circ,\\ \\angle(s+3)=\\tan^{-1}\\!(\\tfrac{2}{1.5})=53.13^\\circ\\Rightarrow \\angle G(s)=-(126.87+53.13)=-180^\\circ,\\]\n    satisfied.</p>\n\n    <h3>5) Magnitude Condition (Gain)</h3>\n    <p>\n      \\(|s|=\\sqrt{1.5^2+2^2}=2.5,\\ |s+3|=2.5\\Rightarrow K=|s|\\,|s+3|=2.5\\times2.5=\\boxed{6.25}.\\)\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>ω_n ≈ 2.50, poles −1.5 ± j2.0, K ≈ 6.25</em></div>\n  </div>\n</section>\n",
+            "correct": 0
+          },
+          {
             "id": 2,
-            "question": "",
-            "options": [],
-            "solution": "",
-            "correct_option": 10
-
-        }
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 2:</strong> Step-by-Step Root Locus Analysis (Third-Order)\n</h2>  <div class=\"box\">\n     <p>Unity-feedback with</p>\n    \\[\n      G(s)H(s) = \\frac{K}{s(s+3)(s+6)}.\n    \\]\n    <h2>Tasks</h2>\n    <ol>\n      <li><b>System Parameters:</b> list poles/zeros and number of branches.</li>\n      <li><b>Real-Axis Segments:</b> identify which intervals belong to the root locus.</li>\n      <li><b>Asymptotes:</b> compute centroid \\(\\sigma_a\\) and angles \\(\\phi_a\\).</li>\n      <li><b>Breakaway Points:</b> from \\(K=-s(s+3)(s+6)\\) solve \\(\\tfrac{dK}{ds}=0\\).</li>\n      <li><b>Imaginary-Axis Crossing:</b> find crossing frequency and corresponding \\(K\\); give stability range of \\(K\\).</li>\n      <li><b>Pole Placement (\\(\\zeta=0.64\\)):</b> estimate desired pole locations and gain using \\(K=|s||s+3||s+6|\\).</li>\n    </ol>\n  </div>\n</div>\n",
+            "options": [
+              "σ_a = -9; asymptote angles 0°, 120°, 240°; imaginary-axis crossing at K = 70; stable for K < 70.",
+              "σ_a = -3; asymptote angles 60°, 180°, 300°; breakaway at s = −3 ± √3 with only s ≈ −1.268 valid; imaginary-axis crossing at ω = 3√2 with K = 162; stable for 0 < K < 162.",
+              "σ_a = -3; asymptote angles 90°, 180°, 270°; breakaway at s = −2 ± √2; stable for 0 < K < 70.",
+              "σ_a = -2; asymptote angles 60°, 180°, 300°; imaginary-axis crossing at K = 162 and system stable for K > 162."
+            ],
+            "answer": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s)H(s)=\\dfrac{K}{s(s+3)(s+6)} \\)</div>\n\n    <h3>1) System Parameters</h3>\n    <ul>\n      <li>Poles: \\(0, -3, -6\\) (\\(n=3\\)); zeros: none (\\(m=0\\)); branches: \\(3\\).</li>\n    </ul>\n\n    <h3>2) Real-Axis Segments</h3>\n    <p>On-locus where an odd number of poles/zeros lie to the right: <b>on</b> \\((-3,0)\\) and \\((-\\infty,-6)\\); <b>off</b> \\((-6,-3)\\), \\((0,\\infty)\\).</p>\n\n    <h3>3) Asymptotes</h3>\n    <p>Centroid \\(\\sigma_a=\\dfrac{\\sum p_i - \\sum z_i}{n-m}=\\dfrac{0-3-6}{3}=-3\\). Angles \\(\\phi_a=\\dfrac{(2k+1)180^\\circ}{3}\\Rightarrow 60^\\circ,180^\\circ,300^\\circ.\\)</p>\n\n    <h3>4) Breakaway Points</h3>\n    <p>\\(K=-s(s+3)(s+6)=-(s^3+9s^2+18s)\\Rightarrow \\tfrac{dK}{ds}=-(3s^2+18s+18)=0\\) gives \\(s^2+6s+6=0\\Rightarrow s=-3\\pm\\sqrt{3}\\). Only \\(s\\approx-1.268\\) lies on an on-locus segment; \\(s\\approx-4.732\\) does not.</p>\n\n    <h3>5) Imaginary-Axis Crossing & Stability</h3>\n    <p>Closed-loop characteristic: \\(s^3+9s^2+18s+K=0\\). Routh array yields stability for \\(0<K<162\\). At \\(K=162\\), crossing occurs at \\(s=\\pm j\\,3\\sqrt{2}\\) (i.e., \\(\\omega=3\\sqrt{2}\\)).</p>\n\n    <h3>6) Pole Placement for \\(\\zeta=0.64\\) (estimate)</h3>\n    <p>Constant-\\(\\zeta\\) line angle \\(\\beta=\\cos^{-1}(0.64)\\approx50.3^\\circ\\). Intersect this with the root locus to select \\(s\\approx-\\zeta\\omega_n\\pm j\\,\\omega_n\\sqrt{1-\\zeta^2}\\) and set \\(K=|s|\\,|s+3|\\,|s+6|\\) accordingly (numerical selection depends on chosen point on the locus).</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>σ_a = −3; angles 60°, 180°, 300°; valid breakaway at s ≈ −1.268; crossing at ω = 3√2 with K = 162; stable for 0 &lt; K &lt; 162</em></div>\n  </div>\n</section>\n",
+            "correct": 1
+          }
     ]}
     ]
 }
