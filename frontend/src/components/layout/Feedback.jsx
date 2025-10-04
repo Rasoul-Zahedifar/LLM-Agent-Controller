@@ -5,16 +5,17 @@ import { useState } from 'react';
 
 const Feedback = () => {
   const navigate = useNavigate();
-  const [status, setStatus] = useState(null); // To show success/error messages
+  const [status, setStatus] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [file, setFile] = useState(null); // To handle image file
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null); // For image preview
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
-    // Validate file type and size (max 5MB)
     if (selectedFile && ['image/png', 'image/jpeg', 'image/gif'].includes(selectedFile.type)) {
       if (selectedFile.size <= 5 * 1024 * 1024) {
         setFile(selectedFile);
+        setPreview(URL.createObjectURL(selectedFile)); // Create preview URL
         setStatus(null);
       } else {
         setStatus({ type: 'error', message: 'Image size must be less than 5MB.' });
@@ -22,6 +23,11 @@ const Feedback = () => {
     } else {
       setStatus({ type: 'error', message: 'Please select a valid image (PNG, JPEG, or GIF).' });
     }
+  };
+
+  const handleRemoveImage = () => {
+    setFile(null);
+    setPreview(null); // Clear preview
   };
 
   const handleSubmit = async (e) => {
@@ -41,7 +47,6 @@ const Feedback = () => {
 
     setIsSubmitting(true);
 
-    // Create FormData for sending text and file
     const formData = new FormData();
     formData.append('name', name);
     formData.append('email', email);
@@ -60,10 +65,11 @@ const Feedback = () => {
         setStatus({ type: 'success', message: 'Feedback sent successfully!' });
         form.reset();
         setFile(null);
-        setTimeout(() => navigate('/'), 2000); // Redirect to home after 2 seconds
+        setPreview(null);
+        setTimeout(() => navigate('/'), 2000);
       } else {
         const errorData = await response.json();
-        setStatus({ type: 'error', message: errorData.detail || 'Failed to send feedback.' });
+        setStatus({ type: 'error', message: errorData.detail || 'Error sending feedback.' });
       }
     } catch (error) {
       setStatus({ type: 'error', message: 'An error occurred. Please try again.' });
@@ -74,10 +80,8 @@ const Feedback = () => {
 
   return (
     <div className="feedback-page">
-      {/* Top back link like QuestionBank */}
       <header className="section-header">
         <Link to="/" className="section-back-link">← Back to Home</Link>
-        <h1 className="feedback-title">Share Your Thoughts</h1>
       </header>
 
       {status && (
@@ -137,14 +141,31 @@ const Feedback = () => {
           <label htmlFor="image" className="form-label">
             Attach Image (Optional, PNG/JPEG/GIF, max 5MB)
           </label>
-          <input
-            id="image"
-            name="image"
-            type="file"
-            accept="image/png,image/jpeg,image/gif"
-            className="form-input"
-            onChange={handleFileChange}
-          />
+          <div className="image-upload-container">
+            <input
+              id="image"
+              name="image"
+              type="file"
+              accept="image/png,image/jpeg,image/gif"
+              className="image-upload-input"
+              onChange={handleFileChange}
+            />
+            <label htmlFor="image" className="image-upload-placeholder">
+              <span>Drag image here or click to select</span>
+            </label>
+            {preview && (
+              <div className="image-preview">
+                <img src={preview} alt="Preview" />
+                <button
+                  type="button"
+                  className="remove-image-btn"
+                  onClick={handleRemoveImage}
+                >
+                  ×
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="form-actions">
