@@ -1,3 +1,5 @@
+// frontend/src/components/education/Comprehensive.jsx
+
 import { Link, useParams } from "react-router-dom";
 import Notes from "./Notes";
 import VideoPlayer from "../video/VideoPlayer";
@@ -15,14 +17,14 @@ const video_urls = {
     "pole-placement": {
         "videoURL": polePlacementVideo
     },
-    "step response": { // تغییر کلید به "step response"
+    "step response": { 
         "videoURL": stepResponseVideo
     }
 };
 
 const titles = {
     'ackermann': "Ackermann's Formulas Notes",
-    'step response': 'Step Response Notes', // تغییر کلید به "step response"
+    'step response': 'Step Response Notes',
     'pole-placement': 'Pole Placement'
 };
 
@@ -37,7 +39,7 @@ const suggestedVideos = {
         { title: "Pole Placement (Lectures on Control Systems)", videoId: "RBKesSfhA7o" },
         { title: "Controller Design Using Pole Placement", videoId: "LYWYxdPwBNI" }
     ],
-    'step response': [ // تغییر کلید به "step response"
+    'step response': [ 
         { title: "The Step Response | Control Systems in Practice", videoId: "USH75nuHV6w" },
         { title: "Step Response of a System", videoId: "virn3Nnwb3A" },
         { title: "Step Response | 1st Order System | CS | Control Systems", videoId: "PobJ0HdB71g" }
