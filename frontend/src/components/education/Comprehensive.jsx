@@ -1,5 +1,3 @@
-// frontend/src/components/Comprehensive.jsx
-
 import { Link, useParams } from "react-router-dom";
 import Notes from "./Notes";
 import VideoPlayer from "../video/VideoPlayer";
@@ -17,14 +15,14 @@ const video_urls = {
     "pole-placement": {
         "videoURL": polePlacementVideo
     },
-    "step response": {
+    "step response": { // تغییر کلید به "step response"
         "videoURL": stepResponseVideo
     }
 };
 
 const titles = {
     'ackermann': "Ackermann's Formulas Notes",
-    'step-response': 'Step Response Notes',
+    'step response': 'Step Response Notes', // تغییر کلید به "step response"
     'pole-placement': 'Pole Placement'
 };
 
@@ -39,7 +37,7 @@ const suggestedVideos = {
         { title: "Pole Placement (Lectures on Control Systems)", videoId: "RBKesSfhA7o" },
         { title: "Controller Design Using Pole Placement", videoId: "LYWYxdPwBNI" }
     ],
-    'step-response': [
+    'step response': [ // تغییر کلید به "step response"
         { title: "The Step Response | Control Systems in Practice", videoId: "USH75nuHV6w" },
         { title: "Step Response of a System", videoId: "virn3Nnwb3A" },
         { title: "Step Response | 1st Order System | CS | Control Systems", videoId: "PobJ0HdB71g" }
@@ -55,16 +53,16 @@ const SuggestedVideos = ({ videos }) => {
                     href={`https://www.youtube.com/watch?v=${video.videoId}`} 
                     target="_blank" 
                     rel="noopener noreferrer" 
-                    className="video-card"
+                    className="suggested-video-card"
                 >
                     <img 
                         src={`https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg`} 
                         alt={video.title} 
-                        className="video-thumbnail"
+                        className="suggested-video-thumbnail"
                     />
-                    <div className="video-overlay">
-                        <h3 className="video-title">{video.title}</h3>
-                        <p className="video-play">Watch on YouTube</p>
+                    <div className="suggested-video-overlay">
+                        <h3 className="suggested-video-title">{video.title}</h3>
+                        <p className="suggested-video-play">Watch on YouTube</p>
                     </div>
                 </a>
             ))}
