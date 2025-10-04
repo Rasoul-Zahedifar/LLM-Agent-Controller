@@ -62,7 +62,7 @@ const QuestionBank = ({ justShowContents = false }) => {
   }, [])
 
   const questions = useMemo(() => {
-      return data?.sections?.find(item => item?.course == slug.replace(" ", "-"))?.problems ?? []
+      return data?.sections?.find(item => item?.course == slug)?.problems ?? []
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
 
@@ -70,7 +70,7 @@ const QuestionBank = ({ justShowContents = false }) => {
     if (data && !justShowContents) {
       pageDataContext.setPageData({
         ...pageDataContext.pageData,
-        data
+        data: data?.sections?.find(item => item?.course == slug) ?? {}
       })
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

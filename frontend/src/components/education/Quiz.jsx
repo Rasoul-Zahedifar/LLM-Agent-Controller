@@ -70,7 +70,7 @@ const Quiz = ({ justShowContents = false }) => {
     if (data && !justShowContents) {
       pageDataContext.setPageData({
         ...pageDataContext.pageData,
-        data,
+        data: data?.sections?.find(item => item?.course == slug) ?? {},
         answers
       })
     }
