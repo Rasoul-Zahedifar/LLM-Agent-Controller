@@ -21,7 +21,7 @@ const typesetMath = () => {
   }
 };
 
-const QuestionBank = () => {
+const QuestionBank = ({justShowContents=false}) => {
   const { slug } = useParams();
   const [questions, setQuestions] = useState([]);
 
@@ -165,6 +165,34 @@ const QuestionBank = () => {
     // Typeset whenever questions change (or on first load)
     typesetMath();
   }, [questions]);
+
+  if(justShowContents){
+    return(
+      <section className="question-list">
+        {questions.map((q) => (
+          <div key={q.id} className="question-card">
+            <h3>{q.title || `Question ${q.id}`}</h3>
+
+            {/* Render HTML (including TeX) safely */}
+            <div
+              className="question-html"
+              dangerouslySetInnerHTML={{ __html: q.questionHtml }}
+            />
+
+            <details onToggle={typesetMath}>
+              <summary>View Answer</summary>
+              <div
+                className="answer-html"
+                dangerouslySetInnerHTML={{ __html: q.answerHtml }}
+              />
+            </details>
+          </div>
+        ))}
+
+        {questions.length === 0 && <p className="loading">Loading questions...</p>}
+      </section>
+    )
+  }
 
   return (
     <div className="section-wrapper">
