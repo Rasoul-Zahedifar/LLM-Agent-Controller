@@ -7,6 +7,22 @@ const Feedback = () => {
   const navigate = useNavigate();
   const [status, setStatus] = useState(null); // To show success/error messages
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [file, setFile] = useState(null); // To handle image file
+
+  const handleFileChange = (e) => {
+    const selectedFile = e.target.files[0];
+    // Validate file type and size (max 5MB)
+    if (selectedFile && ['image/png', 'image/jpeg', 'image/gif'].includes(selectedFile.type)) {
+      if (selectedFile.size <= 5 * 1024 * 1024) {
+        setFile(selectedFile);
+        setStatus(null);
+      } else {
+        setStatus({ type: 'error', message: 'Image size must be less than 5MB.' });
+      }
+    } else {
+      setStatus({ type: 'error', message: 'Please select a valid image (PNG, JPEG, or GIF).' });
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,18 +41,25 @@ const Feedback = () => {
 
     setIsSubmitting(true);
 
+    // Create FormData for sending text and file
+    const formData = new FormData();
+    formData.append('name', name);
+    formData.append('email', email);
+    formData.append('message', message);
+    if (file) {
+      formData.append('image', file);
+    }
+
     try {
-      const response = await fetch('http://localhost:8000/api/feedback', { // Assuming FastAPI runs on port 8000
+      const response = await fetch('http://localhost:8000/api/feedback', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ name, email, message }),
+        body: formData,
       });
 
       if (response.ok) {
         setStatus({ type: 'success', message: 'Feedback sent successfully!' });
-        form.reset(); // Clear the form
+        form.reset();
+        setFile(null);
         setTimeout(() => navigate('/'), 2000); // Redirect to home after 2 seconds
       } else {
         const errorData = await response.json();
@@ -76,6 +99,7 @@ const Feedback = () => {
             placeholder="Your Name"
             required
             autoComplete="name"
+            maxLength={100}
           />
         </div>
 
@@ -105,6 +129,21 @@ const Feedback = () => {
             placeholder="Your Message"
             rows={5}
             required
+            maxLength={1000}
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="image" className="form-label">
+            Attach Image (Optional, PNG/JPEG/GIF, max 5MB)
+          </label>
+          <input
+            id="image"
+            name="image"
+            type="file"
+            accept="image/png,image/jpeg,image/gif"
+            className="form-input"
+            onChange={handleFileChange}
           />
         </div>
 
