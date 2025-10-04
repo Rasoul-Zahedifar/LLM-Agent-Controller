@@ -13,14 +13,14 @@ const FloatingChatBot = () => {
   const MARGIN = 25;
   const INITIAL_CHATBOX_HEIGHT = 420;
   const INITIAL_CHATBOX_WIDTH = 320;
-  const MIN_CHATBOX_HEIGHT = 300;
-  const MIN_CHATBOX_WIDTH = 200;
-  const INITIAL_FONT_SIZE = 14; // اندازه فونت اولیه
+  const MIN_CHATBOX_HEIGHT = INITIAL_CHATBOX_HEIGHT;
+  const MIN_CHATBOX_WIDTH = INITIAL_CHATBOX_WIDTH;
+  const INITIAL_FONT_SIZE = 14; // Initial font size
   const [chatBoxDimensions, setChatBoxDimensions] = useState({
     width: INITIAL_CHATBOX_WIDTH,
     height: INITIAL_CHATBOX_HEIGHT,
   });
-  const [fontSize, setFontSize] = useState(INITIAL_FONT_SIZE); // حالت جدید برای اندازه فونت
+  const [fontSize, setFontSize] = useState(INITIAL_FONT_SIZE); // New state for font size
   const [position, setPosition] = useState({
     x: window.innerWidth - ICON_SIZE - MARGIN,
     y: window.innerHeight - ICON_SIZE - MARGIN,
@@ -77,14 +77,14 @@ const FloatingChatBot = () => {
 
   // Update font size when chatBoxDimensions change
   useEffect(() => {
-    // محاسبه اندازه فونت جدید بر اساس ابعاد چت‌باکس
-    // از ریشه مربع میانگین تغییرات عرض و ارتفاع استفاده می‌کنیم تا افزایش فونت کمتر باشد
+    // Calculate new font size based on chat box dimensions
+    // Use square root of average changes in width and height to make font increase slower
     const scaleFactor = Math.sqrt(
       (chatBoxDimensions.width / INITIAL_CHATBOX_WIDTH) * 
       (chatBoxDimensions.height / INITIAL_CHATBOX_HEIGHT)
     );
-    const newFontSize = INITIAL_FONT_SIZE * (1 + (scaleFactor - 1) * 0.3); // افزایش 30% از تغییر ابعاد
-    setFontSize(Math.max(12, Math.min(newFontSize, 18))); // محدود کردن فونت بین 12px و 18px
+    const newFontSize = INITIAL_FONT_SIZE * (1 + (scaleFactor - 1) * 0.3); // 30% of dimension change
+    setFontSize(Math.max(12, Math.min(newFontSize, 18))); // Limit font between 12px and 18px
   }, [chatBoxDimensions]);
 
   // Turn off shaking after 2 seconds
