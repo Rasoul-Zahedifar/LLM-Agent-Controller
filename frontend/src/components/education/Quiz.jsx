@@ -1,7 +1,9 @@
 // frontend/src/components/Quiz.jsx
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import useFetchJson from '../../hooks/useFetchJson';
+import { PageDataContext } from '../../PageDataContext';
 
 // ───────────────────────────────────────────
 // MathJax helpers (load once + typeset on change)
@@ -37,12 +39,14 @@ const typesetMath = () => {
 };
 
 const Quiz = ({justShowContents=false}) => {
+  const pageDataContext = useContext(PageDataContext);
   const { slug } = useParams();
   const [score, setScore] = useState(null);
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [openSolution, setOpenSolution] = useState({}); // accordion per question
-
+  const data = useFetchJson('/content/quiz.json');
+  
   // Load MathJax once
   useEffect(() => {
     ensureMathJax();
@@ -51,230 +55,13 @@ const Quiz = ({justShowContents=false}) => {
   // Typeset whenever DOM math changes
   useEffect(() => {
     typesetMath();
-  }, [answers, score, openSolution, submitted]);
 
-  // ───────────────────────────────────────────
-  // Questions (IMPORTANT: Use \( ... \) for inline, and \[ ... \] for display)
-  // ───────────────────────────────────────────
-  const quizQuestions = [
-    {
-      id: 1,
-      questionHtml: `
-        <div class="q-title">
-          <strong>Problem 1:</strong> Consider the LTI system
-          \\[
-            \\dot{x} = Ax + Bu,\\quad u = -Kx,
-          \\]
-          with
-          \\[
-            A=\\begin{bmatrix}
-            0 & 1 & 0 \\\\[-2pt]
-            -2 & -3 & 0 \\\\[-2pt]
-            0 & 1 & -4
-            \\end{bmatrix},\\quad
-            B=\\begin{bmatrix}0\\\\1\\\\1\\end{bmatrix}.
-          \\]
-          Place the closed-loop poles at \\(\\{-2,\\,-3\\pm2j\\}\\).
-          Which feedback gain \\(K=[k_1\\;k_2\\;k_3]\\) is correct?
-        </div>
-      `,
-      options: [
-        'K = [7, 6, -5]',
-        'K = [8, 6, -5]',
-        'K = [7, 5, -5]',
-        'K = [7, 6, -3]',
-      ],
-      correct: 0,
-      answerHtml: `
-        <section>
-          <div class="solution grid">
-            <h2>Step 1 — Controllability</h2>
-            <p>
-              Compute
-              \\[
-                AB=\\begin{bmatrix}1\\\\-3\\\\-3\\end{bmatrix},\\qquad
-                A^2B=\\begin{bmatrix}-3\\\\7\\\\9\\end{bmatrix}.
-              \\]
-              Thus the controllability matrix is
-              \\[
-                M=[\\,B\\;\\;AB\\;\\;A^2B\\,]=
-                \\begin{bmatrix}
-                  0&1&-3\\\\
-                  1&-3&7\\\\
-                  1&-3&9
-                \\end{bmatrix},
-              \\]
-              with \\(\\det(M)=-2\\ne0\\), hence \\((A,B)\\) is controllable.
-            </p>
+    if(data){
+      pageDataContext.setPageData(data)
+    }
+  }, [answers, score, openSolution, submitted, data]);
 
-            <h2>Step 2 — Desired characteristic polynomial</h2>
-            <p>
-              With poles \\(\\{-2,\\,-3\\pm2j\\}\\) we have
-              \\[
-                p_{\\text{des}}(s)=(s+2)\\big((s+3)^2+2^2\\big)=(s+2)(s^2+6s+13)=s^3+8s^2+25s+26.
-              \\]
-              Hence \\(\\alpha_2=8\\), \\(\\alpha_1=25\\), \\(\\alpha_0=26\\).
-            </p>
-
-            <h2>Step 3 — Ackermann’s formula (explicit numbers)</h2>
-            <p>
-              Ackermann’s formula for \\(u=-Kx\\):
-              \\[
-                K=e_n^{\\top}M^{-1}\\,\\phi(A),\\qquad e_n^{\\top}=[0\\;0\\;1],
-              \\]
-              where \\(\\phi(A)=A^3+\\alpha_2A^2+\\alpha_1A+\\alpha_0I\\).
-              First,
-              \\[
-                M^{-1}=
-                \\begin{bmatrix}
-                  3&0&1\\\\
-                  1&-\\tfrac{3}{2}&\\tfrac{3}{2}\\\\
-                  0&-\\tfrac{1}{2}&\\tfrac{1}{2}
-                \\end{bmatrix},\\quad
-                e_n^{\\top}M^{-1}=[\\,0\\;,-\\tfrac{1}{2}\\;,\\tfrac{1}{2}\\,].
-              \\]
-              Next,
-              \\[
-                \\phi(A)=A^3+8A^2+25A+26I=
-                \\begin{bmatrix}
-                  16&8&0\\\\
-                  -16&-8&0\\\\
-                  -2&4&-10
-                \\end{bmatrix}.
-              \\]
-              Therefore,
-              \\[
-              \\begin{aligned}
-                K&=(e_n^{\\top}M^{-1})\\,\\phi(A)\\\\
-                  &=\\big[\\,0\\;,-\\tfrac{1}{2}\\;,\\tfrac{1}{2}\\,\\big]
-                    \\begin{bmatrix}
-                      16&8&0\\\\
-                      -16&-8&0\\\\
-                      -2&4&-10
-                    \\end{bmatrix}\\\\
-                  &=\\boxed{[\\,7\\;\\;6\\;\\;-5\\,]}.
-              \\end{aligned}
-              \\]
-            </p>
-
-            <h2>Step 4 — Verification</h2>
-            <p>
-              The closed-loop matrix is \\(A_{\\text{cl}}=A-BK\\) and its characteristic polynomial is
-            </p>
-            \\[
-              \\det\\!\\big(sI-(A-BK)\\big)=(s+2)(s^2+6s+13)=s^3+8s^2+25s+26,
-            \\]
-            <p>
-              matching the desired one. Hence the closed-loop eigenvalues are exactly \\( -2,\\,-3\\pm2j \\).
-            </p>
-
-            <div class="answer">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>K = [7, 6, -5]</em></div>
-          </div>
-        </section>
-      `,
-    },
-    {
-      id: 2,
-      questionHtml: `
-        <div class="q-title">
-          <strong>Problem 2:</strong> Consider the LTI system
-          \\[
-            \\dot{x} = Ax + Bu,\\quad u = -Kx,
-          \\]
-          with
-          \\[
-            A=\\begin{bmatrix}
-            0 & 1 \\\\[-2pt]
-            -4 & -3
-            \\end{bmatrix},\\quad
-            B=\\begin{bmatrix}0\\\\1\\end{bmatrix}.
-          \\]
-          Place the closed-loop poles at \\(\\{-2,\\,-6\\}\\).
-          Which feedback gain \\(K=[k_1\\;k_2]\\) is correct?
-        </div>
-      `,
-      options: [
-        'K = [8, 5]',
-        'K = [7, 5]',
-        'K = [8, 4]',
-        'K = [9, 5]',
-      ],
-      correct: 0,
-      // ⬇️ پاسخ سؤال ۲ با همان قالب/ساختار سؤال ۱ (یکپارچه)
-      answerHtml: `
-        <section>
-          <div class="solution grid">
-            <h2>Step 1 — Controllability</h2>
-            <p>
-              The controllability matrix is
-              \\[
-              M = [\\,B \\;\\; AB\\,] =
-              \\begin{bmatrix}
-              0 & 1 \\\\
-              1 & -3
-              \\end{bmatrix}, \\qquad
-              \\det(M) = -1 \\neq 0.
-              \\]
-              Hence, \\((A,B)\\) is controllable and pole placement is feasible.
-            </p>
-
-            <h2>Step 2 — Desired characteristic polynomial</h2>
-            <p>
-              With desired poles \\(-2\\) and \\(-6\\),
-              \\[
-              p_{des}(s) = (s+2)(s+6) = s^2 + 8s + 12.
-              \\]
-              So the target coefficients are \\(\\alpha_1 = 8\\), \\(\\alpha_0 = 12\\)
-              (i.e., \\(s^2 + \\alpha_1 s + \\alpha_0\\)).
-            </p>
-
-            <h2>Step 3 — Ackermann’s formula</h2>
-            <p>
-              For \\(u = -Kx\\) and \\(n=2\\),
-              \\[
-              K = e_2^{\\top} M^{-1}\\, \\phi(A), \\qquad e_2^{\\top} = [0 \\;\\; 1],
-              \\]
-              where
-              \\[
-              \\phi(A) = A^2 + \\alpha_1 A + \\alpha_0 I.
-              \\]
-              Compute the needed terms explicitly:
-              \\[
-              A^2 = \\begin{bmatrix}-4 & -3\\\\ 12 & 5\\end{bmatrix}, \\quad
-              \\phi(A) = A^2 + 8A + 12I
-              = \\begin{bmatrix} 8 & 5 \\\\ -20 & -7 \\end{bmatrix}.
-              \\]
-              Also
-              \\[
-              M^{-1} = \\begin{bmatrix}3 & 1\\\\ 1 & 0\\end{bmatrix},
-              \\quad
-              e_2^{\\top} M^{-1} = [\\,1 \\;\\; 0\\,].
-              \\]
-              Therefore
-              \\[
-              K = [\\,1 \\;\\; 0\\,]\\; \\phi(A) = \\boxed{[\\,8 \\;\\; 5\\,]}.
-              \\]
-            </p>
-
-            <h2>Step 4 — Verification</h2>
-            <p>
-              The closed-loop matrix is \\(A_{cl} = A - BK\\).
-              Its characteristic polynomial is
-            </p>
-            \\[
-            \\det\\!\\big(sI - (A - BK)\\big) = s^2 + 8s + 12,
-            \\]
-            <p>
-              which has roots \\(-2\\) and \\(-6\\) exactly as desired.
-              Thus \\(K = [8\\;\\;5]\\) meets the specification.
-            </p>
-
-            <div class="answer">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>K = [8, 5]</em></div>
-          </div>
-        </section>
-      `,
-    },
-  ];
+  const quizQuestions = data?.sections?.find(item => item?.course === slug)?.problems ?? [];
 
   // ───────────────────────────────────────────
   // Submit
@@ -439,10 +226,10 @@ const Quiz = ({justShowContents=false}) => {
         {quizQuestions.map((q) => (
           <div key={q.id} className="quiz-question">
             {/* Render question text (HTML + LaTeX) */}
-            {q.questionHtml ? (
+            {q.question ? (
               <div
                 className="quiz-question-html q-title"
-                dangerouslySetInnerHTML={{ __html: q.questionHtml }}
+                dangerouslySetInnerHTML={{ __html: q.question }}
               />
             ) : (
               <h3>{q.question}</h3>
@@ -498,7 +285,7 @@ const Quiz = ({justShowContents=false}) => {
                   <div
                     className="solution-inner"
                     dangerouslySetInnerHTML={{
-                      __html: q.answerHtml || '<p>No answer provided yet.</p>',
+                      __html: q.answer || '<p>No answer provided yet.</p>',
                     }}
                   />
                 </div>
