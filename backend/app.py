@@ -997,6 +997,9 @@ with c1:
     if st.session_state.display_mode == "step":
         # FIRST input in step mode defines the target question & builds plan
         user_text = st.chat_input("Ask your question.")
+        if "first_user_text" not in st.session_state and user_text:
+            st.session_state.first_user_text = user_text
+        user_query = st.session_state.get("first_user_text", user_text)
         if user_text:
             # store user message
             messages.append({"role": "user", "content": user_text})
@@ -1122,9 +1125,9 @@ with c1:
                     display_sentence = (st.session_state.get("step_graph_display") or
                                         plan.get("target_summary", "") or
                                         "Solve the user’s control task.")
-                    graph_input_en = (st.session_state.get("step_graph_input_en") or
-                                      translate_for_graph_en(display_sentence))
-
+                    # graph_input_en = (st.session_state.get("step_graph_input_en") or
+                    #                   translate_for_graph_en(display_sentence))
+                    graph_input_en = user_query
                     # Run the agentic graph NOW; render only final controller output
                     with c2:
                         run_graph_and_render(
