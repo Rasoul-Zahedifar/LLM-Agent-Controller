@@ -16,6 +16,10 @@ const FloatingChatBot = () => {
     x: window.innerWidth - ICON_SIZE - MARGIN,
     y: window.innerHeight - ICON_SIZE - MARGIN,
   });
+  const [dimensions, setDimensions] = useState({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 }); 
@@ -46,6 +50,32 @@ const FloatingChatBot = () => {
       return () => clearTimeout(timer);
     }
   }, [isShaking]);
+
+  // Handle window resize to adjust position proportionally and clamp to viewport
+  useEffect(() => {
+    const handleResize = () => {
+      const newWidth = window.innerWidth;
+      const newHeight = window.innerHeight;
+
+      setPosition((prev) => {
+        const ratioX = prev.x / dimensions.width;
+        const ratioY = prev.y / dimensions.height;
+        let newX = ratioX * newWidth;
+        let newY = ratioY * newHeight;
+
+        // Clamp to keep within new viewport bounds
+        newX = Math.max(0, Math.min(newX, newWidth - ICON_SIZE));
+        newY = Math.max(0, Math.min(newY, newHeight - ICON_SIZE));
+
+        return { x: newX, y: newY };
+      });
+
+      setDimensions({ width: newWidth, height: newHeight });
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [dimensions]); // Dependency on dimensions ensures correct ratios
 
   // Calculate chatbox position to stay within viewport
   const getChatBoxPosition = () => {
