@@ -18,7 +18,7 @@ import bleach
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 import json
-
+from parser._SubtitleParser import parse_vtt
 # Load environment variables from .env file
 load_dotenv()
 
@@ -85,6 +85,10 @@ def get_page_data(pagedata: dict) -> str:
     if answers_str:
         return f"""The following is the questions: {data_str}
 and the following is the answer of the user which the keys are the id of the questions and the values are the index of the options: {answers_str}
+"""
+    elif "video" in pagedata.get("page"):
+        parsed_text = parse_vtt(data.get("slug"), data.get("currentTime"))
+        return f"""The following is the text of the video up to the current time: {parsed_text}
 """
     else:
         return data_str
@@ -188,6 +192,7 @@ async def chat(query: ChatQuery):
     try:
         page_desc = get_page_description(query.current_page)
         page_data = get_page_data(query.page_data)
+
         full_system_prompt = system_prompt + f"\n\nCurrent Page Context:\nThe user is currently on the page: {query.current_page}\nDescription: {page_desc}" + f"\nand here is the data for the page:\n{page_data}" + instruct_concise
 
         history_messages = []

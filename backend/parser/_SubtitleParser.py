@@ -12,7 +12,7 @@ def parse_vtt(slug, timestamp):
     current_dir = os.path.dirname(os.path.abspath(__file__))
     file_path = os.path.join(current_dir, relative_path)
 
-    if(os.path.exists(file_path) != True):
+    if not os.path.exists(file_path):
         raise "Subtitle File Not Found"
 
     with open(file_path, 'r', encoding='utf-8') as f:
