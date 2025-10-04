@@ -1,0 +1,68 @@
+{   "sections": 
+    [
+    {"course": "ackermann",
+    "problems": [
+        {
+            "id": 1,
+            "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Consider the LTI system\n  \\[\n    \\dot{x} = Ax + Bu,\\quad u = -Kx,\n  \\]\n  with\n  \\[\n    A=\\begin{bmatrix}\n    0 & 1 & 0 \\\\[-2pt]\n    -2 & -3 & 0 \\\\[-2pt]\n    0 & 1 & -4\n    \\end{bmatrix},\\quad\n    B=\\begin{bmatrix}0\\\\1\\\\1\\end{bmatrix}.\n  \\]\n  Place the closed-loop poles at \\(\\{-2,\\,-3\\pm2j\\}\\).\n  Which feedback gain \\(K=[k_1\\;k_2\\;k_3]\\) is correct?\n</div>\n",
+            "options": [
+        "K = [7, 6, -5]",
+        "K = [8, 6, -5]",
+        "K = [7, 5, -5]",
+        "K = [7, 6, -3]"
+      ],
+            "answer": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Controllability</h2>\n    <p>\n      Compute\n      \\[\n        AB=\\begin{bmatrix}1\\\\-3\\\\-3\\end{bmatrix},\\qquad\n        A^2B=\\begin{bmatrix}-3\\\\7\\\\9\\end{bmatrix}.\n      \\]\n      Thus the controllability matrix is\n      \\[\n        M=[\\,B\\;\\;AB\\;\\;A^2B\\,]=\n        \\begin{bmatrix}\n          0&1&-3\\\\\n          1&-3&7\\\\\n          1&-3&9\n        \\end{bmatrix},\n      \\]\n      with \\(\\det(M)=-2\\ne0\\), hence \\((A,B)\\) is controllable.\n    </p>\n\n    <h2>Step 2 — Desired characteristic polynomial</h2>\n    <p>\n      With poles \\(\\{-2,\\,-3\\pm2j\\}\\) we have\n      \\[\n        p_{\\text{des}}(s)=(s+2)\\big((s+3)^2+2^2\\big)=(s+2)(s^2+6s+13)=s^3+8s^2+25s+26.\n      \\]\n      Hence \\(\\alpha_2=8\\), \\(\\alpha_1=25\\), \\(\\alpha_0=26\\).\n    </p>\n\n    <h2>Step 3 — Ackermann’s formula (explicit numbers)</h2>\n    <p>\n      Ackermann’s formula for \\(u=-Kx\\):\n      \\[\n        K=e_n^{\\top}M^{-1}\\,\\phi(A),\\qquad e_n^{\\top}=[0\\;0\\;1],\n      \\]\n      where \\(\\phi(A)=A^3+\\alpha_2A^2+\\alpha_1A+\\alpha_0I\\).\n      First,\n      \\[\n        M^{-1}=\n        \\begin{bmatrix}\n          3&0&1\\\\\n          1&-\\tfrac{3}{2}&\\tfrac{3}{2}\\\\\n          0&-\\tfrac{1}{2}&\\tfrac{1}{2}\n        \\end{bmatrix},\\quad\n        e_n^{\\top}M^{-1}=[\\,0\\;,-\\tfrac{1}{2}\\;,\\tfrac{1}{2}\\,].\n      \\]\n      Next,\n      \\[\n        \\phi(A)=A^3+8A^2+25A+26I=\n        \\begin{bmatrix}\n          16&8&0\\\\\n          -16&-8&0\\\\\n          -2&4&-10\n        \\end{bmatrix}.\n      \\]\n      Therefore,\n      \\[\n      \\begin{aligned}\n        K&=(e_n^{\\top}M^{-1})\\,\\phi(A)\\\\\n          &=\\big[\\,0\\;,-\\tfrac{1}{2}\\;,\\tfrac{1}{2}\\,\\big]\n            \\begin{bmatrix}\n              16&8&0\\\\\n              -16&-8&0\\\\\n              -2&4&-10\n            \\end{bmatrix}\\\\\n          &=\\boxed{[\\,7\\;\\;6\\;\\;-5\\,]}.\n      \\end{aligned}\n      \\]\n    </p>\n\n    <h2>Step 4 — Verification</h2>\n    <p>\n      The closed-loop matrix is \\(A_{\\text{cl}}=A-BK\\) and its characteristic polynomial is\n    </p>\n    \\[\n      \\det\\!\\big(sI-(A-BK)\\big)=(s+2)(s^2+6s+13)=s^3+8s^2+25s+26,\n    \\]\n    <p>\n      matching the desired one. Hence the closed-loop eigenvalues are exactly \\( -2,\\,-3\\pm2j \\).\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>K = [7, 6, -5]</em></div>\n  </div>\n</section>\n",
+            "correct": 0
+        },
+        {
+            "id": 2,
+            "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Consider the LTI system\n  \\[\n    \\dot{x} = Ax + Bu,\\quad u = -Kx,\n  \\]\n  with\n  \\[\n    A=\\begin{bmatrix}\n    0 & 1 \\\\[-2pt]\n    -4 & -3\n    \\end{bmatrix},\\quad\n    B=\\begin{bmatrix}0\\\\1\\end{bmatrix}.\n  \\]\n  Place the closed-loop poles at \\(\\{-2,\\,-6\\}\\).\n  Which feedback gain \\(K=[k_1\\;k_2]\\) is correct?\n</div>\n",
+            "options": [
+                "K = [8, 5]",
+                "K = [7, 5]",
+                "K = [8, 4]",
+                "K = [9, 5]"
+              ],
+            "answer": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Controllability</h2>\n    <p>\n      The controllability matrix is\n      \\[\n      M = [\\,B \\;\\; AB\\,] =\n      \\begin{bmatrix}\n      0 & 1 \\\\\n      1 & -3\n      \\end{bmatrix}, \\qquad\n      \\det(M) = -1 \\neq 0.\n      \\]\n      Hence, \\((A,B)\\) is controllable and pole placement is feasible.\n    </p>\n\n    <h2>Step 2 — Desired characteristic polynomial</h2>\n    <p>\n      With desired poles \\(-2\\) and \\(-6\\),\n      \\[\n      p_{des}(s) = (s+2)(s+6) = s^2 + 8s + 12.\n      \\]\n      So the target coefficients are \\(\\alpha_1 = 8\\), \\(\\alpha_0 = 12\\)\n      (i.e., \\(s^2 + \\alpha_1 s + \\alpha_0\\)).\n    </p>\n\n    <h2>Step 3 — Ackermann’s formula</h2>\n    <p>\n      For \\(u = -Kx\\) and \\(n=2\\),\n      \\[\n      K = e_2^{\\top} M^{-1}\\, \\phi(A), \\qquad e_2^{\\top} = [0 \\;\\; 1],\n      \\]\n      where\n      \\[\n      \\phi(A) = A^2 + \\alpha_1 A + \\alpha_0 I.\n      \\]\n      Compute the needed terms explicitly:\n      \\[\n      A^2 = \\begin{bmatrix}-4 & -3\\\\ 12 & 5\\end{bmatrix}, \\quad\n      \\phi(A) = A^2 + 8A + 12I\n      = \\begin{bmatrix} 8 & 5 \\\\ -20 & -7 \\end{bmatrix}.\n      \\]\n      Also\n      \\[\n      M^{-1} = \\begin{bmatrix}3 & 1\\\\ 1 & 0\\end{bmatrix},\n      \\quad\n      e_2^{\\top} M^{-1} = [\\,1 \\;\\; 0\\,].\n      \\]\n      Therefore\n      \\[\n      K = [\\,1 \\;\\; 0\\,]\\; \\phi(A) = \\boxed{[\\,8 \\;\\; 5\\,]}.\n      \\]\n    </p>\n\n    <h2>Step 4 — Verification</h2>\n    <p>\n      The closed-loop matrix is \\(A_{cl} = A - BK\\).\n      Its characteristic polynomial is\n    </p>\n    \\[\n    \\det\\!\\big(sI - (A - BK)\\big) = s^2 + 8s + 12,\n    \\]\n    <p>\n      which has roots \\(-2\\) and \\(-6\\) exactly as desired.\n      Thus \\(K = [8\\;\\;5]\\) meets the specification.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>K = [8, 5]</em></div>\n  </div>\n</section>\n",
+            "correct": 0
+        }
+    ]
+    },
+    {"course": "step-response",
+    "problems": [
+        {
+            "id": 1,
+            "question": "",
+            "options": [],
+            "answer": "",
+            "correct": 10
+        },
+        {
+            "id": 2,
+            "question": "",
+            "options": [],
+            "answer": "",
+            "correct": 10
+
+        }
+    ]},
+    {"course": "pole-placement",
+    "problems": [
+        {
+            "id": 1,
+            "question": "",
+            "options": [],
+            "answer": "",
+            "correct": 10
+        },
+        {
+            "id": 2,
+            "question": "",
+            "options": [],
+            "answer": "",
+            "correct": 10
+
+        }
+    ]}
+    ]
+}

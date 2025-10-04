@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 
-const Notes = () => {
+const Notes = ({justShowContents=false}) => {
   const { slug } = useParams();
   const [content, setContent] = useState('<p class="section-loading">Loading notes…</p>');
   const [title, setTitle] = useState('');
@@ -74,6 +74,15 @@ const Notes = () => {
       window.MathJax.typesetPromise();
     }
   }, [content]);
+
+  if(justShowContents){
+    return(
+      <div
+          className="section-content"
+          dangerouslySetInnerHTML={{ __html: content }}
+        />
+      )
+  }
 
   return (
     <div className="section-wrapper">
