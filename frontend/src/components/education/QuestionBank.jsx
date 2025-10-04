@@ -98,7 +98,7 @@ const QuestionBank = ({ justShowContents = false }) => {
               <summary>View Answer</summary>
               <div
                 className="answer-html"
-                dangerouslySetInnerHTML={{ __html: q.answer }}
+                dangerouslySetInnerHTML={{ __html: q.solution }}
               />
             </details>
           </div>
