@@ -1,4 +1,4 @@
-// frontend/src/componments/EducationCourses.jsx
+// frontend/src/components/education/EducationCourses.jsx
 
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
