@@ -99,7 +99,7 @@ def send_feedback_email(name: str, email: str, message: str):
     msg = MIMEMultipart()
     msg['From'] = sender_email
     msg['To'] = receiver_email
-    msg['Subject'] = f"Website Feedback from {name or 'Anonymous'}"
+    msg['Subject'] = f"LLM Agent Controller Feedback from {name or 'Anonymous'}"
 
     body = f"Name: {name}\nEmail: {email}\nMessage: {message}"
     msg.attach(MIMEText(body, 'plain'))
