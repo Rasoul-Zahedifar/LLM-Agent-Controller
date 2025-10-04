@@ -1,5 +1,3 @@
-// frontend/src/components/layout/FloatingChatBot.jsx
-
 import { useState, useEffect, useRef, useContext } from 'react';
 import { useLocation } from 'react-router-dom'; // Added to get the current pathname
 import robotIcon from '../../assets/static/robot-icon.png';
@@ -13,7 +11,16 @@ const FloatingChatBot = () => {
   const [isLoading, setIsLoading] = useState(false);
   const ICON_SIZE = 60;
   const MARGIN = 25;
-  const CHATBOX_HEIGHT = 420;
+  const INITIAL_CHATBOX_HEIGHT = 420;
+  const INITIAL_CHATBOX_WIDTH = 320;
+  const MIN_CHATBOX_HEIGHT = INITIAL_CHATBOX_HEIGHT;
+  const MIN_CHATBOX_WIDTH = INITIAL_CHATBOX_WIDTH;
+  const INITIAL_FONT_SIZE = 14; // Initial font size
+  const [chatBoxDimensions, setChatBoxDimensions] = useState({
+    width: INITIAL_CHATBOX_WIDTH,
+    height: INITIAL_CHATBOX_HEIGHT,
+  });
+  const [fontSize, setFontSize] = useState(INITIAL_FONT_SIZE); // New state for font size
   const [position, setPosition] = useState({
     x: window.innerWidth - ICON_SIZE - MARGIN,
     y: window.innerHeight - ICON_SIZE - MARGIN,
@@ -36,8 +43,23 @@ const FloatingChatBot = () => {
   const messagesEndRef = useRef(null);
   const iconRef = useRef(null);
   const chatBoxRef = useRef(null);
+  const resizerRef = useRef(null);
+  const [isResizing, setIsResizing] = useState(false);
+  const [resizeStart, setResizeStart] = useState({ x: 0, y: 0 });
   const location = useLocation(); 
   const pageDataContext = useContext(PageDataContext);
+
+  // Load MathJax script once
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js';
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
@@ -45,6 +67,25 @@ const FloatingChatBot = () => {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isLoading]);
+
+  // Re-render MathJax when messages change
+  useEffect(() => {
+    if (window.MathJax) {
+      window.MathJax.typesetPromise();
+    }
+  }, [messages]);
+
+  // Update font size when chatBoxDimensions change
+  useEffect(() => {
+    // Calculate new font size based on chat box dimensions
+    // Use square root of average changes in width and height to make font increase slower
+    const scaleFactor = Math.sqrt(
+      (chatBoxDimensions.width / INITIAL_CHATBOX_WIDTH) * 
+      (chatBoxDimensions.height / INITIAL_CHATBOX_HEIGHT)
+    );
+    const newFontSize = INITIAL_FONT_SIZE * (1 + (scaleFactor - 1) * 0.3); // 30% of dimension change
+    setFontSize(Math.max(12, Math.min(newFontSize, 18))); // Limit font between 12px and 18px
+  }, [chatBoxDimensions]);
 
   // Turn off shaking after 2 seconds
   useEffect(() => {
@@ -82,8 +123,8 @@ const FloatingChatBot = () => {
 
   // Calculate chatbox position to stay within viewport
   const getChatBoxPosition = () => {
-    const chatBoxWidth = 320; // Width of chatbot-box
-    const chatBoxHeight = CHATBOX_HEIGHT; // Height of chatbot-box
+    const chatBoxWidth = chatBoxDimensions.width; // Dynamic width
+    const chatBoxHeight = chatBoxDimensions.height; // Dynamic height
     const iconWidth = ICON_SIZE; // Width of icon
     const iconHeight = ICON_SIZE; // Height of icon
     const viewportWidth = window.innerWidth;
@@ -147,7 +188,7 @@ const FloatingChatBot = () => {
         const newX = e.clientX - dragOffset.x;
         const newY = e.clientY - dragOffset.y;
         const maxX = window.innerWidth - ICON_SIZE - MARGIN;
-        const maxY = window.innerHeight - (isOpen ? CHATBOX_HEIGHT + MARGIN : ICON_SIZE + MARGIN);
+        const maxY = window.innerHeight - (isOpen ? chatBoxDimensions.height + MARGIN : ICON_SIZE + MARGIN);
         const clampedX = Math.max(MARGIN, Math.min(newX, maxX));
         const clampedY = Math.max(MARGIN, Math.min(newY, maxY));
         setPosition({ x: clampedX, y: clampedY });
@@ -187,19 +228,43 @@ const FloatingChatBot = () => {
       setDragTarget(null);
       setShakeCount(0);
     }
+    if (isResizing) {
+      setIsResizing(false);
+    }
   };
 
-  // Attach global mouse event listeners for dragging
+  // Handle resize start
+  const handleResizeMouseDown = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setResizeStart({ x: e.clientX, y: e.clientY });
+    setIsResizing(true);
+  };
+
+  // Handle resize move
+  const handleResizeMouseMove = (e) => {
+    if (isResizing) {
+      const deltaX = resizeStart.x - e.clientX;
+      const deltaY = resizeStart.y - e.clientY;
+      setChatBoxDimensions((prev) => ({
+        width: Math.max(MIN_CHATBOX_WIDTH, prev.width + deltaX),
+        height: Math.max(MIN_CHATBOX_HEIGHT, prev.height + deltaY),
+      }));
+      setResizeStart({ x: e.clientX, y: e.clientY });
+    }
+  };
+
+  // Attach global mouse event listeners for dragging and resizing
   useEffect(() => {
-    if (isDragging) {
-      window.addEventListener('mousemove', handleMouseMove);
+    if (isDragging || isResizing) {
+      window.addEventListener('mousemove', isDragging ? handleMouseMove : handleResizeMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
     }
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mousemove', isDragging ? handleMouseMove : handleResizeMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, dragOffset, dragStart, hasMoved, dragTarget, shakeCount, isShaking]);
+  }, [isDragging, isResizing, dragOffset, dragStart, hasMoved, dragTarget, shakeCount, isShaking, resizeStart]);
 
   const handleSend = async () => {
     if (!input.trim()) return;
@@ -283,7 +348,14 @@ const FloatingChatBot = () => {
         <div
           className="chatbot-box chatbot-box-animate"
           ref={chatBoxRef}
-          style={{ top: `${chatBoxPosition.y}px`, left: `${chatBoxPosition.x}px`, position: 'fixed' }}
+          style={{ 
+            top: `${chatBoxPosition.y}px`, 
+            left: `${chatBoxPosition.x}px`, 
+            position: 'fixed', 
+            width: `${chatBoxDimensions.width}px`, 
+            height: `${chatBoxDimensions.height}px`,
+            '--chatbot-font-size': `${fontSize}px` 
+          }}
         >
           <div 
             className="chatbot-header"
@@ -324,6 +396,11 @@ const FloatingChatBot = () => {
               Send
             </button>
           </div>
+          <div
+            ref={resizerRef}
+            className="chatbot-resizer"
+            onMouseDown={handleResizeMouseDown}
+          />
         </div>
       )}
     </>
