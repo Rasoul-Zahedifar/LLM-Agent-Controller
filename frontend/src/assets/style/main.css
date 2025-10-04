@@ -1884,6 +1884,7 @@ a {
 }
 
 /* FloatingChatBot */
+/* FloatingChatBot */
 .chatbot-floating-icon {
   position: fixed;
   bottom: 20px;  
@@ -2069,7 +2070,7 @@ a {
   padding: 10px 14px;
   border-radius: 20px;
   max-width: 85%;
-  font-size: 14px;
+  font-size: var(--chatbot-font-size, 14px);
   line-height: 1.4;
   opacity: 0;
   transform: translateY(10px);

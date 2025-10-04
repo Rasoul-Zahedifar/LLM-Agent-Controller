@@ -1,5 +1,3 @@
-// frontend/src/components/layout/FloatingChatBot.jsx
-
 import { useState, useEffect, useRef, useContext } from 'react';
 import { useLocation } from 'react-router-dom'; // Added to get the current pathname
 import robotIcon from '../../assets/static/robot-icon.png';
@@ -17,10 +15,12 @@ const FloatingChatBot = () => {
   const INITIAL_CHATBOX_WIDTH = 320;
   const MIN_CHATBOX_HEIGHT = 300;
   const MIN_CHATBOX_WIDTH = 200;
+  const INITIAL_FONT_SIZE = 14; // اندازه فونت اولیه
   const [chatBoxDimensions, setChatBoxDimensions] = useState({
     width: INITIAL_CHATBOX_WIDTH,
     height: INITIAL_CHATBOX_HEIGHT,
   });
+  const [fontSize, setFontSize] = useState(INITIAL_FONT_SIZE); // حالت جدید برای اندازه فونت
   const [position, setPosition] = useState({
     x: window.innerWidth - ICON_SIZE - MARGIN,
     y: window.innerHeight - ICON_SIZE - MARGIN,
@@ -74,6 +74,18 @@ const FloatingChatBot = () => {
       window.MathJax.typesetPromise();
     }
   }, [messages]);
+
+  // Update font size when chatBoxDimensions change
+  useEffect(() => {
+    // محاسبه اندازه فونت جدید بر اساس ابعاد چت‌باکس
+    // از ریشه مربع میانگین تغییرات عرض و ارتفاع استفاده می‌کنیم تا افزایش فونت کمتر باشد
+    const scaleFactor = Math.sqrt(
+      (chatBoxDimensions.width / INITIAL_CHATBOX_WIDTH) * 
+      (chatBoxDimensions.height / INITIAL_CHATBOX_HEIGHT)
+    );
+    const newFontSize = INITIAL_FONT_SIZE * (1 + (scaleFactor - 1) * 0.3); // افزایش 30% از تغییر ابعاد
+    setFontSize(Math.max(12, Math.min(newFontSize, 18))); // محدود کردن فونت بین 12px و 18px
+  }, [chatBoxDimensions]);
 
   // Turn off shaking after 2 seconds
   useEffect(() => {
@@ -341,7 +353,8 @@ const FloatingChatBot = () => {
             left: `${chatBoxPosition.x}px`, 
             position: 'fixed', 
             width: `${chatBoxDimensions.width}px`, 
-            height: `${chatBoxDimensions.height}px` 
+            height: `${chatBoxDimensions.height}px`,
+            '--chatbot-font-size': `${fontSize}px` 
           }}
         >
           <div 
