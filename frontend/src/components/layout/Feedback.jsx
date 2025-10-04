@@ -1,9 +1,14 @@
-// frontend/src/components/Feedback.jsx
+// frontend/src/components/layout/Feedback.jsx
 
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 
 const Feedback = () => {
-  const handleSubmit = (e) => {
+  const navigate = useNavigate();
+  const [status, setStatus] = useState(null); // To show success/error messages
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const form = e.currentTarget;
@@ -13,19 +18,35 @@ const Feedback = () => {
     const email = (data.get('email') || '').toString().trim();
     const message = (data.get('message') || '').toString().trim();
 
-    // Construct a mailto: link (replace with backend later if desired)
-    const to = 'youremail@example.com';
-    const subject = `Website Feedback from ${name || 'Anonymous'}`;
-    const body =
-      `Name: ${name}\n` +
-      `Email: ${email}\n\n` +
-      `Message:\n${message}`;
+    if (!name || !email || !message) {
+      setStatus({ type: 'error', message: 'Please fill in all required fields.' });
+      return;
+    }
 
-    const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
+    setIsSubmitting(true);
 
-    window.location.href = mailto;
+    try {
+      const response = await fetch('http://localhost:8000/api/feedback', { // Assuming FastAPI runs on port 8000
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email, message }),
+      });
+
+      if (response.ok) {
+        setStatus({ type: 'success', message: 'Feedback sent successfully!' });
+        form.reset(); // Clear the form
+        setTimeout(() => navigate('/'), 2000); // Redirect to home after 2 seconds
+      } else {
+        const errorData = await response.json();
+        setStatus({ type: 'error', message: errorData.detail || 'Failed to send feedback.' });
+      }
+    } catch (error) {
+      setStatus({ type: 'error', message: 'An error occurred. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -35,6 +56,12 @@ const Feedback = () => {
         <Link to="/" className="section-back-link">← Back to Home</Link>
         <h1 className="feedback-title">Share Your Thoughts</h1>
       </header>
+
+      {status && (
+        <div className={`status-message ${status.type}`}>
+          {status.message}
+        </div>
+      )}
 
       <form className="feedback-form" onSubmit={handleSubmit}>
         <div className="form-group">
@@ -82,10 +109,9 @@ const Feedback = () => {
         </div>
 
         <div className="form-actions">
-          <button type="submit" className="btn btn-primary">
-            Send Message
+          <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+            {isSubmitting ? 'Sending...' : 'Send Message'}
           </button>
-
         </div>
       </form>
     </div>

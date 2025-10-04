@@ -1,14 +1,17 @@
 # backend/main.py
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 import os
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
 # Load environment variables from .env file
 load_dotenv()
@@ -28,6 +31,11 @@ class ChatQuery(BaseModel):
     query: str
     history: list[dict]  # List of {'text': str, 'sender': str}
     current_page: str  # Added: pathname of the current page
+
+class Feedback(BaseModel):
+    name: str
+    email: EmailStr
+    message: str
 
 # Function to get page description (expandable: add more elif for new pages)
 def get_page_description(pathname: str) -> str:
@@ -80,6 +88,29 @@ instruct_concise = """
 Always provide concise responses. Only elaborate or provide more details if the user specifically asks for more explanation.
 """
 
+def send_feedback_email(name: str, email: str, message: str):
+    sender_email = os.getenv("EMAIL_USERNAME")
+    receiver_email = "foadhades@gmail.com"
+    password = os.getenv("EMAIL_PASSWORD")
+
+    if not sender_email or not password:
+        raise ValueError("Email credentials not set in environment variables.")
+
+    msg = MIMEMultipart()
+    msg['From'] = sender_email
+    msg['To'] = receiver_email
+    msg['Subject'] = f"Website Feedback from {name or 'Anonymous'}"
+
+    body = f"Name: {name}\nEmail: {email}\nMessage: {message}"
+    msg.attach(MIMEText(body, 'plain'))
+
+    try:
+        with smtplib.SMTP_SSL(os.getenv("EMAIL_HOST", "smtp.gmail.com"), int(os.getenv("EMAIL_PORT", 465))) as server:
+            server.login(sender_email, password)
+            server.sendmail(sender_email, receiver_email, msg.as_string())
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to send email: {str(e)}")
+
 @app.post("/api/chat")
 async def chat(query: ChatQuery):
     try:
@@ -113,4 +144,11 @@ async def chat(query: ChatQuery):
         return StreamingResponse(stream_response(), media_type="text/event-stream")
     except Exception as e:
         return {"response": f"Error: {str(e)}"}
-    
+
+@app.post("/api/feedback")
+async def feedback(fb: Feedback):
+    try:
+        send_feedback_email(fb.name, fb.email, fb.message)
+        return {"message": "Feedback sent successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
