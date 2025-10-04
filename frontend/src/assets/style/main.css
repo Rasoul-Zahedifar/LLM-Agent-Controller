@@ -1533,15 +1533,15 @@ a {
 
 .course-menu-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(4, minmax(250px, 1fr));
+  gap: 20px;
 }
 
 .course-menu-card {
   background: white;
   border-radius: 15px;
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-  padding: 30px;
+  padding: 24px 12px;
   text-align: center;
   text-decoration: none;
   color: inherit;
@@ -1566,9 +1566,46 @@ a {
 }
 
 .course-menu-card p {
-  font-size: 1em;
+  font-size: 0.9em;
   color: #6c757d;
 }
+
+.course-menu-main-link-wrapper {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.course-menu-main-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: #2a9d8f;
+  color: white;
+  font-weight: bold;
+  font-size: 1.2em;
+  padding: 15px 40px;
+  border-radius: 50px;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(42, 157, 143, 0.3);
+  transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+.course-menu-main-link:hover {
+  background-color: #21867a;
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(42, 157, 143, 0.4);
+}
+
+.course-menu-main-link-icon {
+  font-size: 1.3em;
+  transition: transform 0.3s;
+}
+
+.course-menu-main-link:hover .course-menu-main-link-icon {
+  transform: translateX(5px);
+}
+
 
 /* Section Common Styles (for QuestionBank, Notes, Quiz, Video) */
 .section-wrapper {

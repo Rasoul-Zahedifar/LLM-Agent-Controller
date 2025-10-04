@@ -36,7 +36,7 @@ const typesetMath = () => {
   }
 };
 
-const Quiz = () => {
+const Quiz = ({justShowContents=false}) => {
   const { slug } = useParams();
   const [score, setScore] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -427,12 +427,14 @@ const Quiz = () => {
         .solution-inner code { white-space: pre-wrap; word-break: break-word; }
         .solution-inner img { max-width: 100%; height: auto; }
       `}</style>
-
-      <header className="section-header">
-        <Link to={`/education/course/${slug}`} className="section-back-link">← Back to Menu</Link>
-        <h1>Quiz for {slug.replace(/-/g, ' ').toUpperCase()}</h1>
-        <p>Test your knowledge with this interactive quiz.</p>
-      </header>
+      
+      {!justShowContents && 
+        (<header className="section-header">
+          <Link to={`/education/course/${slug}`} className="section-back-link">← Back to Menu</Link>
+          <h1>Quiz for {slug.replace(/-/g, ' ').toUpperCase()}</h1>
+          <p>Test your knowledge with this interactive quiz.</p>
+        </header>)
+      }
 
       <form onSubmit={handleSubmit} className="quiz-form">
         {quizQuestions.map((q) => (
