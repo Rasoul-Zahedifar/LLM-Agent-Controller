@@ -164,7 +164,7 @@ body {
 .help-tooltip.right .spiral-arrow {
   position: absolute;
   left: -60px;
-  top: 50%;
+  top: 33%;
   transform: translateY(-50%) rotate(180deg);
 }
 
@@ -492,7 +492,7 @@ body {
 }
 
 .search-input {
-  width: 100%;
+  width: 93%;
   padding: 15px;
   border: 2px solid #ddd;
   border-radius: 10px;
