@@ -1,6 +1,8 @@
 // frontend/src/components/education/QuestionBank.jsx
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import useFetchJson from '../../hooks/useFetchJson';
+import { PageDataContext } from '../../PageDataContext';
 
 const waitForMathJax = () =>
   new Promise((resolve) => {
@@ -50,67 +52,29 @@ const ensureMathJax = () => {
   }
 };
 
-// ✅ mapping between URL slug and filename (without .js)
-const FILE_SLUG_MAP = {
-  ackermann: 'ackermann',
-  'step-response': 'step response', // if your file name has a space
-  'step response': 'step response',
-};
-
 const QuestionBank = ({ justShowContents = false }) => {
   const { slug } = useParams();
-  const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
+  const data = useFetchJson('/content/questionbank.json');
+  const pageDataContext = useContext(PageDataContext);
 
-  useEffect(() => {
+  useEffect(()=>{
     ensureMathJax();
+  }, [])
 
-    let cancelled = false;
+  const questions = useMemo(() => {
+      return data?.sections?.find(item => item?.course == slug.replace(" ", "-"))?.problems ?? []
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
 
-    (async () => {
-      try {
-        setLoading(true);
-        setLoadError('');
-
-        // ✅ Use Vite’s import.meta.glob to pre-import all data files
-        const modules = import.meta.glob('../../../public/content/*.js');
-        const fileSlug = FILE_SLUG_MAP[slug] || slug;
-        const path = `../../../public/content/${fileSlug}.js`;
-
-        if (modules[path]) {
-          const mod = await modules[path]();
-          if (!cancelled) {
-            setQuestions(mod.default || []);
-            // Give React a tick to paint, then typeset only our section
-            setTimeout(() => {
-              const section = document.querySelector('.question-list');
-              if (section) typesetMath(section);
-            }, 0);
-          }
-        } else {
-          if (!cancelled) {
-            setQuestions([]);
-            setLoadError(`No question bank found for "${slug}".`);
-          }
-        }
-      } catch (err) {
-        if (!cancelled) {
-          console.error('Error loading question bank:', err);
-          setQuestions([]);
-          setLoadError(`Failed to load questions for "${slug}".`);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [slug]);
+  useEffect(()=>{
+    if (data && !justShowContents) {
+      pageDataContext.setPageData({
+        ...pageDataContext.pageData,
+        data
+      })
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
 
   useEffect(()=>{
     const timer = setTimeout(()=>{
@@ -122,28 +86,24 @@ const QuestionBank = ({ justShowContents = false }) => {
   // === UI ===
   const content = (
     <section className="question-list">
-      {loading && <p className="loading">Loading questions...</p>}
-      {!loading && loadError && <p className="error">{loadError}</p>}
-      {!loading &&
-        !loadError &&
-        questions.map((q) => (
+        {questions.map((q) => (
           <div key={q.id} className="question-card">
             <h3>{q.title || `Question ${q.id}`}</h3>
             <div
               className="question-html"
-              dangerouslySetInnerHTML={{ __html: q.questionHtml }}
+              dangerouslySetInnerHTML={{ __html: q.question }}
             />
             {/* Typeset newly revealed math when the details element is toggled */}
             <details onToggle={(e) => typesetMath(e.currentTarget)}>
               <summary>View Answer</summary>
               <div
                 className="answer-html"
-                dangerouslySetInnerHTML={{ __html: q.answerHtml }}
+                dangerouslySetInnerHTML={{ __html: q.answer }}
               />
             </details>
           </div>
         ))}
-      {!loading && !loadError && questions.length === 0 && (
+      {questions.length === 0 && (
         <p className="loading">No questions yet for this subject.</p>
       )}
     </section>
