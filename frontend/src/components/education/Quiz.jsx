@@ -70,7 +70,6 @@ const Quiz = ({ justShowContents = false }) => {
     if (data && !justShowContents) {
       pageDataContext.setPageData({
         ...pageDataContext.pageData,
-        page: "quiz",
         data,
         answers
       })

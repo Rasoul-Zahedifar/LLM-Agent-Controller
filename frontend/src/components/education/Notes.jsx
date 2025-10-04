@@ -50,7 +50,6 @@ const Notes = ({justShowContents=false}) => {
     if(data && !justShowContents){
       pageDataContext.setPageData({
         ...pageDataContext.pageData,
-        page: "notes",
         data,
       })
     }
