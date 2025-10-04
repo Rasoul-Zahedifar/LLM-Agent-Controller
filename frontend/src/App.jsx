@@ -14,15 +14,12 @@ import Controller from './components/common/Controller';
 import FloatingChatBot from './components/layout/FloatingChatBot';
 import Feedback from './components/layout/Feedback';
 import Comprehensive from './components/education/Comprehensive';
-import { PageDataContext } from './PageDataContext';
-import { useState } from 'react';
+import { PageDataContextProvider } from './PageDataContext';
 
 function App() {
-  const [pageData, setPageData] = useState({});
-
   return (
     <Router>
-      <PageDataContext.Provider value={{pageData, setPageData}}>
+      <PageDataContextProvider>
         <FloatingChatBot /> {/* Add it here to make it floating on all pages */}
         <Routes>
           <Route path="/" element={<Home />} />
@@ -38,7 +35,7 @@ function App() {
           <Route path="/feedback" element={<Feedback />} />
           <Route path="/education/course/:slug/comprehensive" element={<Comprehensive />} />
         </Routes>
-      </PageDataContext.Provider>
+      </PageDataContextProvider>
     </Router>
   );
 }

@@ -67,8 +67,12 @@ const Quiz = ({ justShowContents = false }) => {
   }, [answers, score, openSolution, submitted, quizQuestions]);
 
   useEffect(() => {
-    if (data) {
-      pageDataContext.setPageData(data)
+    if (data && !justShowContents) {
+      pageDataContext.setPageData({
+        ...pageDataContext.pageData,
+        data,
+        answers
+      })
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
