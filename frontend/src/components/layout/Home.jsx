@@ -6,7 +6,6 @@ import flashIcon from '../../assets/static/flash1.png';
 import controllerIcon from '../../assets/static/controller_solver.svg';
 import bookIcon from '../../assets/static/book.svg';
 
-// ⬇️ Add an icon image for feedback (PNG/SVG). Update the path/name to your file.
 import feedbackIcon from '../../assets/static/feedback.png';
 
 const Home = () => {
@@ -34,7 +33,7 @@ const Home = () => {
       targetIndex: 2,
       title: 'Education',
       description:
-        'By selecting this menu, you will access educational content in five different modes: following a guided learning procedure, browsing the question bank, taking quizzes only, watching educational videos only, or reading notes and written materials only.',
+        'By selecting this menu, you will access educational content in five different modes: following a guided learning procedure, browsing the question bank, taking quizzes, watching educational videos, or reading notes and written materials only.',
       position: 'right',
     },
     {
