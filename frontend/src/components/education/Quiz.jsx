@@ -1,6 +1,6 @@
 // frontend/src/components/Quiz.jsx
 
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import useFetchJson from '../../hooks/useFetchJson';
 import { PageDataContext } from '../../PageDataContext';
@@ -38,7 +38,7 @@ const typesetMath = () => {
   }
 };
 
-const Quiz = ({justShowContents=false}) => {
+const Quiz = ({ justShowContents = false }) => {
   const pageDataContext = useContext(PageDataContext);
   const { slug } = useParams();
   const [score, setScore] = useState(null);
@@ -46,22 +46,34 @@ const Quiz = ({justShowContents=false}) => {
   const [submitted, setSubmitted] = useState(false);
   const [openSolution, setOpenSolution] = useState({}); // accordion per question
   const data = useFetchJson('/content/quiz.json');
-  
+
+  const quizQuestions = useMemo(() => {
+     return data?.sections?.find(item => item?.course === slug)?.problems ?? []
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
+
   // Load MathJax once
   useEffect(() => {
     ensureMathJax();
   }, []);
-
+  
   // Typeset whenever DOM math changes
   useEffect(() => {
-    typesetMath();
+    const timer = setTimeout(() => {
+      typesetMath();
+    }, 100);
 
-    if(data){
+    return () => clearTimeout(timer);
+  }, [answers, score, openSolution, submitted, quizQuestions]);
+
+  useEffect(() => {
+    if (data) {
       pageDataContext.setPageData(data)
     }
-  }, [answers, score, openSolution, submitted, data]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
 
-  const quizQuestions = data?.sections?.find(item => item?.course === slug)?.problems ?? [];
+
 
   // ───────────────────────────────────────────
   // Submit
@@ -213,8 +225,8 @@ const Quiz = ({justShowContents=false}) => {
         .solution-inner code { white-space: pre-wrap; word-break: break-word; }
         .solution-inner img { max-width: 100%; height: auto; }
       `}</style>
-      
-      {!justShowContents && 
+
+      {!justShowContents &&
         (<header className="section-header">
           <Link to={`/education/course/${slug}`} className="section-back-link">← Back to Menu</Link>
           <h1>Quiz for {slug.replace(/-/g, ' ').toUpperCase()}</h1>
