@@ -17,6 +17,7 @@ from email import encoders
 import bleach
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
+import json
 
 # Load environment variables from .env file
 load_dotenv()
@@ -41,6 +42,9 @@ class ChatQuery(BaseModel):
     query: str
     history: list[dict]
     current_page: str
+
+class CourseQuery(BaseModel):
+    query: str
 
 def get_page_description(pathname: str) -> str:
     common_suffix = "\nUse this context to guide the user on navigation, features, or issues. Always be helpful and reference Linear Control Systems where relevant."
@@ -91,6 +95,30 @@ instruct_concise = """
 Always provide concise responses. Only elaborate or provide more details if the user specifically asks for more explanation.
 """
 
+# Load courses from JSON file
+courses_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend/public/content/courses.json')
+with open(courses_path, 'r') as f:
+    courses = json.load(f)
+
+course_search_prompt = """
+You are a course recommendation assistant. Be concise and flexible in matching user queries.
+
+Available courses:
+{courses_list}
+
+User query: {query}
+
+Your task:
+- Search for a course that matches the user's query, considering synonyms, partial matches, or related terms (e.g., "روت لوکاس" should match "Root Locus Design").
+- If an exact or close match is found, return the course's slug and a success message.
+- If no match is found, suggest the closest active course based on semantic similarity.
+- Only consider courses where active: True.
+
+Output exactly in this format:
+If match: MATCH:slug:message (e.g., MATCH:root-locus-design:We found Root Locus Design! Redirecting...)
+If no match: NO_MATCH:suggested_slug:suggested_title:message (e.g., NO_MATCH:root-locus-design:Root Locus Design:We couldn't find an exact match, but try Root Locus Design.)
+"""
+
 def send_feedback_email(name: str, email: str, message: str, image: UploadFile = None):
     # Sanitize inputs to prevent XSS
     name = bleach.clean(name, tags=[], strip=True)
@@ -103,7 +131,7 @@ def send_feedback_email(name: str, email: str, message: str, image: UploadFile =
         raise HTTPException(status_code=400, detail="Message must not exceed 1000 characters")
 
     sender_email = os.getenv("EMAIL_USERNAME")
-    receiver_email = "rasoul.zahedifar75@gmail.com"
+    receiver_email = "foadhades@gmail.com"
     password = os.getenv("EMAIL_PASSWORD")
 
     if not sender_email or not password:
@@ -168,6 +196,26 @@ async def chat(query: ChatQuery):
         return StreamingResponse(stream_response(), media_type="text/event-stream")
     except Exception:
         raise HTTPException(status_code=500, detail="An error occurred in chat processing")
+
+@app.post("/api/course_search")
+async def course_search(query: CourseQuery):
+    try:
+        courses_list = "\n".join([f"- {c['title']}: {c['description']} (slug: {c['slug']}, active: {c['active']})" for c in courses])
+        full_prompt = course_search_prompt.format(courses_list=courses_list, query=query.query)
+        
+        response = llm.invoke(full_prompt)
+        output = response.content.strip()
+        
+        if output.startswith("MATCH:"):
+            parts = output.split(":", 2)
+            return {"match": True, "slug": parts[1], "message": parts[2]}
+        elif output.startswith("NO_MATCH:"):
+            parts = output.split(":", 3)
+            return {"match": False, "slug": parts[1], "suggestion": parts[2], "message": parts[3]}
+        else:
+            raise ValueError("Invalid output format")
+    except Exception:
+        raise HTTPException(status_code=500, detail="An error occurred in course search")
 
 @app.post("/api/feedback")
 @limiter.limit("5/minute")
