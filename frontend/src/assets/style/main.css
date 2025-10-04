@@ -19,8 +19,8 @@ body {
   position: fixed;
   top: 20px;
   right: 20px;
-  width: 40px;
-  height: 40px;
+  width: 60px;
+  height: 60px;
   background: linear-gradient(145deg, #4caf50, #388e3c);
   color: white;
   border: none;
@@ -98,14 +98,14 @@ body {
 
 .help-tooltip h3 {
   margin: 0 0 8px;
-  font-size: 1.1em;
+  font-size: 1.25em;
   color: #007bff;
   animation: textReveal 1s ease-in-out;
 }
 
 .help-tooltip p {
   margin: 0;
-  font-size: 0.9em;
+  font-size: 1.2em;
   font-family: 'Inter', 'Roboto', sans-serif;
   line-height: 1.1;
   color: #333;
