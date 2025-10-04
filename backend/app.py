@@ -577,74 +577,6 @@ User question:"""+f"""
         ]
     return {"target_summary": data.get("target_summary", user_question), "steps": steps[:7]}
 
-# def evaluate_answer(user_answer: str, step: Dict[str, Any]) -> Dict[str, Any]:
-#     """
-#     Evaluate against expected_answer + acceptance_criteria.
-#     EASY MODE: Always progress to the next step (move_next=True),
-#     but return supportive, actionable feedback.
-#     """
-#     prompt = """
-#     You are an expert CONTROL SYSTEMS tutor and grader. Read the STEP and the STUDENT_ANSWER below.
-#     Use the STEP fields 'expected_answer', 'acceptance_criteria', 'check_question', and any 'hints' when present.
-
-#     TASK:
-#     1. Compare the STUDENT_ANSWER to the STEP's expected_answer and acceptance_criteria.
-#     2. Identify which acceptance criteria are satisfied and which are not.
-#     3. Produce concise, constructive feedback that helps the student learn: identify specific errors, missing concepts, one targeted hint (not the full answer), and a short corrective worked solution or outline.
-#     4. Provide a recommended 'move_next' (true/false) — but do NOT output chain-of-thought. Output only the JSON described below.
-
-#     Important: 
-#     - Based on the assessment (correct / partially-correct / incorrect), generate a **short, playful, and natural opener** (3–6 words) that fits the student's tone and mood.
-#     - If the answer is **correct**, the opener should be a positive, excited, and cool response (e.g., "Crushed it! 🙌", "On fire! 🔥", "Boom! You nailed it! 🎯").
-#     - If the answer is **partially-correct**, the opener should be a mild nudge (e.g., "Nice try! Almost there. 👍", "So close! Keep going! 🚀", "Solid start. Almost! 💪").
-#     - If the answer is **incorrect** or the student didn't know, generate a reassuring and funny opener (e.g., "No worries! You’ve got this. 💪", "It’s okay! You’ll crush it next time. 🌱", "Learning mode: Activated! 🚀").
-#     - Keep the feedback short and sweet with a touch of humor. Be playful but supportive.
-
-#     Return STRICT JSON ONLY (no extra text, no explanation). Follow this schema exactly:
-#     {
-#     "assessment": "correct" | "partially-correct" | "incorrect",
-#     "feedback_md": "2–5 sentences: precise and supportive",
-#     "move_next": true|false,
-#     "revised_question": "single tightly-scoped question (1 sentence)"
-#     }
-
-#     EXTRA RULES:
-#     - Always be concise, clear, and supportive.
-#     - If acceptance_criteria exist and the answer is partially-correct or incorrect, explain which were missed in the feedback.
-#     - If STEP lacks expected_answer or acceptance_criteria, set assessment to 'partially-correct' and in the feedback give the correct answer.
-#     - Do not output anything other than valid JSON.
-
-#     STEP:
-#     {json.dumps(step, ensure_ascii=False)}
-#     STUDENT_ANSWER:
-#     {user_answer}
-#     """
-
-
-#     try:
-#         raw = var.get_llm().predict(prompt).strip()
-#         data = _json_from_text(raw) or {}
-#     except Exception:
-#         data = {}
-
-#     out = {
-#         "assessment": data.get("assessment", "partially-correct"),
-#         "feedback_md": data.get("feedback_md", "Good attempt — here's what to check next: verify units, signs, and the primary assumption behind your model."),
-#         "move_next": data.get("move_next", True),
-#         "revised_question": data.get("revised_question", step.get("check_question", ""))
-#     }
-
-#     # Make sure the feedback starts with a playful opener if the model forgets
-#     if not any([out["feedback_md"].startswith(opener) for opener in ["Crushed it!", "On fire!", "So close!", "No worries!", "Learning mode!"]]):
-#         if out["assessment"] == "correct":
-#             out["feedback_md"] = f"Crushed it! 🙌 {out['feedback_md']}"
-#         elif out["assessment"] == "incorrect":
-#             out["feedback_md"] = f"No worries! You’ve got this! 💪 {out['feedback_md']}"
-#         else:
-#             out["feedback_md"] = f"Nice try! Almost there. 👍 {out['feedback_md']}"
-
-#     return out
-
 def evaluate_answer(user_answer: str, step: Dict[str, Any]) -> Dict[str, Any]:
     """
     Evaluate against expected_answer + acceptance_criteria with playful, natural opener.
@@ -1143,36 +1075,6 @@ with c1:
                         step_states=collect_step_states(),
                     )
                     st.rerun()
-
-                # # We are mid-curriculum → treat this as an answer to current step
-                # step = plan["steps"][progress["idx"]]
-                # eval_out = evaluate_answer(user_text, step) or {}
-                # if not isinstance(eval_out, dict): eval_out = {}
-
-                # # Decide to move or stay (EASY MODE -> always move next)
-                # if progress["idx"] < len(plan["steps"]) - 1:
-                #     progress["idx"] += 1
-                #     st.session_state.step_progress[sid] = progress
-                #     next_step = plan["steps"][progress["idx"]]
-                #     seen = step_seen_titles_for(sid)
-                #     # Add the next step 'ask' card
-                #     messages.append({
-                #         "role": "step_side",
-                #         "state": "ask",
-                #         "step_idx": progress["idx"],
-                #         "total_steps": len(plan["steps"]),
-                #         "title": next_step["title"],
-                #         "explainer_md": next_step["explainer_md"],
-                #         "question": next_step["check_question"],
-                #         "assessment": "",
-                #         "feedback_md": eval_out["feedback_md"],
-                #         "hint_md": next_step.get("hint_md") or make_hint(next_step),
-                #     })
-
-                #     # tiny left ack
-                #     ack = f"Nice — moving to **Step {progress['idx']+1}/{len(plan['steps'])}**."
-                #     messages.append({"role": "assistant", "content": ack})
-                #     memory.chat_memory.add_ai_message(ack)
 
                 # We are mid-curriculum → treat this as an answer to current step
                 step = plan["steps"][progress["idx"]]
