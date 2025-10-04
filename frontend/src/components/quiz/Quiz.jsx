@@ -296,7 +296,6 @@ const Quiz = ({justShowContents=false}) => {
       {/* Component-scoped tweaks; بقیه استایل‌ها از CSS سراسری سایت شما می‌آیند */}
       <style>{`
         /* ثابت نگه‌داشتن عرض صفحه: همیشه اسکرول عمودی را نشان بده تا پرش عرض نداشته باشیم */
-        html, body { overflow-y: scroll; }
         /* اگر کانتینر شما ارتفاعش تغییر کرد، باز هم عرض ثابت می‌ماند */
         .section-wrapper { min-height: 100vh; }
 
