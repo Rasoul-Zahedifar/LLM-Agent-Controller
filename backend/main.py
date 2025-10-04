@@ -101,18 +101,22 @@ with open(courses_path, 'r') as f:
     courses = json.load(f)
 
 course_search_prompt = """
-You are a course recommendation assistant. Be concise.
+You are a course recommendation assistant. Be concise and flexible in matching user queries.
 
 Available courses:
 {courses_list}
 
 User query: {query}
 
-Output exactly in this format:
-If match: MATCH:slug:message (e.g., MATCH:ackermann:We have this course! Redirecting...)
-If no match: NO_MATCH:suggested_slug:suggested_title:message (e.g., NO_MATCH:pole-placement:Pole Placement:We don't have that, but try Pole Placement.)
+Your task:
+- Search for a course that matches the user's query, considering synonyms, partial matches, or related terms (e.g., "روت لوکاس" should match "Root Locus Design").
+- If an exact or close match is found, return the course's slug and a success message.
+- If no match is found, suggest the closest active course based on semantic similarity.
+- Only consider courses where active: True.
 
-Suggest the closest active course if no exact match. Only suggest active courses (active: True).
+Output exactly in this format:
+If match: MATCH:slug:message (e.g., MATCH:root-locus-design:We found Root Locus Design! Redirecting...)
+If no match: NO_MATCH:suggested_slug:suggested_title:message (e.g., NO_MATCH:root-locus-design:Root Locus Design:We couldn't find an exact match, but try Root Locus Design.)
 """
 
 def send_feedback_email(name: str, email: str, message: str, image: UploadFile = None):
