@@ -2446,39 +2446,14 @@ a {
   }
 }
 
-.suggested-videos {
-    margin-top: 40px;
-    padding: 20px;
-    background-color: #f9f9f9;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    animation: fadeIn 1s ease-in-out;
-}
-
-.suggested-videos h2 {
-    text-align: center;
-    margin-bottom: 30px;
-    font-size: 24px;
-    color: #333;
-    font-weight: 600;
-    position: relative;
-}
-
-.suggested-videos h2::after {
-    content: '';
-    display: block;
-    width: 50px;
-    height: 3px;
-    background: linear-gradient(90deg, #2a9d8f, #2cbd8d);
-    margin: 10px auto 0;
-    border-radius: 2px;
-}
-
+/*suggested-videos*/
 .video-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 20px;
     justify-items: center;
+    padding: 20px;
+    animation: slideDown 0.5s ease-out;
 }
 
 .video-card {
@@ -2488,10 +2463,10 @@ a {
     overflow: hidden;
     width: 100%;
     max-width: 560px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    animation: slideUp 0.5s ease-out forwards;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(20px) scale(0.95);
+    animation: popIn 0.6s ease-out forwards;
 }
 
 .video-card:nth-child(1) {
@@ -2499,16 +2474,24 @@ a {
 }
 
 .video-card:nth-child(2) {
-    animation-delay: 0.2s;
-}
-
-.video-card:nth-child(3) {
     animation-delay: 0.3s;
 }
 
+.video-card:nth-child(3) {
+    animation-delay: 0.5s;
+}
+
 .video-card:hover {
-    transform: scale(1.05);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    transform: scale(1.05) translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.video-card iframe {
+    transition: filter 0.3s ease;
+}
+
+.video-card:hover iframe {
+    filter: brightness(1.05);
 }
 
 .video-card h3 {
@@ -2518,17 +2501,32 @@ a {
     margin: 0;
     color: #444;
     background: linear-gradient(180deg, #ffffff, #f0f0f0);
+    transition: background 0.3s ease;
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+.video-card:hover h3 {
+    background: linear-gradient(180deg, #f0f0f0, #e0e0e0);
 }
 
-@keyframes slideUp {
+@keyframes popIn {
+    0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(-5px) scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes slideDown {
     from {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(-20px);
     }
     to {
         opacity: 1;

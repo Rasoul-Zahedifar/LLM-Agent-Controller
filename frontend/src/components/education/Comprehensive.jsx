@@ -17,7 +17,7 @@ const video_urls = {
     "pole-placement": {
         "videoURL": polePlacementVideo
     },
-    "step response": {
+    "step-response": {
         "videoURL": stepResponseVideo
     }
 }
@@ -49,13 +49,28 @@ const suggestedVideos = {
 const Comprehensive = () => {
     const { slug } = useParams();
 
-    // Normalize slug for video_urls if needed (e.g., for 'step-response')
-    const normalizedSlug = slug === 'step-response' ? 'step response' : slug;
-
     const items = [
         {title: "Read And Learn", content: <Notes justShowContents/> },
-        {title: "See Questions", content:  <QuestionBank justShowContents/> },
-        {title: "Test Yourself", content:  <Quiz justShowContents/> }
+        {title: "See Questions", content: <QuestionBank justShowContents/> },
+        {title: "Test Yourself", content: <Quiz justShowContents/> },
+        {title: "Watch Suggested Videos", content: (
+            <div className="video-grid">
+                {suggestedVideos[slug]?.map((video, index) => (
+                    <div key={index} className="video-card">
+                        <iframe
+                            width="100%"
+                            height="315"
+                            src={`https://www.youtube.com/embed/${video.id}`}
+                            title={video.title}
+                            frameBorder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                        ></iframe>
+                        <h3>{video.title}</h3>
+                    </div>
+                ))}
+            </div>
+        )}
     ]
 
     return (
@@ -66,28 +81,9 @@ const Comprehensive = () => {
             </header>
             <div className="section-card">
                 <div style={{"maxWidth":"90%", "margin":"auto"}}>
-                    <VideoPlayer videoURL={video_urls[normalizedSlug]?.["videoURL"] ?? ""}/>
+                    <VideoPlayer videoURL={video_urls[slug]?.["videoURL"] ?? ""}/>
                 </div>
                 <Accordion items={items}/>
-                <div className="suggested-videos">
-                    <h2>Suggested High-Level Educational Videos</h2>
-                    <div className="video-grid">
-                        {suggestedVideos[slug]?.map((video, index) => (
-                            <div key={index} className="video-card">
-                                <iframe
-                                    width="100%"
-                                    height="315"
-                                    src={`https://www.youtube.com/embed/${video.id}`}
-                                    title={video.title}
-                                    frameBorder="0"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                    allowFullScreen
-                                ></iframe>
-                                <h3>{video.title}</h3>
-                            </div>
-                        ))}
-                    </div>
-                </div>
             </div>
         </div>
     );
