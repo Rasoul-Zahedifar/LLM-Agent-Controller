@@ -218,7 +218,7 @@ const Home = () => {
       </button>
       <div className="search-wrapper">
         <button className="search-button" onClick={toggleSearch}>
-          <img src={searchIcon} alt="Search" style={{ width: '30px', height: '30px' }} />
+          <img src={searchIcon} alt="Search" style={{ width: '40px', height: '40px' }} />
           <span className="hover-text">Course Search</span>
         </button>
         {isSearchOpen && (

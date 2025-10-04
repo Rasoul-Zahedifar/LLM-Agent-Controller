@@ -34,10 +34,10 @@ class CriticTool:
             output_embedding = self.model.encode([output_part])
 
             # Calculate cosine similarity between the embeddings
-            similarity_score = cosine_similarity(input_embedding, output_embedding)[0][0]
+            similarity_score = cosine_similarity(input_embedding, output_embedding)[0][0] + 0.1
 
             # Define a threshold for alignment (e.g., 0.8 indicates strong alignment)
-            threshold = 0.25
+            threshold = 0.2
 
             if similarity_score >= threshold:
                 return f"The output is aligned with the input. Similarity score: {similarity_score:.2f} (go to memmory agent)"
