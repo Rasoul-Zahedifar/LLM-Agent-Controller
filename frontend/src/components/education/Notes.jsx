@@ -25,9 +25,15 @@ const typesetMath = () => {
 
 const Notes = ({justShowContents=false}) => {
   const { slug } = useParams();
+  const canonicalSlug = String(slug || '')
+  .trim()
+  .toLowerCase()
+  .replace(/\s+/g, '-')      // spaces -> hyphens
+  .replace(/-+/g, '-');
+
   const [content, setContent] = useState('<p class="section-loading">Loading notes…</p>');
   const [title, setTitle] = useState('');
-  const data = useFetchJson(COURSE_FILES[slug]);
+  const data = useFetchJson(COURSE_FILES[canonicalSlug]);
   const pageDataContext = useContext(PageDataContext);
 
   const htmlData = useMemo(() => {
@@ -37,17 +43,16 @@ const Notes = ({justShowContents=false}) => {
     return "";
   }, [data])
 
-  const canonicalSlug = String(slug || '')
-  .trim()
-  .toLowerCase()
-  .replace(/\s+/g, '-')      // spaces -> hyphens
-  .replace(/-+/g, '-'); 
 
   const prettyTitle = TITLES[canonicalSlug] || 'Notes';
 
   useEffect(()=>{
-    if(data){
-      pageDataContext.setPageData(data)
+    if(data && !justShowContents){
+      pageDataContext.setPageData({
+        ...pageDataContext.pageData,
+        page: "notes",
+        data,
+      })
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
