@@ -8,7 +8,7 @@ import EducationCourses from './components/education/EducationCourses';
 import CourseMenu from './components/education/CourseMenu'; 
 import QuestionBank from './components/education/QuestionBank';
 import Notes from './components/education/Notes'; 
-import Quiz from './components/quiz/Quiz';
+import Quiz from './components/education/Quiz';
 import Video from './components/education/Video'; 
 import Controller from './components/common/Controller';
 import FloatingChatBot from './components/layout/FloatingChatBot';

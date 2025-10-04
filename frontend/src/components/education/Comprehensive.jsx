@@ -8,7 +8,7 @@ import polePlacementVideo from "../../assets/static/polePlacement.mp4"
 import stepResponseVideo from "../../assets/static/stepResponse.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
-import Quiz from "../quiz/Quiz";
+import Quiz from "./Quiz";
 
 const video_urls = {
     "ackermann": {
