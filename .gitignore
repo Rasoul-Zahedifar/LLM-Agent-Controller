@@ -6,6 +6,7 @@ user_data/
 __pycache__/
 project_structure.md
 run.py
+test.ipynb
 *.py[cod]
 *$py.class
 
