@@ -1,9 +1,11 @@
+#backend/parser/_ControllerParser.py
 import re
 import ast
 import os
 import sympy as sp
 import numpy as np
 import config.variables as var
+import control  # used to identify control library functions
 
 llm_order  = var.get_llm()
 llm_parser = var.get_llm()
@@ -228,9 +230,44 @@ def build_positional_args(args: dict):
     key_order = ["A","B","C","D","num","den","P","K"]
     return [args[k] for k in key_order if k in args]
 
+# ─────────────────────────────────────────────────────────
+# New: identify functions that expect a single system object
+# ─────────────────────────────────────────────────────────
+SINGLE_SYSTEM_OBJECT_FUNCS = {
+    control.step_response,
+    control.impulse_response,
+    control.initial_response,
+    control.forced_response,
+    control.bode,
+    control.nyquist,
+    control.freqresp,
+    control.poles,
+    control.zeros,
+    control.pzmap,
+    control.damp,
+    control.rlocus,
+    control.dcgain,
+    control.evalfr,
+    control.ctrb,
+    control.obsv,
+    control.lyap,
+    control.dlyap,
+}
+
+# Ensure compatibility across control versions (drop None or missing attrs)
+SINGLE_SYSTEM_OBJECT_FUNCS = {f for f in SINGLE_SYSTEM_OBJECT_FUNCS if f is not None}
+
 def parse_and_execute(tool, input_string: str):
     """
     Parses user input and executes the provided tool with proper positional args.
+
+    Important rules:
+    - Creator functions like control.tf(num, den) and control.ss(A,B,C,D) expect separate arguments.
+    - Analysis functions (listed in SINGLE_SYSTEM_OBJECT_FUNCS) expect a single system object
+      (TransferFunction or StateSpace). This parser will NOT implicitly convert [num,den] → tf(...) here.
+      Instead:
+        * If the analysis-tool is called and positional_args length == 1, pass that single arg.
+        * Otherwise, expand args normally (so creators and design functions receive separate args).
     """
     parser_num = llm_parser.invoke(prompt_parser.format(input_string)).content
 
@@ -250,9 +287,24 @@ def parse_and_execute(tool, input_string: str):
                      "\n".join([f"{k}: {v} (type: {type(v).__name__})" for k,v in args.items()]))
 
         positional_args = build_positional_args(args)
-        print(f"Positional arguments: {positional_args}")
+        print(f"Raw positional arguments (before wrap-check): {positional_args}")
 
-        return tool(*positional_args)
+        # If the target tool is an analysis function that expects a single system object,
+        # only pass a single argument when we actually have exactly one positional arg.
+        # This avoids packing `[num, den]` into a single argument for control.tf.
+        if tool in SINGLE_SYSTEM_OBJECT_FUNCS and len(positional_args) == 1:
+            print("Calling single-system-object function with one argument.")
+            return tool(positional_args[0])
+        else:
+            # Default: expand args normally (creators like control.tf/ss, or design fns)
+            print("Calling tool with expanded positional args.")
+            return tool(*positional_args)
     else:
         positional_args = var.result_store[0]
-        return tool(var.result_store[0])
+        if isinstance(positional_args, (list, tuple)):
+            # If tool expects a single-system object and we have exactly one arg, pass it
+            if tool in SINGLE_SYSTEM_OBJECT_FUNCS and len(positional_args) == 1:
+                return tool(positional_args[0])
+            return tool(*positional_args)
+        else:
+            return tool(positional_args)

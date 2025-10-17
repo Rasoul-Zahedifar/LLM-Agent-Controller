@@ -1,3 +1,4 @@
+#backend/tools/_ControllerTool.py
 import control
 from langchain.agents import Tool
 import inspect
@@ -6,34 +7,55 @@ import config.variables as var
 
 #Controller Tool
 important_functions = [
-    control.tf,              # Create a transfer function
-    control.ss,              # Create a state-space model
-    control.tf2ss,           # Convert transfer function to state-space
-    control.ss2tf,           # Convert state-space to transfer function
-    control.step_response,   # Compute step response
-    control.impulse_response,  # Compute impulse response
-    control.initial_response,  # Compute initial response
-    control.phase_plane_plot,   # Compute phase plane plot
-    control.bode,            # Compute Bode plot
-    control.nyquist,         # Compute Nyquist plot
-    control.margin,          # Compute gain and phase margins
-    control.poles,           # Compute poles of a system
-    control.zeros,           # Compute zeros of a system
-    control.pzmap,           # Plot pole-zero map
-    control.lqr,             # Linear Quadratic Regulator design
-    control.acker,           # Pole placement using Ackermann's formula
-    control.place,           # Pole placement for state feedback
-    control.root_locus,      # Plot root locus
-    control.series,          # Connect systems in series
-    control.parallel,        # Connect systems in parallel
-    control.feedback,        # Connect systems in feedback
-    control.dcgain,          # Compute DC gain
-    control.damp,            # Compute damping ratio and natural frequency
+    # System creation & conversion
+    control.tf,
+    control.ss,
+    control.tf2ss,
+    control.ss2tf,
+    control.zpk,
+    control.minreal,
+
+    # Time-domain analysis
+    control.step_response,
+    control.impulse_response,
+    control.initial_response,
+    control.forced_response,
+
+    # Frequency-domain analysis
+    control.nyquist,
+    control.margin,
+    control.freqresp,
+
+    # Stability & poles/zeros
+    control.poles,
+    control.zeros,
+    control.pzmap,
+    control.damp,
+    control.rlocus,
+
+    # Control design
+    control.lqr,
+    control.dlqr,
+    control.acker,
+    control.place,
+    control.place_varga,
+    control.lqe,
+    control.dlqe,
+    control.h2syn,
+    control.hinfsyn,
+
+    # Utilities
+    control.dcgain,
+    control.evalfr,
+    control.ctrb,
+    control.obsv,
+    control.lyap,
+    control.dlyap,
 ]
 
 controller_tool = [
     Tool(
-        name=func.__name__,  # Use the function name as the tool name
+        name=func.__name__,
         func=lambda input_string, obj=func: parse_and_execute(obj, input_string),
         description=inspect.getdoc(func) or "No documentation available.")
     for func in important_functions]
@@ -41,6 +63,3 @@ controller_tool = [
 tools = [tool.func for tool in controller_tool]
 var.tool_names = [tool.name for tool in controller_tool]
 controller_tools = [*controller_tool]
-
-
-
