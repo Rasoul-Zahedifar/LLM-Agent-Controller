@@ -3,10 +3,11 @@
 # ------------------------
 Output_dir/
 user_data/
+test.py
+test.ipynb
 __pycache__/
 project_structure.md
 run.py
-test.ipynb
 *.py[cod]
 *$py.class
 
