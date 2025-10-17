@@ -30,18 +30,92 @@ SS_PAT = re.compile(
     re.I | re.S
 )
 
-POLES_PAT = re.compile(r"\b(?:P|poles?|desired\s+poles?)\s*(?:=|:|at|to)?\s*(?P<P>\[[^\]]+\])", re.I)
-K_PAT = re.compile(r"\bK\s*=\s*(?P<K>\[[^\]]+\])", re.I)
+# Flexible K/P (accept [] () {} and '=' or ':')
+POLES_PAT = re.compile(
+    r"\b(?:P|poles?|desired\s+poles?)\s*(?:=|:|at|to)?\s*(?P<P>(\[[^\]]+\]|\([^\)]+\)|\{[^\}]+\}))",
+    re.I
+)
+K_PAT = re.compile(
+    r"\bK\s*(?:=|:)\s*(?P<K>(\[[^\]]+\]|\([^\)]+\)|\{[^\}]+\}))",
+    re.I
+)
+
+# ω / w extractor (e.g., "at w=1", "omega: 2 rad/s", "w  10")
+OMEGA_PAT = re.compile(
+    r"\b(?:w|omega)\s*(?:=|:)?\s*([+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?)\s*(?:rad\s*/?\s*s)?",
+    re.I
+)
+
 CTRL_KEYWORDS = ("controller", "ackerman", "acker", "place", "pole placement", "desired poles", "design")
 
+# Persian digits/commas map
+_PERSIAN_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٫٬", "0123456789..")
+
+def _normalize_brackets_block(txt: str) -> str:
+    """Normalize ()/{} to []"""
+    return (
+        txt.replace("{", "[").replace("}", "]")
+           .replace("(", "[").replace(")", "]")
+    )
+
+def _normalize_column_vector_transpose(s: str) -> str:
+    """Handle [1 0]^T → [[1],[0]]"""
+    def colvec(m: re.Match) -> str:
+        vec = m.group(1)
+        parts = re.findall(r"[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?", vec, flags=re.I)
+        return "[" + ",".join(f"[{x}]" for x in parts) + "]"
+    return re.sub(r"\[([^\]]+)\]\s*\^\s*T\b", colvec, s, flags=re.I)
+
+def _normalize_inside_brackets(txt: str) -> str:
+    """
+    Inside brackets:
+      - Row delimiters: ; | or newline
+      - If only space-separated numbers -> convert to comma-separated
+      - Persian comma handled
+    """
+    def fix_block(m: re.Match) -> str:
+        block = m.group(0)           # e.g. "[1 0 2; 3 4 5]"
+        inner = block[1:-1]
+        inner = inner.replace("،", ",")
+        rows = re.split(r"[;\|\n]+", inner.strip())
+        fixed_rows = []
+        for r in rows:
+            r = r.strip()
+            if "," in r:
+                parts = [p.strip() for p in r.split(",") if p.strip()]
+            else:
+                parts = re.findall(r"[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?", r, flags=re.I)
+            fixed_rows.append(",".join(parts))
+        if len(fixed_rows) == 1:
+            return "[" + fixed_rows[0] + "]"
+        else:
+            return "[" + ",".join(f"[{row}]" for row in fixed_rows) + "]"
+    return re.sub(r"\[[^\[\]]*\]", fix_block, txt)
+
+def _pre_normalize_numeric_blocks(txt: str) -> str:
+    """Pre-normalize digits, brackets, ^T, and spaces/rows inside []"""
+    s = txt.translate(_PERSIAN_DIGITS)
+    s = _normalize_brackets_block(s)
+    s = _normalize_column_vector_transpose(s)
+    s = _normalize_inside_brackets(s)
+    return s
+
 def _safe_eval_list(txt: str):
+    """Robust literal eval for vectors/matrices with flexible delimiters."""
+    s = _pre_normalize_numeric_blocks(txt)
     try:
-        return ast.literal_eval(txt)
+        return ast.literal_eval(s)
     except Exception:
-        return ast.literal_eval(re.sub(r"\s+", " ", txt))
+        s = re.sub(r"\s+", " ", s)
+        return ast.literal_eval(s)
 
 def _extract_params(query: str) -> Dict[str, object]:
-    s = query.replace("،", ",")
+    # Light pre-clean before regex
+    s = query.translate(_PERSIAN_DIGITS)  # digits + Persian dot/comma
+    s = s.replace("،", ",")
+    s = _normalize_brackets_block(s)
+    s = _normalize_column_vector_transpose(s)
+
     out: Dict[str, object] = {}
 
     m_tf = TF_PAT.search(s)
@@ -61,9 +135,17 @@ def _extract_params(query: str) -> Dict[str, object]:
     m_k = K_PAT.search(s)
     if m_k: out["K"] = _safe_eval_list(m_k.group("K"))
 
+    # omega (single-frequency)
+    m_w = OMEGA_PAT.search(s)
+    if m_w:
+        try:
+            out["omega"] = float(m_w.group(1))
+        except Exception:
+            pass
+
     if "P" not in out:
         if re.search(r"\b(place|acker|ackerman|pole\s*placement|desired\s+poles?)\b", s, re.I):
-            m_any = re.search(r"(?:at|to|=|:)\s*(\[[^\]]+\])", s, re.I)
+            m_any = re.search(r"(?:at|to|=|:)\s*(\[[^\]]+\]|\([^\)]+\)|\{[^\}]+\})", s, re.I)
             if m_any:
                 try:
                     out["P"] = _safe_eval_list(m_any.group(1))
@@ -80,27 +162,56 @@ def _detect_system_type(params: Dict[str, object]) -> str:
 # LLM normalization to canonical keys
 # ─────────────────────────────────────────────────────────────────────────────
 _ORDER_PROMPT_TMPL = """
-You are given an input string that may describe a transfer function, a state-space representation, or a controller design.
-Your task:
-- Extract num/den, A/B/C/D, P/K as needed.
-Output rules (return ONLY key=[...] pairs, Python-like lists).
+You are given an input string that may describe a transfer function (num/den), a state-space model (A,B,C,D),
+controller gains K, or desired poles P.
+
+Your job:
+1) Parse any of these keys if present: num, den, A, B, C, D, K, P (also accept synonyms: poles, pole).
+2) Treat any of the following as valid delimiters in the *input*: commas, spaces, tabs, newlines.
+   - Inside vectors: numbers may be space-separated with no commas. Treat them as comma-separated.
+   - Inside matrices: rows may be separated by ';' or '|' or newlines.
+   - Parentheses '()' or braces '{}' should be treated as '[]'.
+   - Accept scientific notation (e.g., 1e-3), unary signs, and decimal points.
+3) Ignore any extra prose; only return normalized content.
+
+OUTPUT RULES (very important):
+- Return ONLY a single JSON object with any subset of these keys: ["num","den","A","B","C","D","K","P"].
+- Vectors must be 1D lists: e.g., [1, 0.5, -2].
+- Matrices must be 2D lists: e.g., [[1,0],[0,1]].
+- If the input had spaces instead of commas, convert them to commas in the output.
+- If the input used synonyms ("poles", "pole"), map to "P".
+- No comments, no code fences, no extra text—just JSON.
+
+Examples:
+Input:  num = [1 0 3],  den=(1 2 1)
+Output: {"num":[1,0,3],"den":[1,2,1]}
+
+Input:  A=[1 0 1; 0 1 0; -2 0 1], B=(1 0 0)^T, C=[0 1 0], poles: {-1 -2 -3}
+Output: {"A":[[1,0,1],[0,1,0],[-2,0,1]],"B":[[1],[0],[0]],"C":[0,1,0],"P":[-1,-2,-3]}
+
 Here is the input string: {user_input}
 """
 
-_PAIR_RE = re.compile(r"\b(A|B|C|D|num|den|P|poles|K)\s*=\s*(\[[^\]]+\])", re.I)
+# Accept [] () {} and '=' or ':'
+_PAIR_RE = re.compile(
+    r"\b(A|B|C|D|num|den|P|poles|K)\s*(?:=|:)\s*(\[[^\]]+\]|\([^\)]+\)|\{[^\}]+\})",
+    re.I
+)
 
 def _llm_normalize_params(query: str) -> Dict[str, object]:
     try:
-        prompt = _ORDER_PROMPT_TMPL.format(user_input=query)
+        # pre-normalize before sending to LLM—helps it output clean JSON
+        clean_in = _pre_normalize_numeric_blocks(query)
+        prompt = _ORDER_PROMPT_TMPL.format(user_input=clean_in)
         raw = llm.invoke(prompt, temperature=0).content.strip()
         norm: Dict[str, object] = {}
         for key, val in _PAIR_RE.findall(raw):
             k = key.upper() if key.lower() in ("a","b","c","d","k","p") else key.lower()
-            if k == "poles": 
+            if k == "poles":
                 k = "P"
-            try: 
+            try:
                 norm[k] = _safe_eval_list(val)
-            except Exception: 
+            except Exception:
                 pass
         return norm
     except Exception:
@@ -117,17 +228,21 @@ OBJ_MAP = {
     "damping ratio":"damp", "transfer function":"tf", "state space":"ss",
     "lqr":"lqr", "acker":"acker", "ackerman":"acker", "place":"place",
     "phase":"phase_plane_plot", "initial response":"initial_response",
-    "controller":"acker", "pole placement":"place", "desired poles":"acker"
+    "controller":"acker", "pole placement":"place", "desired poles":"acker",
+    # NEW frequency response aliases
+    "frequency response":"frequency_response", "freq response":"frequency_response", "evalfr":"frequency_response"
 }
 
 def _determine_objective(query: str) -> str:
     ql = query.lower()
+    # explicit detection for frequency response
+    if re.search(r"\bfreq(uency)?\s*response\b", ql): return "frequency_response"
     if re.search(r"\b(place|pole\s*placement)\b", ql): return "place"
     if re.search(r"\b(acker|ackerman)\b", ql): return "acker"
     for k,v in OBJ_MAP.items():
         if k in ql: return v
     prompt = """Classify to ONE of:
-["step response","impulse response","bode plot","nyquist plot","gain margin","phase margin","poles","zeros","pole-zero map","root locus","dc gain","damping ratio","transfer function","state space","lqr","acker","place","phase","initial response","controller"]
+["step response","impulse response","bode plot","nyquist plot","gain margin","phase margin","poles","zeros","pole-zero map","root locus","dc gain","damping ratio","transfer function","state space","lqr","acker","place","phase","initial response","controller","frequency response"]
 Return ONLY JSON: {"objective":"<one>"} User: """ + query
     try:
         raw = llm.invoke(prompt, temperature=0).content.strip()
@@ -137,7 +252,7 @@ Return ONLY JSON: {"objective":"<one>"} User: """ + query
     except Exception: return "unknown"
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Planning rules
+# Planning rules (GENERAL)
 # ─────────────────────────────────────────────────────────────────────────────
 def _is_controller_design(obj: str, params: Dict[str, object]) -> bool:
     if obj in ("acker","place","lqr"): return True
@@ -150,53 +265,134 @@ def _merge_missing(dst: Dict[str, object], src: Dict[str, object]) -> Dict[str, 
     return dst
 
 def _order_tools(system_type: str, objective: str, params: Dict[str, object]) -> List[str]:
+    """
+    General planner:
+    - Merge LLM-normalized params (if available)
+    - Re-detect system type
+    - Minimal conversions (TF<->SS) only when needed
+    - Build a deduplicated, ordered tool pipeline for controller design + analysis
+    """
     seq: List[str] = []
-    sys_type = system_type
+    sys_type = system_type or "UNKNOWN"
+
+    # 0) Try to enrich params via LLM-normalization (non-fatal)
     try:
-        q = getattr(var,"quer","")
+        q = getattr(var, "quer", "")
         if q:
             norm = _llm_normalize_params(q)
             if norm:
                 _merge_missing(params, norm)
-                if sys_type=="UNKNOWN":
-                    if "A" in params and "B" in params: sys_type="SS"
-                    elif "num" in params and "den" in params: sys_type="TF"
-    except Exception: pass
+                if sys_type == "UNKNOWN":
+                    if "A" in params and "B" in params:
+                        sys_type = "SS"
+                    elif "num" in params and "den" in params:
+                        sys_type = "TF"
+    except Exception:
+        pass
 
-    if _is_controller_design(objective, params):
-        if "K" in params and sys_type=="SS": seq.append("control.ss")
+    # --- helpers -------------------------------------------------------------
+    def add(*tools: str) -> None:
+        for t in tools:
+            if t and t not in seq:
+                seq.append(t)
+
+    def requires_tf(obj: str) -> bool:
+        return obj in ("bode", "nyquist", "root_locus", "margin", "dcgain", "frequency_response")
+
+    def ensure_ss() -> str:
+        nonlocal sys_type
+        if sys_type == "SS":
+            add("control.ss")
+        elif sys_type == "TF":
+            add("control.tf", "control.tf2ss")
         else:
-            if objective=="lqr":
-                if sys_type=="TF": seq += ["control.tf","control.tf2ss","control.lqr"]
-                elif sys_type=="SS": seq += ["control.lqr"]
-                else: return ["Unable to determine system type for LQR."]
-                return seq
-            if "P" in params:
-                if objective=="place":
-                    seq += ["control.tf","control.tf2ss","control.place"] if sys_type=="TF" else ["control.place"]
-                else:  # acker
-                    seq += ["control.tf","control.tf2ss","control.acker"] if sys_type=="TF" else ["control.acker"]
-                return seq
+            add("control.tf", "control.tf2ss")
+        sys_type = "SS"
+        return sys_type
+
+    def ensure_tf() -> str:
+        nonlocal sys_type
+        if sys_type == "TF":
+            add("control.tf")
+        elif sys_type == "SS":
+            add("control.ss2tf")
+        else:
+            add("control.tf")
+        sys_type = "TF"
+        return sys_type
+    # ------------------------------------------------------------------------
+
+    # 1) Controller-design pipeline first (keeps room for post-analysis)
+    if _is_controller_design(objective, params):
+        if "K" in params:
+            # Applying a given K requires state-space
+            ensure_ss()
+            # Downstream should form A_cl = A - B @ K if needed
+        elif objective == "lqr":
+            if sys_type == "TF":
+                add("control.tf", "control.tf2ss")
+                sys_type = "SS"
+            elif sys_type == "UNKNOWN":
+                add("control.tf", "control.tf2ss")
+                sys_type = "SS"
             else:
-                seq += ["control.tf","control.tf2ss","control.place"] if objective=="place" else ["control.tf","control.tf2ss","control.acker"] if sys_type=="TF" else ["control.place"] if objective=="place" else ["control.acker"]
-                return seq
+                add("control.ss")
+            add("control.lqr")
+        else:
+            # Pole placement (acker/place)
+            algo = "control.place" if objective == "place" else "control.acker"
+            if sys_type == "TF":
+                add("control.tf", "control.tf2ss")
+                sys_type = "SS"
+            elif sys_type == "UNKNOWN":
+                add("control.tf", "control.tf2ss")
+                sys_type = "SS"
+            else:
+                add("control.ss")
+            add(algo)
 
-    if sys_type=="TF": seq.append("control.tf")
-    elif sys_type=="SS": seq.append("control.ss")
-    else: return ["Unable to determine system type -> LLM must determine system type!!"]
+    # 2) Ensure a base system is loaded if nothing added yet
+    if not seq:
+        if sys_type == "TF":
+            add("control.tf")
+        elif sys_type == "SS":
+            add("control.ss")
+        else:
+            return ["Unable to determine system type -> LLM must determine system type!!"]
 
+    # 3) Append analysis/action tools based on objective
     analysis_tools = {
-        "step_response":"control.step_response","impulse_response":"control.impulse_response",
-        "bode":"control.bode","nyquist":"control.nyquist","margin":"control.margin",
-        "poles":"control.poles","zeros":"control.zeros","pzmap":"control.pzmap",
-        "root_locus":"control.root_locus","dcgain":"control.dcgain",
-        "damp":"control.damp","tf":"control.ss2tf","ss":"control.tf2ss",
-        "lqr":"control.lqr","acker":"control.acker","place":"control.place",
-        "phase_plane_plot":"control.phase_plane_plot","initial_response":"control.initial_response"
+        "step_response":"control.step_response",
+        "impulse_response":"control.impulse_response",
+        "bode":"control.bode",
+        "nyquist":"control.nyquist",
+        "margin":"control.margin",
+        "poles":"control.poles",
+        "zeros":"control.zeros",
+        "pzmap":"control.pzmap",
+        "root_locus":"control.root_locus",
+        "dcgain":"control.dcgain",
+        "damp":"control.damp",
+        "tf":"control.ss2tf",
+        "ss":"control.tf2ss",
+        "lqr":"control.lqr",
+        "acker":"control.acker",
+        "place":"control.place",
+        "phase_plane_plot":"control.phase_plane_plot",
+        "initial_response":"control.initial_response",
+        # NEW: single-frequency response evaluator (rename if your impl differs)
+        "frequency_response":"control.freqresp"
     }
 
-    if objective in ("bode","nyquist","root_locus","margin","dcgain") and sys_type=="SS": seq.append("control.ss2tf")
-    if objective in analysis_tools: seq.append(analysis_tools[objective])
+    # Certain analyses prefer/require TF
+    if requires_tf(objective) and sys_type == "SS":
+        add("control.ss2tf")
+        sys_type = "TF"
+
+    # Append objective tool if known
+    if objective in analysis_tools:
+        add(analysis_tools[objective])
+
     return seq
 
 # ─────────────────────────────────────────────────────────────────────────────
