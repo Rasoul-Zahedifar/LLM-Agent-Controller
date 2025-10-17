@@ -24,7 +24,7 @@ important_functions = [
     # Frequency-domain analysis
     control.nyquist,
     control.margin,
-    control.freqresp,
+    control.frequency_response,
 
     # Stability & poles/zeros
     control.poles,
