@@ -360,30 +360,51 @@ def _order_tools(system_type: str, objective: str, params: Dict[str, object]) ->
         else:
             return ["Unable to determine system type -> LLM must determine system type!!"]
 
-    # 3) Append analysis/action tools based on objective
+    # 3) Append action tools based on objective
     analysis_tools = {
-        "step_response":"control.step_response",
-        "impulse_response":"control.impulse_response",
-        "bode":"control.bode",
-        "nyquist":"control.nyquist",
-        "margin":"control.margin",
-        "poles":"control.poles",
-        "zeros":"control.zeros",
-        "pzmap":"control.pzmap",
-        "root_locus":"control.root_locus",
-        "dcgain":"control.dcgain",
-        "damp":"control.damp",
-        "tf":"control.ss2tf",
-        "ss":"control.tf2ss",
-        "lqr":"control.lqr",
-        "acker":"control.acker",
-        "place":"control.place",
-        "phase_plane_plot":"control.phase_plane_plot",
-        "initial_response":"control.initial_response",
-        # NEW: single-frequency response evaluator (rename if your impl differs)
-        "frequency_response":"control.freqresp"
-    }
+        # System creation & conversion
+        "tf":           "control.tf",        # transfer-function constructor
+        "ss":           "control.ss",        # state-space constructor
+        "tf2ss":        "control.tf2ss",     # convert tf -> ss
+        "ss2tf":        "control.ss2tf",     # convert ss -> tf
 
+        # Time-domain analysis
+        "step_response":    "control.step_response",
+        "impulse_response": "control.impulse_response",
+        "initial_response": "control.initial_response",
+
+        # Frequency-domain analysis
+        "nyquist":           "control.nyquist",
+        "margin":            "control.margin",
+        "frequency_response":"control.frequency_response",
+        "bode":              "control.bode",
+
+        # Stability & poles/zeros
+        "poles":       "control.poles",
+        "zeros":       "control.zeros",
+        "pzmap":       "control.pzmap",
+        "damp":        "control.damp",
+        "root_locus":  "control.root_locus",
+
+        # Control design
+        "lqr":         "control.lqr",
+        "dlqr":        "control.dlqr",
+        "acker":       "control.acker",
+        "place":       "control.place",
+        "place_varga": "control.place_varga",
+        "lqe":         "control.lqe",
+        "dlqe":        "control.dlqe",
+        "h2syn":       "control.h2syn",
+        "hinfsyn":     "control.hinfsyn",
+
+        # Utilities
+        "dcgain":      "control.dcgain",
+        "evalfr":      "control.evalfr",
+        "ctrb":        "control.ctrb",
+        "obsv":        "control.obsv",
+        "lyap":        "control.lyap",
+        "dlyap":       "control.dlyap",
+    }
     # Certain analyses prefer/require TF
     if requires_tf(objective) and sys_type == "SS":
         add("control.ss2tf")

@@ -12,14 +12,11 @@ important_functions = [
     control.ss,
     control.tf2ss,
     control.ss2tf,
-    control.zpk,
-    control.minreal,
 
     # Time-domain analysis
     control.step_response,
     control.impulse_response,
     control.initial_response,
-    control.forced_response,
 
     # Frequency-domain analysis
     control.nyquist,
@@ -31,7 +28,7 @@ important_functions = [
     control.zeros,
     control.pzmap,
     control.damp,
-    control.rlocus,
+    control.root_locus,
 
     # Control design
     control.lqr,
