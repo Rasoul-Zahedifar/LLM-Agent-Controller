@@ -1,9 +1,13 @@
 #backend/tools/_ControllerTool.py
 import control
-from langchain.agents import Tool
+from langchain.tools import BaseTool
 import inspect
-from parser._ControllerParser import parse_and_execute
+# from parser._ControllerParser import parse_and_execute
 import config.variables as var
+from typing import Callable
+import matplotlib.pyplot as plt
+import io
+import base64
 
 #Controller Tool
 important_functions = [
@@ -50,10 +54,40 @@ important_functions = [
     control.dlyap,
 ]
 
+
+def figure_to_base64():
+    buf = io.BytesIO()
+    plt.savefig(buf, format="png")
+    buf.seek(0)
+    b64 = base64.b64encode(buf.read()).decode("utf-8")
+    plt.close()
+    return f"data:image/png;base64,{b64}"
+class ControlTool(BaseTool):
+    func: Callable = None
+    name: str = "control_tool"
+    description: str = "Python-control tool wrapper"
+
+    def _run(self, **kwargs) -> any:
+        # Print kwargs to console
+        print("kwargs: ", kwargs)
+        # Run the actual function
+        try:
+            result = self.func(**kwargs)
+            # Handle matplotlib figure result
+            if "pyplot" in str(type(result)) or plt.get_fignums():
+                return figure_to_base64()
+            return str(result)
+        except Exception as e:
+            return f"Error: {e}"
+
+    async def _arun(self, **kwargs) -> any:
+        raise NotImplementedError("Async execution not supported yet.")
+
+
 controller_tool = [
-    Tool(
+    ControlTool(
         name=func.__name__,
-        func=lambda input_string, obj=func: parse_and_execute(obj, input_string),
+        func=func,
         description=inspect.getdoc(func) or "No documentation available.")
     for func in important_functions]
 

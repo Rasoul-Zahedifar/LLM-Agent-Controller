@@ -45,7 +45,7 @@ controller_prompt = PromptTemplate.from_template(controller_template)
 
 
 class CustomAgentExecutor(AgentExecutor):
-  def _iter_next_step(self, *args, **kwargs):
+    def _iter_next_step(self, *args, **kwargs):
         """Override the iteration over next steps to capture intermediate results."""
         # Get the original generator
         step_iterator = super()._iter_next_step(*args, **kwargs)
@@ -61,4 +61,6 @@ class CustomAgentExecutor(AgentExecutor):
             yield step
 
 controller_agent = create_react_agent(llm, controller_tools, controller_prompt)
-controller_agent_executor = CustomAgentExecutor(agent=controller_agent, tools=controller_tools, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
+controller_agent_executor = AgentExecutor.from_agent_and_tools(agent=controller_agent, tools=controller_tools, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
+# controller_agent_executor = controller_agent
+# controller_agent_executor = CustomAgentExecutor(agent=controller_agent, tools=controller_tools, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
