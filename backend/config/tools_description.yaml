@@ -71,7 +71,7 @@ tools_description:
         T: Time points for the simulation.
         yout: Output response of the system."
 
-    nyquist_plot: "
+    nyquist: "
       description: Generates a Nyquist plot of a linear system over a specified frequency range.
       inputs:
         data: LTI system or list of systems to plot.
@@ -100,14 +100,14 @@ tools_description:
         phase: Phase (radians) of the response for each I/O pair.
         omega: Frequencies used for evaluation (rad/s)."
 
-    pole: "
+    poles: "
       description: Computes the poles of a linear system.
       inputs:
         sys: LTI system (state-space or transfer function).
       outputs:
         poles: Array of system poles."
 
-    zero: "
+    zeros: "
       description: Computes the zeros of a linear system.
       inputs:
         sys: LTI system (state-space or transfer function).
@@ -135,7 +135,7 @@ tools_description:
         zeta: Array of damping ratios for each pole.
         poles: Array of pole locations."
 
-    root_locus_plot: "
+    root_locus: "
       description: Plots the root locus of a SISO system by tracking closed-loop poles as gain k varies.
       inputs:
         sysdata: SISO LTI system or list of systems.
