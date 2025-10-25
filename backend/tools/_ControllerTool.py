@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import io
 import base64
 
-with open('backend/config/tools_description.yaml', 'r') as f:
+with open('config/tools_description.yaml', 'r') as f:
     tools_description = yaml.safe_load(f)['tools_description']
 
 class Tools:
