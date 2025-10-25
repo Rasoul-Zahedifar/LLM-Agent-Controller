@@ -1,6 +1,6 @@
-Tools:
+tools_description:
 
-    control.tf: "
+    tf: "
       description: Creates a transfer function (SISO or MIMO) from numerator and denominator coefficients or converts an existing system to transfer function form.
       inputs:
         num: Numerator coefficients (array-like or nested lists for MIMO).
@@ -9,7 +9,7 @@ Tools:
       outputs:
         sys: Transfer function system object."
 
-    control.ss: "
+    ss: "
       description: Creates a state-space system from A, B, C, D matrices or converts an existing system to state-space form.
       inputs:
         A: State matrix.
@@ -20,7 +20,7 @@ Tools:
       outputs:
         sys: State-space system object."
 
-    control.tf2ss: "
+    tf2ss: "
       description: Converts a transfer function to its equivalent state-space representation.
       inputs:
         sys: Transfer function system or LTI model to convert.
@@ -29,7 +29,7 @@ Tools:
       outputs:
         sys_ss: Equivalent state-space system object."
 
-    control.ss2tf: "
+    ss2tf: "
       description: Converts a state-space system to its equivalent transfer function representation.
       inputs:
         sys: State-space system to convert.
@@ -40,7 +40,7 @@ Tools:
       outputs:
         sys_tf: Equivalent transfer function system object."
 
-    control.step_response: "
+    step_response: "
       description: Computes the step response of a linear system for each input/output pair.
       inputs:
         sysdata: I/O system(s) or list of I/O systems to compute step response for.
@@ -49,7 +49,7 @@ Tools:
         T: Time points for the simulation.
         yout: Output response of the system."
 
-    control.impulse_response: "
+    impulse_response: "
       description: Computes the impulse response of a linear system for each input/output pair.
       inputs:
         sysdata: I/O system(s) or list of I/O systems to compute impulse response for.
@@ -60,7 +60,7 @@ Tools:
         T: Time points for the simulation.
         yout: Output response of the system."
 
-    control.initial_response: "
+    initial_response: "
       description: Computes the time response of a linear system to given initial conditions.
       inputs:
         sysdata: I/O system(s) or list of I/O systems to compute the response for.
@@ -71,7 +71,7 @@ Tools:
         T: Time points for the simulation.
         yout: Output response of the system."
 
-    control.nyquist_plot: "
+    nyquist_plot: "
       description: Generates a Nyquist plot of a linear system over a specified frequency range.
       inputs:
         data: LTI system or list of systems to plot.
@@ -80,7 +80,7 @@ Tools:
       outputs:
         plot: Nyquist diagram of system response."
 
-    control.margin: "
+    margin: "
       description: Computes gain margin, phase margin, and the corresponding crossover frequencies of a SISO loop transfer function.
       inputs:
         sys: LTI SISO system (state-space or transfer function). Alternative form: mag, phase (deg), omega (rad/s) from bode data.
@@ -90,7 +90,7 @@ Tools:
         wcg: Gain crossover frequency (phase crosses -180 deg).
         wcp: Phase crossover frequency (magnitude crosses 0 dB)."
 
-    control.frequency_response: "
+    frequency_response: "
       description: Computes the frequency response G(jω) of a linear system at given frequencies.
       inputs:
         sysdata: LTI system or list of LTI systems to evaluate.
@@ -100,21 +100,21 @@ Tools:
         phase: Phase (radians) of the response for each I/O pair.
         omega: Frequencies used for evaluation (rad/s)."
 
-    control.pole: "
+    pole: "
       description: Computes the poles of a linear system.
       inputs:
         sys: LTI system (state-space or transfer function).
       outputs:
         poles: Array of system poles."
 
-    control.zero: "
+    zero: "
       description: Computes the zeros of a linear system.
       inputs:
         sys: LTI system (state-space or transfer function).
       outputs:
         zeros: Array of system zeros."
 
-    control.pzmap: "
+    pzmap: "
       description: Plots poles and zeros (and optionally root locus) of a linear system.
       inputs:
         data: LTI system or list of systems, or precomputed pole/zero data.
@@ -125,7 +125,7 @@ Tools:
         poles: System poles.
         zeros: System zeros."
 
-    control.damp: "
+    damp: "
       description: Computes natural frequencies, damping ratios, and poles of a linear system.
       inputs:
         sys: LTI system (state-space or transfer function).
@@ -135,7 +135,7 @@ Tools:
         zeta: Array of damping ratios for each pole.
         poles: Array of pole locations."
 
-    control.root_locus_plot: "
+    root_locus_plot: "
       description: Plots the root locus of a SISO system by tracking closed-loop poles as gain k varies.
       inputs:
         sysdata: SISO LTI system or list of systems.
@@ -149,7 +149,7 @@ Tools:
         roots: Closed-loop pole locations for each gain.
         gains: Gain values used."
 
-    control.lqr: "
+    lqr: "
       description: Designs an optimal state-feedback controller u = -K x that minimizes a quadratic cost.
       inputs:
         A: State matrix. Required if sys is not given.
@@ -163,7 +163,7 @@ Tools:
         S: Solution to the Riccati equation.
         E: Closed-loop eigenvalues."
 
-    control.dlqr: "
+    dlqr: "
       description: Designs an optimal discrete-time state-feedback controller u[n] = -K x[n] minimizing a quadratic cost.
       inputs:
         A: State matrix. Required if dsys is not given.
@@ -177,16 +177,16 @@ Tools:
         S: Solution to the discrete Riccati equation.
         E: Closed-loop eigenvalues."
 
-    control.place_acker: "
+    acker: "
       description: Computes state-feedback gain K using the Ackermann method for desired pole placement.
       inputs:
         A: State matrix of the system.
         B: Input matrix of the system.
-        poles: Array of desired closed-loop pole locations.
+        p: Array of desired closed-loop pole locations.
       outputs:
         K: Gain matrix such that A - B*K has the specified poles."
 
-    control.place: "
+    place: "
       description: Computes a state-feedback gain K that places the closed-loop poles at desired locations.
       inputs:
         A: State (dynamics) matrix.
@@ -195,7 +195,18 @@ Tools:
       outputs:
         K: Gain matrix such that A - B*K has the specified poles."
 
-    control.lqe: "
+    place_varga: "
+      description: Computes a state-feedback gain K using the Varga method for closed-loop pole placement.
+      inputs:
+        A: State (dynamics) matrix.
+        B: Input matrix.
+        p: Array of desired closed-loop pole locations.
+        dtime: Boolean. True for discrete-time, False for continuous-time. Optional.
+        alpha: Float. Threshold for ignoring stable poles. Optional.
+      outputs:
+        K: Gain matrix such that A - B*K has the specified poles."
+
+    lqe: "
       description: Designs a continuous-time Kalman filter (Luenberger observer with optimal gain L) for a noisy linear system.
       inputs:
         A: State matrix.
@@ -209,7 +220,7 @@ Tools:
         P: Solution of the estimator Riccati equation.
         E: Estimator eigenvalues."
 
-    control.dlqe: "
+    dlqe: "
       description: Designs a discrete-time Kalman filter (optimal state estimator) for a noisy linear system.
       inputs:
         A: State matrix.
@@ -223,7 +234,7 @@ Tools:
         P: Solution of the discrete estimator Riccati equation.
         E: Estimator eigenvalues."
 
-    control.h2syn: "
+    h2syn: "
       description: Synthesizes an H2 optimal controller for a given LTI plant.
       inputs:
         P: Partitioned state-space plant model.
@@ -232,7 +243,7 @@ Tools:
       outputs:
         K: State-space controller that stabilizes the plant."
 
-    control.hinfsyn: "
+    hinfsyn: "
       description: Synthesizes an H-infinity optimal controller for a given LTI plant.
       inputs:
         P: Partitioned state-space plant model.
@@ -244,14 +255,14 @@ Tools:
         gam: H-infinity norm of the closed-loop system.
         rcond: List of reciprocal condition estimates for internal transformations and Riccati solves."
 
-    control.dcgain: "
+    dcgain: "
       description: Computes the zero-frequency (DC) gain of a linear system.
       inputs:
         sys: LTI system (state-space or transfer function).
       outputs:
         gain: DC gain value as a complex number or ndarray."
 
-    control.evalfr: "
+    evalfr: "
       description: Evaluates the transfer function of a linear system at a given complex frequency.
       inputs:
         sys: LTI system (state-space or transfer function).
@@ -260,7 +271,7 @@ Tools:
       outputs:
         fresp: Complex frequency response of the system at specified frequencies."
 
-    control.ctrb: "
+    ctrb: "
       description: Computes the controllability matrix of a state-space system.
       inputs:
         A: State (dynamics) matrix.
@@ -269,7 +280,7 @@ Tools:
       outputs:
         C: Controllability matrix."
 
-    control.obsv: "
+    obsv: "
       description: Computes the observability matrix of a state-space system.
       inputs:
         A: State (dynamics) matrix.
@@ -278,7 +289,7 @@ Tools:
       outputs:
         O: Observability matrix."
 
-    control.lyap: "
+    lyap: "
       description: Solves the continuous-time Lyapunov or Sylvester equation.
       inputs:
         A: Square matrix.
@@ -288,7 +299,7 @@ Tools:
       outputs:
         X: Solution matrix to the Lyapunov or Sylvester equation."
 
-    control.dlyap: "
+    dlyap: "
       description: Solves the discrete-time Lyapunov or Sylvester equation.
       inputs:
         A: Square matrix.
