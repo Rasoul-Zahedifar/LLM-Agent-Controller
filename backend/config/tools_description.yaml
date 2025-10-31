@@ -7,7 +7,7 @@ tools_description:
         den: Denominator coefficients (array-like or shared denominator for MIMO).
         dt: Sampling time for discrete systems. Optional.
       outputs:
-        sys_id: Unique ID of the registered transfer function system (string starting with 'sys_')."
+        sys: Transfer function system object."
 
     ss: "
       description: Creates a state-space system from A, B, C, D matrices or converts an existing system to state-space form.
@@ -18,7 +18,7 @@ tools_description:
         D: Feedthrough matrix.
         dt: Sampling time for discrete systems. Optional.
       outputs:
-        sys_id: Unique ID of the registered state-space system (string starting with 'sys_')."
+        sys: State-space system object."
 
     tf2ss: "
       description: Converts a transfer function to its equivalent state-space representation.
@@ -43,7 +43,7 @@ tools_description:
     step_response: "
       description: Computes the step response of a linear system for each input/output pair.
       inputs:
-        sys_id: ID of the system to compute step response for (string starting with 'sys_').
+        sysdata: I/O system(s) or list of I/O systems to compute step response for.
         timepts: Array-like or float. Time vector or simulation duration. Optional.
       outputs:
         T: Time points for the simulation.
@@ -52,7 +52,7 @@ tools_description:
     impulse_response: "
       description: Computes the impulse response of a linear system for each input/output pair.
       inputs:
-        sys_id: ID of the system to compute impulse response for (string starting with 'sys_').
+        sysdata: I/O system(s) or list of I/O systems to compute impulse response for.
         timepts: Array-like or float. Time vector or simulation duration. Optional.
         input_indices: Integer. Specific input index to compute response for. Optional.
         output_indices: Integer. Specific output index to report. Optional.
@@ -63,7 +63,7 @@ tools_description:
     initial_response: "
       description: Computes the time response of a linear system to given initial conditions.
       inputs:
-        sys_id: ID of the system to compute response for (string starting with 'sys_').
+        sysdata: I/O system(s) or list of I/O systems to compute the response for.
         timepts: Array-like or float. Time vector or simulation duration. Optional.
         initial_state: Array-like or float. Initial conditions of the system. Optional.
         output_indices: Integer. Specific output index to report. Optional.
@@ -71,10 +71,10 @@ tools_description:
         T: Time points for the simulation.
         yout: Output response of the system."
 
-    nyquist_plot: "
+    nyquist: "
       description: Generates a Nyquist plot of a linear system over a specified frequency range.
       inputs:
-        sys_id: ID of the system to plot (string starting with 'sys_').
+        data: LTI system or list of systems to plot.
         omega: Array-like. Frequencies in rad/s. Optional.
         unit_circle: Boolean. Show unit circle on plot. Optional.
       outputs:
@@ -83,7 +83,7 @@ tools_description:
     margin: "
       description: Computes gain margin, phase margin, and the corresponding crossover frequencies of a SISO loop transfer function.
       inputs:
-        sys_id: ID of the SISO system to analyze (string starting with 'sys_').
+        sys: LTI SISO system (state-space or transfer function). Alternative form: mag, phase (deg), omega (rad/s) from bode data.
       outputs:
         gm: Gain margin.
         pm: Phase margin in degrees.
@@ -93,7 +93,7 @@ tools_description:
     frequency_response: "
       description: Computes the frequency response G(jω) of a linear system at given frequencies.
       inputs:
-        sys_id: ID of the system to evaluate (string starting with 'sys_').
+        sysdata: LTI system or list of LTI systems to evaluate.
         omega: Float or 1D array. Frequencies (rad/s) where the response is computed. Optional.
       outputs:
         mag: Magnitude of the response for each I/O pair.
@@ -103,21 +103,21 @@ tools_description:
     poles: "
       description: Computes the poles of a linear system.
       inputs:
-        sys_id: ID of the system (string starting with 'sys_').
+        sys: LTI system (state-space or transfer function).
       outputs:
         poles: Array of system poles."
 
     zeros: "
       description: Computes the zeros of a linear system.
       inputs:
-        sys_id: ID of the system (string starting with 'sys_').
+        sys: LTI system (state-space or transfer function).
       outputs:
         zeros: Array of system zeros."
 
-    pole_zero_plot: "
+    pzmap: "
       description: Plots poles and zeros (and optionally root locus) of a linear system.
       inputs:
-        sys_id: ID of the system to plot (string starting with 'sys_').
+        data: LTI system or list of systems, or precomputed pole/zero data.
         grid: Bool or str. Controls stability grid / axis style. Optional.
         plot: Bool. If True, generate the plot. Optional.
       outputs:
@@ -128,17 +128,17 @@ tools_description:
     damp: "
       description: Computes natural frequencies, damping ratios, and poles of a linear system.
       inputs:
-        sys_id: ID of the system (string starting with 'sys_').
+        sys: LTI system (state-space or transfer function).
         doprint: Boolean. If True, also prints a summary table. Optional.
       outputs:
         wn: Array of natural frequencies for each pole.
         zeta: Array of damping ratios for each pole.
         poles: Array of pole locations."
 
-    root_locus_plot: "
+    root_locus: "
       description: Plots the root locus of a SISO system by tracking closed-loop poles as gain k varies.
       inputs:
-        sys_id: ID of the SISO system to analyze (string starting with 'sys_').
+        sysdata: SISO LTI system or list of systems.
         gains: Array of loop gains k to evaluate. Optional.
         xlim: Tuple/list. x-axis limits. Optional.
         ylim: Tuple/list. y-axis limits. Optional.
@@ -177,7 +177,7 @@ tools_description:
         S: Solution to the discrete Riccati equation.
         E: Closed-loop eigenvalues."
 
-    place_acker: "
+    acker: "
       description: Computes state-feedback gain K using the Ackermann method for desired pole placement.
       inputs:
         A: State matrix of the system.
@@ -235,18 +235,18 @@ tools_description:
         E: Estimator eigenvalues."
 
     h2syn: "
-      description: Synthesizes an H2 optimal controller for a given plant system.
+      description: Synthesizes an H2 optimal controller for a given LTI plant.
       inputs:
-        sys_id: ID of the plant system to control (string starting with 'sys_').
+        P: Partitioned state-space plant model.
         nmeas: Number of measured outputs provided to the controller.
         ncon: Number of control inputs generated by the controller.
       outputs:
         K: State-space controller that stabilizes the plant."
 
     hinfsyn: "
-      description: Synthesizes an H-infinity optimal controller for a given plant system.
+      description: Synthesizes an H-infinity optimal controller for a given LTI plant.
       inputs:
-        sys_id: ID of the plant system to control (string starting with 'sys_').
+        P: Partitioned state-space plant model.
         nmeas: Number of measured outputs provided to the controller.
         ncon: Number of control inputs generated by the controller.
       outputs:
@@ -258,14 +258,14 @@ tools_description:
     dcgain: "
       description: Computes the zero-frequency (DC) gain of a linear system.
       inputs:
-        sys_id: ID of the system (string starting with 'sys_').
+        sys: LTI system (state-space or transfer function).
       outputs:
         gain: DC gain value as a complex number or ndarray."
 
     evalfr: "
       description: Evaluates the transfer function of a linear system at a given complex frequency.
       inputs:
-        sys_id: ID of the system (string starting with 'sys_').
+        sys: LTI system (state-space or transfer function).
         x: Complex frequency or array of frequencies (s for continuous, z for discrete).
         squeeze: Boolean. If True, remove singleton dimensions in output. Optional.
       outputs:

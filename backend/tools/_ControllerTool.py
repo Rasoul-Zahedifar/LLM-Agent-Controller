@@ -1,148 +1,309 @@
 #backend/tools/_ControllerTool.py
 import control
-from control import TimeResponseData
 from langchain.tools import BaseTool
 import yaml
 # from parser._ControllerParser import parse_and_execute
 import config.variables as var
-from typing import Callable
+from typing import Callable, Any, Type
 import matplotlib.pyplot as plt
 import io
 import base64
-import uuid
-import os
+
+# NEW: for args_schema
+from pydantic import BaseModel, Field
 
 
 with open('config/tools_description.yaml', 'r') as f:
     tools_description = yaml.safe_load(f)['tools_description']
 
-class Tools:
-    system_registry = {}
-    functions = []
 
-    def __init__(self):
-        nonObjInputFuncs = [control.tf2ss,
-                            control.ss2tf, control.lqr, control.dlqr,
-                            control.acker, control.place, control.place_varga,
-                            control.lqe, control.dlqe, control.ctrb,
-                            control.obsv, control.lyap, control.dlyap]
-        sysInputFuncs = [control.step_response, control.impulse_response, control.initial_response,
-                         control.nyquist, control.margin, control.frequency_response,
-                         control.poles, control.zeros, control.pzmap,
-                         control.damp, control.root_locus, control.h2syn,
-                         control.hinfsyn, control.dcgain, control.evalfr]
-
-        self.add_function(lambda num, den: self.create_system("transfer_function", {"num":num, "den":den}),
-                          control.tf.__name__, 
-                          tools_description[control.tf.__name__])
-        self.add_function(lambda A, B, C, D: self.create_system("state_space", {"A":A, "B":B, "C":C, "D":D}),
-                          control.ss.__name__,
-                          tools_description[control.ss.__name__])
-
-        # functions that doesn't require object as input
-        for func in nonObjInputFuncs:
-            self.add_function(func, func.__name__, tools_description[func.__name__])
-
-
-        # functions that require sysData as input
-        def make_sys_func(func):
-            return lambda sys_id, **kwargs: func(self.get_system(sys_id), **kwargs)
-        for sysFunc in sysInputFuncs:
-            self.add_function(make_sys_func(sysFunc), sysFunc.__name__, tools_description[sysFunc.__name__])
-
-    def add_function(self, func, name, description):
-        self.functions.append(ControlTool(name=name, func=func, description=description))
-
-    def register_system(self, sys):
-        """Store control system object and return an ID string."""
-        sys_id = f"sys_{uuid.uuid4().hex[:8]}"
-        self.system_registry[sys_id] = sys
-        return sys_id
-
-    def get_system(self, sys_id):
-        """Retrieve a system object by ID."""
-        return self.system_registry.get(sys_id)
-        
-    def create_system(self, type: str, data: dict):
-        """Create and register a linear system model, returning its unique system ID."""
-        sys = None
-
-        # Explicitly handle type argument first
-        if type == "transfer_function" and "num" in data and "den" in data:
-            sys = control.tf(data["num"], data["den"])
-        elif type == "state_space" and all(k in data for k in ("A", "B", "C", "D")):
-            sys = control.ss(data["A"], data["B"], data["C"], data["D"])
-        else:
-            # Fallback: infer type automatically from provided keys
-            if "num" in data and "den" in data:
-                sys = control.tf(data["num"], data["den"])
-            elif all(k in data for k in ("A", "B", "C", "D")):
-                sys = control.ss(data["A"], data["B"], data["C"], data["D"])
-            else:
-                raise ValueError("Invalid system data. Provide valid parameters for transfer function or state-space")
-
-        return {
-            "sys_id": self.register_system(sys),
-            "system": sys
-        }
-
-def handle_plot(result):
-    img_dir = os.path.join(var.out_dir, "Images")
-    img_path = os.path.join(img_dir, f"img_{var.index_image}.png")
-
-    if isinstance(result, TimeResponseData):
-        time, response = result
-        plt.figure()
-        plt.plot(time, response)
-        plt.title('Response of System')
-        plt.xlabel('Time (s)')
-        plt.ylabel('Output')
-        plt.grid(True)
-        plt.savefig(img_path)
-        plt.close()
-        print("Saved TimeResponse image at:", img_path)
-
-    elif plt.get_fignums():
+def save_figure_to_file(image_path: str):
+    if plt.get_fignums():
         current_fig = plt.gcf()
-        if len(current_fig.get_axes()) > 0:
-            plt.savefig(img_path)
-            plt.close()
-            print("Saved plot image at:", img_path)
+        if len(current_fig.get_axes()) > 0 and len(current_fig.get_axes()[0].get_lines()) > 0:
+            plt.savefig(image_path)
+            plt.show()
+            # plt.close()
+
+class Tools:
+    @staticmethod
+    def sysdata_wrapper(data: dict):
+        """Create system object from dict."""
+        if not isinstance(data, dict):
+            raise ValueError(
+                "Invalid 'data' type. Expected an object like "
+                "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
+            )
+        if data.get("num") is not None and data.get("den") is not None:
+            return control.tf(data["num"], data["den"])
+        elif all(k in data for k in ("A", "B", "C", "D")):
+            return control.ss(data["A"], data["B"], data["C"], data["D"])
+        else:
+            raise ValueError("Invalid system data. Provide num/den or A,B,C,D.")
+
+    # --- System creation & conversion ---
+    @staticmethod
+    def tf(data: dict):
+        return control.tf(data["num"], data["den"])
+
+    @staticmethod
+    def ss(data: dict):
+        return control.ss(data["A"], data["B"], data["C"], data["D"])
+
+    @staticmethod
+    def tf2ss(data: dict):
+        sys = control.tf(data["num"], data["den"])
+        return control.tf2ss(sys)
+
+    @staticmethod
+    def ss2tf(data: dict):
+        sys = control.ss(data["A"], data["B"], data["C"], data["D"])
+        return control.ss2tf(sys)
+
+    # --- Time-domain analysis ---
+    @staticmethod
+    def step_response(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        time, response = control.step_response(sys)
+        fig = plt.figure()
+        plt.plot(time, response)
+        plt.title("Step Response")
+        plt.xlabel("Time (s)")
+        plt.ylabel("Response")
+        plt.grid(True)
+        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
+        save_figure_to_file(image_path)
+        return control.step_response(sys)
+
+    @staticmethod
+    def impulse_response(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        time, response = control.step_response(sys)
+        fig = plt.figure()
+        plt.plot(time, response)
+        plt.title("Impulse Response")
+        plt.xlabel("Time (s)")
+        plt.ylabel("Response")
+        plt.grid(True)
+        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
+        save_figure_to_file(image_path)
+        return control.impulse_response(sys)
+
+    @staticmethod
+    def initial_response(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        x0 = data.get("x0")
+        T = data.get("T")
+        time, response = control.step_response(sys)
+        fig = plt.figure()
+        plt.plot(time, response)
+        plt.title("Initial Response")
+        plt.xlabel("Time (s)")
+        plt.ylabel("Response")
+        plt.grid(True)
+        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
+        save_figure_to_file(image_path)
+        return control.initial_response(sys, T=T, X0=x0)
+
+    # --- Frequency-domain analysis ---
+    @staticmethod
+    def nyquist(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
+        save_figure_to_file(image_path)
+        return control.nyquist(sys)
+
+    @staticmethod
+    def margin(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        return control.margin(sys)
+
+    @staticmethod
+    def frequency_response(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        w = data.get("w")
+        return control.frequency_response(sys, w)
+
+    # --- Stability & poles/zeros ---
+    @staticmethod
+    def poles(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        return control.poles(sys)
+
+    @staticmethod
+    def zeros(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        return control.zeros(sys)
+
+    @staticmethod
+    def pzmap(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
+        save_figure_to_file(image_path)
+        return control.pzmap(sys)
+
+    @staticmethod
+    def damp(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        return control.damp(sys)
+
+    @staticmethod
+    def root_locus(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
+        save_figure_to_file(image_path)
+        return control.root_locus(sys)
+
+    # --- Control design ---
+    @staticmethod
+    def lqr(data: dict):
+        return control.lqr(data["A"], data["B"], data["Q"], data["R"])
+
+    @staticmethod
+    def dlqr(data: dict):
+        return control.dlqr(data["A"], data["B"], data["Q"], data["R"])
+
+    @staticmethod
+    def acker(data: dict):
+        return control.acker(data["A"], data["B"], data["p"])
+
+    @staticmethod
+    def place(data: dict):
+        return control.place(data["A"], data["B"], data["p"])
+
+    @staticmethod
+    def place_varga(data: dict):
+        return control.place_varga(data["A"], data["B"], data["p"])
+
+    @staticmethod
+    def lqe(data: dict):
+        return control.lqe(data["A"], data["G"], data["C"], data["Qn"], data["Rn"])
+
+    @staticmethod
+    def dlqe(data: dict):
+        return control.dlqe(data["A"], data["G"], data["C"], data["Qn"], data["Rn"])
+
+    @staticmethod
+    def h2syn(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        nmeas, ncon = data["nmeas"], data["ncon"]
+        return control.h2syn(sys, nmeas, ncon)
+
+    @staticmethod
+    def hinfsyn(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        nmeas, ncon = data["nmeas"], data["ncon"]
+        return control.hinfsyn(sys, nmeas, ncon)
+
+    # --- Utilities ---
+    @staticmethod
+    def dcgain(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        return control.dcgain(sys)
+
+    @staticmethod
+    def evalfr(data: dict):
+        sys = Tools.sysdata_wrapper(data)
+        s = data.get("s")
+        return control.evalfr(sys, s)
+
+    @staticmethod
+    def ctrb(data: dict):
+        return control.ctrb(data["A"], data["B"])
+
+    @staticmethod
+    def obsv(data: dict):
+        return control.obsv(data["A"], data["C"])
+
+    @staticmethod
+    def lyap(data: dict):
+        return control.lyap(data["A"], data["Q"])
+
+    @staticmethod
+    def dlyap(data: dict):
+        return control.dlyap(data["A"], data["Q"])
+
+
+ct = Tools()
+
+ct_functions = [
+    ct.tf, ct.ss, ct.tf2ss, ct.ss2tf,
+    ct.step_response, ct.impulse_response, ct.initial_response,
+    ct.nyquist, ct.margin, ct.frequency_response,
+    ct.poles, ct.zeros, ct.pzmap, ct.damp, ct.root_locus,
+    ct.lqr, ct.dlqr, ct.acker, ct.place, ct.place_varga, ct.lqe, ct.dlqe, ct.h2syn, ct.hinfsyn,
+    ct.dcgain, ct.evalfr, ct.ctrb, ct.obsv, ct.lyap, ct.dlyap,
+]
 
 
 def figure_to_base64():
     buf = io.BytesIO()
-    plt.savefig(buf, format="png")
+    plt.savefig(buf, format="png", bbox_inches="tight")
     buf.seek(0)
     b64 = base64.b64encode(buf.read()).decode("utf-8")
     plt.close()
     return f"data:image/png;base64,{b64}"
+
+
+# --- Explicit args schema (Pydantic v2) ---
+class ControlArgs(BaseModel):
+    # از Any استفاده می‌کنیم تا اگر مدل اشتباهاً list فرستاد، خودمان پیام خطای خوانا بدهیم.
+    data: Any = Field(
+        ...,
+        description=(
+            "System definition and options. "
+            "For TF: {'num': [...], 'den': [...]}. "
+            "For SS: {'A': [[...]], 'B': [[...]], 'C': [[...]], 'D': [[...]]}. "
+            "Other optional keys per tool (e.g., 'x0','T','w','p','Q','R','Qn','Rn','nmeas','ncon','s')."
+        ),
+    )
+
+
 class ControlTool(BaseTool):
-    func: Callable = None
+    func: Callable
     name: str = "Tools"
     description: str = "Python-control tool wrapper"
+    # ↓↓↓ مهم: حتماً type annotation داشته باشد تا خطای PydanticUserError ندهد
+    args_schema: Type[BaseModel] = ControlArgs
 
-    def _run(self, **kwargs) -> any:
-        # Print kwargs to console
-        print("kwargs: ", kwargs)
-        # Run the actual function
+    def _run(self, data: Any) -> str:
+        # Normalize & validate 'data'
+        if not isinstance(data, dict):
+            return (
+                "Error: 'data' must be an object like "
+                "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
+            )
+
+        # Debug print
+        print("data: ", data)
+
         try:
-            result = self.func(**kwargs)
-            
-            handle_plot(result)
+            # Call the bound method expecting 'data' kwarg
+            result = self.func(data=data)
 
-            # Handle matplotlib figure result
+            # If any matplotlib figure was produced by control.*, return image
             if "pyplot" in str(type(result)) or plt.get_fignums():
                 return figure_to_base64()
+
+            # Fallback: stringify numeric/matrix results
             return str(result)
         except Exception as e:
             return f"Error: {e}"
 
-    async def _arun(self, **kwargs) -> any:
+    async def _arun(self, data: Any) -> str:
         raise NotImplementedError("Async execution not supported yet.")
 
-tools = Tools()
-controller_tool = tools.functions
+
+controller_tool = [
+    ControlTool(
+        name=func.__name__,
+        func=func,
+        description=tools_description.get(func.__name__, "No description.")
+    )
+    for func in ct_functions
+]
+
+# Keep compatibility exports
 tools = [tool.func for tool in controller_tool]
 var.tool_names = [tool.name for tool in controller_tool]
 controller_tools = [*controller_tool]

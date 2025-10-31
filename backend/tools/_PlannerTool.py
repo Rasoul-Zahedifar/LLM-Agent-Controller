@@ -185,7 +185,7 @@ poles → control.poles                                            | in: LTI →
 zeros → control.zeros                                            | in: LTI → out: zeros array
 pzmap → control.pzmap                                            | in: LTI → out: pole-zero map plot
 damp → control.damp                                              | in: LTI → out: damping ratio and natural frequency
-root_locus → control.root_locus (TF preferred; convert SS→TF first if needed)
+root_locus → control.tf or ss -> control.root_locus              | in: LTI → out: root locus plot
 # Control Design (require matrices)
 acker/place/place_varga → control.acker/place/place_varga     | in: A, B, P → out: controller gain
 lqr/dlqr → control.lqr/dlqr                                   | in: A, B, Q, R (,N) → out: controller gain

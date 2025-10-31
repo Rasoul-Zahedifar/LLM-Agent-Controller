@@ -14,6 +14,10 @@ import streamlit as st
 from dotenv import load_dotenv
 load_dotenv()
 
+from langgraph.graph import MessagesState
+class State(MessagesState):
+    next: str
+
 api_key = os.getenv("OPENAI_API_KEY")
 
 def get_llm():
@@ -139,40 +143,3 @@ Chat:
 {chat_history}
 """
 )
-
-# show_text = ""
-# flag = False
-
-# def run_chat_loop(place, query, run):
-#     show_text = ""
-#     flag = False
-#     with place:
-#         messages = []
-#         if run:
-#             user_input = query
-#             # if user_input.lower() in ["exit", "quit"]:
-#             #     break
-
-#             # Respond and save memory
-#             response = conv_chain.run(user_input)
-#             messages.append({"role": "user", "content": user_input})
-#             messages.append({"role": "assistant", "content": response})
-
-#             # Check whether input is complete or needs clarification
-#             history_text = "\n".join([f"{m['role']}: {m['content']}" for m in messages])
-#             status = clarify_chain.run(chat_history=history_text).strip()
-
-#             # print(f"Assistant: {response}")
-
-#             if status.startswith("READY:"):
-#                 flag = True
-#                 print(f"\n✅ Task Ready to Pass to Agents:\n{status[6:].strip()}")
-#                 show_text += status[6:].strip()
-#                 st.markdown(show_text)
-#                 return status[6:].strip(), flag  # Pass to agents
-#             elif status.startswith("ASK:"):
-#                 followup = status[4:].strip()
-#                 show_text += f"\n🤖 Clarification Needed: {followup}"
-#                 st.markdown(show_text)
-#                 print(f"\n🤖 Clarification Needed: {followup}")
-#                 return show_text, flag

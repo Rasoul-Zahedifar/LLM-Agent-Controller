@@ -343,6 +343,41 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.pagesizes import A4
 import base64
 
+# --- Math rendering helpers (put near other helpers)
+import re
+import streamlit as st
+
+# تشخیص قطعات LaTeX: $$...$$ ، $...$ ، \( ... \) ، \[ ... \]
+_LATEX_PATTERN = re.compile(
+    r"(\$\$.*?\$\$|\$[^$]+\$|\\\([^\)]+\\\)|\\\[[^\]]+\\\])",
+    re.DOTALL
+)
+
+def render_math_text(text: str):
+    """
+    هر قطعه‌ی LaTeX را با st.latex رندر می‌کند و بقیه متن‌ها را با st.write.
+    از هر دو حالت inline و display پشتیبانی می‌کند.
+    """
+    if not text:
+        return
+    parts = _LATEX_PATTERN.split(text)
+    for part in parts:
+        if not part:
+            continue
+        if part.startswith('$$') and part.endswith('$$'):
+            st.latex(part[2:-2])           # display math: $$ ... $$
+        elif part.startswith('$') and part.endswith('$'):
+            st.latex(part[1:-1])           # inline math: $ ... $
+        elif part.startswith(r'\(') and part.endswith(r'\)'):
+            st.latex(part[2:-2])           # inline: \( ... \)
+        elif part.startswith(r'\[') and part.endswith(r'\]'):
+            st.latex(part[2:-2])           # display: \[ ... \]
+        else:
+            # متن عادی
+            if part.strip():
+                st.write(part)
+
+
 def run_graph_and_render(
     username: str,
     session_id: str,
@@ -395,10 +430,13 @@ def run_graph_and_render(
 
             if show_this_step:
                 if not (ui_mode == "final" and node != "controller"):
-                    st.markdown(f"#### 🧩 Agent: {node}\n\n{text}")
+                    st.markdown(f"#### 🧩 Agent: {node}")
+                    render_math_text(text)
                     img_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
                     if node == "controller" and os.path.exists(img_path):
-                        st.image(img_path)
+                        zz1,zz2,zz3 = st.columns([0.18, 1, 0.1], gap="medium")
+                        with zz2:
+                            st.image(img_path, width="stretch")
                     if nxt and ui_mode != "final":
                         st.markdown(f"➡️ **Next Agent:** {nxt}")
                     st.markdown("---")
@@ -1448,7 +1486,7 @@ with c2:
 
                             image_path = stp.get("image")
                             if image_path and os.path.exists(image_path):
-                                st.image(image_path)
+                                st.image(image_path, width="stretch")
 
                             pdf_path_local = stp.get("pdf")
                             if pdf_path_local and os.path.exists(pdf_path_local):
@@ -1495,10 +1533,12 @@ with c2:
                             st.markdown("---")
 
                     st.markdown(f"#### 🧩 Agent: {agent}")
-                    st.markdown(message)
+                    render_math_text(message)
 
                     if agent == "controller" and image_path and os.path.exists(image_path):
-                        st.image(image_path)
+                        xx1,xx2,xx3 = st.columns([0.18, 1, 0.1], gap="medium")
+                        with xx2:
+                            st.image(image_path, width="stretch")
 
                     if next_agent and ui_mode != "final":
                         st.markdown(f"➡️ **Next Agent:** {next_agent}")
