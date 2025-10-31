@@ -40,27 +40,6 @@ def controller_node(state: State):
         # result = controller_agent_executor.invoke({"input": f"{state['messages'][0].content}" + f" Use appropriate order of tools based on: {var.obs_planner}"})
         # result = controller_agent_executor.invoke({"input": quer})
 
-        if isinstance(var.result_store[0], ControlPlot):
-            print("ControlPlot")
-        if isinstance(var.result_store[0], TimeResponseData):
-            time, response = var.result_store[0]
-            fig = plt.figure()
-            plt.plot(time, response)
-            plt.title('Response of State-Space System')
-            plt.xlabel('Time (s)')
-            plt.ylabel('Output')
-            plt.grid(True)
-            print("TimeResponseData")
-        global index_image
-        # plt.savefig(f"Output_dir/Images/img_{index_image}");
-        # plt.show();
-        if plt.get_fignums():  # Checks if there are any open figures
-            current_fig = plt.gcf()  # Get the current figure
-            if len(current_fig.get_axes()) > 0 and len(current_fig.get_axes()[0].get_lines()) > 0:
-                global index_image
-                plt.savefig(f"{var.out_dir}/Images/img_{var.index_image}")
-                plt.show()
-
 
         # class Router(TypedDict):
         #     next: Literal["critic", "debugger"]
@@ -69,7 +48,7 @@ def controller_node(state: State):
         goto = END
         # metrics["Efficiency"]["count"] += 1
         var.controller_verbose = verbose_writer(result)
-        var.memory_saved = var.controller_verbose + f" Output_dir/Images/img_{var.index_image} "
+        var.memory_saved = var.controller_verbose + f" {var.out_dir}/Images/img_{var.index_image} "
         return Command(
             update={
                 "messages": [
