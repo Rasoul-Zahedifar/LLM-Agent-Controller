@@ -9,7 +9,7 @@ import bookIcon from '../../assets/static/book.svg';
 import feedbackIcon from '../../assets/static/feedback.png';
 import searchIcon from '../../assets/static/icons-search.png';
 import logoutIcon from '../../assets/static/logout.png'; 
-
+import helpIcon from '../../assets/static/help.png';
 const Home = () => {
   const navigate = useNavigate();
   const cardsRef = useRef([]);
@@ -88,37 +88,44 @@ const Home = () => {
       targetIndex: 0,
       title: 'Flash Card',
       description:
-        'Enter a menu to choose topics. Select one to view flashcards and review effectively.',
+        'In this section, you enter a menu where you can choose between different topics. By selecting a topic, you will be taken to a page containing flashcards that explain that subject. This way, you can review your desired topic effectively and strengthen your skills.',
       position: 'right',
     },
     {
       targetIndex: 1,
       title: 'LLM-Agent-Controller',
       description:
-        'Your AI teacher helps solve problems step-by-step or gives direct answers.',
+        'In this section, you have a great teacher who can help you solve problems. You can either work through questions step by step together or simply ask your own questions and get the final solution directly.',
       position: 'left',
     },
     {
       targetIndex: 2,
       title: 'Education',
       description:
-        'Access guided learning, question bank, quizzes, videos, and notes in one place.',
+        'By selecting this menu, you will access educational content in five different modes: following a guided learning procedure, browsing the question bank, taking quizzes, watching educational videos, or reading notes and written materials only.',
       position: 'right',
     },
     {
       targetSelector: '.chatbot-floating-icon',
       title: 'Floating Chat Bot',
-      description: 'Drag and click to open the AI assistant for app help.',
+      description:
+        'This floating icon represents the chat bot. You can drag it around the screen. Click on it to open the chat window where you can ask questions related to get assistance with the application.',
       position: 'right',
     },
     {
-      targetSelector: '.feedback-floating-icon',
+      targetSelector: '.bottom-icon-logout',
+      title: 'Logout',
+      description: 'Click to log out from the application.',
+      position: 'right',
+    },
+    {
+      targetSelector: '.bottom-icon-feedback',
       title: 'Feedback',
       description: 'Click to submit your feedback about the app.',
       position: 'right',
     },
     {
-      targetSelector: '.search-button',
+      targetSelector: '.bottom-icon-search',
       title: 'Course Search',
       description: 'Search for courses by typing what you want to learn.',
       position: 'right',
@@ -194,58 +201,72 @@ const Home = () => {
 
   return (
     <div className="home-container">
-      {/* Help Tour Button */}
-      <button className="help-button" onClick={startHelp}>
-        ?
-        <span className="hover-text">Help Tour</span>
-      </button>
-
-      {/* Search Button & Dropdown */}
-      <div className="search-wrapper">
-        <button className="search-button" onClick={toggleSearch}>
-          <img src={searchIcon} alt="Search" style={{ width: '40px', height: '40px' }} />
-          <span className="hover-text">Course Search</span>
+      {/* Bottom Icons Bar (Help, Search, Feedback) */}
+      <div className="bottom-icons-bar">
+        <button className="bottom-icon bottom-icon-help" onClick={startHelp}>
+          <img src={helpIcon} alt="Help" className="bottom-icon-img" />
+          <span className="hover-text">Help Tour</span>
         </button>
 
-        {isSearchOpen && (
-          <div className="search-dropdown">
-            <button className="close-button" onClick={closeSearch}>
-              ×
-            </button>
-            <h2>Course Search</h2>
-            <form onSubmit={handleSearchSubmit}>
-              <input
-                type="text"
-                placeholder="What are you looking to learn?"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="search-input"
-              />
-              <button type="submit" className="submit-button">
-                Search
-              </button>
-            </form>
+        <div className="search-wrapper">
+          <button className="bottom-icon bottom-icon-search" onClick={toggleSearch}>
+            <img src={searchIcon} alt="Search" className="bottom-icon-img" />
+            <span className="hover-text">Course Search</span>
+          </button>
 
-            {searchResponse && (
-              <div className="search-response">
-                <p>{searchResponse.message}</p>
-                {searchResponse.suggestion && (
-                  <button
-                    onClick={() => navigate(`/education/course/${searchResponse.slug}`)}
-                    className="suggestion-button"
-                  >
-                    Go to {searchResponse.suggestion}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+          {isSearchOpen && (
+            <div className="search-dropdown">
+              <button className="close-button" onClick={closeSearch}>
+                ×
+              </button>
+              <h2>Course Search</h2>
+              <form onSubmit={handleSearchSubmit}>
+                <input
+                  type="text"
+                  placeholder="What are you looking to learn?"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="search-input"
+                />
+                <button type="submit" className="submit-button">
+                  Search
+                </button>
+              </form>
+
+              {searchResponse && (
+                <div className="search-response">
+                  <p>{searchResponse.message}</p>
+                  {searchResponse.suggestion && (
+                    <button
+                      onClick={() => navigate(`/education/course/${searchResponse.slug}`)}
+                      className="suggestion-button"
+                    >
+                      Go to {searchResponse.suggestion}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div
+          className="bottom-icon bottom-icon-feedback"
+          role="button"
+          tabIndex={0}
+          aria-label="Give Feedback"
+          onClick={() => navigate('/feedback')}
+          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && navigate('/feedback')}
+        >
+          <img src={feedbackIcon} alt="Feedback" className="bottom-icon-img" />
+          <span className="hover-text">Feedback</span>
+        </div>
+
       </div>
 
-      {/* Logout Circle Button */}
-      <button className="logout-button-circle" onClick={handleLogout}>
-        <img src={logoutIcon} alt="Logout" style={{ width: '40px', height: '40px' }} />
+      {/* Separate Logout Icon */}
+      <button className="bottom-icon bottom-icon-logout" onClick={handleLogout}>
+        <img src={logoutIcon} alt="Logout" className="bottom-icon-img" />
         <span className="hover-text">Logout</span>
       </button>
 
@@ -263,18 +284,6 @@ const Home = () => {
           <img src={bookIcon} alt="Education" className="card-icon" />
           <p className="card-text">Education</p>
         </div>
-      </div>
-
-      {/* Feedback Icon */}
-      <div
-        className="feedback-floating-icon"
-        role="button"
-        tabIndex={0}
-        aria-label="Give Feedback"
-        onClick={() => navigate('/feedback')}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && navigate('/feedback')}
-      >
-        <img src={feedbackIcon} alt="Feedback" className="feedback-icon-img" />
       </div>
 
       {/* Help Tour Tooltip */}
