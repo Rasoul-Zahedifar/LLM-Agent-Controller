@@ -5,8 +5,7 @@ from fastapi.responses import StreamingResponse
 from models.schemas import ChatQuery
 from backend.parser._SubtitleParser import parse_vtt
 from common.prompts.prompt import chatbot_system_prompt, chatbot_instruct_concise
-from langchain_openai import ChatOpenAI
-import os
+from common.config.variables import get_llm
 
 from dotenv import load_dotenv
 
@@ -15,11 +14,7 @@ load_dotenv()
 
 router = APIRouter()
 
-llm = ChatOpenAI(
-    model="gpt-4o-mini",
-    api_key=os.getenv("OPENAI_API_KEY"),
-    streaming=True
-)
+llm = get_llm()
 
 def get_page_description(pathname: str) -> str:
     common_suffix = "\nUse this context to guide the user on navigation, features, or issues. Always be helpful and reference Linear Control Systems where relevant."
