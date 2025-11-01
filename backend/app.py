@@ -28,6 +28,9 @@ from langchain_community.chat_message_histories import SQLChatMessageHistory
 from langchain.chat_models import ChatOpenAI
 from langchain_core.messages import HumanMessage, AIMessage
 
+# --- RAG Helper for PDF uploads ---
+from utils.rag_helper import get_rag_context, get_latest_document
+
 # --- Graph (unchanged; for non-step modes) ---
 from graph._make_graph import supervisor_graph
 
@@ -205,7 +208,51 @@ def translate_for_graph_en(text: str) -> str:
     except Exception:
         return text
 
-def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str):
+def get_user_rag_context(username: str, query: str) -> str:
+    """
+    Get RAG context from user's uploaded PDFs.
+    
+    Args:
+        username: Username
+        query: User's query for context search
+        
+    Returns:
+        Formatted RAG context string to append to prompts
+    """
+    print(f"\n{'='*70}")
+    print(f"🔍 RAG CONTEXT RETRIEVAL")
+    print(f"{'='*70}")
+    print(f"Username: {username}")
+    print(f"Query: {query}")
+    
+    try:
+        latest_doc = get_latest_document(username)
+        
+        if latest_doc:
+            print(f"✅ Found uploaded document: {latest_doc}")
+            rag_context = get_rag_context(latest_doc, query, use_search=True)
+            
+            if rag_context:
+                print(f"📄 RAG context retrieved ({len(rag_context)} chars)")
+                print(f"{'='*70}\n")
+                return rag_context
+            else:
+                print(f"⚠️ Document found but no context extracted")
+                print(f"{'='*70}\n")
+                return ""
+        else:
+            print(f"❌ No uploaded documents found for user: {username}")
+            print(f"{'='*70}\n")
+            return ""
+            
+    except Exception as e:
+        print(f"❌ ERROR retrieving RAG context: {e}")
+        import traceback
+        traceback.print_exc()
+        print(f"{'='*70}\n")
+        return ""
+
+def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str, username: str = "default"):
     msgs = memory.chat_memory.messages[-10:]
     lines = []
     for m in msgs:
@@ -213,7 +260,15 @@ def run_orchestrator(memory: ConversationBufferMemory, last_user_msg: str):
         lines.append(f"{role}: {m.content}")
     history_text = "\n".join(lines)
 
-    raw = var.get_llm().predict(ORCH_PROMPT.format(history=history_text, user=last_user_msg))
+    # Get RAG context from uploaded PDFs
+    rag_context = get_user_rag_context(username, last_user_msg)
+    
+    # Append RAG context to the prompt if available
+    prompt_with_rag = ORCH_PROMPT
+    if rag_context:
+        prompt_with_rag = prompt_with_rag + "\n\n" + rag_context + "\n\nUse the reference document context above if relevant to answer the user's question."
+    
+    raw = var.get_llm().predict(prompt_with_rag.format(history=history_text, user=last_user_msg))
 
     import re, json
     def clean_json_output(raw: str):
@@ -343,6 +398,41 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.pagesizes import A4
 import base64
 
+# --- Math rendering helpers (put near other helpers)
+import re
+import streamlit as st
+
+# تشخیص قطعات LaTeX: $$...$$ ، $...$ ، \( ... \) ، \[ ... \]
+_LATEX_PATTERN = re.compile(
+    r"(\$\$.*?\$\$|\$[^$]+\$|\\\([^\)]+\\\)|\\\[[^\]]+\\\])",
+    re.DOTALL
+)
+
+def render_math_text(text: str):
+    """
+    هر قطعه‌ی LaTeX را با st.latex رندر می‌کند و بقیه متن‌ها را با st.write.
+    از هر دو حالت inline و display پشتیبانی می‌کند.
+    """
+    if not text:
+        return
+    parts = _LATEX_PATTERN.split(text)
+    for part in parts:
+        if not part:
+            continue
+        if part.startswith('$$') and part.endswith('$$'):
+            st.latex(part[2:-2])           # display math: $$ ... $$
+        elif part.startswith('$') and part.endswith('$'):
+            st.latex(part[1:-1])           # inline math: $ ... $
+        elif part.startswith(r'\(') and part.endswith(r'\)'):
+            st.latex(part[2:-2])           # inline: \( ... \)
+        elif part.startswith(r'\[') and part.endswith(r'\]'):
+            st.latex(part[2:-2])           # display: \[ ... \]
+        else:
+            # متن عادی
+            if part.strip():
+                st.write(part)
+
+
 def run_graph_and_render(
     username: str,
     session_id: str,
@@ -395,10 +485,13 @@ def run_graph_and_render(
 
             if show_this_step:
                 if not (ui_mode == "final" and node != "controller"):
-                    st.markdown(f"#### 🧩 Agent: {node}\n\n{text}")
+                    st.markdown(f"#### 🧩 Agent: {node}")
+                    render_math_text(text)
                     img_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
                     if node == "controller" and os.path.exists(img_path):
-                        st.image(img_path)
+                        zz1,zz2,zz3 = st.columns([0.18, 1, 0.1], gap="medium")
+                        with zz2:
+                            st.image(img_path, width="stretch")
                     if nxt and ui_mode != "final":
                         st.markdown(f"➡️ **Next Agent:** {nxt}")
                     st.markdown("---")
@@ -511,12 +604,15 @@ def _json_from_text(txt: str) -> Dict[str, Any]:
             return {}
     return {}  
 
-def plan_curriculum(user_question: str) -> Dict[str, Any]:
+def plan_curriculum(user_question: str, username: str = "default") -> Dict[str, Any]:
     """
     Create 4–7 steps leading from fundamentals to answering the user's specific question.
     Each step includes: title, concept, explainer_md, check_question,
     expected_answer (short), acceptance_criteria (3 concise bullets).
     """
+    # Get RAG context from uploaded PDFs
+    rag_context = get_user_rag_context(username, user_question)
+    
     prompt = """
 You are a domain-expert CONTROL SYSTEMS instructor and exam coach. Your job is to design a **minimal, goal-driven learning plan** that takes a student from the exact fundamentals they need to the **final answer to their specific question**.
 Return **STRICT JSON ONLY** matching this schema (no extra keys, no prose):
@@ -535,11 +631,12 @@ Return **STRICT JSON ONLY** matching this schema (no extra keys, no prose):
   ]
 }
 Hard rules:
-- Produce **4–7 steps**. Start at just-enough fundamentals **relevant to the user’s question**, then progress logically: input/definitions → modeling form (transfer function or state-space, whichever fits the question) → parameter identification/assumptions → dynamic analysis (poles, stability, time response/metrics IF relevant) → design/verification IF needed → **final step must directly answer the user’s question** (refer back to prior steps).
+- Produce **4–7 steps**. Start at just-enough fundamentals **relevant to the user's question**, then progress logically: input/definitions → modeling form (transfer function or state-space, whichever fits the question) → parameter identification/assumptions → dynamic analysis (poles, stability, time response/metrics IF relevant) → design/verification IF needed → **final step must directly answer the user's question** (refer back to prior steps).
 - Keep variables consistent across steps and reuse symbols from the question. If the user gave numbers, propagate them; otherwise stay symbolic.
-- Only include metrics (overshoot, settling time, etc.) **if they are actually needed** for the user’s goal.
+- Only include metrics (overshoot, settling time, etc.) **if they are actually needed** for the user's goal.
 - No external links, no code fences, no images. JSON only.
 - If the question is ambiguous, state the **minimal assumption** in `target_summary` in parentheses, e.g., "(assume unity feedback)".
+""" + rag_context + """
 User question:"""+f"""
 {user_question}
 """
@@ -997,6 +1094,9 @@ with c1:
     if st.session_state.display_mode == "step":
         # FIRST input in step mode defines the target question & builds plan
         user_text = st.chat_input("Ask your question.")
+        if "first_user_text" not in st.session_state and user_text:
+            st.session_state.first_user_text = user_text
+        user_query = st.session_state.get("first_user_text", user_text)
         if user_text:
             # store user message
             messages.append({"role": "user", "content": user_text})
@@ -1009,7 +1109,7 @@ with c1:
 
             if plan is None:
                 # Build plan now based on the user's question
-                plan = plan_curriculum(user_text)
+                plan = plan_curriculum(user_text, username)
                 set_step_plan(sid, plan)
                 progress["idx"] = 0
                 progress["done"] = False
@@ -1122,9 +1222,9 @@ with c1:
                     display_sentence = (st.session_state.get("step_graph_display") or
                                         plan.get("target_summary", "") or
                                         "Solve the user’s control task.")
-                    graph_input_en = (st.session_state.get("step_graph_input_en") or
-                                      translate_for_graph_en(display_sentence))
-
+                    # graph_input_en = (st.session_state.get("step_graph_input_en") or
+                    #                   translate_for_graph_en(display_sentence))
+                    graph_input_en = user_query
                     # Run the agentic graph NOW; render only final controller output
                     with c2:
                         run_graph_and_render(
@@ -1232,7 +1332,7 @@ with c1:
                                 )
                             )
 
-            plan = run_orchestrator(memory, prompt)
+            plan = run_orchestrator(memory, prompt, username)
             reply = plan.get("assistant_reply", "")
             mode = plan.get("mode", "clarify")
 
@@ -1286,23 +1386,71 @@ with c1:
 
     # File uploader (left)
     uploaded = st.file_uploader("📄 Upload a PDF file", type=["pdf"], accept_multiple_files=False, label_visibility="visible")
+    
+    print("\n" + "="*70)
+    print("🔍 FILE UPLOAD CHECK")
+    print("="*70)
+    print(f"Username: {username}")
+    print(f"File uploader returned: {uploaded}")
+    
     if uploaded:
+        print(f"\n✅ FILE RECEIVED IN STREAMLIT")
+        print(f"   Filename: {uploaded.name}")
+        print(f"   Size: {uploaded.size} bytes ({uploaded.size / 1024:.1f} KB)")
+        print(f"   Type: {uploaded.type}")
+        
         user_uploads = os.path.join("user_data", username, "uploads")
+        print(f"\n📁 Creating/checking upload directory: {user_uploads}")
         os.makedirs(user_uploads, exist_ok=True)
+        print(f"   Directory exists: {os.path.exists(user_uploads)}")
+        
         safe_name = f"{uuid.uuid4()}_{os.path.basename(uploaded.name)}"
         file_path = os.path.join(user_uploads, safe_name)
-        with open(file_path, "wb") as f: f.write(uploaded.getbuffer())
+        print(f"\n💾 Saving file to: {file_path}")
+        
+        try:
+            with open(file_path, "wb") as f: 
+                content = uploaded.getbuffer()
+                f.write(content)
+            print(f"   ✅ File saved successfully ({len(content)} bytes written)")
+            print(f"   File exists on disk: {os.path.exists(file_path)}")
+        except Exception as e:
+            print(f"   ❌ ERROR saving file: {e}")
+            import traceback
+            traceback.print_exc()
 
         st.markdown("### ✅ Uploaded File")
         file_size_kb = uploaded.size / 1024
         st.markdown(f"📎 **{uploaded.name}** — _{file_size_kb:.1f} KB_")
 
+        print(f"\n📖 Attempting to load PDF with PyPDFLoader...")
         try:
             from langchain.document_loaders import PyPDFLoader
             loader = PyPDFLoader(file_path)
-            _ = loader.load()
+            docs = loader.load()
+            print(f"   ✅ PDF loaded successfully - {len(docs)} pages")
+            for i, doc in enumerate(docs[:3]):  # Show first 3 pages
+                print(f"   Page {i+1} preview: {doc.page_content[:100]}...")
         except Exception as e:
+            print(f"   ❌ ERROR loading PDF: {e}")
+            import traceback
+            traceback.print_exc()
             st.warning(f"Error reading PDF: {e}")
+        
+        print(f"\n📂 Files in upload directory:")
+        try:
+            files = os.listdir(user_uploads)
+            print(f"   Total files: {len(files)}")
+            for file in files:
+                full_path = os.path.join(user_uploads, file)
+                size = os.path.getsize(full_path)
+                print(f"   - {file} ({size} bytes)")
+        except Exception as e:
+            print(f"   ❌ ERROR listing files: {e}")
+    else:
+        print("❌ No file uploaded")
+    
+    print("="*70 + "\n")
     
     # Display mode selection 
     DISPLAY_MODES = {
@@ -1445,7 +1593,7 @@ with c2:
 
                             image_path = stp.get("image")
                             if image_path and os.path.exists(image_path):
-                                st.image(image_path)
+                                st.image(image_path, width="stretch")
 
                             pdf_path_local = stp.get("pdf")
                             if pdf_path_local and os.path.exists(pdf_path_local):
@@ -1492,10 +1640,12 @@ with c2:
                             st.markdown("---")
 
                     st.markdown(f"#### 🧩 Agent: {agent}")
-                    st.markdown(message)
+                    render_math_text(message)
 
                     if agent == "controller" and image_path and os.path.exists(image_path):
-                        st.image(image_path)
+                        xx1,xx2,xx3 = st.columns([0.18, 1, 0.1], gap="medium")
+                        with xx2:
+                            st.image(image_path, width="stretch")
 
                     if next_agent and ui_mode != "final":
                         st.markdown(f"➡️ **Next Agent:** {next_agent}")

@@ -1,9 +1,11 @@
+#backend/parser/_ControllerParser.py
 import re
 import ast
 import os
 import sympy as sp
 import numpy as np
 import config.variables as var
+import control  # used to identify control library functions
 
 llm_order  = var.get_llm()
 llm_parser = var.get_llm()
@@ -17,7 +19,7 @@ Classify the input string into one of two categories. Respond with ONLY the digi
 1 → If the input describes a transfer function, a state-space model, or a controller-design spec using 'num/den' or matrices 'A','B','C','D', and possibly 'P' (poles) or 'K'.
 2 → If the input describes an ordinary differential equation (ODE) in mathematical form.
 Answer format: 1   OR   2
-Here is the input string: {}
+Here is the input string: {input_text}
 """
 
 prompt_order = """
@@ -35,7 +37,7 @@ Output rules (return ONLY one of these shapes; no explanations, no quotes):
 - Controller design (TF) → num=[..., ...], den=[..., ...], P=[...]   (or poles=[...])
 
 Use compact Python-like lists.
-Here is the input string: {}
+Here is the input string: {input_text}
 """
 
 prompt_ode = """
@@ -45,7 +47,7 @@ You will be given an input string representing an ordinary differential equation
 - Always write variables explicitly as y and u (no extra notation).
 - Keep the equation in the form: <expression in y and its derivatives> = <expression in u and its derivatives>.
 - Do not add any explanation, only output the standardized equation.
-Here is the input string: {}
+Here is the input string: {input_text}
 """
 
 # ─────────────────────────────────────────────────────────
@@ -89,7 +91,7 @@ def parse_input_string(user_text: str) -> dict:
     1) با LLM استانداردسازی می‌کند (num/den/A/B/C/D/P/K)
     2) خروجی را با regex ساده استخراج و literal_eval می‌کند.
     """
-    llm_out = llm_order.invoke(prompt_order.format(user_text)).content
+    llm_out = llm_order.invoke(prompt_order.format(input_text=user_text)).content
     _write_debug("Output_dir/parse_input.txt", llm_out)
 
     s = llm_out.replace("Action Input: ", "")
@@ -133,7 +135,7 @@ def ode_string_to_transfer(user_text: str) -> dict:
     """
     ODE (prime-notation) → TF coefficients (num/den) در متغیر s.
     """
-    ode_std = llm_ode.invoke(prompt_ode.format(user_text)).content
+    ode_std = llm_ode.invoke(prompt_ode.format(input_text=user_text)).content
     t = sp.symbols('t', real=True)
     s = sp.symbols('s', complex=True)
     Y, U = sp.symbols('Y U')
@@ -228,11 +230,46 @@ def build_positional_args(args: dict):
     key_order = ["A","B","C","D","num","den","P","K"]
     return [args[k] for k in key_order if k in args]
 
+# ─────────────────────────────────────────────────────────
+# New: identify functions that expect a single system object
+# ─────────────────────────────────────────────────────────
+SINGLE_SYSTEM_OBJECT_FUNCS = {
+    control.step_response,
+    control.impulse_response,
+    control.initial_response,
+    control.forced_response,
+    control.bode,
+    control.nyquist,
+    control.freqresp,
+    control.poles,
+    control.zeros,
+    control.pzmap,
+    control.damp,
+    control.rlocus,
+    control.dcgain,
+    control.evalfr,
+    control.ctrb,
+    control.obsv,
+    control.lyap,
+    control.dlyap,
+}
+
+# Ensure compatibility across control versions (drop None or missing attrs)
+SINGLE_SYSTEM_OBJECT_FUNCS = {f for f in SINGLE_SYSTEM_OBJECT_FUNCS if f is not None}
+
 def parse_and_execute(tool, input_string: str):
     """
     Parses user input and executes the provided tool with proper positional args.
+
+    Important rules:
+    - Creator functions like control.tf(num, den) and control.ss(A,B,C,D) expect separate arguments.
+    - Analysis functions (listed in SINGLE_SYSTEM_OBJECT_FUNCS) expect a single system object
+      (TransferFunction or StateSpace). This parser will NOT implicitly convert [num,den] → tf(...) here.
+      Instead:
+        * If the analysis-tool is called and positional_args length == 1, pass that single arg.
+        * Otherwise, expand args normally (so creators and design functions receive separate args).
     """
-    parser_num = llm_parser.invoke(prompt_parser.format(input_string)).content
+    parser_num = llm_parser.invoke(prompt_parser.format(input_text=input_string)).content
 
     if var.parser_flag == 0:
         var.parser_flag = 1
@@ -244,15 +281,30 @@ def parse_and_execute(tool, input_string: str):
                 args = ode_string_to_transfer(input_string)
                 break
             else:
-                parser_num = llm_parser.invoke(prompt_parser.format(input_string)).content
+                parser_num = llm_parser.invoke(prompt_parser.format(input_text=input_string)).content
 
         _write_debug("Output_dir/llm_out.txt",
                      "\n".join([f"{k}: {v} (type: {type(v).__name__})" for k,v in args.items()]))
 
         positional_args = build_positional_args(args)
-        print(f"Positional arguments: {positional_args}")
+        print(f"Raw positional arguments (before wrap-check): {positional_args}")
 
-        return tool(*positional_args)
+        # If the target tool is an analysis function that expects a single system object,
+        # only pass a single argument when we actually have exactly one positional arg.
+        # This avoids packing `[num, den]` into a single argument for control.tf.
+        if tool in SINGLE_SYSTEM_OBJECT_FUNCS and len(positional_args) == 1:
+            print("Calling single-system-object function with one argument.")
+            return tool(positional_args[0])
+        else:
+            # Default: expand args normally (creators like control.tf/ss, or design fns)
+            print("Calling tool with expanded positional args.")
+            return tool(*positional_args)
     else:
         positional_args = var.result_store[0]
-        return tool(var.result_store[0])
+        if isinstance(positional_args, (list, tuple)):
+            # If tool expects a single-system object and we have exactly one arg, pass it
+            if tool in SINGLE_SYSTEM_OBJECT_FUNCS and len(positional_args) == 1:
+                return tool(positional_args[0])
+            return tool(*positional_args)
+        else:
+            return tool(positional_args)
