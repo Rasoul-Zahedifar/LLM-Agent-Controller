@@ -19,23 +19,12 @@ from datetime import datetime, timezone
 from langchain_core.messages import BaseMessage
 import asyncio
 from langchain.agents import Tool
-import config.variables as var
+import common.config.config as cfg
+from common.config.constants import RETRIEVER_TOOL_NAME, RETRIEVER_TOOL_DESCRIPTION
+from common.prompts.prompt import RESPONSE_SYSTEM_PROMPT, QUERY_SYSTEM_PROMPT
 
 #Retriever Tool
 """Default prompts."""
-
-RESPONSE_SYSTEM_PROMPT = """You are a helpful AI assistant. Just show the exact retrieved documents.
-
-{retrieved_docs}
-
-System time: {system_time}"""
-QUERY_SYSTEM_PROMPT = """Generate search queries to retrieve documents that may help answer the user's question. Previously, you made the following queries:
-
-<previous_queries/>
-{queries}
-</previous_queries>
-
-System time: {system_time}"""
 
 """State management for the retrieval graph.
 
@@ -817,21 +806,12 @@ graph_ret = builder.compile(
 )
 graph_ret.name = "RetrievalGraph"
 
-# graph_img_data = graph_ret.get_graph().draw_mermaid_png()
-# graph_img = mpimg.imread(io.BytesIO(graph_img_data))
-# plt.figure(figsize=(6, 5))
-# plt.imshow(graph_img)
-# plt.axis('off')
-# plt.title("Graph", fontsize=14, fontweight='bold')
-# plt.show()
-
-
 from langchain.document_loaders import PyPDFLoader
 
 from dotenv import load_dotenv
 load_dotenv()
 
-os.environ["OPENAI_API_KEY"] = var.api_key
+os.environ["OPENAI_API_KEY"] = cfg.api_key
 
 
 async def Retriever_tool_local(input):
@@ -870,7 +850,6 @@ async def Retriever_tool_local(input):
         )
 
     response = str(res["messages"][-1].content)
-    # print(response)
 
     return response
 
@@ -879,36 +858,9 @@ def retriever_tool_sync(input_str: str) -> str:
     return asyncio.run(Retriever_tool_local(input_str))
 
 retriever_tool = Tool(
-    name="retriever_tool",
-    # description="find proper information from a pdf file And show the information as a result.",
-    description = """
-      description = You are the Retriever Agent, responsible for fetching information from external knowledge databases such as PDFs or URLs.
+    name=RETRIEVER_TOOL_NAME,
+    description =RETRIEVER_TOOL_DESCRIPTION,
 
-      **Guidelines**:
-
-      1. Only call `retriever_tool` when you need external data from a PDF or URL.
-      2. **Action Input** must include both:
-        - The **specific** question or topic you need to retrieve from that file
-        - The **exact** filename or URL (e.g., `a2.pdf` or `https://example.com/page`)
-        (for example, `"Detailed explanation about Bode plots from a2.pdf"`).
-      3. **Observation** is the raw content returned by `retriever_tool`. Include it exactly as given.
-      4. **Final Answer** Query that must pass to the planner Include the query, system info, etc.""",
-    # description = f"""
-    # You are the retriever agent, and you should retrieve information from external knowledge database.
-    # The database can be in URL or PDF. You have access to the following tools:
-
-    # retriever_tool
-
-    # Use the following guidelines:
-
-    # - call retriever_tool if you are given an external knowledge database to retrieve information from.
-
-    # hint:
-
-    # Action Input: The exact input of agent must pass to the retriever_tool.
-    # Observation: Just the result of the retriever_tool.
-    # Final Answer: The retrieved information from file
-    # """,
     func=retriever_tool_sync
       )
 

@@ -4,51 +4,23 @@ import ast
 import os
 import sympy as sp
 import numpy as np
-import config.variables as var
-import control  # used to identify control library functions
+import common.config.config as cfg
+import common.config.variables as var
+import control
+from common.prompts.prompt import PROMPT_PARSER, PROMPT_ORDER, PROMPT_ODE
 
-llm_order  = var.get_llm()
-llm_parser = var.get_llm()
-llm_ode    = var.get_llm()
+llm_order  = cfg.get_llm()
+llm_parser = cfg.get_llm()
+llm_ode    = cfg.get_llm()
 
 # ─────────────────────────────────────────────────────────
 # 1) Prompts
 # ─────────────────────────────────────────────────────────
-prompt_parser = """
-Classify the input string into one of two categories. Respond with ONLY the digit 1 or 2 (no quotes, no extra text):
-1 → If the input describes a transfer function, a state-space model, or a controller-design spec using 'num/den' or matrices 'A','B','C','D', and possibly 'P' (poles) or 'K'.
-2 → If the input describes an ordinary differential equation (ODE) in mathematical form.
-Answer format: 1   OR   2
-Here is the input string: {input_text}
-"""
+PROMPT_PARSER = PROMPT_PARSER
 
-prompt_order = """
-You are given an input string that may describe a transfer function, a state-space representation, or a controller design.
-Your task:
-- If it is a transfer function, extract numerator and denominator coefficients.
-- If it is a state-space model, extract the A, B, C, D matrices (include C and D only if provided).
-- If it is a controller design, extract A and B and the desired closed-loop poles. If K is explicitly provided, include K. If controller design is given on a transfer function, return num, den and the poles.
+PROMPT_ORDER = PROMPT_ORDER
 
-Output rules (return ONLY one of these shapes; no explanations, no quotes):
-- Transfer function → num=[..., ...], den=[..., ...]
-- State-space → A=[...], B=[...], C=[...], D=[...]
-- Controller design (SS) → A=[...], B=[...], P=[...]    (or poles=[...])
-- Controller design (SS with gain) → A=[...], B=[...], K=[...]
-- Controller design (TF) → num=[..., ...], den=[..., ...], P=[...]   (or poles=[...])
-
-Use compact Python-like lists.
-Here is the input string: {input_text}
-"""
-
-prompt_ode = """
-You will be given an input string representing an ordinary differential equation (ODE). Your task is to rewrite it in the standardized format expected by the parser, with these rules:
-- Use prime marks (either ' or ") to denote derivatives.
-- Each prime corresponds to one derivative with respect to t: y' , y'' , y''' , ...
-- Always write variables explicitly as y and u (no extra notation).
-- Keep the equation in the form: <expression in y and its derivatives> = <expression in u and its derivatives>.
-- Do not add any explanation, only output the standardized equation.
-Here is the input string: {input_text}
-"""
+PROMPT_ODE = PROMPT_ODE
 
 # ─────────────────────────────────────────────────────────
 # 2) Core
@@ -91,7 +63,7 @@ def parse_input_string(user_text: str) -> dict:
     1) با LLM استانداردسازی می‌کند (num/den/A/B/C/D/P/K)
     2) خروجی را با regex ساده استخراج و literal_eval می‌کند.
     """
-    llm_out = llm_order.invoke(prompt_order.format(input_text=user_text)).content
+    llm_out = llm_order.invoke(PROMPT_ORDER.format(input_text=user_text)).content
     _write_debug("Output_dir/parse_input.txt", llm_out)
 
     s = llm_out.replace("Action Input: ", "")
@@ -135,7 +107,7 @@ def ode_string_to_transfer(user_text: str) -> dict:
     """
     ODE (prime-notation) → TF coefficients (num/den) در متغیر s.
     """
-    ode_std = llm_ode.invoke(prompt_ode.format(input_text=user_text)).content
+    ode_std = llm_ode.invoke(PROMPT_ODE.format(input_text=user_text)).content
     t = sp.symbols('t', real=True)
     s = sp.symbols('s', complex=True)
     Y, U = sp.symbols('Y U')
@@ -269,7 +241,7 @@ def parse_and_execute(tool, input_string: str):
         * If the analysis-tool is called and positional_args length == 1, pass that single arg.
         * Otherwise, expand args normally (so creators and design functions receive separate args).
     """
-    parser_num = llm_parser.invoke(prompt_parser.format(input_text=input_string)).content
+    parser_num = llm_parser.invoke(PROMPT_PARSER.format(input_text=input_string)).content
 
     if var.parser_flag == 0:
         var.parser_flag = 1
@@ -281,7 +253,7 @@ def parse_and_execute(tool, input_string: str):
                 args = ode_string_to_transfer(input_string)
                 break
             else:
-                parser_num = llm_parser.invoke(prompt_parser.format(input_text=input_string)).content
+                parser_num = llm_parser.invoke(PROMPT_PARSER.format(input_text=input_string)).content
 
         _write_debug("Output_dir/llm_out.txt",
                      "\n".join([f"{k}: {v} (type: {type(v).__name__})" for k,v in args.items()]))

@@ -1,12 +1,13 @@
-from langchain.agents import Tool, load_tools
+from langchain.agents import Tool
 from langchain.tools import BaseTool
 from typing import Dict
 from langchain_experimental.utilities import PythonREPL
+from common.config.constants import ERRORANALYSIS_TOOL_NAME, ERRORANALYSIS_TOOL_DESCRIPTION, REPL_TOOL_NAME, REPL_TOOL_DESCRIPTION, ERROR_ANALYSIS_TOOL_NAME, ERROR_ANALYSIS_TOOL_DESCRIPTION 
 
 #Debugger Tool
 class ErrorAnalysisTool(BaseTool):
-    name: str = "error_analysis_tool"
-    description: str = "Analyzes Python error explanations based on the error category, provide details and hints on how to solve them."
+    name: str = ERRORANALYSIS_TOOL_NAME
+    description: str = ERRORANALYSIS_TOOL_DESCRIPTION
 
     def _run(self, error_explanation: str) -> Dict[str, str]:
         explanation_lower = error_explanation.lower()
@@ -44,15 +45,15 @@ class ErrorAnalysisTool(BaseTool):
 
 python_repl = PythonREPL()
 repl_tool = Tool(
-    name="repl_tool",
+    name=REPL_TOOL_NAME,
     func=python_repl.run,
-    description="Executes Python code in a REPL environment and returns the output."
+    description=REPL_TOOL_DESCRIPTION
 )
 
 error_analysis_tool = Tool(
-    name="error_analysis_tool",
+    name=ERROR_ANALYSIS_TOOL_NAME,
     func=ErrorAnalysisTool()._run,
-    description="A tool that analyzes Python error explanations, categorizes them, and provides detailed insights along with hints on how to resolve the issues. It identifies common error types such as Syntax Errors, Type Errors, Input Errors, and Attribute Errors, offering guidance for debugging and correction."
+    description=ERROR_ANALYSIS_TOOL_DESCRIPTION
 )
 
 debugger_tools = [repl_tool, error_analysis_tool]

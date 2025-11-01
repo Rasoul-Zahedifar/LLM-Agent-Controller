@@ -2,12 +2,12 @@
 import control
 from langchain.tools import BaseTool
 import yaml
-# from parser._ControllerParser import parse_and_execute
-import config.variables as var
+import common.config.variables as var
 from typing import Callable, Any, Type
 import matplotlib.pyplot as plt
 import io
 import base64
+from common.config.constants import CONTROL_ARGS_DESCRIPTION, CONTROL_TOOL_NAME, CONTROL_TOOL_DESCRIPTION
 
 # NEW: for args_schema
 from pydantic import BaseModel, Field
@@ -247,23 +247,16 @@ def figure_to_base64():
 
 # --- Explicit args schema (Pydantic v2) ---
 class ControlArgs(BaseModel):
-    # از Any استفاده می‌کنیم تا اگر مدل اشتباهاً list فرستاد، خودمان پیام خطای خوانا بدهیم.
+
     data: Any = Field(
         ...,
-        description=(
-            "System definition and options. "
-            "For TF: {'num': [...], 'den': [...]}. "
-            "For SS: {'A': [[...]], 'B': [[...]], 'C': [[...]], 'D': [[...]]}. "
-            "Other optional keys per tool (e.g., 'x0','T','w','p','Q','R','Qn','Rn','nmeas','ncon','s')."
-        ),
+        description=(CONTROL_ARGS_DESCRIPTION),
     )
-
 
 class ControlTool(BaseTool):
     func: Callable
-    name: str = "Tools"
-    description: str = "Python-control tool wrapper"
-    # ↓↓↓ مهم: حتماً type annotation داشته باشد تا خطای PydanticUserError ندهد
+    name: str = CONTROL_TOOL_NAME
+    description: str = CONTROL_TOOL_DESCRIPTION
     args_schema: Type[BaseModel] = ControlArgs
 
     def _run(self, data: Any) -> str:
@@ -307,3 +300,4 @@ controller_tool = [
 tools = [tool.func for tool in controller_tool]
 var.tool_names = [tool.name for tool in controller_tool]
 controller_tools = [*controller_tool]
+

@@ -1,19 +1,17 @@
-
 from langgraph.graph import MessagesState
 from langchain_core.language_models.chat_models import BaseChatModel
 from langgraph.types import Command
 from langchain_core.messages import FunctionMessage
+import common.config.config as cfg
 import common.config.variables as var
 from typing import Literal, TypedDict
+from common.prompts.prompt import SUPERVISOR_PROMPT, NODE_MSG_SUPERVISOR
+from common.config.constants import AGENT_NAMES, SUPERVISOR_MEMBERS, MSG_NODE_SUPERVISOR
 
-llm = var.get_llm()
+llm = cfg.get_llm()
 
 agents_dict = {}
-agent_names = [
-    "planner", "controller", "critic", "memory",
-    "researcher", "reasoner", "retriever",
-    "communicator", "debugger"
-]
+agent_names = AGENT_NAMES
 
 for name in agent_names:
     tools_var = f"{name}_tools"
@@ -25,33 +23,13 @@ for name in agent_names:
         "prefix": globals().get(prefix_var, None)
     }
 
-supervisor_members = ["planner", "reasoner", "researcher", "retriever", "memory"]
+supervisor_members = SUPERVISOR_MEMBERS
 
-supervisor_prompt = f"""You are the supervisor of a team of agents. You have the following agents as the members of your team:
-
-{', '.join(supervisor_members)}
-
-Each agent has access to the following tools:
-""" + "\n".join(
+tools_name = "\n".join(
     f"- {member} has access to: {', '.join(tool['name'] for tool in agents_dict[f'{member}_agent']['tools']) if agents_dict[f'{member}_agent']['tools'] else 'No tools'}"
     for member in supervisor_members
-) + """
-
-### Your Role:
-As the supervisor, you are responsible for:
-- Overseeing all agents to ensure seamless operations.
-- Ensuring alignment between user objectives and execution strategies.
-- Maintaining coordination between decision-making, execution, and support functions.
-- Monitoring performance, resolving conflicts, and optimizing workflows.
-- Providing high-level guidance to maintain efficiency and accuracy.
-
-Hints:
-    Always call Planner at first to plan the order of the actions.
-    do not call Researcher.
-    Only call Reasoner if you are asked to reason to answer the question.
-    Only call Retriever if you are asked to provide you with external knowledge database to retrieve information from.
-
-Your role is essential in maintaining order, efficiency, and strategic coherence across the system."""
+)
+SUPERVISOR_PROMPT = SUPERVISOR_PROMPT.format(supervisor_members=supervisor_members, tools_name=tools_name)
 
 class State(MessagesState):
     next: str
@@ -62,17 +40,13 @@ def make_node(llm: BaseChatModel, members: list[str], prompt = " ") -> str:
 
     def node(state: State):
         """An LLM-based router."""
-
         if not state['messages'][-1].name:
           goto = "memory"
           var.store_memory_flag = False
         else:
-          msg = """Check the prompt for keywords:
-                  - If it contains "research", route to the researcher.
-                  - If it contains "retriever", route to the retriever.
-                  - If it contains "reason", route to the reasoner."""
+          msg = NODE_MSG_SUPERVISOR
           messages = [
-              {"role": "system", "content": system_prompt}] + [msg + "\nHere is the user query:\n" + state["messages"][0].content + "\nand here is the memory data recall:\n" + state["messages"][-1].content[0]]
+              {"role": "system", "content": system_prompt}] + [MSG_NODE_SUPERVISOR.format(msg=msg, input_query=state["messages"][0].content, last_msg=state["messages"][-1].content[0])]
           # Router = TypedDict("Router", {"next": Literal["planner", "reasoner", "researcher", "retriever"]})
           Router = TypedDict("Router", {"next": Literal["planner", "retriever"]})
           # response = llm.with_structured_output(Router).invoke(messages)
@@ -91,5 +65,4 @@ def make_node(llm: BaseChatModel, members: list[str], prompt = " ") -> str:
 
     return node
 
-
-supervisor_node = make_node(llm, supervisor_members, supervisor_prompt)
+supervisor_node = make_node(llm, supervisor_members, SUPERVISOR_PROMPT)

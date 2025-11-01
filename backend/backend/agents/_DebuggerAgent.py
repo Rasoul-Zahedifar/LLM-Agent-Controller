@@ -1,9 +1,9 @@
 import yaml
 from tools._DebuggerTool import debugger_tools
 from langchain.agents import initialize_agent
-import common.config.config as var
+import common.config.config as cfg
 
-llm = var.get_llm()
+llm = cfg.get_llm()
 
 with open('config/agents.yaml', 'r') as f:
     agents_config = yaml.safe_load(f)['agents']

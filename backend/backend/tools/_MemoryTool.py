@@ -1,14 +1,13 @@
-from langchain.agents import Tool, load_tools
+from langchain.agents import Tool
 from langchain.embeddings import init_embeddings
 import time as tt
-import config.variables as var
+import common.config.config as cfg
+import common.config.variables as var
 import os
 import matplotlib.pyplot as plt
-import config.variables as var
-from langchain_openai import ChatOpenAI
+from common.config.constants import STORAGE_TOOL_NAME, STORAGE_TOOL__DESCRIPTION, RECALL_TOOL_NAME, RECALL_TOOL_DESCRIPTION, RECALL_MEMORY_LLM_INVOKE, RECALL_SCORE
 
-llm = var.get_llm()
-
+llm = cfg.get_llm()
 
 #Memory Tool
 embeddings = init_embeddings("openai:text-embedding-3-small")
@@ -39,9 +38,9 @@ def recall_memory(query):
     namespace = (user_id, "memories")
     recall = var.mem_store.search(namespace, query=query, limit=1)
     if recall and len(recall) > 0 and type(recall[0].score)!=None and recall[0].value['conversation']:
-      zz = llm.invoke("Is this text related to this query for sure (be strict)? (just yes or no)\n  text: "+recall[0].value['conversation'] +"\n  query: "+query)
+      zz = llm.invoke(RECALL_MEMORY_LLM_INVOKE.format(recall_conv=recall[0].value['conversation'], query=query))
       if "yes" in zz.content.lower():
-        if recall[0].score > 0.6:
+        if recall[0].score > RECALL_SCORE:
           conver = recall[0].value['conversation'][:recall[0].value['conversation'].find("Output_dir/Images/img_")]
           print(conver)
           print("\n")
@@ -78,14 +77,14 @@ def recall_memory(query):
     
 
 storage_tool = Tool(
-    name="storage_memory_tool",
-    description="Stores and saves conversation memory for later recall and usage.",
+    name=STORAGE_TOOL_NAME,
+    description=STORAGE_TOOL__DESCRIPTION,
     func=storage_memory
 )
 
 recall_tool = Tool(
-    name="recall_memory_tool",
-    description="Recalls stored memory based on a query, allowing access to previously saved information.",
+    name=RECALL_TOOL_NAME,
+    description=RECALL_TOOL_DESCRIPTION,
     func=recall_memory
 )
 

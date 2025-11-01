@@ -1,63 +1,28 @@
 from langchain.agents import Tool, load_tools
 import subprocess
 from transformers import MarianMTModel, MarianTokenizer
-from config.config import device
+from common.config.config import device
 import torch
-import config.variables as var
+import common.config.variables as var
+from common.config.constants import HUMAN_TOOL_NAME, HUMAN_TOOL_DESCRIPTION, TEXT_TO_PDF_TOOL_NAME, TEXT_TO_PDF_TOOL_DESCRIPTION, TEXT_TO_SPEECH_TOOL_NAME, TEXT_TO_SPEECH_TOOL_DESCRIPTION, TRANSLATE_TOOL_NAME, TRANSLATE_TOOL_DESCRIPTION
 # import TTS
 
 #Communicator Tool
 human_tool = Tool(
-    name="human_tool",
-    description="Use this tool to communicate with a human operator for guidance or additional input.",
+    name=HUMAN_TOOL_NAME,
+    description=HUMAN_TOOL_DESCRIPTION,
     func=load_tools(["human"])[0].run)
 
 def text_to_pdf(text, filename="result.pdf"):
-    # pdf_path = f"./{filename}"
-    # c = canvas.Canvas(pdf_path, pagesize=A4)
-    # width, height = A4
-    # margin = 50
-    # max_width = width - 2 * margin
-    # y_position = height - margin
-    # font_name = "Helvetica"
-    # font_size = 12
-    # c.setFont(font_name, font_size)
-
-    # for line in text.split("\n"):
-    #     words = line.split()
-    #     current_line = ""
-    #     for word in words:
-    #         test_line = f"{current_line} {word}".strip()
-    #         text_width = stringWidth(test_line, font_name, font_size)
-    #         if text_width <= max_width:
-    #             current_line = test_line
-    #         else:
-    #             if y_position < margin:
-    #                 c.showPage()
-    #                 c.setFont(font_name, font_size)
-    #                 y_position = height - margin
-    #             c.drawString(margin, y_position, current_line)
-    #             y_position -= 15
-    #             current_line = word
-    #     if current_line:
-    #         if y_position < margin:
-    #             c.showPage()
-    #             c.setFont(font_name, font_size)
-    #             y_position = height - margin
-    #         c.drawString(margin, y_position, current_line)
-    #         y_position -= 15
-
-    # c.save()
-    # return filename
-    
+        
     file_name = f"Output_dir/result_{var.iter+1}.pdf"
     subprocess.run(["pandoc", "Output_dir/result.md", "-o", file_name, "--pdf-engine=xelatex"])
 
     return {"The PDF has been created successfully."}
 
 text_to_pdf_tool = Tool(
-    name="text_to_pdf_tool",
-    description="Converts provided text into a PDF file write all the messages into pdf.",
+    name=TEXT_TO_PDF_TOOL_NAME,
+    description=TEXT_TO_PDF_TOOL_DESCRIPTION,
     func=text_to_pdf)
 
 class TextToSpeech:
@@ -91,8 +56,8 @@ class TextToSpeech:
         return {"audio_path": audio_path}
 
 text_to_speech_tool = Tool(
-    name="text_to_speech_tool",
-    description="Converts text into speech and returns the audio file path.",
+    name=TEXT_TO_SPEECH_TOOL_NAME,
+    description=TEXT_TO_SPEECH_TOOL_DESCRIPTION,
     func=TextToSpeech()._run)
 
 
@@ -134,8 +99,8 @@ def translate_text(text, src_lang='en', tgt_lang='fr'):
     return {"The text has been translated successfully."}
 
 translate_tool = Tool(
-    name="translate_tool",
-    description="Translates text from one language to another. It needs the abreviation form of the language name. only give the values, without keys, in the order of text, src_lang, tgt_lang.",
+    name=TRANSLATE_TOOL_NAME,
+    description=TRANSLATE_TOOL_DESCRIPTION,
     func=lambda input_str: translate_text(*[s.strip().strip('"') for s in input_str.split('", "')])
 )
 

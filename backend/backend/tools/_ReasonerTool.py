@@ -1,10 +1,11 @@
 from langchain_core.prompts import PromptTemplate
 from langchain.chains import LLMChain
 from langchain.agents import Tool
-from langchain_openai import ChatOpenAI
-import config.variables as var
+import common.config.config as cfg
+from common.config.constants import COT_TOOL_NAME, COT_TOOL_DESCRIPTION, TOT_TOOL_NAME, TOT_TOOL_DESCRIPTION
+from common.prompts.prompt import COTREASONER_TEMPLATE, TOTREASONER_TEMPLATE
 
-llm = var.get_llm()
+llm = cfg.get_llm()
 
 #Reasoner Tool
 class COTReasoner:
@@ -13,11 +14,7 @@ class COTReasoner:
     def __init__(self):
         self.prompt_template = PromptTemplate(
             input_variables=["text"],
-            template="""You are an expert reasoner. Given the following query, generate a logical step-by-step reasoning chain to solve it.
-
-Query: {text}
-
-Step-by-step reasoning:"""
+            template=COTREASONER_TEMPLATE
         )
         self.chain = LLMChain(llm=llm, prompt=self.prompt_template)
 
@@ -31,18 +28,7 @@ class TOTReasoner:
     def __init__(self):
         self.prompt_template = PromptTemplate(
             input_variables=["text"],
-            template="""You are an expert reasoner using the Tree-of-Thought method. Given the following query, generate multiple reasoning paths and select the most plausible one.
-
-Query: {text}
-
-Multiple reasoning paths:
-1. Path A: ...
-2. Path B: ...
-3. Path C: ...
-
-Now, analyze and select the best reasoning path, explaining why it is the most plausible.
-
-Final selected reasoning path:"""
+            template=TOTREASONER_TEMPLATE
         )
         self.chain = LLMChain(llm=llm, prompt=self.prompt_template)
 
@@ -54,14 +40,14 @@ cot_reasoner = COTReasoner()
 tot_reasoner = TOTReasoner()
 
 cot_tool = Tool(
-    name="cot_tool",
-    description="A Chain-of-Thought tool that generates a step-by-step reasoning chain for the given input text.",
+    name=COT_TOOL_NAME,
+    description=COT_TOOL_DESCRIPTION,
     func=cot_reasoner.run
 )
 
 tot_tool = Tool(
-    name="tot_tool",
-    description="A Tree-of-Thought tool that generates multiple reasoning paths and selects the most plausible one for the given input text.",
+    name=TOT_TOOL_NAME,
+    description=TOT_TOOL_DESCRIPTION,
     func=tot_reasoner.run
 )
 

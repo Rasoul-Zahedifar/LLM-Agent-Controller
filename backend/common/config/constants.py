@@ -1,0 +1,155 @@
+HUMAN_TOOL_NAME = "human_tool"
+HUMAN_TOOL_DESCRIPTION = "Use this tool to communicate with a human operator for guidance or additional input."
+
+TEXT_TO_PDF_TOOL_NAME = "text_to_pdf_tool"
+TEXT_TO_PDF_TOOL_DESCRIPTION = "Converts provided text into a PDF file write all the messages into pdf."
+
+TEXT_TO_SPEECH_TOOL_NAME = "text_to_speech_tool"
+TEXT_TO_SPEECH_TOOL_DESCRIPTION = "Converts text into speech and returns the audio file path."
+
+TRANSLATE_TOOL_NAME = "translate_tool"
+TRANSLATE_TOOL_DESCRIPTION = "Translates text from one language to another. It needs the abreviation form of the language name. only give the values, without keys, in the order of text, src_lang, tgt_lang."
+
+CONTROL_TOOL_NAME = "Tools"
+CONTROL_TOOL_DESCRIPTION = "Python-control tool wrapper"
+CONTROL_ARGS_DESCRIPTION = """System definition and options.
+            For TF: {'num': [...], 'den': [...]}.
+            For SS: {'A': [[...]], 'B': [[...]], 'C': [[...]], 'D': [[...]]}.
+            Other optional keys per tool (e.g., 'x0','T','w','p','Q','R','Qn','Rn','nmeas','ncon','s')."""
+
+CRITIC_TOOL_NAME_INIT = "critic_tool"
+CRITIC_TOOL_DESCRIPTION_INIT = "A tool for the Critic to validate if the output aligns with the input"
+CRITIC_TOOL_NAME = "critic_tool"
+CRITIC_TOOL_DESCRIPTION = """Validates whether the generated output aligns with the given input using semantic similarity analysis.
+
+    Use the following format to verify the output result:
+
+    Question: the input user query and output result you must verify their alignment.
+    Thought: you should always think about what to do.
+    Action: the action to take, should be critic_tool.
+    Action Input: It must be '`input query`. + `output result`'.
+    Observation: the result of the action.
+    ... (this Thought/Action/Action Input/Observation can repeat N times).
+    Thought: I now know the final answer.
+    Final Answer: the final answer to the original input question.
+    """
+CRITIC_TOOL_THRESHOLD = 0.2
+
+ERRORANALYSIS_TOOL_NAME = "error_analysis_tool"
+ERRORANALYSIS_TOOL_DESCRIPTION = "Analyzes Python error explanations based on the error category, provide details and hints on how to solve them."
+REPL_TOOL_NAME = "repl_tool"
+REPL_TOOL_DESCRIPTION = "Executes Python code in a REPL environment and returns the output."
+ERROR_ANALYSIS_TOOL_NAME = "error_analysis_tool"
+ERROR_ANALYSIS_TOOL_DESCRIPTION = "A tool that analyzes Python error explanations, categorizes them, and provides detailed insights along with hints on how to resolve the issues. It identifies common error types such as Syntax Errors, Type Errors, Input Errors, and Attribute Errors, offering guidance for debugging and correction."
+STORAGE_TOOL_NAME = "storage_memory_tool"
+STORAGE_TOOL__DESCRIPTION = "Stores and saves conversation memory for later recall and usage."
+RECALL_TOOL_NAME = "recall_memory_tool"
+RECALL_TOOL_DESCRIPTION = "Recalls stored memory based on a query, allowing access to previously saved information."
+RECALL_MEMORY_LLM_INVOKE = "Is this text related to this query for sure (be strict)? (just yes or no)\n  text: {recall_conv}\n  query: {query}"
+RECALL_SCORE = 0.6
+
+PLANNERTOOL_NAME = "planner_tool"
+PLANNERTOOL__DESCRIPTION = "Planning the order of the tools being used by the controller agent based on the user query"
+
+COT_TOOL_NAME = "cot_tool"
+COT_TOOL_DESCRIPTION = "A Chain-of-Thought tool that generates a step-by-step reasoning chain for the given input text."
+TOT_TOOL_NAME = "tot_tool"
+TOT_TOOL_DESCRIPTION = "A Tree-of-Thought tool that generates multiple reasoning paths and selects the most plausible one for the given input text."
+
+SEARCH_TOOL_NAME = "search_tool"
+SEARCH_TOOL_DESCRIPTION = "Use this tool to search the web using DuckDuckGo. Provide relevant keywords or queries to retrieve up-to-date information."
+WIKIPEDIA_TOOL_NAME = "wikipedia_tool"
+WIKIPEDIA_TOOL_DESCRIPTION = "Use this tool to search Wikipedia for summaries of topics. Provide a topic name to retrieve relevant information."
+STACKEXCHANGE_TOOL_NAME = "stackexchange_tool"
+STACKEXCHANGE_TOOL_DESCRIPTION = "A StackExchange API wrapper tool. Use this to query StackExchange for information. Input should be a valid query string. The tool will return relevant results from StackExchange sites."
+
+RETRIEVER_TOOL_NAME = "retriever_tool"
+RETRIEVER_TOOL_DESCRIPTION = """
+      description = You are the Retriever Agent, responsible for fetching information from external knowledge databases such as PDFs or URLs.
+
+      **Guidelines**:
+
+      1. Only call `retriever_tool` when you need external data from a PDF or URL.
+      2. **Action Input** must include both:
+        - The **specific** question or topic you need to retrieve from that file
+        - The **exact** filename or URL (e.g., `a2.pdf` or `https://example.com/page`)
+        (for example, `"Detailed explanation about Bode plots from a2.pdf"`).
+      3. **Observation** is the raw content returned by `retriever_tool`. Include it exactly as given.
+      4. **Final Answer** Query that must pass to the planner Include the query, system info, etc."""
+
+
+AGENT_NAMES = [
+    "planner", "controller", "critic", "memory",
+    "researcher", "reasoner", "retriever",
+    "communicator", "debugger"
+]
+SUPERVISOR_MEMBERS = ["planner", "reasoner", "researcher", "retriever", "memory"]
+MSG_NODE_SUPERVISOR = "{msg} \nHere is the user query:\n {input_query} \nand here is the memory data recall:\n {last_msg}"
+
+
+
+COMMUNICATOR_NODE_INPUT = """Here is the input query:
+    {input_query}
+
+    Also, here is the answer:
+    {answer}
+
+    Ask user in human_tool to identify format of output file.
+    Convert the answer into the format asked in the user query.
+    then,
+    if pdf use: text_to_pdf_tool
+    if speech use: text_to_speech_tool
+    if translate use: translate_tool
+    """
+
+CONTROLLER_NODE_INPUT = "{input} Use appropriate order of tools based on: {obs_planner}"
+
+CRITIC_NODE_INPUT= """Here is the input query:
+    {input_query}
+
+    And here is the output result:
+    {result}
+
+    If you verify the result, pass your confirmation to the memory agent, otherwise pass it to the controller agent to revise its answer.
+    """
+
+DEBUGGER_NODE_INPUT = "Here is the message list that lead to the error:\n {input_query} {msg_list}"
+
+MEMORY_NODE_INPUT_1 = "This is the user query: {input_query}\nYou need to only use recall tool memory (not storage tool memory) the previous conversation based on the user query."
+
+MEMORY_NODE_INPUT_2 = "Here is the conversation:\n{input_query} {msg_list}\nwith its final result: {controller_verbose} And the conversation ends here."
+
+PLANNER_NODE_INPUT = "{input_query}"
+
+REASONER_NODE_INPUT = "{input_query}"
+
+RESEARCHER_NODE_INPUT = "{input_query}"
+
+RETRIEVER_NODE_INPUT = "{input_query}"
+
+
+CHATBOT_COMMON_PAGE_SUFFIX = (
+    "\nUse this context to guide the user on navigation, features, or issues. "
+    "Always be helpful and reference Linear Control Systems where relevant."
+)
+
+CHATBOT_PAGE_DESCRIPTIONS = {
+    "/": (
+        "This is the Home page (components/layout/Home.jsx). It displays three interactive cards:\n"
+        "- Flash Cart: Navigates to a page where you can choose from available topics, then access a section with educational flashcards for the selected topic.\n"
+        "- LLM-Agent-Controller: Takes you to a page where you can submit linear control system problems, and the program will provide step-by-step solutions, final answers, or generate plots, and more.\n"
+        "- Education: Leads to a menu where you can select a control systems topic. Choosing a topic provides access to notes, educational videos, a question bank, quizzes, and other resources to aid in the learning process.\n"
+        "Each card animates its text every 3 seconds and can be selected on click to navigate."
+    ),
+    "/education": "This is the Education page (components/education/EducationCourses.jsx or CourseMenu.jsx). [",
+    "/education/course": "This is the Course Material page (components/education/CourseMaterial.jsx). []",
+    "/education/video": "This is the Video page (components/education/Video.jsx). []",
+    "/education/notes": "This is the Notes page (components/education/Notes.jsx). []",
+    "/education/questionbank": "This is the Question Bank page (components/education/QuestionBank.jsx). []",
+    "/flashcard": "This is the Flashcard Topics page (components/flashcards/FlashCardTopics.jsx). []",
+    "/flashcard/carousel": "This is the Flashcard Carousel page (components/flashcards/FlashCardCarousel.jsx). []",
+    "/quiz": "This is the Quiz page (components/quiz/Quiz.jsx). []",
+}
+
+CHATBOT_UNKNOWN_PAGE_DESCRIPTION = "Unknown page. [Add general fallback description here.]"
+
