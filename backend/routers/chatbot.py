@@ -8,6 +8,11 @@ from common.prompts.prompt import chatbot_system_prompt, chatbot_instruct_concis
 from langchain_openai import ChatOpenAI
 import os
 
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
 router = APIRouter()
 
 llm = ChatOpenAI(

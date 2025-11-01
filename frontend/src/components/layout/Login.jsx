@@ -18,7 +18,7 @@ const Login = () => {
 
     try {
       const endpoint = isRegister ? '/register' : '/login';
-      const response = await axios.post(`http://localhost:8000${endpoint}`, { username, password });
+      const response = await axios.post(`http://localhost:8000/api${endpoint}`, { username, password });
       
       if (isRegister) {
         alert('User registered successfully! Now login.');

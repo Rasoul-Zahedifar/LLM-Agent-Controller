@@ -5,6 +5,11 @@ import json
 from common.prompts.prompt import course_search_prompt
 from langchain_openai import ChatOpenAI
 
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
 router = APIRouter()
 
 llm = ChatOpenAI(
