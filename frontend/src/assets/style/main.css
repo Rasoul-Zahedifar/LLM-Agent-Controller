@@ -10,7 +10,7 @@ body {
   font-family: 'Poppins', Arial, sans-serif;
 }
 
-/* home page css*/
+/* home page css */
 .home-container {
   position: relative;
 }
@@ -60,22 +60,6 @@ body {
   display: block;
 }
 
-.logout-button {
-  padding: 0.7rem 1.5rem;
-  font-size: 1rem;
-  color: #2980b9;
-  background-color: #fff;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.logout-button:hover {
-  background-color: #f0f0f0;
-  transform: scale(1.05);
-}
-
 .search-button {
   width: 60px;
   height: 60px;
@@ -113,6 +97,50 @@ body {
 }
 
 .search-button:hover .hover-text {
+  display: block;
+}
+
+.logout-button-circle {
+  position: fixed;
+  top: 90px;
+  left: 20px;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #f44336, #d32f2f);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 24px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s, box-shadow 0.3s;
+  z-index: 1003;
+}
+
+.logout-button-circle:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.logout-button-circle .hover-text {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 10px;
+  display: none;
+  white-space: nowrap;
+  font-size: 12px;
+  animation: fadeIn 0.3s ease-in-out;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.logout-button-circle:hover .hover-text {
   display: block;
 }
 
@@ -701,7 +729,6 @@ a {
     font-size: 16px;
   }
 }
-
 /* FlashCardCarousel Page Styles */
 :root {
   --bg-color: #1a1a1a;
