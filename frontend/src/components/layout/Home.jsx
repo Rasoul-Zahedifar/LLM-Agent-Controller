@@ -77,7 +77,7 @@ const Home = () => {
         if (text === 'Flash Card') {
           navigate('/flashcard');
         } else if (text === 'LLM-Agent-Controller') {
-          window.location.href = 'http://localhost:8501';
+          navigate('/controller');
         } else if (text === 'Education') {
           navigate('/education');
         }
