@@ -10,7 +10,7 @@ import QuestionBank from './components/education/QuestionBank';
 import Notes from './components/education/Notes'; 
 import Quiz from './components/education/Quiz';
 import Video from './components/education/Video'; 
-import Controller from './components/common/Controller';
+import Controller from './components/controller/Controller';
 import FloatingChatBot from './components/layout/FloatingChatBot';
 import Feedback from './components/layout/Feedback';
 import Comprehensive from './components/education/Comprehensive';
