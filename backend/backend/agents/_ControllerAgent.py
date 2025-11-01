@@ -1,11 +1,11 @@
 import yaml
 from tools._ControllerTool import controller_tools
 from langchain.agents import AgentType, initialize_agent
-import common.config.config as var
+import common.config.config as cfg
 from langchain_core.prompts import PromptTemplate
 from langchain_openai import ChatOpenAI
 
-llm = ChatOpenAI(model='gpt-4o', openai_api_key=var.api_key)
+llm = ChatOpenAI(model='gpt-4o', openai_api_key=cfg.api_key)
 
 with open('config/agents.yaml', 'r') as f:
     agents_config = yaml.safe_load(f)['agents']

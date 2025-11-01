@@ -1,25 +1,18 @@
-from config.variables import State
-from config.config import verbose_writer, metrics
-# from agents._ControllerAgent import controller_prompt, CustomAgentExecutor
+from common.config.config import State
+from common.config.config import verbose_writer
 from agents._ControllerAgent import controller_agent
-import agents._ControllerAgent
 from langgraph.graph import END
 from langchain_core.messages import HumanMessage
-from tools._ControllerTool import controller_tools
-from langchain.agents import create_react_agent
-from control import TimeResponseData
-from control.ctrlplot import ControlPlot
-import matplotlib.pyplot as plt
 from langgraph.types import Command
-import config.variables as var
-from langchain_openai import ChatOpenAI
+import common.config.variables as var
+from common.config.constants import CONTROLLER_NODE_INPUT
 
 def controller_node(state: State):
   
   for i in range(3):
     # try:
       
-        result = controller_agent.invoke({"input": f"{var.input}" + f" Use appropriate order of tools based on: {var.obs_planner}"})
+        result = controller_agent.invoke({"input": CONTROLLER_NODE_INPUT.format(input=var.input, obs_planner=var.obs_planner)})
         goto = END
         var.controller_verbose = verbose_writer(result)
         var.memory_saved = var.controller_verbose + f" Output_dir/Images/img_{var.index_image} "

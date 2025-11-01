@@ -4,7 +4,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from fastapi.responses import StreamingResponse
 from models.schemas import ChatQuery
 from backend.parser._SubtitleParser import parse_vtt
-from common.prompts.prompt import chatbot_system_prompt, chatbot_instruct_concise
+from common.prompts.prompt import CHATBOT_SYSTEM_PROMPT, CHATBOT_INSTRUCT_CONCISE, FULL_SYSTEM_PROMPT
 from langchain_openai import ChatOpenAI
 import os
 
@@ -62,14 +62,13 @@ and the following is the answer of the user which the keys are the id of the que
     else:
         return data_str
 
-
 @router.post("/chat")
 async def chat(query: ChatQuery):
     try:
         page_desc = get_page_description(query.current_page)
         page_data = get_page_data(query.page_data)
 
-        full_system_prompt = chatbot_system_prompt + f"\n\nCurrent Page Context:\nThe user is currently on the page: {query.current_page}\nDescription: {page_desc}" + f"\nand here is the data for the page:\n{page_data}" + chatbot_instruct_concise
+        full_system_prompt = FULL_SYSTEM_PROMPT.format(CHATBOT_SYSTEM_PROMPT=CHATBOT_SYSTEM_PROMPT, query_current_page=query.current_page, page_desc=page_desc, page_data=page_data, CHATBOT_INSTRUCT_CONCISE=CHATBOT_INSTRUCT_CONCISE)
 
         history_messages = []
         for msg in query.history:

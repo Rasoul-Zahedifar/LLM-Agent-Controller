@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from models.schemas import CourseQuery
 import os
 import json
-from common.prompts.prompt import course_search_prompt
+from common.prompts.prompt import COURSE_SEARCH_PROMPT
 from langchain_openai import ChatOpenAI
 
 router = APIRouter()
@@ -32,7 +32,7 @@ async def course_search(query: CourseQuery):
             return {"match": False, "slug": "", "suggestion": "", "message": "No active courses available at this time."}
         
         courses_list = "\n".join([f"- {c['title']}: {c['description']} (slug: {c['slug']}, active: {c['active']})" for c in active_courses])
-        full_prompt = course_search_prompt.format(courses_list=courses_list, query=query.query)
+        full_prompt = COURSE_SEARCH_PROMPT.format(courses_list=courses_list, query=query.query)
         
         response = llm.invoke(full_prompt)
         output = response.content.strip()
