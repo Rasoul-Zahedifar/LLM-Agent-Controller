@@ -3,9 +3,8 @@ from langgraph.graph import MessagesState
 from langchain_core.language_models.chat_models import BaseChatModel
 from langgraph.types import Command
 from langchain_core.messages import FunctionMessage
-from langchain_openai import ChatOpenAI
-import config.variables as var
-from agents._RetrieverAgent import retriever_agent
+import common.config.variables as var
+from typing import Literal, TypedDict
 
 llm = var.get_llm()
 
@@ -56,10 +55,6 @@ Your role is essential in maintaining order, efficiency, and strategic coherence
 
 class State(MessagesState):
     next: str
-
-from typing import Literal, TypedDict, get_type_hints
-from typing_extensions import Annotated
-from types import new_class
 
 def make_node(llm: BaseChatModel, members: list[str], prompt = " ") -> str:
 
