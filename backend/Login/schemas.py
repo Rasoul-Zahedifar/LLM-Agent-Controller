@@ -2,12 +2,17 @@
 
 from pydantic import BaseModel
 
-class UserCreate(BaseModel):
+class UserBase(BaseModel):
     username: str
+
+class UserCreate(UserBase):
     password: str
 
-class User(UserCreate):
+class User(UserBase):
     id: int
+
+    class Config:
+        orm_mode = True
 
 class Token(BaseModel):
     access_token: str

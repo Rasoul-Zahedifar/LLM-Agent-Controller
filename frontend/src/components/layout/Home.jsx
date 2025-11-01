@@ -210,8 +210,20 @@ const Home = () => {
     }
   };
 
+  const handleLogout = () => {
+    try {
+    localStorage.removeItem('token');
+    } catch (e) {
+    // ignore
+    }
+    navigate('/login');
+    };
+
   return (
     <div className="home-container">
+      <button className="logout-button" onClick={handleLogout}>
+        Logout
+      </button>
       <button className="help-button" onClick={startHelp}>
         ?
         <span className="hover-text">Help Tour</span>

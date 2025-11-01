@@ -268,7 +268,6 @@ async def feedback(request: Request, name: str = Form(...), email: EmailStr = Fo
     except Exception:
         raise HTTPException(status_code=500, detail="An error occurred while sending feedback")
     
-    # Create DB tables
 Base.metadata.create_all(bind=engine)
 
 @app.post("/register", response_model=schemas.User)
