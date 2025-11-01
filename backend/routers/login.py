@@ -1,10 +1,10 @@
 # backend\routers\login.py
 from fastapi import APIRouter, HTTPException, Depends, HTTPException, status 
 from sqlalchemy.orm import Session 
-from Login.database import engine, get_db, Base 
-import Login.models as models 
-import Login.schemas as schemas 
-import Login.auth as auth 
+from common.utils.database import engine, get_db, Base 
+import models.schemas as schemas 
+import models.models as models 
+import common.utils.auth as auth 
 from datetime import timedelta 
 
 router = APIRouter()

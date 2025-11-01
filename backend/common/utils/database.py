@@ -1,4 +1,4 @@
-# backend/Login/database.py
+# backend/common/utils/database.py
 
 import os
 from sqlalchemy import create_engine

@@ -1,7 +1,7 @@
-# backend/Login/models.py
+# backend/models/models.py
 
 from sqlalchemy import Column, Integer, String
-from .database import Base  # Relative import
+from common.utils.database import Base  # Relative import
 
 class User(Base):
     __tablename__ = "users"
