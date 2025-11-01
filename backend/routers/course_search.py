@@ -3,15 +3,11 @@ from models.schemas import CourseQuery
 import os
 import json
 from common.prompts.prompt import course_search_prompt
-from langchain_openai import ChatOpenAI
+from common.config.variables import get_llm
 
 router = APIRouter()
 
-llm = ChatOpenAI(
-    model="gpt-4o-mini",
-    api_key=os.getenv("OPENAI_API_KEY"),
-    streaming=True
-)
+llm = get_llm()
 
 def load_courses():
     courses_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend/public/content/courses.json')
