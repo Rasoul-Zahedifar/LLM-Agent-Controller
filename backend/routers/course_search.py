@@ -2,16 +2,17 @@ from fastapi import APIRouter, HTTPException
 from models.schemas import CourseQuery
 import os
 import json
+<<<<<<< HEAD
 from common.prompts.prompt import COURSE_SEARCH_PROMPT
 from langchain_openai import ChatOpenAI
+=======
+from common.prompts.prompt import course_search_prompt
+from common.config.variables import get_llm
+>>>>>>> ade25a5a4280c9fe13065b27d75434c71708cf89
 
 router = APIRouter()
 
-llm = ChatOpenAI(
-    model="gpt-4o-mini",
-    api_key=os.getenv("OPENAI_API_KEY"),
-    streaming=True
-)
+llm = get_llm()
 
 def load_courses():
     courses_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend/public/content/courses.json')

@@ -8,7 +8,7 @@ from langchain.chat_models import ChatOpenAI
 from langchain.prompts import PromptTemplate
 from langchain.chains import LLMChain
 
-from config.config import get_llm_config
+from common.config.config import get_llm_config
 import streamlit as st
 
 flag_iter = 0

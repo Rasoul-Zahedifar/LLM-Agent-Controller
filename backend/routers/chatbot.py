@@ -4,17 +4,18 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from fastapi.responses import StreamingResponse
 from models.schemas import ChatQuery
 from backend.parser._SubtitleParser import parse_vtt
+<<<<<<< HEAD
 from common.prompts.prompt import CHATBOT_SYSTEM_PROMPT, CHATBOT_INSTRUCT_CONCISE, FULL_SYSTEM_PROMPT
 from langchain_openai import ChatOpenAI
 import os
+=======
+from common.prompts.prompt import chatbot_system_prompt, chatbot_instruct_concise
+from common.config.variables import get_llm
+>>>>>>> ade25a5a4280c9fe13065b27d75434c71708cf89
 
 router = APIRouter()
 
-llm = ChatOpenAI(
-    model="gpt-4o-mini",
-    api_key=os.getenv("OPENAI_API_KEY"),
-    streaming=True
-)
+llm = get_llm()
 
 def get_page_description(pathname: str) -> str:
     common_suffix = "\nUse this context to guide the user on navigation, features, or issues. Always be helpful and reference Linear Control Systems where relevant."
