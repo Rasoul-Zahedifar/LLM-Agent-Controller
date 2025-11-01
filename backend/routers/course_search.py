@@ -10,6 +10,11 @@ from common.prompts.prompt import course_search_prompt
 from common.config.variables import get_llm
 >>>>>>> ade25a5a4280c9fe13065b27d75434c71708cf89
 
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
 router = APIRouter()
 
 llm = get_llm()

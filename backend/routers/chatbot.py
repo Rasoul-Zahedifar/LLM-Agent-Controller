@@ -8,6 +8,11 @@ from common.prompts.prompt import CHATBOT_SYSTEM_PROMPT, CHATBOT_INSTRUCT_CONCIS
 from common.config.variables import get_llm
 from common.config.constants import CHATBOT_PAGE_DESCRIPTIONS, CHATBOT_UNKNOWN_PAGE_DESCRIPTION, CHATBOT_COMMON_PAGE_SUFFIX
 
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
 router = APIRouter()
 
 llm = get_llm()

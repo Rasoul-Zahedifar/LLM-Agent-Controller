@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import feedback, course_search, chatbot, controller
+from routers import feedback, course_search, chatbot, controller, login
 
 app = FastAPI()
 
@@ -18,4 +18,5 @@ app.add_middleware(
 app.include_router(feedback.router, prefix="/api", tags=["feedback"])
 app.include_router(course_search.router, prefix="/api", tags=["course_search"])
 app.include_router(chatbot.router, prefix="/api", tags=["chat"])
+app.include_router(login.router, prefix="/api", tags=["login"])
 app.include_router(controller.router, prefix="/api/controller", tags=["chat"])

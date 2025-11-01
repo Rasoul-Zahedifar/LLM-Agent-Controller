@@ -10,63 +10,30 @@ body {
   font-family: 'Poppins', Arial, sans-serif;
 }
 
-/* home page css*/
+/* home page css */
 .home-container {
   position: relative;
 }
 
-.help-button {
+.bottom-icons-bar {
   position: fixed;
-  top: 20px;
-  right: 20px;
-  width: 60px;
-  height: 60px;
-  background: linear-gradient(145deg, #4caf50, #388e3c);
-  color: white;
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 24px;
-  font-weight: bold;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
-  align-items: center;
   justify-content: center;
-  transition: transform 0.3s, box-shadow 0.3s;
-  animation: shake 5s infinite ease-in-out;
+  align-items: center;
+  gap: 20px;
   z-index: 1003; /* Above everything */
 }
 
-.help-button:hover {
-  transform: scale(1.1);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-}
-
-.help-button .hover-text {
-  position: absolute;
-  top: 50px;
-  right: 0;
-  background: rgba(0, 0, 0, 0.8);
-  color: white;
-  padding: 4px 8px;
-  border-radius: 10px;
-  display: none;
-  white-space: nowrap;
-  font-size: 12px;
-  animation: fadeIn 0.3s ease-in-out;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-}
-
-.help-button:hover .hover-text {
-  display: block;
-}
-
-.search-button {
+.bottom-icon {
   width: 60px;
   height: 60px;
-  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  background: linear-gradient(145deg, #4caf50, #388e3c); /* Default gradient; override per icon */
   color: white;
   border: none;
-  border-radius: 50%;
+  border-radius: 20px; /* Square with high curve */
   cursor: pointer;
   font-size: 24px;
   font-weight: bold;
@@ -76,15 +43,14 @@ body {
   transition: transform 0.3s, box-shadow 0.3s;
 }
 
-.search-button:hover {
-  transform: scale(1.1);
+.bottom-icon:hover {
+  transform: scale(1.4); /* Become bigger on hover */
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
-.search-button .hover-text {
+.bottom-icon .hover-text {
   position: absolute;
-  top: 50px;
-  left: 0;
+  bottom: 70px;
   background: rgba(0, 0, 0, 0.8);
   color: white;
   padding: 4px 8px;
@@ -96,8 +62,35 @@ body {
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
-.search-button:hover .hover-text {
+.bottom-icon:hover .hover-text {
   display: block;
+}
+
+.bottom-icon-img {
+  width: 40px;
+  height: 40px;
+}
+
+/* Specific gradients for each icon */
+.bottom-icon-help {
+  background: linear-gradient(145deg, #56a43c, #44b91d);
+}
+
+.bottom-icon-search {
+  background: linear-gradient(135deg, #4d5ce1, #3945b2);
+}
+
+.bottom-icon-logout {
+  background: linear-gradient(135deg, #EF5350, #d32f2f);
+  border-radius: 50%; /* Make logout circular */
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1003;
+}
+
+.bottom-icon-feedback {
+  background: linear-gradient(145deg, #ffc107, #ff9800); /* Example gradient for feedback; adjust as needed */
 }
 
 .help-active .card:not(.highlighted) {
@@ -107,8 +100,8 @@ body {
 
 .card.highlighted,
 .chatbot-floating-icon.highlighted,
-.feedback-floating-icon.highlighted,
-.search-button.highlighted {
+.bottom-icon-feedback.highlighted,
+.bottom-icon-search.highlighted {
   z-index: 1001; /* Above other cards but below tooltip */
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
   animation: highlightPulse 1.5s infinite;
@@ -159,7 +152,7 @@ body {
 .help-tooltip.right .spiral-arrow {
   position: absolute;
   left: -60px;
-  top: 33%;
+  top: 50%;
   transform: translateY(-50%) rotate(180deg);
 }
 
@@ -242,16 +235,6 @@ body {
 .help-controls button:hover:not(:disabled) {
   transform: scale(1.1) rotate(2deg);
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-}
-
-@keyframes shake {
-  0% { transform: rotate(0deg); }
-  10% { transform: rotate(3deg); }
-  20% { transform: rotate(-3deg); }
-  30% { transform: rotate(3deg); }
-  40% { transform: rotate(-3deg); }
-  50% { transform: rotate(0deg); }
-  100% { transform: rotate(0deg); }
 }
 
 @keyframes fadeIn {
@@ -437,16 +420,9 @@ body {
   }
 }
 
-.search-wrapper {
-  position: fixed;
-  top: 20px;
-  left: 20px;
-  z-index: 1003;
-}
-
 .search-dropdown {
   position: absolute;
-  top: 70px; /* Below the button, adjust if needed */
+  top: -250px; /* Adjusted to appear above the bottom bar */
   left: 0;
   background: linear-gradient(145deg, #ffffff, #f0f0f0);
   border-radius: 20px;
@@ -685,7 +661,6 @@ a {
     font-size: 16px;
   }
 }
-
 /* FlashCardCarousel Page Styles */
 :root {
   --bg-color: #1a1a1a;

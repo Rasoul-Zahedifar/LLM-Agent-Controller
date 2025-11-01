@@ -1,6 +1,4 @@
-// frontend/src/App.jsx 
-
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Home from './components/layout/Home';
 import FlashCardTopics from './components/flashcards/FlashCardTopics';
 import FlashCardCarousel from './components/flashcards/FlashCardCarousel';
@@ -14,26 +12,35 @@ import Controller from './components/controller/Controller';
 import FloatingChatBot from './components/layout/FloatingChatBot';
 import Feedback from './components/layout/Feedback';
 import Comprehensive from './components/education/Comprehensive';
+import Login from './components/layout/Login';
 import { PageDataContextProvider } from './PageDataContext';
+
+// Simple ProtectedRoute component to check for auth token
+const ProtectedRoute = ({ children }) => {
+  const token = localStorage.getItem('token');
+  return token ? children : <Navigate to="/login" replace />;
+};
 
 function App() {
   return (
     <Router>
       <PageDataContextProvider>
-        <FloatingChatBot /> {}
+        <FloatingChatBot />
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/controller" element={<Controller />} />
-          <Route path="/flashcard" element={<FlashCardTopics />} />
-          <Route path="/flashcard/system-characteristics" element={<FlashCardCarousel />} />
-          <Route path="/education" element={<EducationCourses />} />
-          <Route path="/education/course/:slug" element={<CourseMenu />} />
-          <Route path="/education/course/:slug/question-bank" element={<QuestionBank />} />
-          <Route path="/education/course/:slug/notes" element={<Notes />} />
-          <Route path="/education/course/:slug/quiz" element={<Quiz />} />
-          <Route path="/education/course/:slug/video" element={<Video />} />
-          <Route path="/feedback" element={<Feedback />} />
-          <Route path="/education/course/:slug/comprehensive" element={<Comprehensive />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/controller" element={<ProtectedRoute><Controller /></ProtectedRoute>} />
+          <Route path="/flashcard" element={<ProtectedRoute><FlashCardTopics /></ProtectedRoute>} />
+          <Route path="/flashcard/system-characteristics" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />
+          <Route path="/education" element={<ProtectedRoute><EducationCourses /></ProtectedRoute>} />
+          <Route path="/education/course/:slug" element={<ProtectedRoute><CourseMenu /></ProtectedRoute>} />
+          <Route path="/education/course/:slug/question-bank" element={<ProtectedRoute><QuestionBank /></ProtectedRoute>} />
+          <Route path="/education/course/:slug/notes" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
+          <Route path="/education/course/:slug/quiz" element={<ProtectedRoute><Quiz /></ProtectedRoute>} />
+          <Route path="/education/course/:slug/video" element={<ProtectedRoute><Video /></ProtectedRoute>} />
+          <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
+          <Route path="/education/course/:slug/comprehensive" element={<ProtectedRoute><Comprehensive /></ProtectedRoute>} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </PageDataContextProvider>
     </Router>
