@@ -1,11 +1,9 @@
-from agents._Supervisor import State
-from config.config import verbose_writer, metrics
+from common.config.variables import State
+from common.config.config import verbose_writer, metrics
 from langchain_core.messages import HumanMessage
-from agents._CommunicatorAgent import communicator_agent
+from backend.agents._CommunicatorAgent import communicator_agent
 from langgraph.graph import END
 from langgraph.types import Command
-
-
 
 def communicator_node(state: State):
     input = f"""Here is the input query:

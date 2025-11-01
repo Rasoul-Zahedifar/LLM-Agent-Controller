@@ -1,8 +1,7 @@
 import yaml
 from tools._RetrieverTool import retriever_tools
 from langchain.agents import initialize_agent
-from langchain_openai import ChatOpenAI
-import config.variables as var
+import common.config.config as var
 
 llm = var.get_llm()
 

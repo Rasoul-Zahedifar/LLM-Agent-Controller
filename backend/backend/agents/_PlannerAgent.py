@@ -1,9 +1,7 @@
 import yaml
 from tools._PlannerTool import planner_tools
 from langchain.agents import initialize_agent
-import config.variables as var
-
-from langchain_openai import ChatOpenAI
+import common.config.config as var
 
 llm = var.get_llm()
 
