@@ -1,20 +1,19 @@
 import { Link } from "react-router-dom";
-import useFetchJson from "../../../hooks/useFetchJson";
 import { ISidebar, ISidebarData } from "./ISidebar";
 import { useEffect, useState } from "react";
 
-const onDeleteSession = (id: string) => {
-    fetch(`http://localhost:8000/api/controller/sessions/delete`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            username: "t",
-            id: id
-        }),
-      }).catch((e)=>{
-        console.log(e)
-      })
-}
+// const onDeleteSession = (id: string) => {
+//     fetch(`http://localhost:8000/api/controller/sessions/delete`, {
+//         method: 'POST',
+//         headers: { 'Content-Type': 'application/json' },
+//         body: JSON.stringify({
+//             username: "t",
+//             id: id
+//         }),
+//       }).catch((e)=>{
+//         console.log(e)
+//       })
+// }
 
 const Sidebar = ({
     isSidebarOpen,
