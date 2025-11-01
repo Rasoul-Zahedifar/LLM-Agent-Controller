@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from db.sessions import load_user_data
 
 router = APIRouter()

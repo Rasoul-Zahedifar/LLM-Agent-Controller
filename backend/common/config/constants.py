@@ -128,5 +128,28 @@ RESEARCHER_NODE_INPUT = "{input_query}"
 RETRIEVER_NODE_INPUT = "{input_query}"
 
 
+CHATBOT_COMMON_PAGE_SUFFIX = (
+    "\nUse this context to guide the user on navigation, features, or issues. "
+    "Always be helpful and reference Linear Control Systems where relevant."
+)
 
+CHATBOT_PAGE_DESCRIPTIONS = {
+    "/": (
+        "This is the Home page (components/layout/Home.jsx). It displays three interactive cards:\n"
+        "- Flash Cart: Navigates to a page where you can choose from available topics, then access a section with educational flashcards for the selected topic.\n"
+        "- LLM-Agent-Controller: Takes you to a page where you can submit linear control system problems, and the program will provide step-by-step solutions, final answers, or generate plots, and more.\n"
+        "- Education: Leads to a menu where you can select a control systems topic. Choosing a topic provides access to notes, educational videos, a question bank, quizzes, and other resources to aid in the learning process.\n"
+        "Each card animates its text every 3 seconds and can be selected on click to navigate."
+    ),
+    "/education": "This is the Education page (components/education/EducationCourses.jsx or CourseMenu.jsx). [",
+    "/education/course": "This is the Course Material page (components/education/CourseMaterial.jsx). []",
+    "/education/video": "This is the Video page (components/education/Video.jsx). []",
+    "/education/notes": "This is the Notes page (components/education/Notes.jsx). []",
+    "/education/questionbank": "This is the Question Bank page (components/education/QuestionBank.jsx). []",
+    "/flashcard": "This is the Flashcard Topics page (components/flashcards/FlashCardTopics.jsx). []",
+    "/flashcard/carousel": "This is the Flashcard Carousel page (components/flashcards/FlashCardCarousel.jsx). []",
+    "/quiz": "This is the Quiz page (components/quiz/Quiz.jsx). []",
+}
+
+CHATBOT_UNKNOWN_PAGE_DESCRIPTION = "Unknown page. [Add general fallback description here.]"
 
