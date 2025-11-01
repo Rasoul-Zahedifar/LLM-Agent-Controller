@@ -1,6 +1,6 @@
 # backend/main.py
 
-from fastapi import FastAPI, HTTPException, Request, Form, File, UploadFile
+from fastapi import FastAPI, HTTPException, Request, Form, File, UploadFile, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr
 from langchain_openai import ChatOpenAI
@@ -18,7 +18,15 @@ import bleach
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 import json
-from parser._SubtitleParser import parse_vtt
+from backend.parser._SubtitleParser import parse_vtt
+
+from sqlalchemy.orm import Session
+from Login.database import engine, get_db, Base
+import Login.models as models
+import Login.schemas as schemas
+import Login.auth as auth
+from datetime import timedelta
+
 # Load environment variables from .env file
 load_dotenv()
 
@@ -259,3 +267,33 @@ async def feedback(request: Request, name: str = Form(...), email: EmailStr = Fo
         return {"message": "Feedback sent successfully"}
     except Exception:
         raise HTTPException(status_code=500, detail="An error occurred while sending feedback")
+    
+    # Create DB tables
+Base.metadata.create_all(bind=engine)
+
+@app.post("/register", response_model=schemas.User)
+def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    db_user = db.query(models.User).filter(models.User.username == user.username).first()
+    if db_user:
+        raise HTTPException(status_code=400, detail="Username already registered")
+    hashed_password = auth.get_password_hash(user.password)
+    new_user = models.User(username=user.username, hashed_password=hashed_password)
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
+
+@app.post("/login", response_model=schemas.Token)
+def login(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    db_user = db.query(models.User).filter(models.User.username == user.username).first()
+    if not db_user or not auth.verify_password(user.password, db_user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=auth.ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = auth.create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return {"access_token": access_token, "token_type": "bearer"}
