@@ -21,14 +21,8 @@ const FloatingChatBot = () => {
     height: INITIAL_CHATBOX_HEIGHT,
   });
   const [fontSize, setFontSize] = useState(INITIAL_FONT_SIZE); // New state for font size
-  const [position, setPosition] = useState({
-    x: window.innerWidth - ICON_SIZE - MARGIN,
-    y: window.innerHeight - ICON_SIZE - MARGIN,
-  });
-  const [dimensions, setDimensions] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  });
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 }); 
@@ -49,6 +43,16 @@ const FloatingChatBot = () => {
   const location = useLocation(); 
   const pageDataContext = useContext(PageDataContext);
 
+  useEffect(()=>{
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    setDimensions({ width, height });
+    setPosition({
+      x: width - ICON_SIZE - MARGIN,
+      y: height - ICON_SIZE - MARGIN,
+    });
+  }, [])
+
   // Load MathJax script once
   useEffect(() => {
     const script = document.createElement('script');
@@ -68,11 +72,19 @@ const FloatingChatBot = () => {
     }
   }, [messages, isLoading]);
 
-  // Re-render MathJax when messages change
+  // // Re-render MathJax when messages change
   useEffect(() => {
-    if (window.MathJax) {
-      window.MathJax.typesetPromise();
-    }
+    const renderMath = async () => {
+      if (typeof window !== 'undefined' && window.MathJax && window.MathJax.typesetPromise) {
+        try {
+          await window.MathJax.typesetPromise();
+        } catch (err) {
+          console.error("MathJax render error:", err);
+        }
+      }
+    };
+
+    renderMath();
   }, [messages]);
 
   // Update font size when chatBoxDimensions change
