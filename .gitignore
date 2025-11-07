@@ -70,6 +70,7 @@ yarn.lock
 /.vite
 coverage/
 backend/users.json
+backend/ratings.json
 
 # ------------------------
 # IDEs / Editors

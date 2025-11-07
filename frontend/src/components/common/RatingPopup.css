@@ -1,0 +1,261 @@
+/* Rating Popup Overlay */
+.rating-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Rating Popup Modal */
+.rating-popup-modal {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 500px;
+  width: 90%;
+  position: relative;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Close Button */
+.rating-popup-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: transparent;
+  border: none;
+  font-size: 32px;
+  color: #999;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.rating-popup-close:hover {
+  background-color: #f0f0f0;
+  color: #333;
+}
+
+/* Content */
+.rating-popup-content {
+  text-align: center;
+}
+
+.rating-popup-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.rating-popup-subtitle {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 30px;
+}
+
+/* Stars Container */
+.rating-stars-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.rating-star {
+  background: transparent;
+  border: none;
+  font-size: 50px;
+  color: #ddd;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.rating-star:hover {
+  transform: scale(1.2);
+}
+
+.rating-star.active {
+  color: #ffc107;
+  text-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+}
+
+/* Feedback Section */
+.rating-feedback-section {
+  margin-bottom: 25px;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.rating-feedback-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  resize: vertical;
+  transition: border-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.rating-feedback-textarea:focus {
+  outline: none;
+  border-color: #6200ea;
+}
+
+.rating-feedback-textarea::placeholder {
+  color: #999;
+}
+
+/* Action Buttons */
+.rating-popup-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.rating-btn {
+  padding: 12px 30px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.rating-btn-skip {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+.rating-btn-skip:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+.rating-btn-submit {
+  background: linear-gradient(135deg, #6200ea, #7f39fb);
+  color: white;
+}
+
+.rating-btn-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7f39fb, #9b59fb);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(98, 0, 234, 0.3);
+}
+
+.rating-btn-submit:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Dark Theme Support */
+@media (prefers-color-scheme: dark) {
+  .rating-popup-modal {
+    background: #1e1e1e;
+    color: #e0e0e0;
+  }
+
+  .rating-popup-title {
+    color: #e0e0e0;
+  }
+
+  .rating-popup-subtitle {
+    color: #999;
+  }
+
+  .rating-popup-close {
+    color: #999;
+  }
+
+  .rating-popup-close:hover {
+    background-color: #2c2c2c;
+    color: #e0e0e0;
+  }
+
+  .rating-star {
+    color: #444;
+  }
+
+  .rating-feedback-textarea {
+    background-color: #2c2c2c;
+    border-color: #444;
+    color: #e0e0e0;
+  }
+
+  .rating-feedback-textarea:focus {
+    border-color: #7f39fb;
+  }
+
+  .rating-btn-skip {
+    background-color: #2c2c2c;
+    color: #e0e0e0;
+  }
+
+  .rating-btn-skip:hover {
+    background-color: #3a3a3a;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+  .rating-popup-modal {
+    padding: 30px 20px;
+  }
+
+  .rating-popup-title {
+    font-size: 24px;
+  }
+
+  .rating-star {
+    font-size: 40px;
+  }
+
+  .rating-popup-actions {
+    flex-direction: column;
+  }
+
+  .rating-btn {
+    width: 100%;
+  }
+}
+
