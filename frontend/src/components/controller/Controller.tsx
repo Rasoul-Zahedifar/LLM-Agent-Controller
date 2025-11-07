@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import { IControllerMessage } from "./interface";
 import Messages from "./components/Messages";
@@ -9,6 +9,7 @@ const Controller = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [activeSessionID, setActiveSessionID] = useState<string|null>(null)
     const [messages, setMessages] = useState<IControllerMessage>()
+    const [isLoading, setIsLoading] = useState(false)
 
     useEffect(() => {
         if(activeSessionID){
@@ -46,8 +47,9 @@ const Controller = () => {
         renderMath();
     }, [messages]);
 
-    const handleSend = (msg: string) => {
+    const handleSend = useCallback((msg: string) => {
         if(activeSessionID){
+            setIsLoading(true);
             fetch("http://localhost:8000/api/controller/sessions/messages", {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
@@ -65,8 +67,9 @@ const Controller = () => {
             .catch((e)=>{
                 console.log(e)
             })
+            .finally(()=> setIsLoading(false))
         }  
-    }
+    }, [setIsLoading, setMessages, activeSessionID])
 
     return (
         <div className="controller-app">
@@ -83,7 +86,7 @@ const Controller = () => {
                     {messages && <Messages 
                         onSend={handleSend}
                         messages={messages.message_list}
-                        isLoading={false}
+                        isLoading={isLoading}
                         />}
                 </div>
                 <div className="controller-right">
