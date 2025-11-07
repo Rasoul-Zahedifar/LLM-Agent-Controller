@@ -6,7 +6,7 @@ const Controller = () => {
     return (
         <div className="controller-app">
             <Sidebar
-                isSidebarOpen
+                isSidebarOpen={isSidebarOpen}
             />
             {/* <div className={`controller-main ${isSidebarOpen ? 'sidebar-open' : ''}`}>
                 <div className="controller-left">
