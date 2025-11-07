@@ -6,6 +6,7 @@ import models.schemas as schemas
 import models.models as models 
 import common.utils.auth as auth 
 from datetime import timedelta 
+from typing import Optional
 
 router = APIRouter()
 
@@ -46,3 +47,33 @@ def login(user: schemas.UserCreate, db: Session = Depends(get_db)):
     )
 
     return {"access_token": access_token, "token_type": "bearer"}
+
+
+@router.get("/user/profile", response_model=schemas.User)
+def get_user_profile(db: Session = Depends(get_db), current_user: str = Depends(auth.get_current_user)):
+    db_user = db.query(models.User).filter(models.User.username == current_user).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return db_user
+
+
+@router.put("/user/profile", response_model=schemas.User)
+def update_user_profile(
+    profile_update: schemas.UserProfileUpdate,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(auth.get_current_user)
+):
+    db_user = db.query(models.User).filter(models.User.username == current_user).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    if profile_update.grade_level is not None:
+        db_user.grade_level = profile_update.grade_level
+    if profile_update.courses is not None:
+        db_user.courses = profile_update.courses
+    if profile_update.interests is not None:
+        db_user.interests = profile_update.interests
+    
+    db.commit()
+    db.refresh(db_user)
+    return db_user

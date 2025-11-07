@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from typing import Optional, List, Dict, Any
 
 class ChatQuery(BaseModel):
     query: str
@@ -17,9 +18,17 @@ class UserCreate(UserBase):
 
 class User(UserBase):
     id: int
+    grade_level: Optional[Dict[str, Any]] = None
+    courses: Optional[List[str]] = None
+    interests: Optional[List[str]] = None
 
     class Config:
         orm_mode = True
+
+class UserProfileUpdate(BaseModel):
+    grade_level: Optional[Dict[str, Any]] = None
+    courses: Optional[List[str]] = None
+    interests: Optional[List[str]] = None
 
 class Token(BaseModel):
     access_token: str
