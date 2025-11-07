@@ -1,8 +1,8 @@
 from common.config.config import State
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import MemorySaver
-from graph._controller_node import controller_node
-from graph._planner_node import planner_node
+from backend.graph._controller_node import controller_node
+from backend.graph._planner_node import planner_node
 
 supervisor_builder = StateGraph(State)
 supervisor_builder.add_node("planner", planner_node)

@@ -1,12 +1,16 @@
 import yaml
-from tools._PlannerTool import planner_tools
+from backend.tools._PlannerTool import planner_tools
 from langchain.agents import initialize_agent
 import common.config.config as cfg
 import common.config.variables as var
+import os
 
 llm = cfg.get_llm()
 
-with open('config/agents.yaml', 'r') as f:
+current_dir = os.path.dirname(__file__)    
+project_root = os.path.abspath(os.path.join(current_dir, "../.."))
+target_path = os.path.join(project_root, "common", "config", "agents.yaml")
+with open(target_path, 'r') as f:
     agents_config = yaml.safe_load(f)['agents']
 
 

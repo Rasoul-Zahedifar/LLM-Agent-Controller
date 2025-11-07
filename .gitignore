@@ -10,6 +10,7 @@ project_structure.md
 run.py
 *.py[cod]
 *$py.class
+backend/static
 
 # Django specific
 *.log

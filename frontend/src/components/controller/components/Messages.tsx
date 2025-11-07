@@ -1,0 +1,56 @@
+import { useEffect, useRef, useState } from "react";
+import { IControllerMessage } from "../interface";
+
+interface IMessagesProp {
+    messages: IControllerMessage["message_list"];
+    onSend: (value: string) => void;
+    isLoading: boolean
+}
+
+const Messages = ({
+    messages,
+    onSend,
+    isLoading,
+}:IMessagesProp) => {
+    const [userInput, setUserInput] = useState("")
+    const chatEndRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        if (chatEndRef.current) {
+          chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, [messages, chatEndRef]);
+
+    return (
+        <div className="controller-chat-section">
+            <div className="controller-chat-box">
+                {messages.map((msg, idx) => (
+                    <div key={idx} className={`controller-message ${msg.role}`}>
+                        <span className="message-icon">{msg.role === 'user' ? '🧑' : '🤖'}</span>
+                        <span className="message-content">{msg.content}</span>
+                    </div>
+                ))}
+                {isLoading && (
+                    <div className="controller-message assistant">
+                        <span className="message-icon">🤖</span>
+                        <span className="message-content">Processing...</span>
+                    </div>
+                )}
+                <div ref={chatEndRef} />
+            </div>
+            <div className="controller-input-section">
+                <input
+                    type="text"
+                    value={userInput}
+                    onChange={(e) => setUserInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && onSend(userInput)}
+                    className="controller-input"
+                    placeholder="Say something"
+                />
+                <button onClick={() => onSend(userInput)} className="controller-send">Send</button>
+            </div>
+        </div>
+    )
+}
+
+export default Messages;
