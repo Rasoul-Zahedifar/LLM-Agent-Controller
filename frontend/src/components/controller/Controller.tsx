@@ -1,54 +1,95 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Sidebar from "./components/Sidebar";
+import { IControllerMessage } from "./interface";
+import Messages from "./components/Messages";
+import Results from "./components/Results";
+import "./controller.css"
 
 const Controller = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [activeSessionID, setActiveSessionID] = useState<string|null>(null)
+    const [messages, setMessages] = useState<IControllerMessage>()
+
+    useEffect(() => {
+        if(activeSessionID){
+            fetch("http://localhost:8000/api/controller/sessions/messages", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: "t",
+                    id: activeSessionID
+                }),
+            }).then(response=>{
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.json();
+            })
+            .then(data => setMessages(data))
+            .catch((e)=>{
+                console.log(e)
+            })
+        }
+    }, [activeSessionID])
+
+    useEffect(() => {
+        const renderMath = async () => {
+        // @ts-ignore
+        if (typeof window !== 'undefined' && window.MathJax && window.MathJax.typesetPromise) {
+            try {
+                // @ts-ignore
+                await window.MathJax.typesetPromise();
+            } catch (err) {
+                console.error("MathJax render error:", err);
+            }
+        }
+        };
+
+        renderMath();
+    }, [messages]);
+
+    const handleSend = (msg: string) => {
+        if(activeSessionID){
+            fetch("http://localhost:8000/api/controller/sessions/messages", {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: "t",
+                    id: activeSessionID,
+                    message: msg,
+                    mode: "STEP"
+                }),
+            }).then(response=>{
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.json();
+            })
+            .then(data => setMessages(data))
+            .catch((e)=>{
+                console.log(e)
+            })
+        }  
+    }
+
     return (
         <div className="controller-app">
             <Sidebar
                 isSidebarOpen={isSidebarOpen}
+                activeSessionID={activeSessionID ?? ""}
+                setActiveSession={(id) => setActiveSessionID(id)}
             />
-            {/* <div className={`controller-main ${isSidebarOpen ? 'sidebar-open' : ''}`}>
+            <div className={`controller-main ${isSidebarOpen ? 'sidebar-open' : ''}`}>
                 <div className="controller-left">
                     <button className="controller-toggle-sidebar" onClick={() => setIsSidebarOpen(prev => !prev)}>
                         {isSidebarOpen ? '◄' : '☰'}
                     </button>
-                    <div className="controller-chat-section">
-                        <div className="controller-chat-box">
-                            {currentMessages.map((msg, idx) => (
-                                <div key={idx} className={`controller-message ${msg.role}`}>
-                                    <span className="message-icon">{msg.role === 'user' ? '🧑' : '🤖'}</span>
-                                    <span className="message-content">{msg.content}</span>
-                                </div>
-                            ))}
-                            {isLoading && (
-                                <div className="controller-message assistant">
-                                    <span className="message-icon">🤖</span>
-                                    <span className="message-content">Processing...</span>
-                                </div>
-                            )}
-                            <div ref={chatEndRef} />
-                        </div>
-                        <div className="controller-input-section">
-                            <input
-                                type="text"
-                                value={message}
-                                onChange={(e) => setMessage(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                                className="controller-input"
-                                placeholder="Say something"
-                            />
-                            <button onClick={handleSend} className="controller-send">Send</button>
-                        </div>
-                    </div>
-                    <div className="controller-coming-soon">
-                        Coming Soon
-                    </div>
+                    {messages && <Messages 
+                        onSend={handleSend}
+                        messages={messages.message_list}
+                        isLoading={false}
+                        />}
                 </div>
                 <div className="controller-right">
-                    Coming Soon
+                    {messages && <Results results={messages.results} step_side={messages.step_side} type="STEP"/>}
                 </div>
-            </div> */}
+            </div>
         </div>
     );
 }

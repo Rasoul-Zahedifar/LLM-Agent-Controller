@@ -6,6 +6,8 @@ flag_iter = 0
 input_parser = " "
 action_parser = " "
 
+backend_url = "127.0.0.1:8000/"
+
 result_store = []
 result_store2 = []
 parser_flag = 0

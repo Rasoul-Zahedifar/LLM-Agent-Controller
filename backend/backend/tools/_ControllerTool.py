@@ -8,19 +8,32 @@ import matplotlib.pyplot as plt
 import io
 import base64
 from common.config.constants import CONTROL_ARGS_DESCRIPTION, CONTROL_TOOL_NAME, CONTROL_TOOL_DESCRIPTION
+import db.sessions as db
+import os
 
 # NEW: for args_schema
 from pydantic import BaseModel, Field
 
-
-with open('config/tools_description.yaml', 'r') as f:
+current_dir = os.path.dirname(__file__)    
+project_root = os.path.abspath(os.path.join(current_dir, "../.."))
+target_path = os.path.join(project_root, "common", "config", "tools_description.yaml")
+with open(target_path, 'r') as f:
     tools_description = yaml.safe_load(f)['tools_description']
 
+def get_sid_from_config(config: dict) -> str | None:
+    thread_id = config.get("configurable", {}).get("thread_id")
+    if thread_id and thread_id.startswith("thread_"):
+        return thread_id.replace("thread_", "")
+    return None
 
-def save_figure_to_file(image_path: str):
+
+def save_figure_to_file(a):
     if plt.get_fignums():
         current_fig = plt.gcf()
         if len(current_fig.get_axes()) > 0 and len(current_fig.get_axes()[0].get_lines()) > 0:
+            current_dir = os.path.dirname(__file__)    
+            project_root = os.path.abspath(os.path.join(current_dir, "../.."))
+            image_path = os.path.join(project_root, "static", "Images", sid, f"img_{db.get_last_index()}.png")
             plt.savefig(image_path)
             plt.show()
             # plt.close()
@@ -71,8 +84,7 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
-        save_figure_to_file(image_path)
+        save_figure_to_file(data.get("sid"))
         return control.step_response(sys)
 
     @staticmethod
@@ -85,8 +97,7 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
-        save_figure_to_file(image_path)
+        save_figure_to_file(data.get("sid"))
         return control.impulse_response(sys)
 
     @staticmethod
@@ -101,16 +112,14 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
-        save_figure_to_file(image_path)
+        save_figure_to_file(data.get("sid"))
         return control.initial_response(sys, T=T, X0=x0)
 
     # --- Frequency-domain analysis ---
     @staticmethod
     def nyquist(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
-        save_figure_to_file(image_path)
+        save_figure_to_file(data.get("sid"))
         return control.nyquist(sys)
 
     @staticmethod
@@ -138,8 +147,7 @@ class Tools:
     @staticmethod
     def pzmap(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
-        save_figure_to_file(image_path)
+        save_figure_to_file(data.get("sid"))
         return control.pzmap(sys)
 
     @staticmethod
@@ -150,8 +158,7 @@ class Tools:
     @staticmethod
     def root_locus(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        image_path = f"{var.out_dir}/Images/img_{var.index_image}.png"
-        save_figure_to_file(image_path)
+        save_figure_to_file(data.get("sid"))
         return control.root_locus(sys)
 
     # --- Control design ---
@@ -259,14 +266,16 @@ class ControlTool(BaseTool):
     description: str = CONTROL_TOOL_DESCRIPTION
     args_schema: Type[BaseModel] = ControlArgs
 
-    def _run(self, data: Any) -> str:
+    def _run(self, data: Any, config: dict | None = None) -> str:
         # Normalize & validate 'data'
         if not isinstance(data, dict):
             return (
                 "Error: 'data' must be an object like "
                 "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
             )
-
+        
+        sid = get_sid_from_config(config)
+        data["sid"] = sid if sid else "sid_fallback"
         # Debug print
         print("data: ", data)
 

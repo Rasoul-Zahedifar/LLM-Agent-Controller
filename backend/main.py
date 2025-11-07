@@ -3,8 +3,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers import feedback, course_search, chatbot, controller, login
+from fastapi.staticfiles import StaticFiles
+import os
 
 app = FastAPI()
+
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+app.mount("/static", StaticFiles(directory=path, html = True), name="static")
 
 # Configure CORS
 app.add_middleware(

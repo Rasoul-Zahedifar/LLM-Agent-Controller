@@ -1,37 +1,80 @@
 import { Link } from "react-router-dom";
-import { ISidebar, ISidebarData } from "./ISidebar";
-import { useEffect, useState } from "react";
-
-// const onDeleteSession = (id: string) => {
-//     fetch(`http://localhost:8000/api/controller/sessions/delete`, {
-//         method: 'POST',
-//         headers: { 'Content-Type': 'application/json' },
-//         body: JSON.stringify({
-//             username: "t",
-//             id: id
-//         }),
-//       }).catch((e)=>{
-//         console.log(e)
-//       })
-// }
+import { ISidebar, ISidebarData } from "../interface";
+import { useCallback, useEffect, useState } from "react";
+import SessionsList from "./SessionsList";
 
 const Sidebar = ({
     isSidebarOpen,
+    activeSessionID,
+    setActiveSession,
 }: ISidebar) => {
     const [data, setData] = useState<ISidebarData|null>(null);
-
+    
     useEffect(() => {
-        fetch("http://localhost:8000/api/controller/sidebar")
+        fetch("http://localhost:8000/api/controller/sidebar", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: "t"
+            })
+        })
         .then(response => {
             if (!response.ok) {
             throw new Error('Network response was not ok');
             }
             return response.json();
         })
-        .then(data => setData(data))
+        .then(data => {
+            if(data.session_titles.length > 0){
+                setActiveSession(data.session_titles.at(0).id)
+            }
+            setData(data);
+        })
         .catch(error => console.error('There has been a problem with your fetch operation:', error));
     }, []);
 
+    const onDeleteSession = useCallback((id: string) => {
+        fetch("http://localhost:8000/api/controller/sessions", {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: "t",
+                id: id
+            }),
+          }).then(response=>{
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+          })
+          .then(data => {
+            if(data.session_titles.length > 0){
+                setActiveSession(data.session_titles.at(0).id)
+            }
+            setData(data);
+            })
+          .catch((e)=>{
+            console.log(e)
+          })
+    }, [])
+
+    const onAddSession = useCallback(() => {
+        fetch("http://localhost:8000/api/controller/sessions", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: "t",
+            }),
+          }).then(response=>{
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+          })
+          .then(data => {
+            setActiveSession(data.session_titles.at(0).id)
+            setData(data);
+            })
+          .catch((e)=>{
+            console.log(e)
+          })
+    }, [])
 
     if(!data) return
 
@@ -41,8 +84,8 @@ const Sidebar = ({
                 <Link to={"/"} className="controller-button">
                     ⬅ Back to Menu
                 </Link>
-                <select className="controller-select" value={data.models.find(item=>item.active)?.title}>
-                    {data.models.map((item, i)=>(
+                <select className="controller-select" value={data.models.active_model}>
+                    {data.models.list.map((item, i)=>(
                         <option key={i} value={item.value}>{item.title}</option>
                     ))}
                 </select>
@@ -55,17 +98,13 @@ const Sidebar = ({
                     // onChange={(e) => onTemperatureChange(parseFloat(e.target.value))}
                     className="controller-slider"
                 />
-                <button className="controller-button">➕ New Chat</button>
-                <div className="controller-sessions">
-                    {data.sessionsTitle.map((item) => (
-                        <div key={item.id} className={`controller-session-item`}>
-                            <button>{item.title}</button>
-                            <button>🗑️</button>
-                            {/* <button onClick={() => onSetActiveSession(item.id)}>{item.title}</button>
-                            <button onClick={() => onDeleteSession(item.id)}>🗑️</button> */}
-                        </div>
-                    ))}
-                </div>
+                <button className="controller-button" onClick={()=>onAddSession()}>➕ New Chat</button>
+                <SessionsList 
+                    session_titles={data.session_titles} 
+                    active_session={activeSessionID ?? ""} 
+                    onDeleteSession={(id)=>onDeleteSession(id)} 
+                    onSetActiveSession={(id)=>setActiveSession(id)}
+                    />
             </div>
         </div>
     )
