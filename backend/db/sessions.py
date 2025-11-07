@@ -77,8 +77,9 @@ def get_memmory(username, id, mode: Literal["STEP", "AGENT"]) -> ConversationBuf
     user_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "user_data")
     user_folder = os.path.join(user_folder, username)
     memory_path = os.path.join(user_folder, "memory.sqlite3")
-    if(not os.path.exists(memory_path)):
-        os.makedirs(memory_path)
+    
+    os.makedirs(user_folder, exist_ok=True)
+
     history = SQLChatMessageHistory(
         session_id=f"{username}:{id}:{mode}",
         connection_string=f"sqlite:///{memory_path}",

@@ -267,6 +267,9 @@
 }
 
 .controller-send {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   padding: 10px 20px;
   border: none;
   border-radius: 8px;
@@ -280,6 +283,24 @@
 .controller-send:hover {
   background-color: #7f39fb;
   transform: translateY(-2px);
+}
+
+.controller-send:disabled {
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+.controller-send .spin {
+  animation: spin 1s linear infinite !important;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .controller-coming-soon {

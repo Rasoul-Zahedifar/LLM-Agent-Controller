@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { IControllerMessage } from "../interface";
+import { FaSpinner } from "react-icons/fa";
 
 interface IMessagesProp {
     messages: IControllerMessage["message_list"];
@@ -20,6 +21,13 @@ const Messages = ({
           chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
         }
       }, [messages, chatEndRef]);
+
+      const sendHandler = useCallback((value: string) => {
+        if(!isLoading){
+            setUserInput("")
+            onSend(value)
+        }
+      }, [isLoading])
 
     return (
         <div className="controller-chat-section">
@@ -43,11 +51,14 @@ const Messages = ({
                     type="text"
                     value={userInput}
                     onChange={(e) => setUserInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && onSend(userInput)}
+                    onKeyDown={(e) => e.key === 'Enter' && sendHandler(userInput)}
                     className="controller-input"
                     placeholder="Say something"
                 />
-                <button onClick={() => onSend(userInput)} className="controller-send">Send</button>
+                <button onClick={() => sendHandler(userInput)} className="controller-send" disabled={isLoading}>
+                    {isLoading && <FaSpinner className="spin"/>}
+                    {!isLoading && "Send"}
+                </button>
             </div>
         </div>
     )
