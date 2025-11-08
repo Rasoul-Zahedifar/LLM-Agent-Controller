@@ -1,13 +1,12 @@
 from langchain.agents import Tool
 from langchain.embeddings import init_embeddings
 import time as tt
-import common.config.config as cfg
 import common.config.variables as var
 import os
 import matplotlib.pyplot as plt
 from common.config.constants import STORAGE_TOOL_NAME, STORAGE_TOOL__DESCRIPTION, RECALL_TOOL_NAME, RECALL_TOOL_DESCRIPTION, RECALL_MEMORY_LLM_INVOKE, RECALL_SCORE
 
-llm = cfg.get_llm()
+from common.utils.make_llm import llm
 
 #Memory Tool
 embeddings = init_embeddings("openai:text-embedding-3-small")

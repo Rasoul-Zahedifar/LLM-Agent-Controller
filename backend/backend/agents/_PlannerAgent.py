@@ -1,11 +1,9 @@
 import yaml
 from backend.tools._PlannerTool import planner_tools
 from langchain.agents import initialize_agent
-import common.config.config as cfg
+from common.utils.make_llm import llm
 import common.config.variables as var
 import os
-
-llm = cfg.get_llm()
 
 current_dir = os.path.dirname(__file__)    
 project_root = os.path.abspath(os.path.join(current_dir, "../.."))

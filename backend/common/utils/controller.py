@@ -1,9 +1,9 @@
 import os
-from typing import Literal
 from langchain_core.messages import HumanMessage
-from common.config.config import get_llm
+from common.utils.make_llm import llm
 import json
 import re
+import random
 import db.sessions as db 
 from backend.graph._make_graph import supervisor_graph
 from common.config.variables import backend_url
@@ -58,7 +58,7 @@ def plan_curriculum(user_question: str):
         {user_question}
         """
 
-    raw = get_llm().predict(prompt).strip()
+    raw = llm.predict(prompt).strip()
     data = _json_from_text(raw)
     steps = data.get("steps") or []
     if not steps:
@@ -99,7 +99,7 @@ def generate_title_from_messages(messages):
             HumanMessage(content="Summarize this chat in a short 3-5 word title. Write one concise title."),
             HumanMessage(content=chat_text)
         ]
-        result = get_llm().invoke(title_prompt)
+        result = llm.invoke(title_prompt)
         session_title = result.content.strip().title()
         return session_title if session_title else None
     except Exception:
@@ -152,8 +152,6 @@ def evaluate_answer(user_answer: str, step):
     {user_answer}
     """.strip()
 
-    import re, random
-
     # fallback opener banks (only if LLM forgets)
     celebrate_bank = ["On point! 🎯", "Crushed it! 🙌", "Spot on! 🔥", "Clean hit! ✅", "Epic win! 🏆"]
     nudge_bank     = ["Close call—nearly there.", "Solid start.", "Almost there.", "Good groove—refine it.", "Nice try—tighten it."]
@@ -190,7 +188,7 @@ def evaluate_answer(user_answer: str, step):
         return " ".join(parts[:max_sentences])
 
     try:
-        raw = get_llm().predict(prompt).strip()
+        raw = llm.predict(prompt).strip()
         data = _json_from_text(raw) or {}
     except Exception:
         data = {}

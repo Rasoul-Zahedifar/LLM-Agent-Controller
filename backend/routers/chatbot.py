@@ -5,7 +5,6 @@ from fastapi.responses import StreamingResponse
 from models.schemas import ChatQuery
 from backend.parser._SubtitleParser import parse_vtt
 from common.prompts.prompt import CHATBOT_SYSTEM_PROMPT, CHATBOT_INSTRUCT_CONCISE, FULL_SYSTEM_PROMPT
-from common.config.config import get_llm
 from common.config.constants import CHATBOT_PAGE_DESCRIPTIONS, CHATBOT_UNKNOWN_PAGE_DESCRIPTION, CHATBOT_COMMON_PAGE_SUFFIX
 
 from dotenv import load_dotenv
@@ -15,7 +14,7 @@ load_dotenv()
 
 router = APIRouter()
 
-llm = get_llm()
+from common.utils.make_llm import llm
 
 
 
