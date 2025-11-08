@@ -65,7 +65,7 @@ def parse_input_string(user_text: str) -> dict:
     2) خروجی را با regex ساده استخراج و literal_eval می‌کند.
     """
     llm_out = llm_order.invoke(PROMPT_ORDER.format(input_text=user_text)).content
-    _write_debug("Output_dir/parse_input.txt", llm_out)
+    _write_debug("output_dir/parse_input.txt", llm_out)
 
     s = llm_out.replace("Action Input: ", "")
     s = re.sub(r"\s+(و|and)\s+", ", ", s)  # "and/و" → comma
@@ -256,7 +256,7 @@ def parse_and_execute(tool, input_string: str):
             else:
                 parser_num = llm_parser.invoke(PROMPT_PARSER.format(input_text=input_string)).content
 
-        _write_debug("Output_dir/llm_out.txt",
+        _write_debug("output_dir/llm_out.txt",
                      "\n".join([f"{k}: {v} (type: {type(v).__name__})" for k,v in args.items()]))
 
         positional_args = build_positional_args(args)

@@ -1,7 +1,7 @@
 # ------------------------
 # Python / Django backend
 # ------------------------
-Output_dir/
+output_dir/
 user_data/
 test.py
 test.ipynb
@@ -19,6 +19,7 @@ backend/static/user_images/
 *.pyo
 *.pyd
 *.db
+llm_memory.sqlite3
 db.sqlite3
 db.sqlite3-journal
 media/

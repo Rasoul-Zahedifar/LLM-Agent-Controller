@@ -15,8 +15,8 @@ human_tool = Tool(
 
 def text_to_pdf(text, filename="result.pdf"):
         
-    file_name = f"Output_dir/result_{var.iter+1}.pdf"
-    subprocess.run(["pandoc", "Output_dir/result.md", "-o", file_name, "--pdf-engine=xelatex"])
+    file_name = f"output_dir/result_{var.iter+1}.pdf"
+    subprocess.run(["pandoc", "output_dir/result.md", "-o", file_name, "--pdf-engine=xelatex"])
 
     return {"The PDF has been created successfully."}
 
@@ -38,7 +38,7 @@ class TextToSpeech:
         # self.tts_model = TTS(model_name)
         # self.tts_model.to(self.device)
 
-    def _run(self, text, filename="Output_dir/result"):
+    def _run(self, text, filename="output_dir/result"):
         """
         Converts text to speech and saves it as an audio file.
 
@@ -90,11 +90,11 @@ def translate_text(text, src_lang='en', tgt_lang='fr'):
     # Decode the translated text
     translated_text = tokenizer.decode(translated[0], skip_special_tokens=True)
 
-    with open("Output_dir/result_translated.md", "w") as md_translated:
+    with open("output_dir/result_translated.md", "w") as md_translated:
         md_translated.write(translated_text.replace("\n", "  \n"))
 
-    file_name = f"Output_dir/result_translated_{var.iteration+1}.pdf"
-    subprocess.run(["pandoc", "Output_dir/result_translated.md", "-o", file_name, "--pdf-engine=xelatex"])
+    file_name = f"output_dir/result_translated_{var.iteration+1}.pdf"
+    subprocess.run(["pandoc", "output_dir/result_translated.md", "-o", file_name, "--pdf-engine=xelatex"])
 
     return {"The text has been translated successfully."}
 

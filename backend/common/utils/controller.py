@@ -9,6 +9,7 @@ import random
 import db.sessions as db 
 from backend.graph._make_graph import supervisor_graph
 from common.config.variables import backend_url
+import common.config.variables as var
 
 # Import prompts from the prompts file
 from common.prompts.prompt import (
@@ -185,7 +186,7 @@ def handle_user_without_plan(username, sid, user_text, memory):
     })
 
     sessions = check_title(sessions, sid)
-    db.save_user_data(username,sessions)
+    db.save_user_sessions(username,sessions)
 
     return db.get_session(username, sid)
 
@@ -247,9 +248,9 @@ def handle_user_with_plan(username, sid, user_text, plan, memory):
             user_text
         )
         
-        sessions = db.load_user_data(username)[0]
+        sessions = db.load_user_sessions(username)
         sessions = check_title(sessions, sid)
-        db.save_user_data(username, sessions)
+        db.save_user_sessions(username, sessions)
 
         return db.get_session(username, sid)
 
@@ -290,7 +291,7 @@ def run_graph(username, sid, user_input):
         images = db.get_imageNames(sid)
         for img_name in images:
             if(img_name not in temp_images):
-                image_path = os.path.join(backend_url, "static", "Images", sid, img_name)
+                image_path = os.path.join(backend_url, var.USER_IMAGE_PATH, sid, img_name)
                 images.append({
                     "url": image_path
                     })
@@ -311,5 +312,7 @@ def run_graph(username, sid, user_input):
     db.add_result(username, sid, results)
 
 def getSessionsTitle(sessions):
-    titles = [{"id": k, "title": v.get("title", "Untitled")} for k, v in sessions.items()]
-    return list(reversed(titles))
+    if(sessions):
+        titles = [{"id": k, "title": v.get("title", "Untitled")} for k, v in sessions.items()]
+        return list(reversed(titles))
+    return []

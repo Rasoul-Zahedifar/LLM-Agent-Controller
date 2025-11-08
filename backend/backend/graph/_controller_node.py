@@ -15,7 +15,7 @@ def controller_node(state: State, config):
         result = controller_agent.invoke({"input": CONTROLLER_NODE_INPUT.format(input=var.input, obs_planner=var.obs_planner)}, config=config)
         goto = END
         var.controller_verbose = verbose_writer(result)
-        var.memory_saved = var.controller_verbose + f" Output_dir/Images/img_{var.index_image} "
+        var.memory_saved = var.controller_verbose + f" output_dir/Images/img_{var.index_image} "
         return Command(
             update={
                 "messages": [

@@ -40,11 +40,11 @@ def recall_memory(query):
       zz = llm.invoke(RECALL_MEMORY_LLM_INVOKE.format(recall_conv=recall[0].value['conversation'], query=query))
       if "yes" in zz.content.lower():
         if recall[0].score > RECALL_SCORE:
-          conver = recall[0].value['conversation'][:recall[0].value['conversation'].find("Output_dir/Images/img_")]
+          conver = recall[0].value['conversation'][:recall[0].value['conversation'].find("output_dir/Images/img_")]
           print(conver)
           print("\n")
           var.flag_memory = 0
-          ss = var.memory_saved[var.memory_saved.find("Output_dir/Images/img_"):]
+          ss = var.memory_saved[var.memory_saved.find("output_dir/Images/img_"):]
           ss = ss[:ss.find(" ")] + ".png"
           var.x = ss
           plt.figure()

@@ -11,7 +11,7 @@ router = APIRouter()
 
 @router.post("/sidebar")
 async def sidebar_data(data: UserBase):
-    sessions = db.load_user_data(data.username)[0]
+    sessions = db.load_user_sessions(data.username)
     titles = getSessionsTitle(sessions)
     return {
         "models": {
@@ -48,7 +48,7 @@ class MessageBase(SessionBase):
 async def handle_user_message(data: MessageBase):
     user_text = data.message
     db.add_message(data.username, data.id, {"role": "user", "content": user_text})
-    memory = db.get_memmory(data.username, data.id, data.mode)
+    memory = db.get_memmory(data.id, data.mode)
     memory.chat_memory.add_user_message(user_text)
     
     plan = db.get_plan(data.username, data.id)
