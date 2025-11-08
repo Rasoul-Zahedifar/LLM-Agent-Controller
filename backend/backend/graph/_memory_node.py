@@ -3,14 +3,12 @@ from common.config.config import verbose_writer
 from langchain_core.messages import HumanMessage
 from agents._MemoryAgent import memory_agent
 from langgraph.types import Command
-import common.config.config as cfg
 import common.config.variables as var
 from typing_extensions import TypedDict
 from typing import Literal
-from langchain_openai import ChatOpenAI
 from common.config.constants import MEMORY_NODE_INPUT_1, MEMORY_NODE_INPUT_2
 
-llm = ChatOpenAI(model='gpt-3.5-turbo', openai_api_key=cfg.api_key)
+from backend.services.openai_LLM import llm
 
 def memory_node(state: State):
     

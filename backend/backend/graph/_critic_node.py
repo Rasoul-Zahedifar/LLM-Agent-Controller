@@ -5,11 +5,9 @@ from agents._CriticAgent import critic_agent
 from langgraph.types import Command
 from typing import Literal
 from typing_extensions import TypedDict
-import common.config.config as cfg
-from langchain_openai import ChatOpenAI
 from common.config.constants import CRITIC_NODE_INPUT
 
-llm = ChatOpenAI(model='gpt-3.5-turbo', openai_api_key=cfg.api_key)
+from backend.services.openai_LLM import llm
 
 def critic_node(state: State):
 
