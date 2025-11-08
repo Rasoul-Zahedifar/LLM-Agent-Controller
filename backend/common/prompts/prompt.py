@@ -338,7 +338,6 @@ System time: {system_time}"""
 
 FULL_SYSTEM_PROMPT = "{CHATBOT_SYSTEM_PROMPT}\n\nCurrent Page Context:\nThe user is currently on the page: {query_current_page}\nDescription: {page_desc}\nand here is the data for the page:\n{page_data} {CHATBOT_INSTRUCT_CONCISE}"
 
-
 EVALUATE_ANSWER_PROMPT = """
 You are an expert CONTROL SYSTEMS tutor and grader. Read the STEP and the STUDENT_ANSWER below.
 Use the STEP fields 'expected_answer', 'acceptance_criteria', 'check_question', and any 'hints' when present.
@@ -363,14 +362,6 @@ ASSESSMENT RULES:
 - Be strict but fair about criteria; cite exactly which bullets passed/failed when relevant.
 - If STEP lacks expected_answer/acceptance_criteria, set assessment='partially-correct' and provide the correct answer succinctly.
 
-Return STRICT JSON ONLY (no extra text). Schema:
-{{
-"assessment": "correct" | "partially-correct" | "incorrect",
-"feedback_md": "2–5 sentences: precise and supportive",
-"move_next": true|false,
-"revised_question": "single tightly-scoped question (1 sentence)"
-}}
-
 STEP:
 {step}
 STUDENT_ANSWER:
@@ -385,21 +376,6 @@ Summarize this chat in a short 3-5 word title. Write one concise title.
 
 PLAN_CURRICULUM_PROMPT = """
 You are a domain-expert CONTROL SYSTEMS instructor and exam coach. Your job is to design a **minimal, goal-driven learning plan** that takes a student from the exact fundamentals they need to the **final answer to their specific question**.
-Return **STRICT JSON ONLY** matching this schema (no extra keys, no prose):
-{{
-"target_summary": "one sentence of the *final outcome* the student wants",
-"steps": [
-    {{
-    "title": "3-6 words, imperative, scoped",
-    "concept": "one-sentence concept focus for THIS step only",
-    "explainer_md": "2–4 sentences. Include exactly one concrete equation or tiny numeric example if applicable. Use inline LaTeX like ω_n, ζ, G(s). No forward references.",
-    "check_question": "ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; no multi-part; no hints.",
-    "expected_answer": "short exact answer that directly answers check_question (equation, numeric value with units, or precise statement).",
-    "acceptance_criteria": ["3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'.",
-    "hint_md": "1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols."]
-    }}
-]
-}}
 Hard rules:
 - Produce **4–7 steps**. Start at just-enough fundamentals **relevant to the user's question**, then progress logically: input/definitions → modeling form (transfer function or state-space, whichever fits the question) → parameter identification/assumptions → dynamic analysis (poles, stability, time response/metrics IF relevant) → design/verification IF needed → **final step must directly answer the user's question** (refer back to prior steps).
 - Keep variables consistent across steps and reuse symbols from the question. If the user gave numbers, propagate them; otherwise stay symbolic.

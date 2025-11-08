@@ -1,4 +1,4 @@
-# File: backend\common\utils\controller.py
+# backend\common\utils\controller.py
 
 import os
 from langchain_core.messages import HumanMessage
@@ -10,6 +10,7 @@ import db.sessions as db
 from backend.graph._make_graph import supervisor_graph
 from common.config.variables import backend_url
 import common.config.variables as var
+from pydantic import BaseModel, Field
 
 # Import prompts from the prompts file
 from common.prompts.prompt import (
@@ -19,6 +20,34 @@ from common.prompts.prompt import (
 )
 
 from common.config.constants import FALLBACK_CURRICULUM_STEPS
+from backend.services.openai_client import parse_llm_response
+
+
+class Step(BaseModel):
+    title: str = Field(description="3-6 words, imperative, scoped")
+    concept: str = Field(description="one-sentence concept focus for THIS step only")
+    explainer_md: str = Field(description="2–4 sentences. Include exactly one concrete equation or tiny numeric example if applicable. Use inline LaTeX like ω_n, ζ, G(s). No forward references.")
+    check_question: str = Field(description="ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; no multi-part; no hints.")
+    expected_answer: str = Field(description="short exact answer that directly answers check_question (equation, numeric value with units, or precise statement).")
+    acceptance_criteria: list[str] = Field(description="3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'.")
+    hint_md: str = Field(description="1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols.")
+
+
+class PlanCurriculumOutput(BaseModel):
+    target_summary: str = Field(description="one sentence of the *final outcome* the student wants")
+    steps: list[Step] = Field(description="List of 4-7 steps")
+
+
+class EvaluateAnswerOutput(BaseModel):
+    assessment: str = Field(description="correct | partially-correct | incorrect")
+    feedback_md: str = Field(description="2–5 sentences: precise and supportive")
+    move_next: bool = Field(description="true|false")
+    revised_question: str = Field(description="single tightly-scoped question (1 sentence)")
+
+
+class GenerateTitleOutput(BaseModel):
+    title: str = Field(description="Short 3-5 word title")
+
 
 def _json_from_text(txt: str):
     """Extract first {...} JSON from any model response robustly."""
@@ -44,8 +73,11 @@ def plan_curriculum(user_question: str):
     
     prompt = PLAN_CURRICULUM_PROMPT.format(user_question=user_question)
 
-    raw = llm.predict(prompt).strip()
-    data = _json_from_text(raw)
+    data = parse_llm_response(
+        preprompt="",
+        text_input=prompt,
+        text_format=PlanCurriculumOutput
+    )
     steps = data.get("steps") or []
     if not steps:
         # Fallback generic mini-plan
@@ -57,8 +89,12 @@ def generate_title_from_messages(messages):
     try:
         chat_text = "\n".join([f"{m['role']}: {m.get('content','')}" for m in messages if m["role"] in ("user","assistant")])
         title_prompt = TITLE_PROMPT_TEMPLATE.format(chat_text=chat_text)
-        result = llm.invoke(title_prompt)
-        session_title = result.content.strip().title()
+        result = parse_llm_response(
+            preprompt="",
+            text_input=title_prompt,
+            text_format=GenerateTitleOutput
+        )
+        session_title = result.get("title", "").strip().title()
         return session_title if session_title else None
     except Exception:
         return None
@@ -113,8 +149,11 @@ def evaluate_answer(user_answer: str, step):
         return " ".join(parts[:max_sentences])
 
     try:
-        raw = llm.predict(prompt).strip()
-        data = _json_from_text(raw) or {}
+        data = parse_llm_response(
+            preprompt="",
+            text_input=prompt,
+            text_format=EvaluateAnswerOutput
+        )
     except Exception:
         data = {}
 
