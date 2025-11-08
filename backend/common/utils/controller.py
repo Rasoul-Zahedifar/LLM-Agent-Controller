@@ -1,5 +1,4 @@
 import os
-from typing import Literal
 from langchain_core.messages import HumanMessage
 from common.config.config import get_llm
 import json
@@ -7,6 +6,7 @@ import re
 import db.sessions as db 
 from backend.graph._make_graph import supervisor_graph
 from common.config.variables import backend_url
+import common.config.variables as var
 
 def _json_from_text(txt: str):
     """Extract first {...} JSON from any model response robustly."""
@@ -368,7 +368,7 @@ def run_graph(username, sid, user_input):
         images = db.get_imageNames(sid)
         for img_name in images:
             if(img_name not in temp_images):
-                image_path = os.path.join(backend_url, "static", "Images", sid, img_name)
+                image_path = os.path.join(backend_url, var.USER_IMAGE_PATH, sid, img_name)
                 images.append({
                     "url": image_path
                     })

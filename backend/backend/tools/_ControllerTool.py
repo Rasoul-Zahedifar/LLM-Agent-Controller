@@ -27,16 +27,14 @@ def get_sid_from_config(config: dict) -> str | None:
     return None
 
 
-def save_figure_to_file(sid):
+def save_figure_to_file(plt, sid):
     if plt.get_fignums():
         current_fig = plt.gcf()
         if len(current_fig.get_axes()) > 0 and len(current_fig.get_axes()[0].get_lines()) > 0:
             current_dir = os.path.dirname(__file__)    
             project_root = os.path.abspath(os.path.join(current_dir, "../.."))
-            image_path = os.path.join(project_root, "static", "Images", sid, f"img_{db.get_last_index()}.png")
+            image_path = os.path.join(project_root, var.USER_IMAGE_PATH, sid, f"img_{db.get_last_index()}.png")
             plt.savefig(image_path)
-            plt.show()
-            # plt.close()
 
 class Tools:
     @staticmethod
@@ -84,7 +82,7 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        save_figure_to_file(data.get("sid"))
+        save_figure_to_file(plt, data.get("sid"))
         return control.step_response(sys)
 
     @staticmethod
@@ -97,7 +95,7 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        save_figure_to_file(data.get("sid"))
+        save_figure_to_file(plt, data.get("sid"))
         return control.impulse_response(sys)
 
     @staticmethod
@@ -112,14 +110,14 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        save_figure_to_file(data.get("sid"))
+        save_figure_to_file(plt, data.get("sid"))
         return control.initial_response(sys, T=T, X0=x0)
 
     # --- Frequency-domain analysis ---
     @staticmethod
     def nyquist(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        save_figure_to_file(data.get("sid"))
+        save_figure_to_file(plt, data.get("sid"))
         return control.nyquist(sys)
 
     @staticmethod
@@ -147,7 +145,7 @@ class Tools:
     @staticmethod
     def pzmap(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        save_figure_to_file(data.get("sid"))
+        save_figure_to_file(plt, data.get("sid"))
         return control.pzmap(sys)
 
     @staticmethod
@@ -158,7 +156,7 @@ class Tools:
     @staticmethod
     def root_locus(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        save_figure_to_file(data.get("sid"))
+        save_figure_to_file(plt, data.get("sid"))
         return control.root_locus(sys)
 
     # --- Control design ---
