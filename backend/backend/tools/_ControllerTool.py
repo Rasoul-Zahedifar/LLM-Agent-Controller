@@ -10,9 +10,11 @@ import base64
 from common.config.constants import CONTROL_ARGS_DESCRIPTION, CONTROL_TOOL_NAME, CONTROL_TOOL_DESCRIPTION
 import db.sessions as db
 import os
-
-# NEW: for args_schema
+from threading import local
 from pydantic import BaseModel, Field
+
+# Thread-local storage for tracking images generated during tool execution
+_thread_local = local()
 
 current_dir = os.path.dirname(__file__)    
 project_root = os.path.abspath(os.path.join(current_dir, "../.."))
@@ -28,13 +30,48 @@ def get_sid_from_config(config: dict) -> str | None:
 
 
 def save_figure_to_file(plt, sid):
+    """Save figure to file and return the image URL/path. Also stores it in thread-local storage."""
     if plt.get_fignums():
         current_fig = plt.gcf()
         if len(current_fig.get_axes()) > 0 and len(current_fig.get_axes()[0].get_lines()) > 0:
             current_dir = os.path.dirname(__file__)    
             project_root = os.path.abspath(os.path.join(current_dir, "../.."))
-            image_path = os.path.join(project_root, var.USER_IMAGE_PATH, sid, f"img_{db.get_last_index()}.png")
+            # Ensure directory exists
+            image_dir = os.path.join(project_root, var.USER_IMAGE_PATH, sid)
+            os.makedirs(image_dir, exist_ok=True)
+            
+            # Get last index and increment
+            last_idx = db.get_last_index(sid)
+            if last_idx is None:
+                new_idx = 0
+            else:
+                # Extract numeric part from img_{index} format or use last_idx directly
+                new_idx = last_idx + 1
+            
+            image_filename = f"img_{new_idx}.png"
+            image_path = os.path.join(image_dir, image_filename)
             plt.savefig(image_path)
+            
+            # Build full image URL
+            image_url = os.path.join(var.USER_IMAGE_PATH, sid, image_filename)
+            # Store in thread-local storage for retrieval later
+            if not hasattr(_thread_local, 'generated_images'):
+                _thread_local.generated_images = []
+            _thread_local.generated_images.append(image_url)
+            
+            return image_url
+    return None
+
+def get_generated_images():
+    """Get list of image URLs generated in the current thread."""
+    if hasattr(_thread_local, 'generated_images'):
+        return _thread_local.generated_images.copy()
+    return []
+
+def clear_generated_images():
+    """Clear the list of generated images for the current thread."""
+    if hasattr(_thread_local, 'generated_images'):
+        _thread_local.generated_images = []
 
 class Tools:
     @staticmethod
@@ -76,26 +113,35 @@ class Tools:
     def step_response(data: dict):
         sys = Tools.sysdata_wrapper(data)
         time, response = control.step_response(sys)
-        fig = plt.figure()
+        plt.figure()
         plt.plot(time, response)
         plt.title("Step Response")
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
+        # Store image URL in data for later retrieval
+        if image_url and "image_urls" not in data:
+            data["image_urls"] = []
+        if image_url:
+            data["image_urls"].append(image_url)
         return control.step_response(sys)
 
     @staticmethod
     def impulse_response(data: dict):
         sys = Tools.sysdata_wrapper(data)
         time, response = control.step_response(sys)
-        fig = plt.figure()
+        plt.figure()
         plt.plot(time, response)
         plt.title("Impulse Response")
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
+        if image_url and "image_urls" not in data:
+            data["image_urls"] = []
+        if image_url:
+            data["image_urls"].append(image_url)
         return control.impulse_response(sys)
 
     @staticmethod
@@ -104,20 +150,28 @@ class Tools:
         x0 = data.get("x0")
         T = data.get("T")
         time, response = control.step_response(sys)
-        fig = plt.figure()
+        plt.figure()
         plt.plot(time, response)
         plt.title("Initial Response")
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
+        if image_url and "image_urls" not in data:
+            data["image_urls"] = []
+        if image_url:
+            data["image_urls"].append(image_url)
         return control.initial_response(sys, T=T, X0=x0)
 
     # --- Frequency-domain analysis ---
     @staticmethod
     def nyquist(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
+        if image_url and "image_urls" not in data:
+            data["image_urls"] = []
+        if image_url:
+            data["image_urls"].append(image_url)
         return control.nyquist(sys)
 
     @staticmethod
@@ -145,7 +199,11 @@ class Tools:
     @staticmethod
     def pzmap(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
+        if image_url and "image_urls" not in data:
+            data["image_urls"] = []
+        if image_url:
+            data["image_urls"].append(image_url)
         return control.pzmap(sys)
 
     @staticmethod
@@ -156,7 +214,11 @@ class Tools:
     @staticmethod
     def root_locus(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
+        if image_url and "image_urls" not in data:
+            data["image_urls"] = []
+        if image_url:
+            data["image_urls"].append(image_url)
         return control.root_locus(sys)
 
     # --- Control design ---

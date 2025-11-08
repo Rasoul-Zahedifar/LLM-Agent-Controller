@@ -5,7 +5,7 @@ from typing import Literal
 import uuid
 from common.utils.database import SessionLocal
 from models.models import User
-
+import common.config.variables as var
 
 def save_user_sessions(username, sessions):
     with SessionLocal() as db:
@@ -101,7 +101,8 @@ def add_result(username, id, result):
 def get_imageNames(sid):
     current_dir = os.path.dirname(__file__)    
     project_root = os.path.abspath(os.path.join(current_dir, "../.."))
-    target_dir = os.path.join(project_root, "static", "Images", sid)
+    # Use the correct path: static/user_images/ instead of static/Images/
+    target_dir = os.path.join(project_root, var.USER_IMAGE_PATH, sid)
 
     if not os.path.exists(target_dir):
         return []
@@ -121,7 +122,14 @@ def get_last_index(sid):
     numeric_files = []
     for f in image_files:
         name, _ = os.path.splitext(f)
-        if name.isdigit():
+        # Handle both "img_{index}" format and numeric-only filenames
+        if name.startswith("img_"):
+            try:
+                idx = int(name.replace("img_", ""))
+                numeric_files.append(idx)
+            except ValueError:
+                pass
+        elif name.isdigit():
             numeric_files.append(int(name))
 
     if not numeric_files:

@@ -1,8 +1,6 @@
 # backend\common\utils\controller.py
 
-import os
-from langchain_core.messages import HumanMessage
-from common.utils.make_llm import llm
+
 import json
 import re
 import random
@@ -311,7 +309,8 @@ def run_graph(username, sid, user_input):
     trial_limit = 10
     config = {"configurable": {"thread_id": f"thread_{sid}"}}
 
-    temp_images = db.get_imageNames(sid)
+    # Track images before graph execution
+    temp_images = set(db.get_imageNames(sid))
 
     for s in supervisor_graph.stream(
         {"messages": [("user", user_input)], "recursion_limit": 2},
@@ -327,26 +326,44 @@ def run_graph(username, sid, user_input):
         text = safe_extract_text(msg_obj)
         nxt = node_data.get("next", "")
 
-        images = db.get_imageNames(sid)
-        for img_name in images:
-            if(img_name not in temp_images):
-                image_path = os.path.join(backend_url, var.USER_IMAGE_PATH, sid, img_name)
-                images.append({
-                    "url": image_path
-                    })
-        temp_images = images            
+        # Get current images and find newly generated ones
+        current_images = set(db.get_imageNames(sid))
+        new_images = current_images - temp_images
+        
+        # Build image URLs for newly generated images
+        image_urls = []
+        for img_name in sorted(new_images):  # Sort for consistent ordering
+            image_path = os.path.join(backend_url, var.USER_IMAGE_PATH, sid, img_name)
+            image_urls.append({
+                "url": image_path
+            })
+        
+        # Update temp_images for next iteration
+        temp_images = current_images
 
         step_payload = {
             "agent": node,
             "message": text,
             "verbose": "",
             "next": nxt,
-            "images": images,
+            "images": image_urls,
             "pdf": "",
             "user_input": user_input if (trial_count == 0) else ""
         }
 
         results.append(step_payload)
+        
+        # Save message with image URLs if images were generated
+        if image_urls:
+            # Save assistant message with image URLs
+            message_data = {
+                "role": "assistant", 
+                "content": text,
+                "images": image_urls  # Store images alongside message
+            }
+            db.add_message(username, sid, message_data)
+        
+        trial_count += 1
 
     db.add_result(username, sid, results)
 
