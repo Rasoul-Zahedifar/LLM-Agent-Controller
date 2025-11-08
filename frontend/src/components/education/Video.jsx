@@ -19,8 +19,9 @@ const video_urls = {
 }
 
 
-const Video = () => {
-  const { slug } = useParams();
+const Video = (course_slug="") => {
+  const { slug:slug_2 } = useParams();
+  const slug = course_slug || slug_2
   const [prevCurrTime, setPrevCurrTime] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const pageDataContext = useContext(PageDataContext);
@@ -32,6 +33,7 @@ const Video = () => {
       pageDataContext.setPageData({
         ...pageDataContext.pageData,
         data:{
+          slug_2,
           slug,
           currentTime,
         }

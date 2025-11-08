@@ -52,8 +52,9 @@ const ensureMathJax = () => {
   }
 };
 
-const QuestionBank = ({ justShowContents = false }) => {
-  const { slug } = useParams();
+const QuestionBank = ({ justShowContents = false, course_slug=""}) => {
+  const { slug:slug_2 } = useParams();
+  const slug = course_slug || slug_2
   const data = useFetchJson('/content/questionbank.json');
   const pageDataContext = useContext(PageDataContext);
 

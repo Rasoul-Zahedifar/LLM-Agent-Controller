@@ -19,7 +19,21 @@ const Home = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResponse, setSearchResponse] = useState(null);
 
+
+  const [showJourney, setShowJourney] = useState(false);
+
+  const beginJourney = () => {
+    setShowJourney(false);
+    navigate('/learning', { replace: true });
+  };
+
+  const skipJourney = () => setShowJourney(false);
+
   useEffect(() => {
+
+    const token = localStorage.getItem('token');
+    if (token) setShowJourney(true);
+
     // Card click & animation logic
     const cards = cardsRef.current.filter(Boolean);
     const listeners = [];
@@ -201,6 +215,94 @@ const Home = () => {
 
   return (
     <div className="home-container">
+
+      {/* Journey Intro Popup (dark, English) */}
+      {showJourney && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1000,
+            display: 'grid',
+            placeItems: 'center',
+            backdropFilter: 'blur(6px)',
+            background: 'rgba(0,0,0,0.55)',
+          }}
+        >
+          <div
+            style={{
+              width: 'min(560px, 92vw)',
+              borderRadius: 16,
+              border: '1px solid rgba(255,255,255,0.08)',
+              boxShadow: '0 10px 40px rgba(0,0,0,0.4)',
+              background:
+                'radial-gradient(120% 120% at 0% 0%, rgba(56,189,248,0.10) 0%, rgba(168,85,247,0.10) 30%, rgba(24,24,27,0.96) 100%)',
+              color: '#fff',
+              padding: 24,
+            }}
+          >
+            <div
+              style={{
+                fontSize: 12,
+                letterSpacing: 1,
+                textTransform: 'uppercase',
+                color: 'rgba(255,255,255,0.65)',
+                marginBottom: 8,
+              }}
+            >
+              Delta • Guided Learning
+            </div>
+
+            <h2 style={{ fontSize: 28, fontWeight: 650, margin: 0 }}>
+              Ready For A Delicious Learning Journey?
+            </h2>
+
+            <p
+              style={{
+                marginTop: 10,
+                marginBottom: 16,
+                color: 'rgba(255, 255, 255, 0.96)',
+                lineHeight: 1.6,
+              }}
+            >
+              Explore Control Systems the smart way: videos, quizzes,
+              flashcards, and a personalized LLM Agent whenever you’re
+              stuck. Click below to begin your guided path.
+            </p>
+
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
+              <button
+                onClick={skipJourney}
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 12,
+                  background: 'transparent',
+                  border: '1px solid rgba(255,255,255,0.18)',
+                  color: '#d1d5db',
+                }}
+              >
+                Maybe later
+              </button>
+
+              <button
+                onClick={beginJourney}
+                style={{
+                  padding: '10px 16px',
+                  borderRadius: 12,
+                  background: 'linear-gradient(90deg, #22d3ee, #a78bfa)',
+                  color: '#0b0b0b',
+                  fontWeight: 600,
+                  border: 'none',
+                }}
+              >
+                Begin the Journey 🚀
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
       {/* Bottom Icons Bar (Help, Search, Feedback) */}
       <div className="bottom-icons-bar">
         <button className="bottom-icon bottom-icon-help" onClick={startHelp}>

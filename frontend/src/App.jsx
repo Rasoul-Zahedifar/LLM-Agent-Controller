@@ -15,6 +15,8 @@ import Comprehensive from './components/education/Comprehensive';
 import Login from './components/layout/Login';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
+import DeltaLearningPath from './components/learning/DeltaLearningPath';
+
 
 // Simple ProtectedRoute component to check for auth token
 const ProtectedRoute = ({ children }) => {
@@ -31,6 +33,7 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/learning"element={<ProtectedRoute><DeltaLearningPath /></ProtectedRoute>}/>
           <Route path="/controller" element={<ProtectedRoute><Controller /></ProtectedRoute>} />
           <Route path="/flashcard" element={<ProtectedRoute><FlashCardTopics /></ProtectedRoute>} />
           <Route path="/flashcard/system-characteristics" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />

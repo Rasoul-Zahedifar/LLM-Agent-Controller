@@ -23,8 +23,9 @@ const typesetMath = () => {
   }
 };
 
-const Notes = ({justShowContents=false}) => {
-  const { slug } = useParams();
+const Notes = ({justShowContents=false, course_slug=""}) => {
+  const { slug:slug_2 } = useParams();
+  const slug = course_slug || slug_2
   const canonicalSlug = String(slug || '')
   .trim()
   .toLowerCase()
@@ -65,7 +66,7 @@ const Notes = ({justShowContents=false}) => {
 
     setContent(html);
     setTitle(prettyTitle);
-  }, [slug, canonicalSlug, prettyTitle, htmlData]);
+  }, [course_slug, slug_2, slug, canonicalSlug, prettyTitle, htmlData]);
 
   useEffect(() => {
     const timer = setTimeout(() => {

@@ -38,9 +38,10 @@ const typesetMath = () => {
   }
 };
 
-const Quiz = ({ justShowContents = false }) => {
+const Quiz = ({ justShowContents = false , course_slug=""}) => {
   const pageDataContext = useContext(PageDataContext);
-  const { slug } = useParams();
+  const { slug:slug_2 } = useParams();
+  const slug = course_slug || slug_2
   const [score, setScore] = useState(null);
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
