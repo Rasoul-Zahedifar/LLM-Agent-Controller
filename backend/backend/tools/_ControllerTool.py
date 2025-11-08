@@ -27,7 +27,7 @@ def get_sid_from_config(config: dict) -> str | None:
     return None
 
 
-def save_figure_to_file(a):
+def save_figure_to_file(sid):
     if plt.get_fignums():
         current_fig = plt.gcf()
         if len(current_fig.get_axes()) > 0 and len(current_fig.get_axes()[0].get_lines()) > 0:

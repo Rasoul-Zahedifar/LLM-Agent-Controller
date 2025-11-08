@@ -1,6 +1,6 @@
 # backend/models/models.py
 
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, JSON
 from common.utils.database import Base  # Relative import
 
 class User(Base):
@@ -9,3 +9,6 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, unique=True, index=True)
     hashed_password = Column(String)
+    grade_level = Column(JSON, nullable=True)
+    courses = Column(JSON, nullable=True)
+    interests = Column(JSON, nullable=True)

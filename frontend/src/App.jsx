@@ -14,6 +14,7 @@ import Feedback from './components/layout/Feedback';
 import Comprehensive from './components/education/Comprehensive';
 import Login from './components/layout/Login';
 import { PageDataContextProvider } from './PageDataContext';
+import RouteTracker from './components/common/RouteTracker';
 
 // Simple ProtectedRoute component to check for auth token
 const ProtectedRoute = ({ children }) => {
@@ -26,6 +27,7 @@ function App() {
     <Router>
       <PageDataContextProvider>
         <FloatingChatBot />
+        <RouteTracker />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
