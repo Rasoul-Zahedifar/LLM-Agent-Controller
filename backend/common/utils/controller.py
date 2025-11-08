@@ -262,7 +262,7 @@ def handle_user_without_plan(username, sid, user_text, memory):
     })
 
     sessions = check_title(sessions, sid)
-    db.save_user_data(username,sessions)
+    db.save_user_sessions(username,sessions)
 
     return db.get_session(username, sid)
 
@@ -324,9 +324,9 @@ def handle_user_with_plan(username, sid, user_text, plan, memory):
             user_text
         )
         
-        sessions = db.load_user_data(username)[0]
+        sessions = db.load_user_sessions(username)
         sessions = check_title(sessions, sid)
-        db.save_user_data(username, sessions)
+        db.save_user_sessions(username, sessions)
 
         return db.get_session(username, sid)
 
@@ -388,5 +388,7 @@ def run_graph(username, sid, user_input):
     db.add_result(username, sid, results)
 
 def getSessionsTitle(sessions):
-    titles = [{"id": k, "title": v.get("title", "Untitled")} for k, v in sessions.items()]
-    return list(reversed(titles))
+    if(sessions):
+        titles = [{"id": k, "title": v.get("title", "Untitled")} for k, v in sessions.items()]
+        return list(reversed(titles))
+    return []
