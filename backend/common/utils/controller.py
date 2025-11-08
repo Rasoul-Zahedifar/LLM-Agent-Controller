@@ -1,3 +1,5 @@
+# backend\common\utils\controller.py
+
 import os
 from langchain_core.messages import HumanMessage
 from common.utils.make_llm import llm
@@ -8,6 +10,44 @@ import db.sessions as db
 from backend.graph._make_graph import supervisor_graph
 from common.config.variables import backend_url
 import common.config.variables as var
+from pydantic import BaseModel, Field
+
+# Import prompts from the prompts file
+from common.prompts.prompt import (
+    PLAN_CURRICULUM_PROMPT,
+    EVALUATE_ANSWER_PROMPT,
+    TITLE_PROMPT_TEMPLATE
+)
+
+from common.config.constants import FALLBACK_CURRICULUM_STEPS
+from services.openai_client import parse_llm_response
+
+
+class Step(BaseModel):
+    title: str = Field(description="3-6 words, imperative, scoped")
+    concept: str = Field(description="one-sentence concept focus for THIS step only")
+    explainer_md: str = Field(description="2–4 sentences. Include exactly one concrete equation or tiny numeric example if applicable. Use inline LaTeX like ω_n, ζ, G(s). No forward references.")
+    check_question: str = Field(description="ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; no multi-part; no hints.")
+    expected_answer: str = Field(description="short exact answer that directly answers check_question (equation, numeric value with units, or precise statement).")
+    acceptance_criteria: list[str] = Field(description="3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'.")
+    hint_md: str = Field(description="1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols.")
+
+
+class PlanCurriculumOutput(BaseModel):
+    target_summary: str = Field(description="one sentence of the *final outcome* the student wants")
+    steps: list[Step] = Field(description="List of 4-7 steps")
+
+
+class EvaluateAnswerOutput(BaseModel):
+    assessment: str = Field(description="correct | partially-correct | incorrect")
+    feedback_md: str = Field(description="2–5 sentences: precise and supportive")
+    move_next: bool = Field(description="true|false")
+    revised_question: str = Field(description="single tightly-scoped question (1 sentence)")
+
+
+class GenerateTitleOutput(BaseModel):
+    title: str = Field(description="Short 3-5 word title")
+
 
 def _json_from_text(txt: str):
     """Extract first {...} JSON from any model response robustly."""
@@ -31,77 +71,30 @@ def plan_curriculum(user_question: str):
     expected_answer (short), acceptance_criteria (3 concise bullets).
     """
     
-    prompt = """
-        You are a domain-expert CONTROL SYSTEMS instructor and exam coach. Your job is to design a **minimal, goal-driven learning plan** that takes a student from the exact fundamentals they need to the **final answer to their specific question**.
-        Return **STRICT JSON ONLY** matching this schema (no extra keys, no prose):
-        {
-        "target_summary": "one sentence of the *final outcome* the student wants",
-        "steps": [
-            {
-            "title": "3-6 words, imperative, scoped",
-            "concept": "one-sentence concept focus for THIS step only",
-            "explainer_md": "2–4 sentences. Include exactly one concrete equation or tiny numeric example if applicable. Use inline LaTeX like ω_n, ζ, G(s). No forward references.",
-            "check_question": "ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; no multi-part; no hints.",
-            "expected_answer": "short exact answer that directly answers check_question (equation, numeric value with units, or precise statement).",
-            "acceptance_criteria": ["3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'.",
-            "hint_md": "1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols."]
-            }
-        ]
-        }
-        Hard rules:
-        - Produce **4–7 steps**. Start at just-enough fundamentals **relevant to the user's question**, then progress logically: input/definitions → modeling form (transfer function or state-space, whichever fits the question) → parameter identification/assumptions → dynamic analysis (poles, stability, time response/metrics IF relevant) → design/verification IF needed → **final step must directly answer the user's question** (refer back to prior steps).
-        - Keep variables consistent across steps and reuse symbols from the question. If the user gave numbers, propagate them; otherwise stay symbolic.
-        - Only include metrics (overshoot, settling time, etc.) **if they are actually needed** for the user's goal.
-        - No external links, no code fences, no images. JSON only.
-        - If the question is ambiguous, state the **minimal assumption** in `target_summary` in parentheses, e.g., "(assume unity feedback)".
+    prompt = PLAN_CURRICULUM_PROMPT.format(user_question=user_question)
 
-        User question:"""+f"""
-        {user_question}
-        """
-
-    raw = llm.predict(prompt).strip()
-    data = _json_from_text(raw)
+    data = parse_llm_response(
+        preprompt="",
+        text_input=prompt,
+        text_format=PlanCurriculumOutput
+    )
     steps = data.get("steps") or []
     if not steps:
         # Fallback generic mini-plan
-        steps = [
-            {
-                "title": "What is step input?",
-                "concept": "Unit step definition and role as standard test input.",
-                "explainer_md": "We use the unit step u(t) to probe system dynamics. It jumps from 0 to 1 at t=0, exciting modes clearly.",
-                "check_question": "What is the mathematical definition of a unit step u(t)?",
-                "expected_answer": "u(t)=0 for t<0 and u(t)=1 for t≥0.",
-                "acceptance_criteria": ["mentions 0 before 0", "mentions 1 after 0", "calls it unit step"]
-            },
-            {
-                "title": "First-order template",
-                "concept": "Time constant and exponential response.",
-                "explainer_md": "A first-order system responds with a single exponential governed by the time constant τ.",
-                "check_question": "Write the typical first-order step response form.",
-                "expected_answer": "y(t)=1−e^{−t/τ}.",
-                "acceptance_criteria": ["exponential form", "includes τ", "t→∞ gives 1"]
-            },
-            {
-                "title": "Second-order template",
-                "concept": "Natural frequency and damping ratio control speed/overshoot.",
-                "explainer_md": "A standard second-order system shows under/critical/over-damped behavior depending on ζ.",
-                "check_question": "What parameters shape a standard second-order step response?",
-                "expected_answer": "Natural frequency ω_n and damping ratio ζ.",
-                "acceptance_criteria": ["mentions ω_n", "mentions ζ", "ties them to response shape"]
-            }
-        ]
+        steps = FALLBACK_CURRICULUM_STEPS
     return {"target_summary": data.get("target_summary", user_question), "steps": steps[:7]}
 
 
 def generate_title_from_messages(messages):
     try:
         chat_text = "\n".join([f"{m['role']}: {m.get('content','')}" for m in messages if m["role"] in ("user","assistant")])
-        title_prompt = [
-            HumanMessage(content="Summarize this chat in a short 3-5 word title. Write one concise title."),
-            HumanMessage(content=chat_text)
-        ]
-        result = llm.invoke(title_prompt)
-        session_title = result.content.strip().title()
+        title_prompt = TITLE_PROMPT_TEMPLATE.format(chat_text=chat_text)
+        result = parse_llm_response(
+            preprompt="",
+            text_input=title_prompt,
+            text_format=GenerateTitleOutput
+        )
+        session_title = result.get("title", "").strip().title()
         return session_title if session_title else None
     except Exception:
         return None
@@ -113,45 +106,12 @@ def evaluate_answer(user_answer: str, step):
     Evaluate against expected_answer + acceptance_criteria with playful, natural opener.
     """
     # ─────────────────────────────────────────────────────────────────────────
-    # LLM prompt (updated): playful opener + concise, supportive, no boilerplate
+    # LLM prompt : playful opener + concise, supportive, no boilerplate
     # ─────────────────────────────────────────────────────────────────────────
-    prompt = f"""
-    You are an expert CONTROL SYSTEMS tutor and grader. Read the STEP and the STUDENT_ANSWER below.
-    Use the STEP fields 'expected_answer', 'acceptance_criteria', 'check_question', and any 'hints' when present.
-
-    TASK:
-    1) Compare the STUDENT_ANSWER to the STEP's expected_answer and acceptance_criteria.
-    2) Identify which acceptance criteria are satisfied and which are not.
-    3) Write feedback that is concise, constructive, and naturally playful.
-
-    CRITICAL STYLE RULES FOR feedback_md:
-    - Start with ONE ultra-short playful opener (3–6 words, at most ONE emoji). Make it feel human and slangy/casual, not cringe.
-    - Tailor that opener to BOTH: (a) assessment (correct/partially-correct/incorrect) and (b) user tone (e.g., “I don’t know”, “you tell me”, confident, joking).
-    - After the opener, give 1–3 short sentences that are supportive and specific. Keep the whole feedback 2–5 sentences total (including opener).
-    - Keep it funny/light but still precise and actionable. No long explanations.
-    - DO NOT use any of these phrases (blacklist): 
-    "Good attempt — here's what to check next: verify units, signs, and the primary assumption behind your model."
-    "verify units, signs, and the primary assumption behind your model"
-    "Good attempt — here's what to check next"
-    - Vary wording across turns; don’t repeat templates verbatim like “Nice try! Almost there. 👍” unless it truly fits.
-
-    ASSESSMENT RULES:
-    - Be strict but fair about criteria; cite exactly which bullets passed/failed when relevant.
-    - If STEP lacks expected_answer/acceptance_criteria, set assessment='partially-correct' and provide the correct answer succinctly.
-
-    Return STRICT JSON ONLY (no extra text). Schema:
-    {{
-    "assessment": "correct" | "partially-correct" | "incorrect",
-    "feedback_md": "2–5 sentences: precise and supportive",
-    "move_next": true|false,
-    "revised_question": "single tightly-scoped question (1 sentence)"
-    }}
-
-    STEP:
-    {json.dumps(step, ensure_ascii=False)}
-    STUDENT_ANSWER:
-    {user_answer}
-    """.strip()
+    prompt = EVALUATE_ANSWER_PROMPT.format(
+        step=json.dumps(step, ensure_ascii=False),
+        user_answer=user_answer
+    )
 
     # fallback opener banks (only if LLM forgets)
     celebrate_bank = ["On point! 🎯", "Crushed it! 🙌", "Spot on! 🔥", "Clean hit! ✅", "Epic win! 🏆"]
@@ -189,8 +149,11 @@ def evaluate_answer(user_answer: str, step):
         return " ".join(parts[:max_sentences])
 
     try:
-        raw = llm.predict(prompt).strip()
-        data = _json_from_text(raw) or {}
+        data = parse_llm_response(
+            preprompt="",
+            text_input=prompt,
+            text_format=EvaluateAnswerOutput
+        )
     except Exception:
         data = {}
 

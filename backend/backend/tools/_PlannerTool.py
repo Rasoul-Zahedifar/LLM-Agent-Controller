@@ -1,12 +1,9 @@
-#backend/tools/_PlannerTool.py
+# backend/tools/_PlannerTool.py
 from langchain.tools import BaseTool
-from openai import OpenAI
 from pydantic import BaseModel
-import common.config.config as cfg
-from common.config.constants import PLANNERTOOL_NAME, PLANNERTOOL__DESCRIPTION
+import common.config.constants as constants  
 from common.prompts.prompt import OBJECTIVES, PREPROMPT
-
-client = OpenAI(api_key=cfg.api_key)
+from services.openai_client import parse_llm_response  
 
 class ParserOutputFormat(BaseModel):
     input: str
@@ -14,37 +11,35 @@ class ParserOutputFormat(BaseModel):
     objective: str
     ordered_tools: list[str]
     how_to: str
+
 class ParserOutputFormatList(BaseModel):
     tools: list[ParserOutputFormat]
-text_format = ParserOutputFormatList
+
+# Use the imported general function 
 def planning_parse_llm_response(
-        text_input: str, PREPROMPT: str, text_format: BaseModel
-    ):
-        """Send text input to OpenAI for completion and parse the response"""
-        response = client.responses.parse(
-            model="gpt-4o",
-            input=[
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "input_text", "text": PREPROMPT},
-                        {"type": "input_text", "text": text_input},
-                    ],
-                }
-            ],
-            text_format=text_format,
-        )
-        return response.output_parsed.model_dump()
+    text_input: str,
+    preprompt: str,
+    text_format: BaseModel
+):
+    return parse_llm_response(
+        preprompt=preprompt,
+        text_input=text_input,
+        text_format=text_format
+    )
 
-OBJECTIVES = OBJECTIVES
-
-PREPROMPT = PREPROMPT.format(OBJECTIVES=OBJECTIVES)
+# Precompute PREPROMPT with OBJECTIVES 
+PREPROMPT_FORMATTED = PREPROMPT.format(OBJECTIVES=OBJECTIVES)
 
 class PlannerTool(BaseTool):
-    name: str = PLANNERTOOL_NAME
-    description: str = (PLANNERTOOL__DESCRIPTION)
+    name: str = constants.PLANNERTOOL_NAME 
+    description: str = constants.PLANNERTOOL__DESCRIPTION
 
     def _run(self, query: str):
-        return planning_parse_llm_response(query, PREPROMPT, text_format)
+
+        return planning_parse_llm_response(
+            text_input=query,
+            preprompt=PREPROMPT_FORMATTED,
+            text_format=ParserOutputFormatList
+        )
 
 planner_tools = [PlannerTool()]
