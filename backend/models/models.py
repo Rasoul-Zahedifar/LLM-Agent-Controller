@@ -12,3 +12,4 @@ class User(Base):
     grade_level = Column(JSON, nullable=True)
     courses = Column(JSON, nullable=True)
     interests = Column(JSON, nullable=True)
+    sessions = Column(JSON, nullable=True)
