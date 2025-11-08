@@ -325,6 +325,7 @@ def handle_user_with_plan(username, sid, user_text, plan, memory):
             user_text
         )
         
+        sessions = db.load_user_data(username)[0]
         sessions = check_title(sessions, sid)
         db.save_user_data(username, sessions)
 
@@ -364,7 +365,7 @@ def run_graph(username, sid, user_input):
         text = safe_extract_text(msg_obj)
         nxt = node_data.get("next", "")
 
-        images = db.get_imageNames()
+        images = db.get_imageNames(sid)
         for img_name in images:
             if(img_name not in temp_images):
                 image_path = os.path.join(backend_url, "static", "Images", sid, img_name)
