@@ -1,3 +1,5 @@
+# backend\common\config\constants.py
+
 HUMAN_TOOL_NAME = "human_tool"
 HUMAN_TOOL_DESCRIPTION = "Use this tool to communicate with a human operator for guidance or additional input."
 
@@ -153,3 +155,29 @@ CHATBOT_PAGE_DESCRIPTIONS = {
 
 CHATBOT_UNKNOWN_PAGE_DESCRIPTION = "Unknown page. [Add general fallback description here.]"
 
+FALLBACK_CURRICULUM_STEPS = [
+    {
+        "title": "What is step input?",
+        "concept": "Unit step definition and role as standard test input.",
+        "explainer_md": "We use the unit step u(t) to probe system dynamics. It jumps from 0 to 1 at t=0, exciting modes clearly.",
+        "check_question": "What is the mathematical definition of a unit step u(t)?",
+        "expected_answer": "u(t)=0 for t<0 and u(t)=1 for t≥0.",
+        "acceptance_criteria": ["mentions 0 before 0", "mentions 1 after 0", "calls it unit step"]
+    },
+    {
+        "title": "First-order template",
+        "concept": "Time constant and exponential response.",
+        "explainer_md": "A first-order system responds with a single exponential governed by the time constant τ.",
+        "check_question": "Write the typical first-order step response form.",
+        "expected_answer": "y(t)=1−e^{−t/τ}.",
+        "acceptance_criteria": ["exponential form", "includes τ", "t→∞ gives 1"]
+    },
+    {
+        "title": "Second-order template",
+        "concept": "Natural frequency and damping ratio control speed/overshoot.",
+        "explainer_md": "A standard second-order system shows under/critical/over-damped behavior depending on ζ.",
+        "check_question": "What parameters shape a standard second-order step response?",
+        "expected_answer": "Natural frequency ω_n and damping ratio ζ.",
+        "acceptance_criteria": ["mentions ω_n", "mentions ζ", "ties them to response shape"]
+    }
+]

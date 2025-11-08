@@ -1,4 +1,4 @@
-# backend\common\utils\controller.py
+# File: backend\common\utils\controller.py
 
 import os
 from langchain_core.messages import HumanMessage
@@ -16,6 +16,8 @@ from common.prompts.prompt import (
     EVALUATE_ANSWER_PROMPT,
     TITLE_PROMPT_TEMPLATE
 )
+
+from common.config.constants import FALLBACK_CURRICULUM_STEPS
 
 def _json_from_text(txt: str):
     """Extract first {...} JSON from any model response robustly."""
@@ -46,32 +48,7 @@ def plan_curriculum(user_question: str):
     steps = data.get("steps") or []
     if not steps:
         # Fallback generic mini-plan
-        steps = [
-            {
-                "title": "What is step input?",
-                "concept": "Unit step definition and role as standard test input.",
-                "explainer_md": "We use the unit step u(t) to probe system dynamics. It jumps from 0 to 1 at t=0, exciting modes clearly.",
-                "check_question": "What is the mathematical definition of a unit step u(t)?",
-                "expected_answer": "u(t)=0 for t<0 and u(t)=1 for t≥0.",
-                "acceptance_criteria": ["mentions 0 before 0", "mentions 1 after 0", "calls it unit step"]
-            },
-            {
-                "title": "First-order template",
-                "concept": "Time constant and exponential response.",
-                "explainer_md": "A first-order system responds with a single exponential governed by the time constant τ.",
-                "check_question": "Write the typical first-order step response form.",
-                "expected_answer": "y(t)=1−e^{−t/τ}.",
-                "acceptance_criteria": ["exponential form", "includes τ", "t→∞ gives 1"]
-            },
-            {
-                "title": "Second-order template",
-                "concept": "Natural frequency and damping ratio control speed/overshoot.",
-                "explainer_md": "A standard second-order system shows under/critical/over-damped behavior depending on ζ.",
-                "check_question": "What parameters shape a standard second-order step response?",
-                "expected_answer": "Natural frequency ω_n and damping ratio ζ.",
-                "acceptance_criteria": ["mentions ω_n", "mentions ζ", "ties them to response shape"]
-            }
-        ]
+        steps = FALLBACK_CURRICULUM_STEPS
     return {"target_summary": data.get("target_summary", user_question), "steps": steps[:7]}
 
 
