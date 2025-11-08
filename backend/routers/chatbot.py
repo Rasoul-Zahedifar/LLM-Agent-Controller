@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from fastapi.responses import StreamingResponse
@@ -17,7 +17,10 @@ router = APIRouter()
 
 llm = get_llm()
 
-
+from sqlalchemy.orm import Session
+import common.utils.auth as auth
+from common.utils.database import get_db
+import models.models as models
 
 def get_page_description(pathname: str) -> str:
     return CHATBOT_PAGE_DESCRIPTIONS.get(pathname, CHATBOT_UNKNOWN_PAGE_DESCRIPTION) + CHATBOT_COMMON_PAGE_SUFFIX
@@ -45,12 +48,26 @@ def get_page_data(pagedata: dict) -> str:
         return str(data) if data is not None else ""
 
 @router.post("/chat")
-async def chat(query: ChatQuery):
+async def chat(query: ChatQuery, current_user: str = Depends(auth.get_current_user), db: Session = Depends(get_db)):
     try:
+        # Load user profile if available
+        db_user = db.query(models.User).filter(models.User.username == current_user).first()
+        if db_user:
+            user_profile = {
+                "grade_level": db_user.grade_level or "unknown",
+                "courses": db_user.courses or [],
+                "interests": db_user.interests or []
+            }
+            grade_level = user_profile['grade_level']
+            level_str = f"{grade_level.get('label', 'Unknown')} year {grade_level.get('year', 'N/A')}" if grade_level else 'Unknown'
+            profile_str = f"Adapt response to user profile: {level_str}. Completed courses: {', '.join(user_profile['courses'])}. Interests: {', '.join(user_profile['interests'])}."
+        else:
+            profile_str = ""
+
         page_desc = get_page_description(query.current_page)
         page_data = get_page_data(query.page_data)
 
-        full_system_prompt = FULL_SYSTEM_PROMPT.format(CHATBOT_SYSTEM_PROMPT=CHATBOT_SYSTEM_PROMPT, query_current_page=query.current_page, page_desc=page_desc, page_data=page_data, CHATBOT_INSTRUCT_CONCISE=CHATBOT_INSTRUCT_CONCISE)
+        full_system_prompt = FULL_SYSTEM_PROMPT.format(CHATBOT_SYSTEM_PROMPT=CHATBOT_SYSTEM_PROMPT, query_current_page=query.current_page, page_desc=page_desc, page_data=page_data, CHATBOT_INSTRUCT_CONCISE=CHATBOT_INSTRUCT_CONCISE) + (f"\n\n{profile_str}" if profile_str else "")
 
         history_messages = []
         for msg in query.history:

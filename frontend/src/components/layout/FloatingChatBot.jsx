@@ -291,10 +291,17 @@ const FloatingChatBot = () => {
       page_data = pageDataContext.pageData
     }
 
+    // Add Authorization header if token exists
+    const token = localStorage.getItem('token');
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     try {
       const response = await fetch('http://localhost:8000/api/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: headers,
         body: JSON.stringify({ 
           query: input, 
           history: messages,
