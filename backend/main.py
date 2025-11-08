@@ -9,6 +9,7 @@ import os
 app = FastAPI()
 
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+os.makedirs(path, exist_ok=True)
 app.mount("/static", StaticFiles(directory=path, html = True), name="static")
 
 # Configure CORS
