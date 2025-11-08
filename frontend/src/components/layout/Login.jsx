@@ -30,13 +30,15 @@ const Login = () => {
         const token = response.data.access_token;
         localStorage.setItem('token', token);
         
-        // Check if user needs onboarding
+        // Fetch profile immediately after login
         try {
           const profileResponse = await axios.get('http://localhost:8000/api/user/profile', {
             headers: { Authorization: `Bearer ${token}` }
           });
           
           const user = profileResponse.data;
+          localStorage.setItem('userProfile', JSON.stringify(user)); // Store profile for app-wide use
+          
           // Show onboarding if user hasn't completed it (missing grade_level)
           if (!user.grade_level) {
             setNeedsOnboarding(true);

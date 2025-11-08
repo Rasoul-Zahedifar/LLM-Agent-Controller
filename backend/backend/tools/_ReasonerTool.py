@@ -1,11 +1,10 @@
 from langchain_core.prompts import PromptTemplate
 from langchain.chains import LLMChain
 from langchain.agents import Tool
-import common.config.config as cfg
 from common.config.constants import COT_TOOL_NAME, COT_TOOL_DESCRIPTION, TOT_TOOL_NAME, TOT_TOOL_DESCRIPTION
 from common.prompts.prompt import COTREASONER_TEMPLATE, TOTREASONER_TEMPLATE
 
-llm = cfg.get_llm()
+from common.utils.make_llm import llm
 
 #Reasoner Tool
 class COTReasoner:

@@ -55,9 +55,17 @@ const Feedback = () => {
       formData.append('image', file);
     }
 
+    // Add Authorization header if token exists
+    const token = localStorage.getItem('token');
+    const headers = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     try {
       const response = await fetch('http://localhost:8000/api/feedback', {
         method: 'POST',
+        headers: headers,
         body: formData,
       });
 

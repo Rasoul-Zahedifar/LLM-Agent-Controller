@@ -2,13 +2,11 @@ from langgraph.graph import MessagesState
 from langchain_core.language_models.chat_models import BaseChatModel
 from langgraph.types import Command
 from langchain_core.messages import FunctionMessage
-import common.config.config as cfg
+from common.utils.make_llm import llm
 import common.config.variables as var
 from typing import Literal, TypedDict
 from common.prompts.prompt import SUPERVISOR_PROMPT, NODE_MSG_SUPERVISOR
 from common.config.constants import AGENT_NAMES, SUPERVISOR_MEMBERS, MSG_NODE_SUPERVISOR
-
-llm = cfg.get_llm()
 
 agents_dict = {}
 agent_names = AGENT_NAMES

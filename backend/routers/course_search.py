@@ -3,15 +3,15 @@ from models.schemas import CourseQuery
 import os
 import json
 from common.prompts.prompt import COURSE_SEARCH_PROMPT
-from common.config.config import get_llm
 from dotenv import load_dotenv
+from common.utils.make_llm import llm
 
 # Load environment variables from .env file
 load_dotenv()
 
 router = APIRouter()
 
-llm = get_llm()
+
 
 def load_courses():
     courses_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend/public/content/courses.json')

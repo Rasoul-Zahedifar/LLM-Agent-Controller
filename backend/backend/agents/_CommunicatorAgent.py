@@ -1,9 +1,7 @@
 import yaml
 from tools._CommunicatorTool import communicator_tools
 from langchain.agents import initialize_agent
-import common.config.config as cfg
-
-llm = cfg.get_llm()
+from common.utils.make_llm import llm
 
 with open('config/agents.yaml', 'r') as f:
     agents_config = yaml.safe_load(f)['agents']

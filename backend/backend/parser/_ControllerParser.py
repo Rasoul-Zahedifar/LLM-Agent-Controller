@@ -4,14 +4,15 @@ import ast
 import os
 import sympy as sp
 import numpy as np
-import common.config.config as cfg
 import common.config.variables as var
 import control
 from common.prompts.prompt import PROMPT_PARSER, PROMPT_ORDER, PROMPT_ODE
 
-llm_order  = cfg.get_llm()
-llm_parser = cfg.get_llm()
-llm_ode    = cfg.get_llm()
+from common.utils.make_llm import llm
+
+llm_order  = llm
+llm_parser = llm
+llm_ode    = llm
 
 # ─────────────────────────────────────────────────────────
 # 1) Prompts
