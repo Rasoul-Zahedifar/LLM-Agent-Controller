@@ -3,7 +3,7 @@ from langchain.tools import BaseTool
 from pydantic import BaseModel
 import common.config.constants as constants  
 from common.prompts.prompt import OBJECTIVES, PREPROMPT
-from backend.services.openai_client import parse_llm_response  
+from services.openai_client import parse_llm_response  
 
 class ParserOutputFormat(BaseModel):
     input: str

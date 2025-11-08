@@ -20,7 +20,7 @@ from common.prompts.prompt import (
 )
 
 from common.config.constants import FALLBACK_CURRICULUM_STEPS
-from backend.services.openai_client import parse_llm_response
+from services.openai_client import parse_llm_response
 
 
 class Step(BaseModel):

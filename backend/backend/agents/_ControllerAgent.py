@@ -1,11 +1,10 @@
 import yaml
 from backend.tools._ControllerTool import controller_tools
 from langchain.agents import AgentType, initialize_agent
-import common.config.config as cfg
 from langchain_core.prompts import PromptTemplate
 import os
 
-from backend.services.openai_LLM import llm
+from services.openai_LLM import llm
 
 current_dir = os.path.dirname(__file__)    
 project_root = os.path.abspath(os.path.join(current_dir, "../.."))
