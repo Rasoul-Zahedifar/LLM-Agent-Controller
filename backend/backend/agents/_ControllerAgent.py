@@ -1,6 +1,6 @@
 import yaml
 from backend.tools._ControllerTool import controller_tools
-from langchain.agents import AgentType, initialize_agent
+from langchain.agents import create_openai_functions_agent
 from langchain_core.prompts import PromptTemplate
 import os
 
@@ -16,4 +16,10 @@ with open(target_path, 'r') as f:
 controller_template = agents_config['controller']['prompt']
 controller_prompt = PromptTemplate.from_template(controller_template)
 
-controller_agent = initialize_agent(llm=llm, tools=[*controller_tools], agent=AgentType.OPENAI_MULTI_FUNCTIONS, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
+controller_agent = create_openai_functions_agent(
+    llm=llm,
+    tools=controller_tools,
+    prompt=controller_prompt,
+    ).with_config({"verbose": True, "return_intermediate_steps": True, "handle_parsing_errors": True})
+                                    
+

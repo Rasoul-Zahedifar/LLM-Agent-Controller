@@ -273,16 +273,17 @@ def handle_user_with_plan(username, sid, user_text, plan, memory):
         db.add_message(username, sid, {"role": "assistant", "content": done_msg})
         memory.chat_memory.add_ai_message(done_msg)
 
-        # Mark finished to prevent repeats
-        progress["done"] = True
-        plan["progress"] = progress
-        db.set_plan(username, sid, plan)
 
         run_graph(
             username,
             sid,
-            user_text
+            plan["target_summary"]
         )
+        
+        # Mark finished to prevent repeats
+        progress["done"] = True
+        plan["progress"] = progress
+        db.set_plan(username, sid, plan)
         
         sessions = db.load_user_sessions(username)
         sessions = check_title(sessions, sid)

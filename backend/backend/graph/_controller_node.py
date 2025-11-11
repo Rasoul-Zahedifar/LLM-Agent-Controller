@@ -4,22 +4,27 @@ from backend.agents._ControllerAgent import controller_agent
 from langgraph.graph import END
 from langchain_core.messages import HumanMessage
 from langgraph.types import Command
-import common.config.variables as var
 from common.config.constants import CONTROLLER_NODE_INPUT
 
-def controller_node(state: State, config):
-  
+class ControllerState(State):
+    text: str
+    obs_planner: str
+
+def controller_node(state: ControllerState, config):
   for i in range(3):
     # try:
       
-        result = controller_agent.invoke({"input": CONTROLLER_NODE_INPUT.format(input=var.input, obs_planner=var.obs_planner)}, config=config)
+        result = controller_agent.invoke(
+            {"input": CONTROLLER_NODE_INPUT.format(input=state['messages'][0].content,
+                                                    obs_planner=state['obs_planner'])},
+            context=config))
         goto = END
-        var.controller_verbose = verbose_writer(result)
-        var.memory_saved = var.controller_verbose + f" output_dir/Images/img_{var.index_image} "
+        controller_verbose = verbose_writer(result)
+
         return Command(
             update={
                 "messages": [
-                    HumanMessage(content=[result['output'], var.controller_verbose], name="controller")
+                    HumanMessage(content=[result['output'], controller_verbose], name="controller")
                 ],
                 "next": goto
             },
