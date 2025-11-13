@@ -1,6 +1,6 @@
 import yaml
 from backend.tools._PlannerTool import planner_tools
-from langchain.agents import initialize_agent
+from langchain_classic.agents import initialize_agent
 from common.utils.make_llm import llm
 import common.config.variables as var
 import os

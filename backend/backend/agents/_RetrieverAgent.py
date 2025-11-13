@@ -1,6 +1,6 @@
 import yaml
 from tools._RetrieverTool import retriever_tools
-from langchain.agents import initialize_agent
+from langchain_classic.agents import initialize_agent
 from common.utils.make_llm import llm
 
 with open('config/agents.yaml', 'r') as f:

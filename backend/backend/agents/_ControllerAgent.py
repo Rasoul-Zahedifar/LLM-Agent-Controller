@@ -1,6 +1,6 @@
 import yaml
 from backend.tools._ControllerTool import controller_tools
-from langchain.agents import create_openai_functions_agent
+from langchain_classic.agents import create_openai_functions_agent
 from langchain_core.prompts import PromptTemplate
 import os
 
