@@ -11,11 +11,10 @@ const Sidebar = ({
 }: ISidebar) => {
     const [data, setData] = useState<ISidebarData|null>(null);
     
-    
     useEffect(() => {
         fetchInstance<ISidebarData>("/api/controller/sidebar", "GET")
             .then(data => {
-                setActiveSession(data.session_titles[0].id ?? "")
+                setActiveSession(data.session_titles.length > 0 ? data.session_titles[0].id : "")
                 setData(data);
             })
     }, []);
@@ -23,7 +22,7 @@ const Sidebar = ({
     const onDeleteSession = useCallback((id: string) => {
         fetchInstance<ISidebarData>(`/api/controller/sessions/${id}`, "DELETE")
             .then(data => {
-                setActiveSession(data.session_titles[0].id ?? "")
+                setActiveSession(data.session_titles.length > 0 ? data.session_titles[0].id : "")
                 setData(data);
             })
     }, [])
@@ -31,7 +30,7 @@ const Sidebar = ({
     const onAddSession = useCallback(() => {
         fetchInstance<ISidebarData>("/api/controller/sessions", "POST")
             .then(data => {
-                setActiveSession(data.session_titles[0].id ?? "")
+                setActiveSession(data.session_titles.length > 0 ? data.session_titles[0].id : "")
                 setData(data);
             })
     }, [])
