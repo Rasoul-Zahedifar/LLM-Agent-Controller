@@ -3,6 +3,7 @@ import Sidebar from "./components/Sidebar";
 import { IControllerMessage } from "./interface";
 import Messages from "./components/Messages";
 import Results from "./components/Results";
+import fetchInstance from "../../api/fetchInstance";
 import "./controller.css"
 
 const Controller = () => {
@@ -13,21 +14,10 @@ const Controller = () => {
 
     useEffect(() => {
         if(activeSessionID){
-            fetch("http://localhost:8000/api/controller/sessions/messages", {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    username: "t",
-                    id: activeSessionID
-                }),
-            }).then(response=>{
-                if (!response.ok) throw new Error('Network response was not ok');
-                return response.json();
-            })
-            .then(data => setMessages(data))
-            .catch((e)=>{
-                console.log(e)
-            })
+            fetchInstance<IControllerMessage>(`/api/controller/sessions/${activeSessionID}`, "GET")
+                .then(data => setMessages(data))
+        } else {
+            setMessages({"message_list":[], "results": [], "step_side": []})
         }
     }, [activeSessionID])
 
@@ -50,23 +40,12 @@ const Controller = () => {
     const handleSend = useCallback((msg: string) => {
         if(activeSessionID){
             setIsLoading(true);
-            fetch("http://localhost:8000/api/controller/sessions/messages", {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    username: "t",
-                    id: activeSessionID,
-                    message: msg,
-                    mode: "STEP"
-                }),
-            }).then(response=>{
-                if (!response.ok) throw new Error('Network response was not ok');
-                return response.json();
+            fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", {
+                id: activeSessionID,
+                message: msg,
+                mode: "STEP"
             })
             .then(data => setMessages(data))
-            .catch((e)=>{
-                console.log(e)
-            })
             .finally(()=> setIsLoading(false))
         }  
     }, [setIsLoading, setMessages, activeSessionID])
@@ -87,6 +66,7 @@ const Controller = () => {
                         onSend={handleSend}
                         messages={messages.message_list}
                         isLoading={isLoading}
+                        key={activeSessionID}
                         />}
                 </div>
                 <div className="controller-right">

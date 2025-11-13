@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ISidebar, ISidebarData } from "../interface";
 import { useCallback, useEffect, useState } from "react";
 import SessionsList from "./SessionsList";
+import fetchInstance from "../../../api/fetchInstance";
 
 const Sidebar = ({
     isSidebarOpen,
@@ -10,70 +11,29 @@ const Sidebar = ({
 }: ISidebar) => {
     const [data, setData] = useState<ISidebarData|null>(null);
     
+    
     useEffect(() => {
-        fetch("http://localhost:8000/api/controller/sidebar", {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                username: "t"
+        fetchInstance<ISidebarData>("/api/controller/sidebar", "GET")
+            .then(data => {
+                setActiveSession(data.session_titles[0].id ?? "")
+                setData(data);
             })
-        })
-        .then(response => {
-            if (!response.ok) {
-            throw new Error('Network response was not ok');
-            }
-            return response.json();
-        })
-        .then(data => {
-            if(data.session_titles.length > 0){
-                setActiveSession(data.session_titles.at(0).id)
-            }
-            setData(data);
-        })
-        .catch(error => console.error('There has been a problem with your fetch operation:', error));
     }, []);
 
     const onDeleteSession = useCallback((id: string) => {
-        fetch("http://localhost:8000/api/controller/sessions", {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                username: "t",
-                id: id
-            }),
-          }).then(response=>{
-            if (!response.ok) throw new Error('Network response was not ok');
-            return response.json();
-          })
-          .then(data => {
-            if(data.session_titles.length > 0){
-                setActiveSession(data.session_titles.at(0).id)
-            }
-            setData(data);
+        fetchInstance<ISidebarData>(`/api/controller/sessions/${id}`, "DELETE")
+            .then(data => {
+                setActiveSession(data.session_titles[0].id ?? "")
+                setData(data);
             })
-          .catch((e)=>{
-            console.log(e)
-          })
     }, [])
 
     const onAddSession = useCallback(() => {
-        fetch("http://localhost:8000/api/controller/sessions", {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                username: "t",
-            }),
-          }).then(response=>{
-            if (!response.ok) throw new Error('Network response was not ok');
-            return response.json();
-          })
-          .then(data => {
-            setActiveSession(data.session_titles.at(0).id)
-            setData(data);
+        fetchInstance<ISidebarData>("/api/controller/sessions", "POST")
+            .then(data => {
+                setActiveSession(data.session_titles[0].id ?? "")
+                setData(data);
             })
-          .catch((e)=>{
-            console.log(e)
-          })
     }, [])
 
     if(!data) return
