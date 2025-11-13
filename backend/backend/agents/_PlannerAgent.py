@@ -1,8 +1,8 @@
 import yaml
 from backend.tools._PlannerTool import planner_tools
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_classic.agents import initialize_agent
 from common.utils.make_llm import llm
-import common.config.variables as var
 import os
 
 current_dir = os.path.dirname(__file__)    
@@ -12,7 +12,10 @@ with open(target_path, 'r') as f:
     agents_config = yaml.safe_load(f)['agents']
 
 
-planner_prompt = agents_config['planner']["prompt"]
+planner_prompt = ChatPromptTemplate.from_messages([
+        ("system", agents_config['planner']["prompt"]),
+        MessagesPlaceholder(variable_name="agent_scratchpad")
+    ])
 
 planner_agent = initialize_agent(llm=llm, tools=[*planner_tools],
                                  system_message=planner_prompt,

@@ -14,7 +14,7 @@ def planner_node(state: PlannerState):
     
     input = PLANNER_NODE_INPUT.format(input_query=state['messages'][0].content)
 
-    result = planner_agent.invoke(input)
+    result = planner_agent.invoke({"input": input})
 
     goto = "controller"
     verbose = verbose_writer(result)

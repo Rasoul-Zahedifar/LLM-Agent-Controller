@@ -1,7 +1,7 @@
 import yaml
 from backend.tools._ControllerTool import controller_tools
-from langchain_classic.agents import create_openai_functions_agent
-from langchain_core.prompts import PromptTemplate
+from langchain_classic.agents import initialize_agent
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 import os
 
 from services.openai_LLM import llm
@@ -13,13 +13,12 @@ with open(target_path, 'r') as f:
     agents_config = yaml.safe_load(f)['agents']
 
 
-controller_template = agents_config['controller']['prompt']
-controller_prompt = PromptTemplate.from_template(controller_template)
-
-controller_agent = create_openai_functions_agent(
-    llm=llm,
-    tools=controller_tools,
-    prompt=controller_prompt,
-    ).with_config({"verbose": True, "return_intermediate_steps": True, "handle_parsing_errors": True})
+controller_prompt = ChatPromptTemplate.from_messages([
+        ("system", agents_config['controller']['prompt']),
+        MessagesPlaceholder(variable_name="agent_scratchpad")
+    ])
                                     
-
+controller_agent = initialize_agent(llm=llm, tools=[*controller_tools],
+                                 system_message=controller_prompt,
+                                 verbose=True, handle_parsing_errors=True,
+                                 return_intermediate_steps=True)

@@ -13,10 +13,9 @@ class ControllerState(State):
 def controller_node(state: ControllerState, config):
   for i in range(3):
     # try:
-      
+        user_input = CONTROLLER_NODE_INPUT.format(input=state['messages'][0].content, obs_planner=state['obs_planner'])
         result = controller_agent.invoke(
-            {"input": CONTROLLER_NODE_INPUT.format(input=state['messages'][0].content,
-                                                    obs_planner=state['obs_planner'])},
+            {"input": user_input},
             context=config)
         goto = END
         controller_verbose = verbose_writer(result)

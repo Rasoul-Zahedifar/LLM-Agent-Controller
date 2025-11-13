@@ -334,8 +334,8 @@ class ControlTool(BaseTool):
                 "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
             )
         
-        sid = get_sid_from_config(config)
-        data["sid"] = sid if sid else "sid_fallback"
+        # sid = get_sid_from_config(config)
+        # data["sid"] = sid if sid else "sid_fallback"
         # Debug print
         print("data: ", data)
 
