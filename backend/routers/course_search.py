@@ -1,3 +1,4 @@
+# backend/routers/course_search.py
 from fastapi import APIRouter, HTTPException
 from models.schemas import CourseQuery
 import os
@@ -11,10 +12,11 @@ load_dotenv()
 
 router = APIRouter()
 
-
-
 def load_courses():
-    courses_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend/public/content/courses.json')
+    # Corrected path assuming project structure: root/backend/routers/course_search.py and root/frontend/public/content/courses.json
+    courses_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'frontend/public/content/courses.json')
+    if not os.path.exists(courses_path):
+        raise FileNotFoundError(f"Courses file not found at {courses_path}")
     with open(courses_path, 'r') as f:
         courses = json.load(f)
     
@@ -24,7 +26,6 @@ def load_courses():
 async def course_search(query: CourseQuery):
     try:
         courses = load_courses()
-
         # Filter active courses
         active_courses = [c for c in courses if c.get('active', False)]
         
@@ -52,5 +53,6 @@ async def course_search(query: CourseQuery):
             return {"match": False, "slug": parts[1], "suggestion": parts[2], "message": parts[3]}
         else:
             raise ValueError("Invalid output format")
-    except Exception:
+    except Exception as e:
+        print(f"Error in course_search: {str(e)}")  # Log error for debugging
         raise HTTPException(status_code=500, detail="An error occurred in course search")

@@ -1,5 +1,4 @@
 // frontend/src/components/layout/Home/hooks/useSearch.js
-
 import axios from "axios";
 import { useState } from "react";
 
@@ -11,20 +10,18 @@ const useSearch = (navigate) => {
   const submit = async (e) => {
     e.preventDefault();
     if (!query.trim()) return;
-
     try {
       const res = await axios.post("http://localhost:8000/api/course_search", {
         query,
       });
-
       setResponse(res.data);
-
       if (res.data.match) {
         setTimeout(() => {
           navigate(`/education/course/${res.data.slug}`);
         }, 1200);
       }
-    } catch {
+    } catch (error) {
+      console.error("Search error:", error); // Log the error for debugging
       setResponse({ message: "Error occurred. Try again." });
     }
   };

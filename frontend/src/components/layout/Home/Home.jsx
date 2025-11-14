@@ -1,28 +1,23 @@
 // frontend/src/components/layout/Home/Home.jsx
 import React from "react";
 import { useNavigate } from "react-router-dom";
-
 import CardGrid from "./CardGrid";
 import JourneyKey from "./JourneyKey";
 import JourneyModal from "./JourneyModal";
 import HelpTour from "./HelpTour";
 import BottomBar from "./BottomBar/BottomBar";
-
 import useJourney from "./hooks/useJourney";
 import useSearch from "./hooks/useSearch";
 import useHelpTour from "./hooks/useHelpTour";
-
 import logoutIcon from "../../../assets/static/logout.png";
+import '../../../assets/style/main.css';
 
 const Home = () => {
   const navigate = useNavigate();
-
   // Guided Journey popup + floating key
   const journey = useJourney();
-
   // Course search (bottom bar)
   const search = useSearch(navigate);
-
   // Help tour state (which step, active or not)
   const help = useHelpTour();
 
@@ -42,7 +37,7 @@ const Home = () => {
     <div className="home-container">
       {/* Floating Guided Journey key (side button) */}
       {journey.showKey && <JourneyKey onStart={handleBeginJourney} />}
-
+      
       {/* Guided Journey intro popup */}
       {journey.showModal && (
         <JourneyModal onSkip={journey.skipJourney} onStart={handleBeginJourney} />
@@ -83,4 +78,3 @@ const Home = () => {
 };
 
 export default Home;
-
