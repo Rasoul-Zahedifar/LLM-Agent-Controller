@@ -1,8 +1,8 @@
 import yaml
 from backend.tools._PlannerTool import planner_tools
-from langchain.agents import initialize_agent
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_classic.agents import initialize_agent
 from common.utils.make_llm import llm
-import common.config.variables as var
 import os
 
 current_dir = os.path.dirname(__file__)    
@@ -12,11 +12,12 @@ with open(target_path, 'r') as f:
     agents_config = yaml.safe_load(f)['agents']
 
 
-planner_prefix_1 = agents_config['planner']['prefix_1']
-planner_prefix_2 = agents_config['planner']['prefix_2']
-planner_prefix_3 = agents_config['planner']['prefix_3']
-planner_suffix = agents_config['planner']['suffix']
+planner_prompt = ChatPromptTemplate.from_messages([
+        ("system", agents_config['planner']["prompt"]),
+        MessagesPlaceholder(variable_name="agent_scratchpad")
+    ])
 
-planner_prefix = f"{planner_prefix_1} {var.tool_names} {planner_prefix_2} {var.input} {planner_prefix_3}"
-
-planner_agent = initialize_agent(llm=llm, tools=[*planner_tools], agent_kwargs={'prefix':planner_prefix}, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
+planner_agent = initialize_agent(llm=llm, tools=[*planner_tools],
+                                 system_message=planner_prompt,
+                                 verbose=True, handle_parsing_errors=True,
+                                 return_intermediate_steps=True)

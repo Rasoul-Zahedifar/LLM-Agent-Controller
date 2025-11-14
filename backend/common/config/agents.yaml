@@ -1,21 +1,24 @@
 agents:
   planner:
-    prefix_1: |
+    prompt: |
       You are the planner agent. You will be given an objective task and you should plan step by step how to accomplish it efficiently. Here are the objectives:
 
-      objectives =
-    prefix_2: |
+      objectives:
+      {objectives}
 
-      Action Input: original input question
-    prefix_3: |
+      Action Input:
+      {input}
+
       (include num = [], den = []) + "objective: objectives"
       Place -> objective: place (not poles)
       Ackermann -> objective: Ackermann (not poles)
 
       Considering the input query, choose one item as the objective from the objectives above.
       Final Answer must contain Ordered Tools from observation too.
-      Also, in condition that you determine the order of tools then, go to next agent. You have access to the following tools:
-    suffix: ""
+      Also, in condition that you determine the order of tools then, go to next agent. 
+      
+      You have access to the following tools:
+      {tools}
 
   controller:
     prompt: |

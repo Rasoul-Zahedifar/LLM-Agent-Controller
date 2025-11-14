@@ -14,6 +14,7 @@ const Messages = ({
     isLoading,
 }:IMessagesProp) => {
     const [userInput, setUserInput] = useState("")
+    const [loadingInputPlaceholder, setLoadInputingPlaceholder] = useState("")
     const chatEndRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
@@ -24,6 +25,7 @@ const Messages = ({
 
       const sendHandler = useCallback((value: string) => {
         if(!isLoading){
+            setLoadInputingPlaceholder(value)
             setUserInput("")
             onSend(value)
         }
@@ -39,10 +41,16 @@ const Messages = ({
                     </div>
                 ))}
                 {isLoading && (
-                    <div className="controller-message assistant">
-                        <span className="message-icon">🤖</span>
-                        <span className="message-content">Processing...</span>
-                    </div>
+                    <>
+                        <div className={`controller-message user`}>
+                            <span className="message-icon">🧑</span>
+                            <span className="message-content">{loadingInputPlaceholder}</span>
+                        </div>
+                        <div className="controller-message assistant">
+                            <span className="message-icon">🤖</span>
+                            <span className="message-content">Processing...</span>
+                        </div>
+                    </>
                 )}
                 <div ref={chatEndRef} />
             </div>

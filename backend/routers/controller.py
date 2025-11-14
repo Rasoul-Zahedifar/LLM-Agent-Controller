@@ -1,7 +1,8 @@
 from typing import Literal
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 import db.sessions as db
-from models.schemas import UserBase
+from pydantic import BaseModel
+from common.utils.auth import get_current_user
 from common.utils.controller import (
     getSessionsTitle,
     handle_user_with_plan,
@@ -9,9 +10,9 @@ from common.utils.controller import (
 
 router = APIRouter()
 
-@router.post("/sidebar")
-async def sidebar_data(data: UserBase):
-    sessions = db.load_user_sessions(data.username)
+@router.get("/sidebar")
+async def sidebar_data(username: str = Depends(get_current_user)):
+    sessions = db.load_user_sessions(username)
     titles = getSessionsTitle(sessions)
     return {
         "models": {
@@ -26,43 +27,40 @@ async def sidebar_data(data: UserBase):
         "session_titles": titles,
         "temperature": 0,
     }
-
-
-class SessionBase(UserBase):
-    id: str
     
-@router.post("/sessions/messages")
-async def get_session(data: SessionBase):
-    session = db.get_session(data.username, data.id)
+@router.get("/sessions/{session_id}")
+async def get_session(session_id, username: str = Depends(get_current_user)):
+    session = db.get_session(username, session_id)
 
     if(session == None):
         HTTPException(status_code=404, detail="Session not found")
     else:
         return session
     
-class MessageBase(SessionBase):
+class MessageBase(BaseModel):
+    id: str
     message: str
     mode: Literal["STEP", "AGENT"]
 
 @router.put("/sessions/messages")
-async def handle_user_message(data: MessageBase):
+async def handle_user_message(data: MessageBase, username: str = Depends(get_current_user)):
     user_text = data.message
-    db.add_message(data.username, data.id, {"role": "user", "content": user_text})
+    db.add_message(username, data.id, {"role": "user", "content": user_text})
     memory = db.get_memmory(data.id, data.mode)
     memory.chat_memory.add_user_message(user_text)
     
-    plan = db.get_plan(data.username, data.id)
+    plan = db.get_plan(username, data.id)
 
     if plan is None:
-        session = handle_user_without_plan(data.username, data.id, user_text, memory)
+        session = handle_user_without_plan(username, data.id, user_text, memory)
         return session
     else:
-        session = handle_user_with_plan(data.username, data.id, user_text, plan, memory)
+        session = handle_user_with_plan(username, data.id, user_text, plan, memory)
         return session
     
-@router.delete("/sessions")
-async def delete_session(data: SessionBase):
-    sessions = db.delete_session(data.username, data.id)
+@router.delete("/sessions/{session_id}")
+async def delete_session(session_id, username: str = Depends(get_current_user)):
+    sessions = db.delete_session(username, session_id)
     titles = getSessionsTitle(sessions)
     return {
         "models": {
@@ -79,8 +77,8 @@ async def delete_session(data: SessionBase):
     }
 
 @router.post("/sessions")
-async def add_session(data: UserBase):
-    sessions = db.add_session(data.username)
+async def add_session(username: str = Depends(get_current_user)):
+    sessions = db.add_session(username)
     titles = getSessionsTitle(sessions)
 
     return {

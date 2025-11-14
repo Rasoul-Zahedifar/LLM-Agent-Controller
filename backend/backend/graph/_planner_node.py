@@ -6,21 +6,25 @@ from langchain_core.messages import HumanMessage
 import common.config.variables as var
 from common.config.constants import PLANNER_NODE_INPUT
 
-def planner_node(state: State):
+class PlannerState(State):
+    text: str
+    obs_planner: str
+
+def planner_node(state: PlannerState):
     
     input = PLANNER_NODE_INPUT.format(input_query=state['messages'][0].content)
 
-    var.input_query = input
-    result = planner_agent.invoke(input)
+    result = planner_agent.invoke({"input": input})
 
     goto = "controller"
     verbose = verbose_writer(result)
-    var.obs_planner = result["intermediate_steps"][-1][1]
+
     return Command(
         update={
             "messages": [
                 HumanMessage(content=[result['output'], verbose], name="planner")
             ],
+            "obs_planner": result["intermediate_steps"][-1][1],
             "next": goto
         },
         goto=goto,
