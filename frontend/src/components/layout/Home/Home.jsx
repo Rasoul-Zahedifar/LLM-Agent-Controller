@@ -34,7 +34,7 @@ const Home = () => {
   };
 
   return (
-    <div className="home-container">
+    <div className={`home-container ${help.active ? 'help-active' : ''}`}>
       {/* Floating Guided Journey key (side button) */}
       {journey.showKey && <JourneyKey onStart={handleBeginJourney} />}
       

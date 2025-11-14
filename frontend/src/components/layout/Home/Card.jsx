@@ -1,8 +1,8 @@
 // frontend/src/components/layout/Home/Card.jsx
-const Card = ({ icon, label, onClick, disabled }) => {
+const Card = ({ cardClass, icon, label, onClick, disabled }) => {
     return (
       <div
-        className={`card ${disabled ? "disabled" : ""}`}
+        className={`card ${cardClass} ${disabled ? "disabled" : ""}`}
         onClick={!disabled ? onClick : undefined}
       >
         <img src={icon} alt={label} className="card-icon" />

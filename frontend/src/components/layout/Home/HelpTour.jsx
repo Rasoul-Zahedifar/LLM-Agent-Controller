@@ -17,20 +17,68 @@ const HelpTour = ({ active, step, steps, next, prev, skip }) => {
     const tooltipHeight = 200;
     const margin = 20;
 
-    // Compute tooltip position
+    const spaceRight = window.innerWidth - rect.right;
+    const spaceLeft = rect.left;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+
     let position = steps[step].position;
     let resultStyle = { zIndex: 2000 };
 
-    if (position === "right") {
-      resultStyle.left = rect.right + margin;
-      resultStyle.top = rect.top + rect.height / 2 - tooltipHeight / 2;
-    } else if (position === "left") {
-      resultStyle.left = rect.left - tooltipWidth - margin;
-      resultStyle.top = rect.top + rect.height / 2 - tooltipHeight / 2;
+    if (position === 'right' && spaceRight >= tooltipWidth + margin) {
+      resultStyle.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
+      resultStyle.left = `${rect.right + margin}px`;
+    } else if (position === 'left' && spaceLeft >= tooltipWidth + margin) {
+      resultStyle.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
+      resultStyle.left = `${rect.left - tooltipWidth - margin}px`;
+    } else if (spaceBelow >= tooltipHeight + margin) {
+      position = 'bottom';
+      resultStyle.top = `${rect.bottom + margin}px`;
+      resultStyle.left = `${rect.left + rect.width / 2 - tooltipWidth / 2}px`;
+    } else if (spaceAbove >= tooltipHeight + margin) {
+      position = 'top';
+      resultStyle.bottom = `${window.innerHeight - rect.top + margin}px`;
+      resultStyle.left = `${rect.left + rect.width / 2 - tooltipWidth / 2}px`;
+    } else {
+      position = 'center';
+      resultStyle.top = `${window.innerHeight / 2 - tooltipHeight / 2}px`;
+      resultStyle.left = `${window.innerWidth / 2 - tooltipWidth / 2}px`;
+    }
+
+    // Clamp to viewport
+    if (resultStyle.top !== undefined) {
+      let top = parseFloat(resultStyle.top);
+      if (top < 0) resultStyle.top = '0px';
+      if (top + tooltipHeight > window.innerHeight)
+        resultStyle.top = `${window.innerHeight - tooltipHeight}px`;
+    }
+    if (resultStyle.left !== undefined) {
+      let left = parseFloat(resultStyle.left);
+      if (left < 0) resultStyle.left = '0px';
+      if (left + tooltipWidth > window.innerWidth)
+        resultStyle.left = `${window.innerWidth - tooltipWidth}px`;
     }
 
     setStyle(resultStyle);
     setPos(position);
+  }, [active, step, steps]);
+
+  // Highlight logic
+  useEffect(() => {
+    if (!active) {
+      document.querySelectorAll('.highlighted').forEach(el => el.classList.remove('highlighted'));
+      return;
+    }
+
+    const target = steps[step].getElement();
+    if (!target) return;
+
+    document.querySelectorAll('.highlighted').forEach(el => el.classList.remove('highlighted'));
+    target.classList.add('highlighted');
+
+    return () => {
+      document.querySelectorAll('.highlighted').forEach(el => el.classList.remove('highlighted'));
+    };
   }, [active, step, steps]);
 
   if (!active) return null;

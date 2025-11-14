@@ -1476,7 +1476,6 @@ a {
 }
 
 /* FloatingChatBot */
-/* FloatingChatBot */
 .chatbot-floating-icon {
   position: fixed;
   bottom: 20px;  
@@ -2139,8 +2138,6 @@ a {
     opacity: 1;
 }
 
-
-
 .journey-floating-key {
   position: fixed;
   left: 50%;
@@ -2158,7 +2155,6 @@ a {
     rgba(34, 211, 238, 0.25),
     rgba(129, 140, 248, 0.35)
   );
-  backdrop-filter: blur(16px);
   box-shadow: 0 8px 32px rgba(15, 23, 42, 0.4),
     0 0 0 1px rgba(255, 255, 255, 0.05) inset,
     0 0 60px rgba(56, 189, 248, 0.1);

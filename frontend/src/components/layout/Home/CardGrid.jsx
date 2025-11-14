@@ -9,18 +9,21 @@ const CardGrid = ({ disabled, onFlash, onController, onEducation }) => {
   return (
     <div className="card-container">
       <Card
+        cardClass="flash"
         label="Flash Card"
         icon={flashIcon}
         disabled={disabled}
         onClick={onFlash}
       />
       <Card
+        cardClass="controller"
         label="LLM-Agent-Controller"
         icon={controllerIcon}
         disabled={disabled}
         onClick={onController}
       />
       <Card
+        cardClass="education"
         label="Education"
         icon={bookIcon}
         disabled={disabled}
