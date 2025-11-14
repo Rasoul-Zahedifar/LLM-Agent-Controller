@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Home from './components/layout/Home';
+import Home from './components/layout/Home/Home';
 import FlashCardTopics from './components/flashcards/FlashCardTopics';
 import FlashCardCarousel from './components/flashcards/FlashCardCarousel';
 import EducationCourses from './components/education/EducationCourses';
@@ -7,7 +7,7 @@ import CourseMenu from './components/education/CourseMenu';
 import QuestionBank from './components/education/QuestionBank';
 import Notes from './components/education/Notes'; 
 import Quiz from './components/education/Quiz';
-import Video from './components/education/Video'; 
+import Video from './components/education/Video';
 import Controller from './components/controller/Controller';
 import FloatingChatBot from './components/layout/FloatingChatBot';
 import Feedback from './components/layout/Feedback';
@@ -15,8 +15,7 @@ import Comprehensive from './components/education/Comprehensive';
 import Login from './components/layout/Login';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
-import DeltaLearningPath from './components/learning/DeltaLearningPath';
-
+import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
 
 // Simple ProtectedRoute component to check for auth token
 const ProtectedRoute = ({ children }) => {
@@ -33,7 +32,7 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-          <Route path="/learning"element={<ProtectedRoute><DeltaLearningPath /></ProtectedRoute>}/>
+          <Route path="/learning" element={<ProtectedRoute><DeltaLearningShell /></ProtectedRoute>} />
           <Route path="/controller" element={<ProtectedRoute><Controller /></ProtectedRoute>} />
           <Route path="/flashcard" element={<ProtectedRoute><FlashCardTopics /></ProtectedRoute>} />
           <Route path="/flashcard/system-characteristics" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />

@@ -1,3 +1,4 @@
+// frontend/src/components/layout/DeltaLearningPath.jsx
 import React, { useEffect, useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import Notes from "../education/Notes";
