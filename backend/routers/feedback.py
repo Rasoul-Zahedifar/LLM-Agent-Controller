@@ -33,9 +33,9 @@ def send_feedback_email(name: str, email: str, message: str, image: UploadFile =
     if len(message) > 1000:
         raise HTTPException(status_code=400, detail="Message must not exceed 1000 characters")
 
-    sender_email = os.getenv("EMAIL_USERNAME")
-    receiver_email = "foadhades@gmail.com"
-    password = os.getenv("EMAIL_PASSWORD")
+    sender_email = os.getenv("EMAIL_SENDER_USERNAME")
+    password = os.getenv("EMAIL_SENDER_PASSWORD")
+    receiver_email = os.getenv("EMAIL_RECEIVER_USERNAME")
 
     if not sender_email or not password:
         raise HTTPException(status_code=500, detail="Email credentials not configured")
