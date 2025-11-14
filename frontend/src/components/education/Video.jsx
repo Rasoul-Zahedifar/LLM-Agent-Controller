@@ -13,15 +13,15 @@ const video_urls = {
     "pole-placement": {
         "videoURL": polePlacementVideo
     },
-    "step response": {
+    "step-response": {
         "videoURL": stepResponseVideo
     }
 }
 
 
-const Video = (course_slug="") => {
+const Video = ({course_slug=""}) => {
   const { slug:slug_2 } = useParams();
-  const slug = course_slug || slug_2
+  const slug = course_slug && course_slug.trim() !== "" ? course_slug : slug_2;
   const [prevCurrTime, setPrevCurrTime] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const pageDataContext = useContext(PageDataContext);

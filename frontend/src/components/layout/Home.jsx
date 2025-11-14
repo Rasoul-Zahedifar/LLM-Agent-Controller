@@ -2,99 +2,38 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { jwtDecode } from 'jwt-decode'; 
+import { jwtDecode } from 'jwt-decode';
+import axios from 'axios';
+
 import flashIcon from '../../assets/static/flash1.png';
 import controllerIcon from '../../assets/static/controller_solver.svg';
 import bookIcon from '../../assets/static/book.svg';
 import feedbackIcon from '../../assets/static/feedback.png';
 import searchIcon from '../../assets/static/icons-search.png';
-import logoutIcon from '../../assets/static/logout.png'; 
+import logoutIcon from '../../assets/static/logout.png';
 import helpIcon from '../../assets/static/help.png';
+
 const Home = () => {
   const navigate = useNavigate();
   const cardsRef = useRef([]);
+
   const [isHelpActive, setIsHelpActive] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResponse, setSearchResponse] = useState(null);
 
-
   const [showJourney, setShowJourney] = useState(false);
+  const [showJourneyKey, setShowJourneyKey] = useState(false); // دکمه‌ی شناور Journey
 
+  // شروع Journey
   const beginJourney = () => {
     setShowJourney(false);
     navigate('/learning', { replace: true });
   };
 
+  // بستن پاپ‌آپ بدون رفتن به Journey
   const skipJourney = () => setShowJourney(false);
-
-  useEffect(() => {
-
-    const token = localStorage.getItem('token');
-    if (token) setShowJourney(true);
-
-    // Card click & animation logic
-    const cards = cardsRef.current.filter(Boolean);
-    const listeners = [];
-    const intervals = [];
-
-    cards.forEach((card) => {
-      const handleClick = () => {
-        if (isHelpActive) return;
-
-        cards.forEach((c) => c.classList.remove('selected'));
-        card.classList.add('selected');
-
-        const text = card.querySelector('p').textContent;
-        if (text === 'Flash Card') {
-          navigate('/flashcard');
-        } else if (text === 'LLM-Agent-Controller') {
-          navigate('/controller');
-        } else if (text === 'Education') {
-          navigate('/education');
-        }
-      };
-
-      card.addEventListener('click', handleClick);
-      listeners.push(() => card.removeEventListener('click', handleClick));
-
-      const interval = setInterval(() => {
-        if (!isHelpActive) {
-          card.classList.add('animate-text');
-          setTimeout(() => card.classList.remove('animate-text'), 1200);
-        }
-      }, 3000);
-
-      intervals.push(interval);
-    });
-
-    return () => {
-      listeners.forEach((fn) => fn());
-      intervals.forEach(clearInterval);
-    };
-  }, [navigate, isHelpActive]);
-
-  // Help Tour Highlight Logic
-  useEffect(() => {
-    const getTargetElement = (stepIndex) => {
-      const step = helpSteps[stepIndex];
-      if (step.targetIndex !== undefined) {
-        return cardsRef.current[step.targetIndex];
-      } else if (step.targetSelector) {
-        return document.querySelector(step.targetSelector);
-      }
-      return null;
-    };
-
-    if (isHelpActive) {
-      const targetEl = getTargetElement(currentStep);
-      document.querySelectorAll('.highlighted').forEach((el) => el.classList.remove('highlighted'));
-      if (targetEl) targetEl.classList.add('highlighted');
-    } else {
-      document.querySelectorAll('.highlighted').forEach((el) => el.classList.remove('highlighted'));
-    }
-  }, [isHelpActive, currentStep]);
 
   // Help Tour Steps
   const helpSteps = [
@@ -145,6 +84,95 @@ const Home = () => {
       position: 'right',
     },
   ];
+
+  const getTargetElement = (stepIndex) => {
+    const step = helpSteps[stepIndex];
+    if (step.targetIndex !== undefined) return cardsRef.current[step.targetIndex];
+    if (step.targetSelector) return document.querySelector(step.targetSelector);
+    return null;
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+
+    if (token) {
+      setShowJourneyKey(true);
+
+      const today = new Date().toISOString().slice(0, 10);
+      const stored = localStorage.getItem('journeyPopupMeta');
+      let meta = stored ? JSON.parse(stored) : { date: today, count: 0 };
+
+      if (meta.date !== today) {
+        meta = { date: today, count: 0 };
+      }
+
+      if (meta.count < 3) {
+        setShowJourney(true);
+        meta.count += 1;
+        localStorage.setItem('journeyPopupMeta', JSON.stringify(meta));
+      } else {
+        setShowJourney(false);
+      }
+    } else {
+      setShowJourney(false);
+      setShowJourneyKey(false);
+    }
+
+    // Card click & animation logic
+    const cards = cardsRef.current.filter(Boolean);
+    const listeners = [];
+    const intervals = [];
+
+    cards.forEach((card) => {
+      const handleClick = () => {
+        if (isHelpActive) return;
+
+        cards.forEach((c) => c.classList.remove('selected'));
+        card.classList.add('selected');
+
+        const text = card.querySelector('p').textContent;
+        if (text === 'Flash Card') {
+          navigate('/flashcard');
+        } else if (text === 'LLM-Agent-Controller') {
+          navigate('/controller');
+        } else if (text === 'Education') {
+          navigate('/education');
+        }
+      };
+
+      card.addEventListener('click', handleClick);
+      listeners.push(() => card.removeEventListener('click', handleClick));
+
+      const interval = setInterval(() => {
+        if (!isHelpActive) {
+          card.classList.add('animate-text');
+          setTimeout(() => card.classList.remove('animate-text'), 1200);
+        }
+      }, 3000);
+
+      intervals.push(interval);
+    });
+
+    return () => {
+      listeners.forEach((fn) => fn());
+      intervals.forEach(clearInterval);
+    };
+  }, [navigate, isHelpActive]);
+
+  // Help Tour Highlight Logic
+  useEffect(() => {
+    if (isHelpActive) {
+      const targetEl = getTargetElement(currentStep);
+      document
+        .querySelectorAll('.highlighted')
+        .forEach((el) => el.classList.remove('highlighted'));
+      if (targetEl) targetEl.classList.add('highlighted');
+    } else {
+      document
+        .querySelectorAll('.highlighted')
+        .forEach((el) => el.classList.remove('highlighted'));
+    }
+  }, [isHelpActive, currentStep]);
 
   const startHelp = () => {
     setIsHelpActive(true);
@@ -206,15 +234,18 @@ const Home = () => {
     navigate('/login');
   };
 
-  const getTargetElement = (stepIndex) => {
-    const step = helpSteps[stepIndex];
-    if (step.targetIndex !== undefined) return cardsRef.current[step.targetIndex];
-    if (step.targetSelector) return document.querySelector(step.targetSelector);
-    return null;
-  };
-
   return (
     <div className="home-container">
+      {/* Floating Journey Key (side button) */}
+      {showJourneyKey && (
+        <button className="journey-floating-key" onClick={beginJourney}>
+          <span className="journey-icon">🚀</span>
+          <div className="journey-text">
+            <div className="journey-label">Guided Journey</div>
+            <div className="journey-title">Continue Learning</div>
+          </div>
+        </button>
+      )}
 
       {/* Journey Intro Popup (dark, English) */}
       {showJourney && (
@@ -302,7 +333,6 @@ const Home = () => {
         </div>
       )}
 
-
       {/* Bottom Icons Bar (Help, Search, Feedback) */}
       <div className="bottom-icons-bar">
         <button className="bottom-icon bottom-icon-help" onClick={startHelp}>
@@ -340,7 +370,9 @@ const Home = () => {
                   <p>{searchResponse.message}</p>
                   {searchResponse.suggestion && (
                     <button
-                      onClick={() => navigate(`/education/course/${searchResponse.slug}`)}
+                      onClick={() =>
+                        navigate(`/education/course/${searchResponse.slug}`)
+                      }
                       className="suggestion-button"
                     >
                       Go to {searchResponse.suggestion}
@@ -358,12 +390,13 @@ const Home = () => {
           tabIndex={0}
           aria-label="Give Feedback"
           onClick={() => navigate('/feedback')}
-          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && navigate('/feedback')}
+          onKeyDown={(e) =>
+            (e.key === 'Enter' || e.key === ' ') && navigate('/feedback')
+          }
         >
           <img src={feedbackIcon} alt="Feedback" className="bottom-icon-img" />
           <span className="hover-text">Feedback</span>
         </div>
-
       </div>
 
       {/* Separate Logout Icon */}
@@ -389,74 +422,77 @@ const Home = () => {
       </div>
 
       {/* Help Tour Tooltip */}
-      {isHelpActive && (() => {
-        const targetEl = getTargetElement(currentStep);
-        if (!targetEl) return null;
+      {isHelpActive &&
+        (() => {
+          const targetEl = getTargetElement(currentStep);
+          if (!targetEl) return null;
 
-        const rect = targetEl.getBoundingClientRect();
-        const tooltipWidth = 280;
-        const tooltipHeight = 200;
-        const margin = 20;
+          const rect = targetEl.getBoundingClientRect();
+          const tooltipWidth = 280;
+          const tooltipHeight = 200;
+          const margin = 20;
 
-        const spaceRight = window.innerWidth - rect.right;
-        const spaceLeft = rect.left;
-        const spaceBelow = window.innerHeight - rect.bottom;
-        const spaceAbove = rect.top;
+          const spaceRight = window.innerWidth - rect.right;
+          const spaceLeft = rect.left;
+          const spaceBelow = window.innerHeight - rect.bottom;
+          const spaceAbove = rect.top;
 
-        let position = helpSteps[currentStep].position;
-        let style = { zIndex: 1002 };
+          let position = helpSteps[currentStep].position;
+          let style = { zIndex: 1002 };
 
-        if (position === 'right' && spaceRight >= tooltipWidth + margin) {
-          style.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
-          style.left = `${rect.right + margin}px`;
-        } else if (position === 'left' && spaceLeft >= tooltipWidth + margin) {
-          style.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
-          style.right = `${window.innerWidth - rect.left + margin}px`;
-        } else if (spaceBelow >= tooltipHeight + margin) {
-          position = 'bottom';
-          style.top = `${rect.bottom + margin}px`;
-          style.left = `${rect.left + rect.width / 2 - tooltipWidth / 2}px`;
-        } else if (spaceAbove >= tooltipHeight + margin) {
-          position = 'top';
-          style.bottom = `${window.innerHeight - rect.top + margin}px`;
-          style.left = `${rect.left + rect.width / 2 - tooltipWidth / 2}px`;
-        } else {
-          position = 'center';
-          style.top = `${window.innerHeight / 2 - tooltipHeight / 2}px`;
-          style.left = `${window.innerWidth / 2 - tooltipWidth / 2}px`;
-        }
+          if (position === 'right' && spaceRight >= tooltipWidth + margin) {
+            style.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
+            style.left = `${rect.right + margin}px`;
+          } else if (position === 'left' && spaceLeft >= tooltipWidth + margin) {
+            style.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
+            style.right = `${window.innerWidth - rect.left + margin}px`;
+          } else if (spaceBelow >= tooltipHeight + margin) {
+            position = 'bottom';
+            style.top = `${rect.bottom + margin}px`;
+            style.left = `${rect.left + rect.width / 2 - tooltipWidth / 2}px`;
+          } else if (spaceAbove >= tooltipHeight + margin) {
+            position = 'top';
+            style.bottom = `${window.innerHeight - rect.top + margin}px`;
+            style.left = `${rect.left + rect.width / 2 - tooltipWidth / 2}px`;
+          } else {
+            position = 'center';
+            style.top = `${window.innerHeight / 2 - tooltipHeight / 2}px`;
+            style.left = `${window.innerWidth / 2 - tooltipWidth / 2}px`;
+          }
 
-        // Clamp to viewport
-        if (style.top !== undefined) {
-          const top = parseFloat(style.top);
-          if (top < 0) style.top = '0px';
-          if (top + tooltipHeight > window.innerHeight) style.top = `${window.innerHeight - tooltipHeight}px`;
-        }
-        if (style.left !== undefined) {
-          const left = parseFloat(style.left);
-          if (left < 0) style.left = '0px';
-          if (left + tooltipWidth > window.innerWidth) style.left = `${window.innerWidth - tooltipWidth}px`;
-        }
+          // Clamp to viewport
+          if (style.top !== undefined) {
+            const top = parseFloat(style.top);
+            if (top < 0) style.top = '0px';
+            if (top + tooltipHeight > window.innerHeight)
+              style.top = `${window.innerHeight - tooltipHeight}px`;
+          }
+          if (style.left !== undefined) {
+            const left = parseFloat(style.left);
+            if (left < 0) style.left = '0px';
+            if (left + tooltipWidth > window.innerWidth)
+              style.left = `${window.innerWidth - tooltipWidth}px`;
+          }
 
-        return (
-          <div className="help-overlay">
-            <div className={`help-tooltip ${position}`} style={style}>
-              <h3>{helpSteps[currentStep].title}</h3>
-              <p>{helpSteps[currentStep].description}</p>
-              <div className="spiral-arrow"></div>
-              <div className="help-controls">
-                <button onClick={prevStep} disabled={currentStep === 0}>
-                  Back
-                </button>
-                <button onClick={nextStep}>
-                  {currentStep === helpSteps.length - 1 ? 'Finish' : 'Next'}
-                </button>
-                <button onClick={skipHelp}>Skip</button>
+          return (
+            <div className="help-overlay">
+              <div className={`help-tooltip ${position}`} style={style}>
+                <h3>{helpSteps[currentStep].title}</h3>
+                <p>{helpSteps[currentStep].description}</p>
+                <div className="spiral-arrow"></div>
+                <div className="help-controls">
+                  <button onClick={prevStep} disabled={currentStep === 0}>
+                    Back
+                  </button>
+                  <button onClick={nextStep}>
+                    {currentStep === helpSteps.length - 1 ? 'Finish' : 'Next'}
+                  </button>
+                  <button onClick={skipHelp}>Skip</button>
+                </div>
               </div>
             </div>
-          </div>
-        );
-      })()}
+          );
+        })()}
     </div>
   );
 };

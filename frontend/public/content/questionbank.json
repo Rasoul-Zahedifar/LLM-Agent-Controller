@@ -15,7 +15,7 @@
       "solution": "<p><strong>Solution — Key steps</strong></p> <ol> <li><em>Desired polynomial:</em> \\[ \\Delta_{\\rm des}(s)=(s+10)\\big((s+2)^2+16\\big) = s^3 + 14s^2 + 60s + 200. \\] </li> <li><em>Controllability:</em> \\(\\mathcal C=[B\\;AB\\;A^2B]\\) with \\[ AB=\\begin{bmatrix}0\\\\1\\\\-6\\end{bmatrix},\\quad A^2B=\\begin{bmatrix}1\\\\-6\\\\31\\end{bmatrix},\\quad \\mathcal C= \\begin{bmatrix} 0 & 1 & 1\\\\ 0 & 1 & -6\\\\ 1 & -6 & 31 \\end{bmatrix} \\text{ (columns }[B\\;AB\\;A^2B]). \\] Rank\\((\\mathcal C)=3\\Rightarrow\\) controllable. </li> <li><em>Evaluate</em> \\(\\Delta_{\\rm des}(A)\\): \\[ \\Delta_{\\rm des}(A)=A^3+14A^2+60A+200I. \\] </li> <li><em>Ackermann (SISO):</em> \\[ K^\\top=e_3^\\top\\,\\mathcal C^{-1}\\,\\Delta_{\\rm des}(A) \\quad\\Longrightarrow\\quad \\boxed{K=\\begin{bmatrix}199 & 55 & 8\\end{bmatrix}}. \\] </li> <li><em>Check:</em> \\[ A_{\\rm cl}=A-BK= \\begin{bmatrix} 0&1&0\\\\ 0&0&1\\\\ -200&-60&-14 \\end{bmatrix}, \\] which has eigenvalues \\(\\{-10,-2\\pm4j\\}\\). </li> </ol>"
     }]
     },
-    {"course": "step response",
+    {"course": "step-response",
     "problems": [
         {
       "id": 1,

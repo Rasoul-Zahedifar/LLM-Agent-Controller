@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import Notes from "../education/Notes";
 import QuestionBank from "../education/QuestionBank";
@@ -7,6 +7,7 @@ import VideoPlayer from "../video/VideoPlayer";
 import ackermannVideo from "../../assets/static/ackermann.mp4";
 import polePlacementVideo from "../../assets/static/polePlacement.mp4";
 import stepResponseVideo from "../../assets/static/stepResponse.mp4";
+import { PageDataContext } from '../../PageDataContext';
 
 /**
  * Guided shell with fixed navigation controls:
@@ -338,44 +339,47 @@ const QuizComponent = ({lesson_id, onQuizComplete, onQuizReset}) => {
           position: "relative",
         }}
       >
+        {/* Reset Lesson Button - Always show at top */}
+        <div style={{
+          marginBottom: "20px",
+          paddingBottom: "20px",
+          borderBottom: "1px solid rgba(33, 37, 41, 0.1)",
+          display: "flex",
+          justifyContent: "flex-end",
+        }}>
+          <button
+            onClick={handleResetQuiz}
+            style={{
+              padding: "8px 16px",
+              borderRadius: "8px",
+              border: "1px solid rgba(220, 53, 69, 0.3)",
+              background: "linear-gradient(135deg, #dc3545 0%, #c82333 100%)",
+              color: "#ffffff",
+              fontWeight: 600,
+              fontSize: "13px",
+              cursor: "pointer",
+              transition: "all 0.2s ease",
+              boxShadow: "0 2px 8px rgba(220, 53, 69, 0.2)",
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = "linear-gradient(135deg, #c82333 0%, #bd2130 100%)";
+              e.target.style.boxShadow = "0 4px 12px rgba(220, 53, 69, 0.3)";
+              e.target.style.transform = "translateY(-1px)";
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = "linear-gradient(135deg, #dc3545 0%, #c82333 100%)";
+              e.target.style.boxShadow = "0 2px 8px rgba(220, 53, 69, 0.2)";
+              e.target.style.transform = "translateY(0)";
+            }}
+          >
+            <span>Reset Lesson</span>
+          </button>
+        </div>
+
         <Quiz justShowContents course_slug={lesson_id} />
-        
-        {/* Reset Quiz Button - Only show after submission */}
-        {quizSubmitted && (
-          <div style={{
-            marginTop: "20px",
-            paddingTop: "20px",
-            borderTop: "1px solid rgba(33, 37, 41, 0.1)",
-            display: "flex",
-            justifyContent: "center",
-          }}>
-            <button
-              onClick={handleResetQuiz}
-              style={{
-                padding: "10px 24px",
-                borderRadius: "8px",
-                border: "1px solid rgba(220, 53, 69, 0.3)",
-                background: "linear-gradient(135deg, #dc3545 0%, #c82333 100%)",
-                color: "#ffffff",
-                fontWeight: 600,
-                fontSize: "14px",
-                cursor: "pointer",
-                transition: "all 0.2s ease",
-                boxShadow: "0 2px 8px rgba(220, 53, 69, 0.2)",
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.boxShadow = "0 4px 12px rgba(220, 53, 69, 0.3)";
-                e.target.style.transform = "translateY(-2px)";
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.boxShadow = "0 2px 8px rgba(220, 53, 69, 0.2)";
-                e.target.style.transform = "translateY(0)";
-              }}
-            >
-              🔄 Reset Quiz
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Reset Confirmation Modal */}
@@ -430,7 +434,7 @@ const QuizComponent = ({lesson_id, onQuizComplete, onQuizReset}) => {
                 marginBottom: "24px",
               }}
             >
-              Are you sure you want to reset this quiz? All your answers will be cleared, your score will be removed, and if you had unlocked the next lesson, it will be locked again.
+              Are you sure you want to reset this lesson? All your answers will be cleared, your score will be removed, and all lessons after this one will be locked again.
             </p>
             <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
               <button
@@ -787,6 +791,11 @@ export default function DeltaLearningShell({ backTo = "/" }) {
 
   const [activeLessonId, setActiveLessonId] = useState(LESSONS[0].id);
   const [sectionKey, setSectionKey] = useState("video");
+  const [hoveredLessonId, setHoveredLessonId] = useState(null);
+
+  // Add this line here - after the state declarations
+  const pageDataContext = useContext(PageDataContext);
+
   // Initialize quiz scores from localStorage
   const [quizScores, setQuizScores] = useState(() => {
     const saved = localStorage.getItem('deltaLearningQuizScores');
@@ -820,6 +829,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   const [showUnlockToast, setShowUnlockToast] = useState(false);
   const [unlockedLessonTitle, setUnlockedLessonTitle] = useState("");
   const [quizResetKeys, setQuizResetKeys] = useState({});
+  const [showResetModal, setShowResetModal] = useState(false);
 
   // Save quiz scores and locked lessons to localStorage
   useEffect(() => {
@@ -832,6 +842,8 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     if (activeLessonId && !lockedLessons[activeLessonId]) {
       setSectionKey("video");
     }
+    // Reset hover state when active lesson changes
+    setHoveredLessonId(null);
   }, [activeLessonId]); // Only depend on activeLessonId
 
   const lesson = LESSONS.find((l) => l.id === activeLessonId);
@@ -870,31 +882,56 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     }
   };
 
-  // Quiz reset handler
-  const handleQuizReset = (lessonId) => {
-    // Remove quiz score from state and localStorage
-    setQuizScores((prev) => {
-      const newScores = { ...prev };
-      delete newScores[lessonId];
-      return newScores;
-    });
-
-    // Lock the next lesson if it was unlocked
-    const currentIndex = LESSONS.findIndex((l) => l.id === lessonId);
+// Quiz reset handler
+const handleQuizReset = (lessonId) => {
+  // Remove quiz score from state and localStorage for this lesson
+  const currentIndex = LESSONS.findIndex((l) => l.id === lessonId);
+  
+  setQuizScores((prev) => {
+    const newScores = { ...prev };
+    // Remove score for this lesson
+    delete newScores[lessonId];
+    // Also remove scores for ALL lessons after this one
     if (currentIndex >= 0 && currentIndex < LESSONS.length - 1) {
-      const nextLesson = LESSONS[currentIndex + 1];
-      setLockedLessons((prev) => ({
-        ...prev,
-        [nextLesson.id]: true,
-      }));
+      for (let i = currentIndex + 1; i < LESSONS.length; i++) {
+        delete newScores[LESSONS[i].id];
+      }
     }
+    return newScores;
+  });
 
-    // Force quiz component to remount by changing its key
-    setQuizResetKeys((prev) => ({
+  // Lock ALL lessons after the reset lesson
+  if (currentIndex >= 0 && currentIndex < LESSONS.length - 1) {
+    const lessonsToLock = {};
+    // Lock all lessons after the current one
+    for (let i = currentIndex + 1; i < LESSONS.length; i++) {
+      lessonsToLock[LESSONS[i].id] = true;
+    }
+    setLockedLessons((prev) => ({
       ...prev,
-      [lessonId]: (prev[lessonId] || 0) + 1,
+      ...lessonsToLock,
     }));
-  };
+  }
+
+  // Clear answers from PageDataContext for all lessons after this one
+  // This will reset all quiz answers for subsequent lessons
+  if (currentIndex >= 0 && currentIndex < LESSONS.length - 1) {
+    const updatedPageData = { ...pageDataContext.pageData };
+    for (let i = currentIndex + 1; i < LESSONS.length; i++) {
+      // Remove any stored answers for subsequent lessons
+      if (updatedPageData[LESSONS[i].id]) {
+        delete updatedPageData[LESSONS[i].id];
+      }
+    }
+    pageDataContext.setPageData(updatedPageData);
+  }
+
+  // Force quiz component to remount by changing its key
+  setQuizResetKeys((prev) => ({
+    ...prev,
+    [lessonId]: (prev[lessonId] || 0) + 1,
+  }));
+};
 
   // Handle lesson click
   const handleLessonClick = (lessonId) => {
@@ -922,6 +959,34 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       }
     }
   };
+
+  // Handle full reset - clear all progress
+  const handleFullReset = () => {
+    // Clear all quiz scores
+    setQuizScores({});
+    localStorage.removeItem('deltaLearningQuizScores');
+
+    // Lock all lessons except first
+    const newLocks = {};
+    LESSONS.forEach((lesson, index) => {
+      newLocks[lesson.id] = index !== 0; // Lock all except first
+    });
+    setLockedLessons(newLocks);
+    localStorage.setItem('deltaLearningLockedLessons', JSON.stringify(newLocks));
+
+    // Reset quiz reset keys
+    setQuizResetKeys({});
+
+    // Go back to first lesson and video section
+    setActiveLessonId(LESSONS[0].id);
+    setSectionKey("video");
+
+    // Close modal
+    setShowResetModal(false);
+  };
+
+  // Check if there's any progress to reset (any unlocked lessons beyond first)
+  const hasProgress = Object.keys(quizScores).length > 0 || LESSONS.slice(1).some(lesson => !lockedLessons[lesson.id]);
 
   // Re-typeset MathJax when section becomes visible
   useEffect(() => {
@@ -1204,6 +1269,41 @@ export default function DeltaLearningShell({ backTo = "/" }) {
             <span style={{ fontSize: "16px" }}>←</span>
             <span>Back</span>
           </button>
+          
+          {/* Reset Progress Button - Only show if there's progress */}
+          {hasProgress && (
+            <button
+              onClick={() => setShowResetModal(true)}
+              style={{
+                padding: "10px 18px",
+                borderRadius: "10px",
+                background: "rgba(220, 53, 69, 0.4)",
+                backdropFilter: "blur(10px)",
+                border: "1px solid rgba(220, 53, 69, 0.6)",
+                color: "#ffffff",
+                fontWeight: 600,
+                fontSize: "14px",
+                cursor: "pointer",
+                transition: "all 0.3s ease",
+                boxShadow: "0 2px 8px rgba(220, 53, 69, 0.4)",
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.background = "rgba(220, 53, 69, 0.5)";
+                e.target.style.transform = "translateX(-2px)";
+                e.target.style.boxShadow = "0 4px 12px rgba(220, 53, 69, 0.5)";
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.background = "rgba(220, 53, 69, 0.4)";
+                e.target.style.transform = "translateX(0)";
+                e.target.style.boxShadow = "0 2px 8px rgba(220, 53, 69, 0.4)";
+              }}
+            >
+              <span>Reset Progress</span>
+            </button>
+          )}
         </div>
 
         <div style={{ position: "relative", zIndex: 1, textAlign: "center", flex: 1 }}>
@@ -1267,11 +1367,15 @@ export default function DeltaLearningShell({ backTo = "/" }) {
             const isActive = l.id === activeLessonId;
             const isLocked = lockedLessons[l.id];
             const quizScore = quizScores[l.id];
+            const isHovered = hoveredLessonId === l.id && !isActive && !isLocked;
             
             return (
               <div key={l.id} style={{ marginBottom: 8 }}>
                 <button
-                  onClick={() => handleLessonClick(l.id)}
+                  onClick={() => {
+                    setHoveredLessonId(null); // Reset hover state on click
+                    handleLessonClick(l.id);
+                  }}
                   style={{
                     width: "100%",
                     textAlign: "left",
@@ -1281,7 +1385,9 @@ export default function DeltaLearningShell({ backTo = "/" }) {
                       ? "rgba(108, 117, 125, 0.08)"
                       : isActive 
                         ? "linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%)"
-                        : "rgba(255,255,255,0.8)",
+                        : isHovered
+                          ? "rgba(248, 249, 250, 1)"
+                          : "rgba(255,255,255,0.8)",
                     border: isLocked
                       ? "1px solid rgba(108, 117, 125, 0.2)"
                       : isActive 
@@ -1292,21 +1398,21 @@ export default function DeltaLearningShell({ backTo = "/" }) {
                     transition: "all 0.2s ease",
                     boxShadow: isLocked 
                       ? "0 1px 2px rgba(0,0,0,0.05)"
-                      : isActive ? "0 2px 8px rgba(102, 126, 234, 0.15)" : "0 1px 2px rgba(0,0,0,0.05)",
+                      : isActive 
+                        ? "0 2px 8px rgba(102, 126, 234, 0.15)" 
+                        : isHovered
+                          ? "0 2px 4px rgba(0,0,0,0.08)"
+                          : "0 1px 2px rgba(0,0,0,0.05)",
                     opacity: isLocked ? 0.7 : 1,
                     position: "relative",
                   }}
-                  onMouseEnter={(e) => {
+                  onMouseEnter={() => {
                     if (!isActive && !isLocked) {
-                      e.target.style.background = "rgba(248, 249, 250, 1)";
-                      e.target.style.boxShadow = "0 2px 4px rgba(0,0,0,0.08)";
+                      setHoveredLessonId(l.id);
                     }
                   }}
-                  onMouseLeave={(e) => {
-                    if (!isActive && !isLocked) {
-                      e.target.style.background = "rgba(255,255,255,0.8)";
-                      e.target.style.boxShadow = "0 1px 2px rgba(0,0,0,0.05)";
-                    }
+                  onMouseLeave={() => {
+                    setHoveredLessonId(null);
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
@@ -1581,6 +1687,155 @@ export default function DeltaLearningShell({ backTo = "/" }) {
         previousLessonId={lockedLessonId}
         onGoToQuiz={handleGoToQuiz}
       />
+
+      {/* Reset Progress Confirmation Modal */}
+      {showResetModal && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0, 0, 0, 0.6)",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            zIndex: 10000,
+            backdropFilter: "blur(4px)",
+          }}
+          onClick={() => setShowResetModal(false)}
+        >
+          <div
+            style={{
+              background: "linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%)",
+              borderRadius: "16px",
+              padding: "32px",
+              maxWidth: "500px",
+              width: "90%",
+              boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
+              border: "1px solid rgba(220, 53, 69, 0.2)",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ textAlign: "center", marginBottom: "24px" }}>
+              <div
+                style={{
+                  fontSize: "64px",
+                  marginBottom: "16px",
+                }}
+              >
+                ⚠️
+              </div>
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: "24px",
+                  fontWeight: 700,
+                  color: "#212529",
+                  marginBottom: "8px",
+                }}
+              >
+                Reset All Progress?
+              </h2>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "16px",
+                  color: "#6c757d",
+                  lineHeight: "1.6",
+                }}
+              >
+                This will permanently delete all your quiz scores and lock all lessons except the first one. This action cannot be undone.
+              </p>
+            </div>
+
+            <div
+              style={{
+                background: "rgba(220, 53, 69, 0.1)",
+                borderRadius: "12px",
+                padding: "16px",
+                marginBottom: "24px",
+                border: "1px solid rgba(220, 53, 69, 0.2)",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "14px",
+                  fontWeight: 600,
+                  color: "#dc3545",
+                  marginBottom: "8px",
+                }}
+              >
+                What will be reset:
+              </div>
+              <ul
+                style={{
+                  margin: 0,
+                  paddingLeft: "20px",
+                  fontSize: "14px",
+                  color: "#495057",
+                  lineHeight: "1.8",
+                }}
+              >
+                <li>All quiz scores and progress</li>
+                <li>All unlocked lessons (except the first one)</li>
+                <li>You will return to the first lesson</li>
+              </ul>
+            </div>
+
+            <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+              <button
+                onClick={() => setShowResetModal(false)}
+                style={{
+                  padding: "12px 24px",
+                  borderRadius: "8px",
+                  border: "1px solid rgba(33, 37, 41, 0.2)",
+                  background: "rgba(255, 255, 255, 0.9)",
+                  color: "#495057",
+                  fontWeight: 600,
+                  fontSize: "14px",
+                  cursor: "pointer",
+                  transition: "all 0.2s ease",
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.background = "rgba(248, 249, 250, 1)";
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.background = "rgba(255, 255, 255, 0.9)";
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleFullReset}
+                style={{
+                  padding: "12px 24px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "linear-gradient(135deg, #dc3545 0%, #c82333 100%)",
+                  color: "#ffffff",
+                  fontWeight: 600,
+                  fontSize: "14px",
+                  cursor: "pointer",
+                  transition: "all 0.2s ease",
+                  boxShadow: "0 4px 12px rgba(220, 53, 69, 0.3)",
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.boxShadow = "0 6px 16px rgba(220, 53, 69, 0.4)";
+                  e.target.style.transform = "translateY(-2px)";
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.boxShadow = "0 4px 12px rgba(220, 53, 69, 0.3)";
+                  e.target.style.transform = "translateY(0)";
+                }}
+              >
+                Yes, Reset All Progress
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Unlock Success Toast */}
       {showUnlockToast && (
