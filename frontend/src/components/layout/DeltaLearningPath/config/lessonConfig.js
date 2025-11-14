@@ -1,4 +1,4 @@
-// frontend/src/components/learning/DeltaLearningPath/lessonConfig.js
+// frontend/src/components/layout/DeltaLearningPath/config/lessonConfig.js
 
 export const LESSONS = [
     { id: "ackermann", title: "Ackermann's Formula", topic: "State Feedback / Pole Placement" },

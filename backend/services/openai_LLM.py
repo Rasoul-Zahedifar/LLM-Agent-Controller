@@ -1,4 +1,4 @@
-# backend\services\openai_LLM.py
+# backend/services/openai_LLM.py
 from langchain_openai import ChatOpenAI
 import common.config.config as cfg 
 

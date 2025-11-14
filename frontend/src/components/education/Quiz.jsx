@@ -1,4 +1,4 @@
-// frontend/src/components/Quiz.jsx
+// frontend/src/components/education/Quiz.jsx
 
 import { useState, useEffect, useContext, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';

@@ -1,4 +1,4 @@
-// frontend/src/components/CourseMenu.jsx
+// frontend/src/components/education/CourseMenu.jsx
 
 import { useParams, Link } from 'react-router-dom';
 import { FiArrowRight } from "react-icons/fi";

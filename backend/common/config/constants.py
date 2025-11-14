@@ -1,4 +1,4 @@
-# backend\common\config\constants.py
+# backend/common/config/constants.py
 
 HUMAN_TOOL_NAME = "human_tool"
 HUMAN_TOOL_DESCRIPTION = "Use this tool to communicate with a human operator for guidance or additional input."
@@ -137,20 +137,25 @@ CHATBOT_COMMON_PAGE_SUFFIX = (
 
 CHATBOT_PAGE_DESCRIPTIONS = {
     "/": (
-        "This is the Home page (components/layout/Home.jsx). It displays three interactive cards:\n"
+        "This is the Home page (components/layout/Home/Home.jsx). It displays three interactive cards:\n"
         "- Flash Cart: Navigates to a page where you can choose from available topics, then access a section with educational flashcards for the selected topic.\n"
         "- LLM-Agent-Controller: Takes you to a page where you can submit linear control system problems, and the program will provide step-by-step solutions, final answers, or generate plots, and more.\n"
         "- Education: Leads to a menu where you can select a control systems topic. Choosing a topic provides access to notes, educational videos, a question bank, quizzes, and other resources to aid in the learning process.\n"
         "Each card animates its text every 3 seconds and can be selected on click to navigate."
     ),
-    "/education": "This is the Education page (components/education/EducationCourses.jsx or CourseMenu.jsx). [",
-    "/education/course": "This is the Course Material page (components/education/CourseMaterial.jsx). []",
-    "/education/video": "This is the Video page (components/education/Video.jsx). []",
-    "/education/notes": "This is the Notes page (components/education/Notes.jsx). []",
-    "/education/questionbank": "This is the Question Bank page (components/education/QuestionBank.jsx). []",
-    "/flashcard": "This is the Flashcard Topics page (components/flashcards/FlashCardTopics.jsx). []",
-    "/flashcard/carousel": "This is the Flashcard Carousel page (components/flashcards/FlashCardCarousel.jsx). []",
-    "/quiz": "This is the Quiz page (components/quiz/Quiz.jsx). []",
+    "/login": "This is the Login page (components/layout/Login.jsx). Users authenticate here to access the application.",
+    "/learning": "This is the Delta Learning Path page (components/layout/DeltaLearningPath/DeltaLearningShell.jsx). It provides a structured learning journey with lessons, videos, notes, quizzes, and suggested content.",
+    "/controller": "This is the LLM-Agent-Controller page (components/controller/Controller.tsx). Users can submit linear control system problems and receive step-by-step solutions, final answers, plots, and more.",
+    "/education": "This is the Education page (components/education/EducationCourses.jsx). It displays available control systems courses that users can select.",
+    "/education/course/:slug": "This is the Course Menu page (components/education/CourseMenu.jsx). It shows menu options for a specific course including question bank, notes, quiz, video, and comprehensive course access.",
+    "/education/course/:slug/question-bank": "This is the Question Bank page (components/education/QuestionBank.jsx). It provides practice questions for the selected course.",
+    "/education/course/:slug/notes": "This is the Notes page (components/education/Notes.jsx). It displays detailed lecture notes and materials for the selected course.",
+    "/education/course/:slug/quiz": "This is the Quiz page (components/education/Quiz.jsx). It provides interactive quizzes to test knowledge for the selected course.",
+    "/education/course/:slug/video": "This is the Video page (components/education/Video.jsx). It displays educational videos for the selected course.",
+    "/education/course/:slug/comprehensive": "This is the Comprehensive Course page (components/education/Comprehensive.jsx). It provides a full learning experience combining all course materials.",
+    "/flashcard": "This is the Flashcard Topics page (components/flashcards/FlashCardTopics.jsx). Users can choose from available flashcard topics.",
+    "/flashcard/system-characteristics": "This is the Flashcard Carousel page (components/flashcards/FlashCardCarousel.jsx). It displays flashcards in a carousel format for interactive learning.",
+    "/feedback": "This is the Feedback page (components/layout/Feedback.jsx). Users can provide feedback about their experience.",
 }
 
 CHATBOT_UNKNOWN_PAGE_DESCRIPTION = "Unknown page. [Add general fallback description here.]"

@@ -1,4 +1,4 @@
-// frontend\src\components\layout\Login.jsx
+// frontend/src/components/layout/Login.jsx
 
 import React, { useState } from 'react';
 import axios from 'axios';

@@ -1,4 +1,4 @@
-// frontend/src/components/learning/DeltaLearningPath/styles.js
+// frontend/src/components/layout/DeltaLearningPath/config/styles.js
 
 export const SHELL = {
     container: {

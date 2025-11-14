@@ -1,4 +1,4 @@
-// frontend/src/components/Notes.jsx
+// frontend/src/components/education/Notes.jsx
 
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';     // collapse multiple hyphens

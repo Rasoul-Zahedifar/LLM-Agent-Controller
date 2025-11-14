@@ -1,4 +1,4 @@
-# backend\common\prompts\prompt.py
+# backend/common/prompts/prompt.py
 
 COURSE_SEARCH_PROMPT = """
 You are a course recommendation assistant. Be concise and flexible in matching user queries.

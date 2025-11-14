@@ -1,4 +1,4 @@
-// components/QuizSection.jsx
+// frontend/src/components/layout/DeltaLearningPath/components/QuizSection.jsx
 import React, { useState, useRef, useEffect } from "react";
 import Quiz from "../../../education/Quiz";
 

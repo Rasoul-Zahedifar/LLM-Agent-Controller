@@ -1,4 +1,4 @@
-// components/NotesSection.jsx
+// frontend/src/components/layout/DeltaLearningPath/components/NotesSection.jsx
 import React from "react";
 import Notes from "../../../education/Notes";
 

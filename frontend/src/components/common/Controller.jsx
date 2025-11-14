@@ -1,4 +1,4 @@
-// frontend/src/components/Controller.jsx
+// frontend/src/components/common/Controller.jsx
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';

@@ -1,4 +1,4 @@
-// frontend/src/components/learning/DeltaLearningPath/suggestedVideoConfig.js
+// frontend/src/components/layout/DeltaLearningPath/config/suggestedVideoConfig.js
 
 export const suggestedVideos = {
     ackermann: [
