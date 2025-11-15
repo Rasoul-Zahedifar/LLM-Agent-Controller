@@ -1,15 +1,13 @@
 from langgraph.store.memory import InMemoryStore
 from langchain.embeddings import init_embeddings
+from common.config.constants import USER_IMAGE_PATH, USER_FILES_PATH, BACKEND_URL
 
 flag_iter = 0
 
 input_parser = " "
 action_parser = " "
 
-backend_url = "127.0.0.1:8000/"
-
-USER_IMAGE_PATH = "static/user_images/"
-USER_FILES_PATH = "static/user_uploaded_files/"
+backend_url = BACKEND_URL
 
 result_store = []
 result_store2 = []

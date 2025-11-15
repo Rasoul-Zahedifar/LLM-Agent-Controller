@@ -1,8 +1,22 @@
 # backend/common/config/constants.py
+"""
+Centralized constants for the backend application.
+All constants are organized by category for better maintainability.
+"""
 
+import os
+import re
+import control
+
+# ============================================================================
+# TOOL NAMES AND DESCRIPTIONS
+# ============================================================================
+
+# Human Interaction Tools
 HUMAN_TOOL_NAME = "human_tool"
 HUMAN_TOOL_DESCRIPTION = "Use this tool to communicate with a human operator for guidance or additional input."
 
+# Output Format Tools
 TEXT_TO_PDF_TOOL_NAME = "text_to_pdf_tool"
 TEXT_TO_PDF_TOOL_DESCRIPTION = "Converts provided text into a PDF file write all the messages into pdf."
 
@@ -12,6 +26,7 @@ TEXT_TO_SPEECH_TOOL_DESCRIPTION = "Converts text into speech and returns the aud
 TRANSLATE_TOOL_NAME = "translate_tool"
 TRANSLATE_TOOL_DESCRIPTION = "Translates text from one language to another. It needs the abreviation form of the language name. only give the values, without keys, in the order of text, src_lang, tgt_lang."
 
+# Control System Tools
 CONTROL_TOOL_NAME = "Tools"
 CONTROL_TOOL_DESCRIPTION = "Python-control tool wrapper"
 CONTROL_ARGS_DESCRIPTION = """System definition and options.
@@ -19,6 +34,7 @@ CONTROL_ARGS_DESCRIPTION = """System definition and options.
             For SS: {'A': [[...]], 'B': [[...]], 'C': [[...]], 'D': [[...]]}.
             Other optional keys per tool (e.g., 'x0','T','w','p','Q','R','Qn','Rn','nmeas','ncon','s')."""
 
+# Critic Tools
 CRITIC_TOOL_NAME_INIT = "critic_tool"
 CRITIC_TOOL_DESCRIPTION_INIT = "A tool for the Critic to validate if the output aligns with the input"
 CRITIC_TOOL_NAME = "critic_tool"
@@ -37,12 +53,15 @@ CRITIC_TOOL_DESCRIPTION = """Validates whether the generated output aligns with 
     """
 CRITIC_TOOL_THRESHOLD = 0.2
 
+# Error Analysis and REPL Tools
 ERRORANALYSIS_TOOL_NAME = "error_analysis_tool"
 ERRORANALYSIS_TOOL_DESCRIPTION = "Analyzes Python error explanations based on the error category, provide details and hints on how to solve them."
 REPL_TOOL_NAME = "repl_tool"
 REPL_TOOL_DESCRIPTION = "Executes Python code in a REPL environment and returns the output."
 ERROR_ANALYSIS_TOOL_NAME = "error_analysis_tool"
 ERROR_ANALYSIS_TOOL_DESCRIPTION = "A tool that analyzes Python error explanations, categorizes them, and provides detailed insights along with hints on how to resolve the issues. It identifies common error types such as Syntax Errors, Type Errors, Input Errors, and Attribute Errors, offering guidance for debugging and correction."
+
+# Memory Tools
 STORAGE_TOOL_NAME = "storage_memory_tool"
 STORAGE_TOOL__DESCRIPTION = "Stores and saves conversation memory for later recall and usage."
 RECALL_TOOL_NAME = "recall_memory_tool"
@@ -50,14 +69,17 @@ RECALL_TOOL_DESCRIPTION = "Recalls stored memory based on a query, allowing acce
 RECALL_MEMORY_LLM_INVOKE = "Is this text related to this query for sure (be strict)? (just yes or no)\n  text: {recall_conv}\n  query: {query}"
 RECALL_SCORE = 0.6
 
+# Planning Tools
 PLANNERTOOL_NAME = "planner_tool"
 PLANNERTOOL__DESCRIPTION = "Planning the order of the tools being used by the controller agent based on the user query"
 
+# Reasoning Tools
 COT_TOOL_NAME = "cot_tool"
 COT_TOOL_DESCRIPTION = "A Chain-of-Thought tool that generates a step-by-step reasoning chain for the given input text."
 TOT_TOOL_NAME = "tot_tool"
 TOT_TOOL_DESCRIPTION = "A Tree-of-Thought tool that generates multiple reasoning paths and selects the most plausible one for the given input text."
 
+# Search Tools
 SEARCH_TOOL_NAME = "search_tool"
 SEARCH_TOOL_DESCRIPTION = "Use this tool to search the web using DuckDuckGo. Provide relevant keywords or queries to retrieve up-to-date information."
 WIKIPEDIA_TOOL_NAME = "wikipedia_tool"
@@ -65,6 +87,7 @@ WIKIPEDIA_TOOL_DESCRIPTION = "Use this tool to search Wikipedia for summaries of
 STACKEXCHANGE_TOOL_NAME = "stackexchange_tool"
 STACKEXCHANGE_TOOL_DESCRIPTION = "A StackExchange API wrapper tool. Use this to query StackExchange for information. Input should be a valid query string. The tool will return relevant results from StackExchange sites."
 
+# Retriever Tools
 RETRIEVER_TOOL_NAME = "retriever_tool"
 RETRIEVER_TOOL_DESCRIPTION = """
       description = You are the Retriever Agent, responsible for fetching information from external knowledge databases such as PDFs or URLs.
@@ -80,6 +103,10 @@ RETRIEVER_TOOL_DESCRIPTION = """
       4. **Final Answer** Query that must pass to the planner Include the query, system info, etc."""
 
 
+# ============================================================================
+# AGENT CONFIGURATION
+# ============================================================================
+
 AGENT_NAMES = [
     "planner", "controller", "critic", "memory",
     "researcher", "reasoner", "retriever",
@@ -89,6 +116,9 @@ SUPERVISOR_MEMBERS = ["planner", "reasoner", "researcher", "retriever", "memory"
 MSG_NODE_SUPERVISOR = "{msg} \nHere is the user query:\n {input_query} \nand here is the memory data recall:\n {last_msg}"
 
 
+# ============================================================================
+# NODE INPUT TEMPLATES
+# ============================================================================
 
 COMMUNICATOR_NODE_INPUT = """Here is the input query:
     {input_query}
@@ -106,7 +136,7 @@ COMMUNICATOR_NODE_INPUT = """Here is the input query:
 
 CONTROLLER_NODE_INPUT = "{input} Use appropriate order of tools based on: {obs_planner}"
 
-CRITIC_NODE_INPUT= """Here is the input query:
+CRITIC_NODE_INPUT = """Here is the input query:
     {input_query}
 
     And here is the output result:
@@ -129,6 +159,10 @@ RESEARCHER_NODE_INPUT = "{input_query}"
 
 RETRIEVER_NODE_INPUT = "{input_query}"
 
+
+# ============================================================================
+# CHATBOT CONFIGURATION
+# ============================================================================
 
 CHATBOT_COMMON_PAGE_SUFFIX = (
     "\nUse this context to guide the user on navigation, features, or issues. "
@@ -159,6 +193,137 @@ CHATBOT_PAGE_DESCRIPTIONS = {
 }
 
 CHATBOT_UNKNOWN_PAGE_DESCRIPTION = "Unknown page. [Add general fallback description here.]"
+
+
+# ============================================================================
+# AUTHENTICATION & SECURITY
+# ============================================================================
+
+# Note: SECRET_KEY is loaded from environment variable in auth.py
+# ALGORITHM and ACCESS_TOKEN_EXPIRE_MINUTES are defined here as constants
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 48
+
+
+# ============================================================================
+# DATABASE CONFIGURATION
+# ============================================================================
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB_PATH = os.path.join(os.path.dirname(BASE_DIR), "db", "app.db")
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_PATH}"
+
+
+# ============================================================================
+# FILE PATHS
+# ============================================================================
+
+USER_IMAGE_PATH = "static/user_images/"
+USER_FILES_PATH = "static/user_uploaded_files/"
+BACKEND_URL = "127.0.0.1:8000/"
+
+
+# ============================================================================
+# PARSER CONFIGURATION
+# ============================================================================
+
+ALLOWED_KEYS = ("num", "den", "A", "B", "C", "D", "P", "poles", "K")
+
+SINGLE_SYSTEM_OBJECT_FUNCS = {
+    control.step_response,
+    control.impulse_response,
+    control.initial_response,
+    control.forced_response,
+    control.bode,
+    control.nyquist,
+    control.freqresp,
+    control.poles,
+    control.zeros,
+    control.pzmap,
+    control.damp,
+    control.rlocus,
+    control.dcgain,
+    control.evalfr,
+    control.ctrb,
+    control.obsv,
+    control.lyap,
+    control.dlyap,
+}
+
+# Ensure compatibility across control versions (drop None or missing attrs)
+SINGLE_SYSTEM_OBJECT_FUNCS = {f for f in SINGLE_SYSTEM_OBJECT_FUNCS if f is not None}
+
+
+# ============================================================================
+# CONFIRMATION PATTERNS
+# ============================================================================
+
+POS_PAT = re.compile(r"\b(yes|ok(?:ay)?|yep|yeah|sure|correct|go ahead|sounds good|do it|proceed|confirmed)\b|[👍✅✔️]\Z", re.I)
+NEG_PAT = re.compile(r"\b(no|nope|nah|don'?t|stop|cancel|not now|hold on|wait|incorrect|wrong)\b|[❌🚫]\Z", re.I)
+LATER_PAT = re.compile(r"\b(later|after|tomorrow|next time|not now|soon|minute|hour|week|month)\b", re.I)
+
+CONFIRM_PROMPT = """You are an intent classifier for confirmations.
+Decide if the user's last message CONFIRMS proceeding with the proposed plan.
+
+Return STRICT JSON with:
+- "label": one of ["yes","no","later","clarify"]
+- "confidence": float between 0 and 1
+
+Context (summary of intended task): {summary}
+
+History (last turns may help disambiguate):
+{history}
+
+User message:
+{user_msg}
+"""
+
+
+# ============================================================================
+# ORCHESTRATION
+# ============================================================================
+
+ORCH_PROMPT = """
+You are an assistant for control systems. Read the chat history and the last user message.
+
+Return ONLY a raw JSON object with the required fields. 
+Do NOT include code fences, markdown, or extra text. 
+
+Return a STRICT JSON with fields:
+- mode: one of ["smalltalk","clarify","confirm","to_graph"]
+- assistant_reply: reply in English (friendly, concise)
+- needs: array of missing fields (optional)
+- task_summary: short summary of the intended task (in English)
+- confirm_sentence: ONE declarative sentence (in English) that states exactly what will be done and is the sentence we will ask the user to confirm. No questions, no extra fluff.
+- graph_input_en: English text to send to the graph that corresponds to the confirm_sentence (STRICTLY num/den or state-space if applicable). No quotes, no meta.
+
+Rules:
+- Ask only minimal clarifying questions.
+- For confirm: assistant_reply should politely ask for confirmation (one sentence), but ALSO fill confirm_sentence as a clean declarative statement (no question marks).
+- If everything is complete and user already confirmed, choose "to_graph".
+- graph_input_en must be in English and mirror confirm_sentence faithfully; keep numeric structures unchanged.
+
+History:
+{history}
+
+User:
+{user}
+"""
+
+
+# ============================================================================
+# LATEX PATTERN
+# ============================================================================
+
+_LATEX_PATTERN = re.compile(
+    r"(\$\$.*?\$\$|\$[^$]+\$|\\\([^\)]+\\\)|\\\[[^\]]+\\\])",
+    re.DOTALL
+)
+
+
+# ============================================================================
+# CURRICULUM
+# ============================================================================
 
 FALLBACK_CURRICULUM_STEPS = [
     {

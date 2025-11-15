@@ -5,8 +5,8 @@ import os
 import sympy as sp
 import numpy as np
 import common.config.variables as var
-import control
 from common.prompts.prompt import PROMPT_PARSER, PROMPT_ORDER, PROMPT_ODE
+from common.config.constants import ALLOWED_KEYS, SINGLE_SYSTEM_OBJECT_FUNCS
 
 from common.utils.make_llm import llm
 
@@ -26,8 +26,6 @@ PROMPT_ODE = PROMPT_ODE
 # ─────────────────────────────────────────────────────────
 # 2) Core
 # ─────────────────────────────────────────────────────────
-
-ALLOWED_KEYS = ("num","den","A","B","C","D","P","poles","K")
 
 def _write_debug(path, content):
     try:
@@ -206,29 +204,7 @@ def build_positional_args(args: dict):
 # ─────────────────────────────────────────────────────────
 # New: identify functions that expect a single system object
 # ─────────────────────────────────────────────────────────
-SINGLE_SYSTEM_OBJECT_FUNCS = {
-    control.step_response,
-    control.impulse_response,
-    control.initial_response,
-    control.forced_response,
-    control.bode,
-    control.nyquist,
-    control.freqresp,
-    control.poles,
-    control.zeros,
-    control.pzmap,
-    control.damp,
-    control.rlocus,
-    control.dcgain,
-    control.evalfr,
-    control.ctrb,
-    control.obsv,
-    control.lyap,
-    control.dlyap,
-}
-
-# Ensure compatibility across control versions (drop None or missing attrs)
-SINGLE_SYSTEM_OBJECT_FUNCS = {f for f in SINGLE_SYSTEM_OBJECT_FUNCS if f is not None}
+# SINGLE_SYSTEM_OBJECT_FUNCS is imported from constants.py
 
 def parse_and_execute(tool, input_string: str):
     """

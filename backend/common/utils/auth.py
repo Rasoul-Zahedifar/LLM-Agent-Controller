@@ -9,13 +9,11 @@ from fastapi import Depends, HTTPException, status
 
 from dotenv import load_dotenv
 import os
+from common.config.constants import ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES
 
 load_dotenv()
 
 SECRET_KEY = os.getenv("SECRET_KEY")
-
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 48
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
