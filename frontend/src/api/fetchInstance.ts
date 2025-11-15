@@ -22,6 +22,13 @@ export default async <T>(
         ...headers
       }
     });
+
+    if (res.status === 401) {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+      return Promise.reject("Unauthorized");
+    }
+
     if (!res.ok) {
       const error = await res.json();
       throw error
