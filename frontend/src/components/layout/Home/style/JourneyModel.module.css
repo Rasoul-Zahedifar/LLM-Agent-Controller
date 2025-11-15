@@ -1,5 +1,5 @@
 /* Overlay */
-.journey-overlay {
+.journey_overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -10,7 +10,7 @@
 }
 
 /* Modal container */
-.journey-modal {
+.journey_modal {
   width: min(560px, 92vw);
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -28,7 +28,7 @@
 }
 
 /* Subtitle */
-.journey-subtitle {
+.journey_subtitle {
   font-size: 12px;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -37,14 +37,14 @@
 }
 
 /* Title */
-.journey-title {
+.journey_title {
   font-size: 28px;
   font-weight: 650;
   margin: 0;
 }
 
 /* Text */
-.journey-text {
+.journey_text {
   margin-top: 10px;
   margin-bottom: 16px;
   color: rgba(255, 255, 255, 0.96);
@@ -52,14 +52,14 @@
 }
 
 /* Buttons row */
-.journey-buttons {
+.journey_buttons {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
 }
 
 /* Secondary button */
-.journey-btn-secondary {
+.journey_btn_secondary {
   padding: 10px 14px;
   border-radius: 12px;
   background: transparent;
@@ -69,7 +69,7 @@
 }
 
 /* Primary button */
-.journey-btn-primary {
+.journey_btn_primary {
   padding: 10px 16px;
   border-radius: 12px;
   background: linear-gradient(90deg, #22d3ee, #a78bfa);
