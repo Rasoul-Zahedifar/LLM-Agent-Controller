@@ -1,0 +1,80 @@
+/* Overlay */
+.journey-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* Modal container */
+.journey-modal {
+  width: min(560px, 92vw);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+
+  background: radial-gradient(
+    120% 120% at 0% 0%,
+    rgba(56, 189, 248, 0.1) 0%,
+    rgba(168, 85, 247, 0.1) 30%,
+    rgba(24, 24, 27, 0.96) 100%
+  );
+
+  color: #fff;
+  padding: 24px;
+}
+
+/* Subtitle */
+.journey-subtitle {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 8px;
+}
+
+/* Title */
+.journey-title {
+  font-size: 28px;
+  font-weight: 650;
+  margin: 0;
+}
+
+/* Text */
+.journey-text {
+  margin-top: 10px;
+  margin-bottom: 16px;
+  color: rgba(255, 255, 255, 0.96);
+  line-height: 1.6;
+}
+
+/* Buttons row */
+.journey-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+/* Secondary button */
+.journey-btn-secondary {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #d1d5db;
+  cursor: pointer;
+}
+
+/* Primary button */
+.journey-btn-primary {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #22d3ee, #a78bfa);
+  color: #0b0b0b;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
