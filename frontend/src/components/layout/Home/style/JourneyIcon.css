@@ -90,13 +90,14 @@
     position: relative;
     overflow: hidden;
   
-    transition:
-      transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-      box-shadow 0.28s ease;
     animation:
-      journey-orbit 4.2s ease-in-out infinite,
+      journey-spin 4s linear infinite,
       journey-icon-glow 2.8s ease-in-out infinite;
+  
+    transition:
+      box-shadow 0.28s ease; /* دیگه transform اینجا لازم نیست */
   }
+  
   
   .journey-icon::after {
     content: "";
@@ -112,12 +113,13 @@
   }
   
   .journey-floating-key:hover .journey-icon {
-    transform: translateY(-1px) scale(1.18);
+    animation-play-state: paused;  /* همین باعث فریز شدن می‌شود */
     box-shadow:
       0 6px 20px rgba(56, 189, 248, 0.75),
       0 0 0 2px rgba(15, 23, 42, 0.95) inset,
       0 0 34px rgba(56, 189, 248, 0.65);
   }
+    
   
   /* ===== Text ===== */
   .journey-text {
@@ -172,13 +174,15 @@
     0%   { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
   }
-  
-  @keyframes journey-orbit {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    25%      { transform: translateY(-1px) rotate(-4deg); }
-    50%      { transform: translateY(1px) rotate(2deg); }
-    75%      { transform: translateY(-0.5px) rotate(-2deg); }
-  }
+
+  @keyframes journey-spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }  
   
   @keyframes journey-icon-glow {
     0%, 100% {
