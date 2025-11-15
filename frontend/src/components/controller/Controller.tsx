@@ -5,12 +5,14 @@ import Messages from "./components/Messages";
 import Results from "./components/Results";
 import fetchInstance from "../../api/fetchInstance";
 import "./controller.css"
+import UploadPopup from "./components/upload/UploadPopup";
 
 const Controller = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-    const [activeSessionID, setActiveSessionID] = useState<string|null>(null)
-    const [messages, setMessages] = useState<IControllerMessage>()
-    const [isLoading, setIsLoading] = useState(false)
+    const [activeSessionID, setActiveSessionID] = useState<string|null>(null);
+    const [messages, setMessages] = useState<IControllerMessage>();
+    const [isLoading, setIsLoading] = useState(false);
+    const [openUploadPopup, setOpenUploadPopup] = useState(false);
 
     useEffect(() => {
         if(activeSessionID){
@@ -50,6 +52,18 @@ const Controller = () => {
         }  
     }, [setIsLoading, setMessages, activeSessionID])
 
+    if(!activeSessionID) {
+        return(
+            <div className="controller-app">
+                <Sidebar
+                    isSidebarOpen={true}
+                    activeSessionID={activeSessionID ?? ""}
+                    setActiveSession={(id) => setActiveSessionID(id)}
+                />
+            </div>
+        )
+    }
+
     return (
         <div className="controller-app">
             <Sidebar
@@ -68,11 +82,15 @@ const Controller = () => {
                         isLoading={isLoading}
                         key={activeSessionID}
                         />}
+                    <button onClick={() => setOpenUploadPopup(true)}>
+                        Upload Files
+                    </button>
                 </div>
                 <div className="controller-right">
                     {messages && <Results results={messages.results} step_side={messages.step_side} type="STEP"/>}
                 </div>
             </div>
+            {openUploadPopup && <UploadPopup sessionId={activeSessionID} onClose={() => setOpenUploadPopup(false)}/>}
         </div>
     );
 }

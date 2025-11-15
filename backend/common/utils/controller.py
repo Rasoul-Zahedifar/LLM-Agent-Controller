@@ -372,3 +372,14 @@ def getSessionsTitle(sessions):
         titles = [{"id": k, "title": v.get("title", "Untitled")} for k, v in sessions.items()]
         return list(reversed(titles))
     return []
+
+def format_uploadedFiles(files):
+    formatedFiles = []
+    for f in files:
+        formatedFiles.append({
+            "name": f.get("filename", ""),
+            "url": os.path.join(var.backend_url, f.get("local_path", "")),
+            "id": f.get("file_id", "")
+        })
+
+    return formatedFiles

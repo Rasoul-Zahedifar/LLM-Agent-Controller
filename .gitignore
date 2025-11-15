@@ -11,6 +11,7 @@ run.py
 *.py[cod]
 *$py.class
 backend/static/user_images/
+backend/static/user_uploaded_files/
 
 # Django specific
 *.log
