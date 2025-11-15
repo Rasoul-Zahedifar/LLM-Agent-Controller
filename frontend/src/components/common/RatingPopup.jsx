@@ -1,5 +1,7 @@
+// frontend/src/components/common/RatingPopup.jsx
+
 import React, { useState } from 'react';
-import './RatingPopup.css';
+import "./style/RatingPopup.css";
 
 const RatingPopup = ({ isOpen, onClose, onSubmit }) => {
   const [rating, setRating] = useState(0);

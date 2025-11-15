@@ -1,8 +1,10 @@
 // frontend/src/components/education/QuestionBank.jsx
+
 import { useContext, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import useFetchJson from '../../hooks/useFetchJson';
 import { PageDataContext } from '../../PageDataContext';
+import "./style/Sections.css";
 
 const waitForMathJax = () =>
   new Promise((resolve) => {

@@ -1,3 +1,5 @@
+// frontend/src/PageDataContext.jsx
+
 import { createContext, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 

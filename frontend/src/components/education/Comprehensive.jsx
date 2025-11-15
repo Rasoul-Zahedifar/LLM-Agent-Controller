@@ -9,6 +9,7 @@ import stepResponseVideo from "../../assets/static/stepResponse.mp4";
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
+import "./style/Sections.css";
 
 const video_urls = {
     "ackermann": {

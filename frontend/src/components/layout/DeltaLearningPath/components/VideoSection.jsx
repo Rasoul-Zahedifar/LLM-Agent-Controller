@@ -1,4 +1,5 @@
-// components/VideoSection.jsx
+// frontend/src/components/layout/DeltaLearningPath/components/VideoSection.jsx
+
 import React from "react";
 import VideoPlayer from "../../../video/VideoPlayer";
 

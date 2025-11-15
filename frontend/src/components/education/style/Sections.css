@@ -1,0 +1,128 @@
+/* frontend/src/components/education/style/Sections.css */
+
+.section-wrapper {
+    width: 1000px;
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  }
+  
+  .section-header {
+    margin-bottom: 30px;
+  }
+  
+  .section-back-link {
+    display: block;
+    margin: 0 auto 20px auto;
+    text-align: center;
+    color: #2a9d8f;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s;
+  }
+  
+  .section-back-link:hover {
+    color: #21867a;
+  }
+  
+  .section-header h1 {
+    font-size: 2em;
+    color: #264653;
+  }
+  
+  .section-header p {
+    font-size: 1.1em;
+    color: #6c757d;
+  }
+  
+  .section-card {
+    padding: 20px;
+  }
+  
+  .section-content {
+    line-height: 1.6;
+  }
+  
+  .section-loading,
+  .section-error {
+    text-align: center;
+    color: #6c757d;
+  }
+  
+  /* Question Bank Specific */
+  .question-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .question-card {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+  }
+  
+  .question-card h3 {
+    margin: 0 0 10px;
+    color: #2a9d8f;
+  }
+  
+  .question-card details summary {
+    cursor: pointer;
+    color: #e76f51;
+    font-weight: bold;
+  }
+  
+  /* Quiz Specific */
+  .quiz-form {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+  
+  .quiz-question {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+  }
+  
+  .quiz-question h3 {
+    margin: 0 0 15px;
+    color: #2a9d8f;
+  }
+  
+  .quiz-question label {
+    display: block;
+    margin: 10px 0;
+    cursor: pointer;
+  }
+  
+  .quiz-submit {
+    padding: 12px 24px;
+    background: linear-gradient(145deg, #2a9d8f, #2cbd8d);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    align-self: center;
+  }
+  
+  .quiz-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+  
+  .quiz-score {
+    text-align: center;
+    font-size: 1.2em;
+    color: #264653;
+    margin-top: 20px;
+  }
+  

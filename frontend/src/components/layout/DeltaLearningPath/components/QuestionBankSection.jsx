@@ -1,4 +1,5 @@
-// components/QuestionBankSection.jsx
+// frontend/src/components/layout/DeltaLearningPath/components/QuestionBankSection.jsx
+
 import React from "react";
 import QuestionBank from "../../../education/QuestionBank";
 

@@ -1,3 +1,5 @@
+// frontend/src/hooks/useFetchJson.js
+
 import { useEffect, useState } from "react";
 
 export default function useFetchJson(url) {

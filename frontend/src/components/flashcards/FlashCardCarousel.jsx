@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import "./style/FlashCardCarousel.css";
 
 const FlashCardCarousel = () => {
   const [currentIndex, setCurrentIndex] = useState(0);

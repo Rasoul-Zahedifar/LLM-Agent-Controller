@@ -2,6 +2,7 @@
 
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import "./style/EducationCourses.css";
 
 const EducationCourses = () => {
   const [courses, setCourses] = useState([]);

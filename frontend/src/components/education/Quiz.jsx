@@ -4,7 +4,7 @@ import { useState, useEffect, useContext, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import useFetchJson from '../../hooks/useFetchJson';
 import { PageDataContext } from '../../PageDataContext';
-
+import "./style/Sections.css";
 // ───────────────────────────────────────────
 // MathJax helpers (load once + typeset on change)
 // ───────────────────────────────────────────

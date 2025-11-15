@@ -1,5 +1,7 @@
-// components/SuggestedVideos.jsx
+// frontend/src/components/layout/DeltaLearningPath/components/SuggestedVideos.jsx
+
 import React from "react";
+import "../style/SuggestedVideos.css";
 
 export default function SuggestedVideos({ videos }) {
   return (

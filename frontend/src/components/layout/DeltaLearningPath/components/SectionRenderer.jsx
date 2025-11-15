@@ -1,4 +1,5 @@
-// components/SectionRenderer.jsx
+// frontend/src/components/layout/DeltaLearningPath/components/SectionRenderer.jsx
+
 import React from "react";
 import VideoSection from "./VideoSection";
 import NotesSection from "./NotesSection";

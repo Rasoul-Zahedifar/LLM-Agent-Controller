@@ -1,9 +1,10 @@
-// frontend/src/components/layout/Login.jsx
+// frontend/src/components/layout/Login/Login.jsx
 
 import React, { useState } from 'react';
 import axios from 'axios';
 import './Login.css'; 
-import OnboardingFlow from '../onboarding/OnboardingFlow';
+import OnboardingFlow from '../../onboarding/OnboardingFlow';
+import { API_BASE_URL, STORAGE_KEYS, ROUTES } from '../../../constants/constants';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -21,35 +22,35 @@ const Login = () => {
 
     try {
       const endpoint = isRegister ? '/register' : '/login';
-      const response = await axios.post(`http://localhost:8000/api${endpoint}`, { username, password });
+      const response = await axios.post(`${API_BASE_URL}/api${endpoint}`, { username, password });
       
       if (isRegister) {
         alert('User registered successfully! Now login.');
         setIsRegister(false);
       } else {
         const token = response.data.access_token;
-        localStorage.setItem('token', token);
+        localStorage.setItem(STORAGE_KEYS.TOKEN, token);
         
         // Fetch profile immediately after login
         try {
-          const profileResponse = await axios.get('http://localhost:8000/api/user/profile', {
+          const profileResponse = await axios.get(`${API_BASE_URL}/api/user/profile`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           
           const user = profileResponse.data;
-          localStorage.setItem('userProfile', JSON.stringify(user)); // Store profile for app-wide use
+          localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(user)); // Store profile for app-wide use
           
           // Show onboarding if user hasn't completed it (missing grade_level)
           if (!user.grade_level) {
             setNeedsOnboarding(true);
             setShowOnboarding(true);
           } else {
-            window.location.href = '/';
+            window.location.href = ROUTES.HOME;
           }
         } catch (err) {
           // If profile fetch fails, just redirect to home
           console.error('Failed to fetch user profile:', err);
-          window.location.href = '/';
+          window.location.href = ROUTES.HOME;
         }
       }
     } catch (err) {
@@ -61,9 +62,9 @@ const Login = () => {
 
   const handleOnboardingComplete = async (data) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
       await axios.put(
-        'http://localhost:8000/api/user/profile',
+        `${API_BASE_URL}/api/user/profile`,
         {
           grade_level: data.gradeLevel,
           courses: data.courses,
@@ -74,17 +75,17 @@ const Login = () => {
         }
       );
       setShowOnboarding(false);
-      window.location.href = '/';
+      window.location.href = ROUTES.HOME;
     } catch (err) {
       console.error('Failed to update profile:', err);
       // Still redirect even if update fails
-      window.location.href = '/';
+      window.location.href = ROUTES.HOME;
     }
   };
 
   const handleOnboardingSkip = () => {
     setShowOnboarding(false);
-    window.location.href = '/';
+    window.location.href = ROUTES.HOME;
   };
 
   return (
