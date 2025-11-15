@@ -1,4 +1,5 @@
-// components/SuggestedSection.jsx
+// frontend/src/components/layout/DeltaLearningPath/components/SuggestedSection.jsx
+
 import React from "react";
 import SuggestedVideos from "./SuggestedVideos";
 

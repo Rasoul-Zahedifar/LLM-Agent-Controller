@@ -1,3 +1,5 @@
+// frontend/src/components/common/RouteTracker.jsx
+
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import RatingPopup from './RatingPopup';

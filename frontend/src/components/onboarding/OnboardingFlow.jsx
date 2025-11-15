@@ -1,3 +1,5 @@
+// frontend/src/components/onboarding/OnboardingFlow.jsx
+
 import React, { useState } from 'react';
 import './OnboardingFlow.css';
 

@@ -1,0 +1,113 @@
+/* frontend/src/components/education/style/CourseMenu.css */
+
+.course-menu-wrapper {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+  }
+  
+  .course-menu-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  
+  .course-menu-back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #2a9d8f;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s;
+  }
+  
+  .course-menu-back-link:hover {
+    color: #21867a;
+  }
+  
+  .course-menu-header h1 {
+    font-size: 2.5em;
+    margin: 0;
+    color: #264653;
+  }
+  
+  .course-menu-header p {
+    font-size: 1.2em;
+    color: #6c757d;
+  }
+  
+  .course-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(250px, 1fr));
+    gap: 20px;
+  }
+  
+  .course-menu-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    padding: 24px 12px;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  
+  .course-menu-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+  }
+  
+  .course-menu-icon {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 20px;
+  }
+  
+  .course-menu-card h3 {
+    font-size: 1.5em;
+    margin: 10px 0;
+    color: #2a9d8f;
+  }
+  
+  .course-menu-card p {
+    font-size: 0.9em;
+    color: #6c757d;
+  }
+  
+  /* main link */
+  .course-menu-main-link-wrapper {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  
+  .course-menu-main-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background-color: #2a9d8f;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2em;
+    padding: 15px 40px;
+    border-radius: 50px;
+    text-decoration: none;
+    box-shadow: 0 8px 18px rgba(42, 157, 143, 0.3);
+    transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  }
+  
+  .course-menu-main-link:hover {
+    background-color: #21867a;
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(42, 157, 143, 0.4);
+  }
+  
+  .course-menu-main-link-icon {
+    font-size: 1.3em;
+    transition: transform 0.3s;
+  }
+  
+  .course-menu-main-link:hover .course-menu-main-link-icon {
+    transform: translateX(5px);
+  }
+  

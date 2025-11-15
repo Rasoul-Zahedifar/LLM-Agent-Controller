@@ -4,6 +4,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';     // collapse multiple hyphens
 import useFetchJson from '../../hooks/useFetchJson';
 import { PageDataContext } from '../../PageDataContext';
+import "./style/Sections.css";
 
 const COURSE_FILES = {
   'ackermann': '/content/ackermann.json',

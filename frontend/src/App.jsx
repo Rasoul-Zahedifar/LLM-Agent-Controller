@@ -1,3 +1,5 @@
+// frontend/src/App.jsx
+
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Home from './components/layout/Home/Home';
 import FlashCardTopics from './components/flashcards/FlashCardTopics';
@@ -10,9 +12,9 @@ import Quiz from './components/education/Quiz';
 import Video from './components/education/Video';
 import Controller from './components/controller/Controller';
 import FloatingChatBot from "./components/layout/FloatingChatBot/FloatingChatBot";
-import Feedback from './components/layout/Feedback';
+import Feedback from "./components/layout/Feedback/Feedback";
 import Comprehensive from './components/education/Comprehensive';
-import Login from './components/layout/Login';
+import Login from './components/layout/Login/Login';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";

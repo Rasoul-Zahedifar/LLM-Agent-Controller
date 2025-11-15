@@ -10,7 +10,7 @@ import useJourney from "./hooks/useJourney";
 import useSearch from "./hooks/useSearch";
 import useHelpTour from "./hooks/useHelpTour";
 import logoutIcon from "../../../assets/static/logout.png";
-import '../../../assets/style/main.css';
+import "./style/Home.css";
 
 const Home = () => {
   const navigate = useNavigate();

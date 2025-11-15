@@ -1,4 +1,5 @@
-// components/StageHeader.jsx
+// frontend/src/components/layout/DeltaLearningPath/components/StageHeader.jsx
+
 import React from "react";
 import { SECTION_LABELS } from "../config/sectionConfig";
 

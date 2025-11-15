@@ -1,3 +1,5 @@
+// frontend/src/hooks/video/interface.ts
+
 export type RegisterValues = "play" | "fullscreen" | "video" | "timeSlider";
 
 export interface VideoState {

@@ -1,9 +1,9 @@
-// frontend/src/components/layout/Login.jsx
+// frontend/src/components/layout/Login/Login.jsx
 
 import React, { useState } from 'react';
 import axios from 'axios';
 import './Login.css'; 
-import OnboardingFlow from '../onboarding/OnboardingFlow';
+import OnboardingFlow from '../../onboarding/OnboardingFlow';
 
 const Login = () => {
   const [username, setUsername] = useState('');

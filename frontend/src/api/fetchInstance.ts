@@ -1,5 +1,6 @@
-const API_BASE_URL: string = 'http://127.0.0.1:8000';
+// frontend/src/api/fetchInstance.ts
 
+const API_BASE_URL: string = 'http://localhost:8000';
 
 export default async <T>(
   url: string,

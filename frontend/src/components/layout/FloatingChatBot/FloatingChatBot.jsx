@@ -4,6 +4,7 @@ import React from "react";
 import useFloatingChatBot from "./hooks/useFloatingChatBot";
 import ChatIcon from "./ChatIcon";
 import ChatBox from "./ChatBox";
+import "./style/FloatingChatBot.css";
 
 const FloatingChatBot = () => {
   const state = useFloatingChatBot();

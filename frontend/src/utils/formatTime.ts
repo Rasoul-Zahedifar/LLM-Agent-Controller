@@ -1,3 +1,5 @@
+// frontend/src/utils/formatTime.ts
+
 interface convertOutput {
   hours: number;
   minutes: number;

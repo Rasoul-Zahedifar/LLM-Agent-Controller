@@ -1,7 +1,9 @@
+// frontend/src/components/video/VideoPlayer.jsx
+
 import useVideoController from "../../hooks/video/useVideoController"
 import { convertTimeToString } from "../../utils/formatTime";
 import { FaPlay, FaPause, FaCompress } from "react-icons/fa";
-import "./videoPlayer.css"
+import "./style/videoPlayer.css"
 import { useEffect } from "react";
 
 const getFormatedTime = (timeInSeconds) => {
