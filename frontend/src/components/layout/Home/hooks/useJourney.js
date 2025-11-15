@@ -1,13 +1,14 @@
 // frontend/src/components/layout/Home/hooks/useJourney.js
 
 import { useEffect, useState } from "react";
+import { STORAGE_KEYS } from "../../../../constants/constants";
 
 const useJourney = () => {
   const [showKey, setShowKey] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
 
     if (!token) {
       setShowKey(false);

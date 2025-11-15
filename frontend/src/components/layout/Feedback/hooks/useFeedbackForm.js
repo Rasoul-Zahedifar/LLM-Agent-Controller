@@ -1,6 +1,7 @@
 // frontend/src/components/layout/Feedback/hooks/useFeedbackForm.js
 
 import { useState } from "react";
+import { API_BASE_URL, MAX_IMAGE_SIZE, ALLOWED_IMAGE_TYPES, STORAGE_KEYS } from "../../../../constants/constants";
 
 const useFeedbackForm = (navigate) => {
   const [status, setStatus] = useState(null);
@@ -13,9 +14,9 @@ const useFeedbackForm = (navigate) => {
 
     if (
       selectedFile &&
-      ["image/png", "image/jpeg", "image/gif"].includes(selectedFile.type)
+      ALLOWED_IMAGE_TYPES.includes(selectedFile.type)
     ) {
-      if (selectedFile.size <= 5 * 1024 * 1024) {
+      if (selectedFile.size <= MAX_IMAGE_SIZE) {
         setFile(selectedFile);
         setPreview(URL.createObjectURL(selectedFile));
         setStatus(null);
@@ -68,14 +69,14 @@ const useFeedbackForm = (navigate) => {
     }
 
     // Add Authorization header if token exists
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     const headers = {};
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
 
     try {
-      const response = await fetch("http://localhost:8000/api/feedback", {
+      const response = await fetch(`${API_BASE_URL}/api/feedback`, {
         method: "POST",
         headers,
         body: formData,

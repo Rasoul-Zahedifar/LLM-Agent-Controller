@@ -3,16 +3,20 @@
 import { useState, useEffect, useRef, useContext } from "react";
 import { useLocation } from "react-router-dom";
 import { PageDataContext } from "../../../../PageDataContext";
-
-const ICON_SIZE = 60;
-const MARGIN = 25;
-const INITIAL_CHATBOX_HEIGHT = 420;
-const INITIAL_CHATBOX_WIDTH = 320;
-const MIN_CHATBOX_HEIGHT = INITIAL_CHATBOX_HEIGHT;
-const MIN_CHATBOX_WIDTH = INITIAL_CHATBOX_WIDTH;
-const INITIAL_FONT_SIZE = 14;
-const DRAG_THRESHOLD = 5;
-const SHAKE_THRESHOLD = 10;
+import {
+  ICON_SIZE,
+  MARGIN,
+  INITIAL_CHATBOX_HEIGHT,
+  INITIAL_CHATBOX_WIDTH,
+  MIN_CHATBOX_HEIGHT,
+  MIN_CHATBOX_WIDTH,
+  INITIAL_FONT_SIZE,
+  DRAG_THRESHOLD,
+  SHAKE_THRESHOLD,
+  API_BASE_URL,
+  MATHJAX_CDN_URL,
+  STORAGE_KEYS,
+} from "../../../../constants/constants";
 
 export default function useFloatingChatBot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -66,8 +70,7 @@ export default function useFloatingChatBot() {
   // Load MathJax script once
   useEffect(() => {
     const script = document.createElement("script");
-    script.src =
-      "https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js";
+    script.src = MATHJAX_CDN_URL;
     script.async = true;
     document.body.appendChild(script);
 
@@ -319,14 +322,14 @@ export default function useFloatingChatBot() {
       page_data = pageDataContext.pageData;
     }
 
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     const headers = { "Content-Type": "application/json" };
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
 
     try {
-      const response = await fetch("http://localhost:8000/api/chat", {
+      const response = await fetch(`${API_BASE_URL}/api/chat`, {
         method: "POST",
         headers,
         body: JSON.stringify({

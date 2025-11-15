@@ -1,6 +1,6 @@
 // frontend/src/api/fetchInstance.ts
 
-const API_BASE_URL: string = 'http://localhost:8000';
+import { API_BASE_URL, STORAGE_KEYS, ROUTES } from '../constants/constants';
 
 export default async <T>(
   url: string,
@@ -9,7 +9,7 @@ export default async <T>(
   headers = {}
 ): Promise<T> => {
   const controller = new AbortController();
-  const token = localStorage.getItem("token")
+  const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
   
   try {
     const res = await fetch(`${API_BASE_URL}${url}`, {
@@ -25,8 +25,8 @@ export default async <T>(
     });
 
     if (res.status === 401) {
-      localStorage.removeItem("token");
-      window.location.href = "/login";
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      window.location.href = ROUTES.LOGIN;
       return Promise.reject("Unauthorized");
     }
 

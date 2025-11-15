@@ -1,6 +1,7 @@
 // frontend/src/components/layout/Home/hooks/useSearch.js
 import axios from "axios";
 import { useState } from "react";
+import { API_BASE_URL } from "../../../../constants/constants";
 
 const useSearch = (navigate) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -11,7 +12,7 @@ const useSearch = (navigate) => {
     e.preventDefault();
     if (!query.trim()) return;
     try {
-      const res = await axios.post("http://localhost:8000/api/course_search", {
+      const res = await axios.post(`${API_BASE_URL}/api/course_search`, {
         query,
       });
       setResponse(res.data);

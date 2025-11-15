@@ -18,11 +18,12 @@ import Login from './components/layout/Login/Login';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
+import { STORAGE_KEYS, ROUTES } from './constants/constants';
 
 // Simple ProtectedRoute component to check for auth token
 const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem('token');
-  return token ? children : <Navigate to="/login" replace />;
+  const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+  return token ? children : <Navigate to={ROUTES.LOGIN} replace />;
 };
 
 function App() {
@@ -32,10 +33,10 @@ function App() {
         <FloatingChatBot />
         <RouteTracker />
         <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path={ROUTES.LOGIN} element={<Login />} />
+          <Route path={ROUTES.HOME} element={<ProtectedRoute><Home /></ProtectedRoute>} />
           <Route path="/learning" element={<ProtectedRoute><DeltaLearningShell /></ProtectedRoute>} />
-          <Route path="/controller" element={<ProtectedRoute><Controller /></ProtectedRoute>} />
+          <Route path={ROUTES.CONTROLLER} element={<ProtectedRoute><Controller /></ProtectedRoute>} />
           <Route path="/flashcard" element={<ProtectedRoute><FlashCardTopics /></ProtectedRoute>} />
           <Route path="/flashcard/system-characteristics" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />
           <Route path="/education" element={<ProtectedRoute><EducationCourses /></ProtectedRoute>} />
@@ -46,7 +47,7 @@ function App() {
           <Route path="/education/course/:slug/video" element={<ProtectedRoute><Video /></ProtectedRoute>} />
           <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
           <Route path="/education/course/:slug/comprehensive" element={<ProtectedRoute><Comprehensive /></ProtectedRoute>} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} />
         </Routes>
       </PageDataContextProvider>
     </Router>

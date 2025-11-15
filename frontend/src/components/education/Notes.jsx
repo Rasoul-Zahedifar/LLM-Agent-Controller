@@ -4,19 +4,8 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';     // collapse multiple hyphens
 import useFetchJson from '../../hooks/useFetchJson';
 import { PageDataContext } from '../../PageDataContext';
+import { COURSE_FILES, TITLES } from '../../constants/constants';
 import "./style/Sections.css";
-
-const COURSE_FILES = {
-  'ackermann': '/content/ackermann.json',
-  'step-response': '/content/step-response.json',
-  'pole-placement': '/content/pole-placement.json',
-};
-
-const TITLES = {
-  'ackermann': "Ackermann's Formulas Notes",
-  'step-response': 'Step Response Notes',
-  'pole-placement': 'Pole Placement'
-};
 
 const typesetMath = () => {
   if (window.MathJax && window.MathJax.typesetPromise) {
