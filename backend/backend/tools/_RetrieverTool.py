@@ -1,5 +1,6 @@
-from typing import Generator, Annotated, Any, Literal, Optional, Type, TypeVar
-from typing import Union, Annotated, Any, Sequence, TypeVar, cast
+# backend/backend/tools/_RetrieverTool.py
+
+from typing import Generator, Literal, Optional, Union, Any, Sequence, cast, Annotated, TypeVar
 from langchain_core.documents import Document
 from dataclasses import dataclass, field, fields
 from langchain_core.messages import AnyMessage
@@ -12,9 +13,10 @@ import uuid
 from contextlib import contextmanager
 from langchain_core.vectorstores import VectorStoreRetriever
 import os
+import common.config.variables as var
 from langgraph.graph import StateGraph
 from pydantic import BaseModel
-from langchain_core.prompts import PromptTemplate, ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 from datetime import datetime, timezone
 from langchain_core.messages import BaseMessage
 import asyncio

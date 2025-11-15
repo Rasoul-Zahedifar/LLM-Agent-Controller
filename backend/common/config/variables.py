@@ -1,3 +1,5 @@
+# backend/common/config/variables.py
+
 from langgraph.store.memory import InMemoryStore
 from langchain.embeddings import init_embeddings
 from common.config.constants import USER_IMAGE_PATH, USER_FILES_PATH, BACKEND_URL

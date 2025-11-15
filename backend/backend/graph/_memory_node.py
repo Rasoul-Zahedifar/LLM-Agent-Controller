@@ -1,7 +1,9 @@
+# backend/backend/graph/_memory_node.py
+
 from common.config.config import State
 from common.config.config import verbose_writer
 from langchain_core.messages import HumanMessage
-from agents._MemoryAgent import memory_agent
+from backend.agents._MemoryAgent import memory_agent
 from langgraph.types import Command
 import common.config.variables as var
 from typing_extensions import TypedDict

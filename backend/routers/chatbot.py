@@ -1,3 +1,5 @@
+# backend/routers/chatbot.py
+
 from fastapi import APIRouter, HTTPException, Depends
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage

@@ -1,9 +1,10 @@
+# backend/backend/graph/_planner_node.py
+
 from common.config.config import State
 from backend.agents._PlannerAgent import planner_agent
 from common.config.config import verbose_writer
 from langgraph.types import Command
 from langchain_core.messages import HumanMessage
-import common.config.variables as var
 from common.config.constants import PLANNER_NODE_INPUT
 
 class PlannerState(State):

@@ -1,9 +1,4 @@
-"""
-RAG Helper - Simple RAG functionality for chat interfaces.
-
-This provides document retrieval capabilities to chat interfaces
-without the complexity of vector databases.
-"""
+# backend/common/utils/rag_helper.py
 
 from langchain.document_loaders import PyPDFLoader
 from typing import Optional, List

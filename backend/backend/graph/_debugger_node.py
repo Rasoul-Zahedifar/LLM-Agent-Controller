@@ -1,7 +1,9 @@
+# backend/backend/graph/_debugger_node.py
+
 from common.config.config import State
 from common.config.config import verbose_writer
 from langchain_core.messages import HumanMessage
-from agents._DebuggerAgent import debugger_agent
+from backend.agents._DebuggerAgent import debugger_agent
 from langgraph.types import Command
 from common.config.constants import DEBUGGER_NODE_INPUT
 

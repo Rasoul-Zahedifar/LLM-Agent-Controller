@@ -1,3 +1,5 @@
+# backend/db/sessions.py
+
 from langchain_classic.memory import ConversationBufferMemory
 from langchain_community.chat_message_histories import SQLChatMessageHistory
 import os

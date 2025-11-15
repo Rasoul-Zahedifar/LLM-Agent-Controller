@@ -1,4 +1,5 @@
 # backend/routers/course_search.py
+
 from fastapi import APIRouter, HTTPException
 from models.schemas import CourseQuery
 import os

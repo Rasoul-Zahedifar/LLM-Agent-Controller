@@ -1,7 +1,9 @@
+# backend/backend/graph/_retriever_node.py
+
 from common.config.config import State
 from common.config.config import verbose_writer
 from langchain_core.messages import HumanMessage
-from agents._RetrieverAgent import retriever_agent
+from backend.agents._RetrieverAgent import retriever_agent
 from langgraph.types import Command
 from common.config.constants import RETRIEVER_NODE_INPUT
 

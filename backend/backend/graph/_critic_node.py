@@ -1,12 +1,13 @@
+# backend/backend/graph/_critic_node.py
+
 from common.config.config import State
 from common.config.config import verbose_writer
+from backend.agents._CriticAgent import critic_agent
 from langchain_core.messages import HumanMessage
-from agents._CriticAgent import critic_agent
 from langgraph.types import Command
 from typing import Literal
 from typing_extensions import TypedDict
 from common.config.constants import CRITIC_NODE_INPUT
-
 from backend.services.openai_LLM import llm
 
 def critic_node(state: State):

@@ -1,7 +1,9 @@
+# backend/backend/graph/_researcher_node.py
+
 from common.config.config import State
 from common.config.config import verbose_writer
 from langchain_core.messages import HumanMessage
-from agents._ResearcherAgent import researcher_agent
+from backend.agents._ResearcherAgent import researcher_agent
 from langgraph.types import Command
 from common.config.constants import RESEARCHER_NODE_INPUT
 
