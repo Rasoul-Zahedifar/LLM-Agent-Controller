@@ -9,19 +9,22 @@ export default async <T>(
   headers = {}
 ): Promise<T> => {
   const controller = new AbortController();
+
+  const isFormData = body instanceof FormData;
+
   const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
   
   try {
     const res = await fetch(`${API_BASE_URL}${url}`, {
       method: method.toUpperCase(),
       signal: controller.signal,
-      body: typeof body === 'object' ? JSON.stringify(body) : undefined,
-      mode: 'cors',
+      body: isFormData ? body : body ? JSON.stringify(body) : undefined,
+      mode: "cors",
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-type': 'application/json',
-        ...headers
-      }
+        Authorization: `Bearer ${token}`,
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
+        ...headers,
+      },
     });
 
     if (res.status === 401) {
@@ -32,11 +35,12 @@ export default async <T>(
 
     if (!res.ok) {
       const error = await res.json();
-      throw error
+      throw error;
     }
+
     return await res.json();
   } catch (err) {
-    throw err
+    throw err;
   } finally {
     controller.abort();
   }

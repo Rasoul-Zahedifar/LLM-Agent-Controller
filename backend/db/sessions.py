@@ -138,3 +138,46 @@ def get_last_index(sid):
     last_index = max(numeric_files)
 
     return last_index
+
+def get_uploaded_files(username, sid):
+    sessions = load_user_sessions(username)
+
+    if sid not in sessions:
+        return []
+
+    return sessions[sid].get("uploaded_files", [])
+
+def add_uploaded_file(username, sid, file_id, filename, local_path, openai_id):
+    sessions = load_user_sessions(username)
+
+    if sessions[sid].get("uploaded_files", None) is None:
+        sessions[sid]["uploaded_files"] = []
+
+    file_record = {
+        "filename": filename,
+        "local_path": local_path,
+        "openai_id": openai_id,
+        "file_id": file_id
+    }
+
+    sessions[sid]["uploaded_files"].append(file_record)
+
+    save_user_sessions(username, sessions)
+
+    return sessions
+
+def delete_uploaded_file(username, sid, file_id):
+    sessions = load_user_sessions(username)
+
+    uploaded_files = sessions[sid].get("uploaded_files", [])
+
+    file_record = next((f for f in uploaded_files if f["file_id"] == file_id), None)
+
+    if not file_record:
+        return sessions
+
+    sessions[sid]["uploaded_files"] = [f for f in uploaded_files if f["file_id"] != file_id]
+
+    save_user_sessions(username, sessions)
+
+    return sessions

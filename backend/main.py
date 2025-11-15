@@ -5,6 +5,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from routers import feedback, course_search, chatbot, controller, login
 from fastapi.staticfiles import StaticFiles
 import os
+import sys
+from pathlib import Path
+
+backend_dir = Path(__file__).resolve()
+if str(backend_dir) not in sys.path:
+    sys.path.insert(0, str(backend_dir))
 
 app = FastAPI()
 

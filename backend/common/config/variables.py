@@ -9,6 +9,7 @@ action_parser = " "
 backend_url = "127.0.0.1:8000/"
 
 USER_IMAGE_PATH = "static/user_images/"
+USER_FILES_PATH = "static/user_uploaded_files/"
 
 result_store = []
 result_store2 = []
