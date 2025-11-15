@@ -4,7 +4,10 @@ import React from "react";
 import useFloatingChatBot from "./hooks/useFloatingChatBot";
 import ChatIcon from "./ChatIcon";
 import ChatBox from "./ChatBox";
-import "./style/FloatingChatBot.css";
+import "./style/ChatbotAnimation.css";
+import "./style/ChatbotIcon.css";
+import "./style/ChatbotPanelContainer.css";
+import "./style/ChatbotShaking.css";
 
 const FloatingChatBot = () => {
   const state = useFloatingChatBot();

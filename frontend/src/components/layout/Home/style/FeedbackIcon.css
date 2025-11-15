@@ -1,0 +1,45 @@
+/* frontend/src/components/layout/Home/style/FeedbackIcon.css */
+
+/* ---------- FEEDBACK ---------- */
+.bottom-icon-feedback {
+    position: relative;
+    border-color: transparent;
+    background: radial-gradient(circle at 20% 0, #020617, #020617);
+    box-shadow:
+      0 0 0 1px rgba(251, 191, 36, 0.45),
+      0 12px 30px rgba(15, 23, 42, 0.9),
+      0 0 30px rgba(251, 191, 36, 0.45);
+  }
+  
+  .bottom-icon-feedback::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from 0deg,
+      rgba(251, 191, 36, 0) 0deg,
+      rgba(251, 191, 36, 0.9) 60deg,
+      rgba(251, 191, 36, 0) 200deg,
+      rgba(251, 191, 36, 0.75) 280deg,
+      rgba(251, 191, 36, 0) 360deg
+    );
+    opacity: 0;
+    z-index: -1;
+    filter: blur(4px);
+    transition: opacity 0.25s ease;
+    animation: spinRing 4.2s linear infinite;
+  }
+  
+  .bottom-icon-feedback:hover::before {
+    opacity: 1;
+  }
+  
+  .bottom-icon-feedback .bottom-icon-img {
+    width: 25px;
+    height: 25px;
+    opacity: 0.96;
+    filter: drop-shadow(0 0 9px rgba(251, 191, 36, 0.75));
+    animation: floatIcon 2.8s ease-in-out infinite;
+  }
+  

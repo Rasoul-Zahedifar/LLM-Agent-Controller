@@ -1,4 +1,5 @@
 // frontend/src/components/layout/Home/Home.jsx
+
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import CardGrid from "./CardGrid";
@@ -11,6 +12,14 @@ import useSearch from "./hooks/useSearch";
 import useHelpTour from "./hooks/useHelpTour";
 import logoutIcon from "../../../assets/static/logout.png";
 import "./style/Home.css";
+import "./style/CardsContainer.css";
+import "./style/FeedbackIcon.css";
+import "./style/HelpIcon.css";
+import "./style/HelpTour.css";
+import "./style/JourneyIcon.css";
+import "./style/LogoutIcon.css";
+import "./style/SearchIcon.css";
+import "./style/SearchDropdown.css";
 
 const Home = () => {
   const navigate = useNavigate();
