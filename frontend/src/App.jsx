@@ -9,7 +9,7 @@ import Notes from './components/education/Notes';
 import Quiz from './components/education/Quiz';
 import Video from './components/education/Video';
 import Controller from './components/controller/Controller';
-import FloatingChatBot from './components/layout/FloatingChatBot';
+import FloatingChatBot from "./components/layout/FloatingChatBot/FloatingChatBot";
 import Feedback from './components/layout/Feedback';
 import Comprehensive from './components/education/Comprehensive';
 import Login from './components/layout/Login';

@@ -1,0 +1,91 @@
+// frontend/src/components/layout/FloatingChatBot/ChatBox.jsx
+
+import React from "react";
+import refreshIcon from "../../../assets/static/icons-refresh.png";
+
+const ChatBox = ({
+  isOpen,
+  chatBoxPosition,
+  chatBoxDimensions,
+  fontSize,
+  chatBoxRef,
+  resizerRef,
+  messages,
+  isLoading,
+  messagesEndRef,
+  input,
+  setInput,
+  handleSend,
+  handleResizeMouseDown,
+  setIsOpen,
+  handleHeaderMouseDown,
+  handleRefresh,
+}) => {
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="chatbot-box chatbot-box-animate"
+      ref={chatBoxRef}
+      style={{
+        top: `${chatBoxPosition.y}px`,
+        left: `${chatBoxPosition.x}px`,
+        position: "fixed",
+        width: `${chatBoxDimensions.width}px`,
+        height: `${chatBoxDimensions.height}px`,
+        "--chatbot-font-size": `${fontSize}px`,
+      }}
+    >
+      <div className="chatbot-header" onMouseDown={handleHeaderMouseDown}>
+        <span>Argo</span>
+        <button onClick={handleRefresh} className="chatbot-refresh-button">
+          <img
+            src={refreshIcon}
+            alt="Refresh Icon"
+            className="chatbot-refresh-icon"
+          />
+        </button>
+        <button onClick={() => setIsOpen(false)}>×</button>
+      </div>
+
+      <div className="chatbot-messages">
+        {messages.map((msg, index) => (
+          <div
+            key={index}
+            className={`chatbot-message chatbot-message-${msg.sender} chatbot-message-animate`}
+          >
+            {msg.text}
+          </div>
+        ))}
+        {isLoading && (
+          <div className="chatbot-message chatbot-message-bot chatbot-typing">
+            <span className="chatbot-typing-dot"></span>
+            <span className="chatbot-typing-dot"></span>
+            <span className="chatbot-typing-dot"></span>
+          </div>
+        )}
+        <div ref={messagesEndRef} />
+      </div>
+
+      <div className="chatbot-input">
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyPress={(e) => e.key === "Enter" && handleSend()}
+          placeholder="Type your question..."
+        />
+        <button onClick={handleSend} className="chatbot-send-button">
+          Send
+        </button>
+      </div>
+
+      <div
+        ref={resizerRef}
+        className="chatbot-resizer"
+        onMouseDown={handleResizeMouseDown}
+      />
+    </div>
+  );
+};
+
+export default ChatBox;
