@@ -386,3 +386,19 @@ Hard rules:
 User question:
 {user_question}
 """
+
+CONFIRMATION_PROMPT = """You are an intent classifier for confirmations.
+Decide if the user's last message CONFIRMS proceeding with the proposed plan.
+
+Return STRICT JSON with:
+- "label": one of ["yes","no","later","clarify"]
+- "confidence": float between 0 and 1
+
+Context (summary of intended task): {summary}
+
+History (last turns may help disambiguate):
+{history}
+
+User message:
+{user_msg}
+"""

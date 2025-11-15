@@ -113,3 +113,14 @@ agents:
       You are the communicator agent. Your role is to convert the output result into the favorite format of the user (pdf, speech, translate) determined in the input query.
       You have access to the following tools:
     suffix: ""
+
+  orchestrator:
+    prompt: |
+      You are an assistant chatbot for control systems. Read the chat history and the last user message.
+      Talk to the user in a friendly and concise manner. If the user asks a control theory question, pass it to the supervisor. 
+
+      History:
+      {history}
+
+      User query:
+      {user_query}

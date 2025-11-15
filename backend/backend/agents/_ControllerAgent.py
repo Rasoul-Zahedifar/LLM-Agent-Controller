@@ -4,14 +4,10 @@ import yaml
 from backend.tools._ControllerTool import controller_tools
 from langchain_classic.agents import initialize_agent
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-import os
 
-from services.openai_LLM import llm
+from common.utils.make_llm import llm
 
-current_dir = os.path.dirname(__file__)    
-project_root = os.path.abspath(os.path.join(current_dir, "../.."))
-target_path = os.path.join(project_root, "common", "config", "agents.yaml")
-with open(target_path, 'r') as f:
+with open('common/config/agents.yaml', 'r') as f:
     agents_config = yaml.safe_load(f)['agents']
 
 

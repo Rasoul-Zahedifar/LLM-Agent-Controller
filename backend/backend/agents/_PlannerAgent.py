@@ -5,12 +5,8 @@ from backend.tools._PlannerTool import planner_tools
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_classic.agents import initialize_agent
 from common.utils.make_llm import llm
-import os
 
-current_dir = os.path.dirname(__file__)    
-project_root = os.path.abspath(os.path.join(current_dir, "../.."))
-target_path = os.path.join(project_root, "common", "config", "agents.yaml")
-with open(target_path, 'r') as f:
+with open('common/config/agents.yaml', 'r') as f:
     agents_config = yaml.safe_load(f)['agents']
 
 

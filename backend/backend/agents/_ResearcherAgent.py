@@ -1,11 +1,11 @@
 # backend/backend/agents/_ResearcherAgent.py
 
 import yaml
-from tools._ResearcherTool import researcher_tools
+from backend.tools._ResearcherTool import researcher_tools
 from langchain_classic.agents import initialize_agent
 from common.utils.make_llm import llm
 
-with open('config/agents.yaml', 'r') as f:
+with open('common/config/agents.yaml', 'r') as f:
     agents_config = yaml.safe_load(f)['agents']
 
 

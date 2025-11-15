@@ -110,11 +110,12 @@ RETRIEVER_TOOL_DESCRIPTION = """
 AGENT_NAMES = [
     "planner", "controller", "critic", "memory",
     "researcher", "reasoner", "retriever",
-    "communicator", "debugger"
+    "communicator", "debugger", "orchestrator"
 ]
-SUPERVISOR_MEMBERS = ["planner", "reasoner", "researcher", "retriever", "memory"]
+SUPERVISOR_MEMBERS = ["planner"]
 MSG_NODE_SUPERVISOR = "{msg} \nHere is the user query:\n {input_query} \nand here is the memory data recall:\n {last_msg}"
 
+ORCHESTRATOR_NODE_INPUT = "History: {history} \nUser: {user_query}"
 
 # ============================================================================
 # NODE INPUT TEMPLATES
@@ -261,55 +262,6 @@ SINGLE_SYSTEM_OBJECT_FUNCS = {f for f in SINGLE_SYSTEM_OBJECT_FUNCS if f is not 
 POS_PAT = re.compile(r"\b(yes|ok(?:ay)?|yep|yeah|sure|correct|go ahead|sounds good|do it|proceed|confirmed)\b|[👍✅✔️]\Z", re.I)
 NEG_PAT = re.compile(r"\b(no|nope|nah|don'?t|stop|cancel|not now|hold on|wait|incorrect|wrong)\b|[❌🚫]\Z", re.I)
 LATER_PAT = re.compile(r"\b(later|after|tomorrow|next time|not now|soon|minute|hour|week|month)\b", re.I)
-
-CONFIRM_PROMPT = """You are an intent classifier for confirmations.
-Decide if the user's last message CONFIRMS proceeding with the proposed plan.
-
-Return STRICT JSON with:
-- "label": one of ["yes","no","later","clarify"]
-- "confidence": float between 0 and 1
-
-Context (summary of intended task): {summary}
-
-History (last turns may help disambiguate):
-{history}
-
-User message:
-{user_msg}
-"""
-
-
-# ============================================================================
-# ORCHESTRATION
-# ============================================================================
-
-ORCH_PROMPT = """
-You are an assistant for control systems. Read the chat history and the last user message.
-
-Return ONLY a raw JSON object with the required fields. 
-Do NOT include code fences, markdown, or extra text. 
-
-Return a STRICT JSON with fields:
-- mode: one of ["smalltalk","clarify","confirm","to_graph"]
-- assistant_reply: reply in English (friendly, concise)
-- needs: array of missing fields (optional)
-- task_summary: short summary of the intended task (in English)
-- confirm_sentence: ONE declarative sentence (in English) that states exactly what will be done and is the sentence we will ask the user to confirm. No questions, no extra fluff.
-- graph_input_en: English text to send to the graph that corresponds to the confirm_sentence (STRICTLY num/den or state-space if applicable). No quotes, no meta.
-
-Rules:
-- Ask only minimal clarifying questions.
-- For confirm: assistant_reply should politely ask for confirmation (one sentence), but ALSO fill confirm_sentence as a clean declarative statement (no question marks).
-- If everything is complete and user already confirmed, choose "to_graph".
-- graph_input_en must be in English and mirror confirm_sentence faithfully; keep numeric structures unchanged.
-
-History:
-{history}
-
-User:
-{user}
-"""
-
 
 # ============================================================================
 # LATEX PATTERN
