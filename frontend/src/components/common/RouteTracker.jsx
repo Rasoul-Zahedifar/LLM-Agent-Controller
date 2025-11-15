@@ -9,7 +9,7 @@ const RouteTracker = () => {
 
   useEffect(() => {
     // Check if user is leaving the controller page
-    if (previousPath === '/controller' && location.pathname !== '/controller') {
+    if (previousPath === '/controller' && location.pathname == '/') {
       // Check if we should show the rating popup (not shown in last 24 hours)
       const lastRatingTime = localStorage.getItem('lastControllerRating');
       const now = Date.now();
