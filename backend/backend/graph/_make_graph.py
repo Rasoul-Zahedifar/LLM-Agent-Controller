@@ -13,6 +13,7 @@ supervisor_builder.add_node("planner", planner_node)
 supervisor_builder.add_node("controller", controller_node)
 
 supervisor_builder.add_edge(START, "orchestrator")
+supervisor_builder.add_edge("orchestrator", END)
 supervisor_builder.add_edge("orchestrator", "planner")
 supervisor_builder.add_edge("planner", "controller")
 supervisor_builder.add_edge("controller", END)

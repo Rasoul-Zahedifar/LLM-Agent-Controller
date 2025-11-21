@@ -9,8 +9,7 @@ import common.config.variables as var
 from typing_extensions import TypedDict
 from typing import Literal
 from common.config.constants import MEMORY_NODE_INPUT_1, MEMORY_NODE_INPUT_2
-
-from backend.services.openai_LLM import llm
+from services.openai_LLM import llm
 
 def memory_node(state: State):
     

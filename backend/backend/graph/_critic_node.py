@@ -8,7 +8,7 @@ from langgraph.types import Command
 from typing import Literal
 from typing_extensions import TypedDict
 from common.config.constants import CRITIC_NODE_INPUT
-from backend.services.openai_LLM import llm
+from services.openai_LLM import llm
 
 def critic_node(state: State):
 
