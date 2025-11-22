@@ -18,7 +18,6 @@ def retriever_node(state: State):
             "messages": [
                 HumanMessage(content=[result['output'], verbose], name="retriever")
             ],
-            "next": goto
         },
         goto=goto,
     )

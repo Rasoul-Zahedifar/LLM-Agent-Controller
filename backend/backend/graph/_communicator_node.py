@@ -19,7 +19,6 @@ def communicator_node(state: State):
             "messages": [
                 HumanMessage(content=[result['output'], verbose], name="communicator")
             ],
-            "next": goto
         },
         goto=goto,
     )

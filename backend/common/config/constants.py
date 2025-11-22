@@ -117,6 +117,8 @@ MSG_NODE_SUPERVISOR = "{msg} \nHere is the user query:\n {input_query} \nand her
 
 ORCHESTRATOR_NODE_INPUT = "History: {history} \nUser: {user_query}"
 
+TEACHER_NODE_INPUT = "History: {history} \nUser: {user_query}"
+
 # ============================================================================
 # NODE INPUT TEMPLATES
 # ============================================================================

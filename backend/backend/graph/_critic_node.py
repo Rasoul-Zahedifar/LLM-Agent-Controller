@@ -23,7 +23,6 @@ def critic_node(state: State):
             "messages": [
                 HumanMessage(content=[result['output'], verbose], name="critic")
             ],
-            "next": goto
         },
         goto=goto,
     )

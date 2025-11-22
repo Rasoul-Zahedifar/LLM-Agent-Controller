@@ -27,7 +27,6 @@ def controller_node(state: ControllerState, config):
                 "messages": [
                     HumanMessage(content=[result['output'], controller_verbose], name="controller")
                 ],
-                "next": goto
             },
             goto=goto,
         )
@@ -43,7 +42,6 @@ def controller_node(state: ControllerState, config):
     #   #         "messages": [
     #   #             HumanMessage(content=[er, controller_verbose], name="controller")
     #   #         ],
-    #   #         "next": goto
     #   #     },
     #   #     goto=goto,
     #   # )

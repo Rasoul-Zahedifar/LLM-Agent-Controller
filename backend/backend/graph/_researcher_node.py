@@ -18,7 +18,6 @@ def researcher_node(state: State):
             "messages": [
                 HumanMessage(content=[result['output'], verbose], name="researcher")
             ],
-            "next": goto
         },
         goto=goto,
     )

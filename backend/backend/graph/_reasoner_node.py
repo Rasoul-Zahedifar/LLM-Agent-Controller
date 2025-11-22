@@ -18,7 +18,6 @@ def reasoner_node(state: State):
             "messages": [
                 HumanMessage(content=[result['output'], verbose], name="reasoner")
             ],
-            "next": goto
         },
         goto=goto,
     )

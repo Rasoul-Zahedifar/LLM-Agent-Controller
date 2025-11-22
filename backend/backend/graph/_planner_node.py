@@ -26,7 +26,6 @@ def planner_node(state: PlannerState):
                 HumanMessage(content=[result['output'], verbose], name="planner")
             ],
             "obs_planner": result["intermediate_steps"][-1][1],
-            "next": goto
         },
         goto=goto,
     )

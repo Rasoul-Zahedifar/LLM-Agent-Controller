@@ -14,6 +14,7 @@ from common.utils.controller import (
     getSessionsTitle,
     handle_user_with_plan,
     handle_user_without_plan,
+    handle_user_test,
     format_uploadedFiles)
 
 router = APIRouter()
@@ -49,7 +50,7 @@ async def get_session(session_id, username: str = Depends(get_current_user)):
 class MessageBase(BaseModel):
     id: str
     message: str
-    mode: Literal["STEP", "AGENT"]
+    mode: Literal["TEACHING", "RESULT-ONLY"]
 
 @router.put("/sessions/messages")
 async def handle_user_message(data: MessageBase, username: str = Depends(get_current_user)):
@@ -57,15 +58,17 @@ async def handle_user_message(data: MessageBase, username: str = Depends(get_cur
     db.add_message(username, data.id, {"role": "user", "content": user_text})
     memory = db.get_memmory(data.id, data.mode)
     memory.chat_memory.add_user_message(user_text)
+    session = handle_user_test(username, data.id, data.mode, user_text, memory)
+    return session
     
-    plan = db.get_plan(username, data.id)
+    # plan = db.get_plan(username, data.id)
 
-    if plan is None:
-        session = handle_user_without_plan(username, data.id, user_text, memory)
-        return session
-    else:
-        session = handle_user_with_plan(username, data.id, user_text, plan, memory)
-        return session
+    # if plan is None:
+    #     session = handle_user_without_plan(username, data.id, user_text, memory)
+    #     return session
+    # else:
+    #     session = handle_user_with_plan(username, data.id, user_text, plan, memory)
+    #     return session
     
 @router.delete("/sessions/{session_id}")
 async def delete_session(session_id, username: str = Depends(get_current_user)):

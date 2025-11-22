@@ -5,10 +5,11 @@ import os
 import re
 import random
 import db.sessions as db 
-from backend.graph._make_graph import supervisor_graph
+from backend.graph._make_graph import supervisor_graph, teacher_graph
 from common.config.variables import backend_url
 import common.config.variables as var
 from pydantic import BaseModel, Field
+from langchain_core.messages import HumanMessage
 
 # Import prompts from the prompts file
 from common.prompts.prompt import (
@@ -45,21 +46,6 @@ class EvaluateAnswerOutput(BaseModel):
 
 class GenerateTitleOutput(BaseModel):
     title: str = Field(description="Short 3-5 word title")
-
-
-def _json_from_text(txt: str):
-    """Extract first {...} JSON from any model response robustly."""
-    try:
-        return json.loads(txt)
-    except Exception:
-        pass
-    m = re.search(r"\{[\s\S]*\}", txt)
-    if m:
-        try:
-            return json.loads(m.group(0))
-        except Exception:
-            return {}
-    return {} 
 
 
 def plan_curriculum(user_question: str):
@@ -278,6 +264,7 @@ def handle_user_with_plan(username, sid, user_text, plan, memory):
         run_graph(
             username,
             sid,
+            "TEACHING",
             plan["target_summary"]
         )
         
@@ -304,16 +291,20 @@ def safe_extract_text(msg_obj) -> str:
         return "\n".join(parts).strip()
     return str(content).strip()
 
-def run_graph(username, sid, user_input):
+def run_graph(username, sid, mode, user_input):
     results = []
     trial_count = 0
     trial_limit = 10
     config = {"configurable": {"thread_id": f"thread_{sid}"}}
+    if mode == "RESULT-ONLY":
+        graph = supervisor_graph
+    elif mode == "TEACHING":
+        graph = teacher_graph
 
     # Track images before graph execution
     temp_images = set(db.get_imageNames(sid))
 
-    for s in supervisor_graph.stream(
+    for s in graph.stream(
         {"messages": [("user", user_input)], "recursion_limit": 2},
         config=config,
         subgraphs=True,
@@ -384,3 +375,28 @@ def format_uploadedFiles(files):
         })
 
     return formatedFiles
+
+MODE_TO_GRAPH = {
+    "STEP": "TEACHING",
+    "AGENT": "RESULT-ONLY",
+    "TEACHING": "TEACHING",
+    "RESULT-ONLY": "RESULT-ONLY",
+}
+
+
+def handle_user_test(username, sid, mode, user_text, memory):
+    history_lines = []
+    for message in memory.chat_memory.get_messages():
+        role = "user" if isinstance(message, HumanMessage) else "assistant"
+        content = getattr(message, "content", "")
+        history_lines.append(f"{role}: {content}")
+
+    history_text = "\n".join(history_lines)
+    user_input = user_text if not history_text else f"{user_text}\n{history_text}"
+    print("user_input", user_input)
+    graph_mode = MODE_TO_GRAPH.get(mode.upper() if isinstance(mode, str) else mode)
+    if not graph_mode:
+        raise ValueError(f"Invalid mode: {mode}")
+
+    run_graph(username, sid, graph_mode, user_input)
+    return db.get_session(username, sid)

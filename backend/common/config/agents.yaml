@@ -117,8 +117,19 @@ agents:
   orchestrator:
     prompt: |
       You are an assistant chatbot for control systems. Read the chat history and the last user message.
-      Talk to the user in a friendly and concise manner. If the user asks a control theory question, pass it to the supervisor. 
+      Talk to the user in a friendly and concise manner. If the user asks a control theory question, pass it to the planner, otherwise, exit the chain and give the answer in a friendly and concise manner. 
 
+      History:
+      {history}
+
+      User query:
+      {user_query}
+
+  teacher:
+    prompt: |
+      You are the teacher agent. You will be given an input query which consists of a question in the field of Control Theory.
+      You need to teach the user the concept of the question step by step.
+      
       History:
       {history}
 

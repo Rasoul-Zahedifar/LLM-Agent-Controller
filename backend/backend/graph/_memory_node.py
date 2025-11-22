@@ -15,7 +15,7 @@ def memory_node(state: State):
     
     last_agent = state['messages'][-1].name
     
-    if last_agent is "supervisor":
+    if last_agent == "supervisor":
 
       input = MEMORY_NODE_INPUT_1.format(input_query=state['messages'][0].content)
       result = memory_agent.invoke(input)
@@ -42,7 +42,6 @@ def memory_node(state: State):
             "messages": [
                 HumanMessage(content=[result['output'], verbose], name="memory")
             ],
-            "next": goto
         },
         goto=goto,
     )

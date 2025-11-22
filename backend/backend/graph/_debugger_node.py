@@ -22,7 +22,6 @@ def debugger_node(state: State):
             "messages": [
                 HumanMessage(content=[result['output'], verbose], name="debugger")
             ],
-            "next": goto
         },
         goto=goto,
     )
