@@ -1,248 +1,248 @@
 /* frontend/src/components/layout/Home/style/JourneyIcon.css */
 
-  /* ===== Floating Journey Key (FINAL) ===== */
-  .journey-floating-key {
-    position: fixed;
-    left: 50%;
-    top: 22px;
-    transform: translateX(-50%);
-    z-index: 900;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 26px;
-    border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.55);
-    background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.28), rgba(15, 23, 42, 0.96));
-    box-shadow:
-      0 14px 40px rgba(15, 23, 42, 0.9),
-      0 0 0 1px rgba(15, 23, 42, 0.9) inset,
-      0 0 60px rgba(56, 189, 248, 0.38);
-    color: #e5e7eb;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    overflow: hidden;
-  
-    transition:
-      transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-      box-shadow 0.28s ease,
-      border-color 0.28s ease,
-      background 0.28s ease;
-    animation:
-      journey-enter 0.6s cubic-bezier(0.37, 0, 0.63, 1),
-      journey-pulse 3.8s ease-in-out infinite;
-  }
-  
-  .journey-floating-key::before {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    border-radius: inherit;
-    background: conic-gradient(
-      from 210deg,
-      rgba(56, 189, 248, 0) 0deg,
-      rgba(56, 189, 248, 0.85) 80deg,
-      rgba(129, 140, 248, 0.85) 160deg,
-      rgba(56, 189, 248, 0) 260deg,
-      rgba(56, 189, 248, 0.7) 320deg,
-      rgba(56, 189, 248, 0) 360deg
-    );
+/* ===== Floating Journey Key (FINAL) ===== */
+.journey-floating-key {
+  position: fixed;
+  left: 50%;
+  top: 22px;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.28), rgba(15, 23, 42, 0.96));
+  box-shadow:
+    0 14px 40px rgba(15, 23, 42, 0.9),
+    0 0 0 1px rgba(15, 23, 42, 0.9) inset,
+    0 0 60px rgba(56, 189, 248, 0.38);
+  color: #e5e7eb;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overflow: hidden;
+
+  transition:
+    transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease,
+    background 0.28s ease;
+  animation:
+    journey-enter 0.6s cubic-bezier(0.37, 0, 0.63, 1),
+    journey-pulse 3.8s ease-in-out infinite;
+}
+
+.journey-floating-key::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 210deg,
+    rgba(56, 189, 248, 0) 0deg,
+    rgba(56, 189, 248, 0.85) 80deg,
+    rgba(129, 140, 248, 0.85) 160deg,
+    rgba(56, 189, 248, 0) 260deg,
+    rgba(56, 189, 248, 0.7) 320deg,
+    rgba(56, 189, 248, 0) 360deg
+  );
+  opacity: 0;
+  filter: blur(6px);
+  z-index: -1;
+  animation: journey-ring-spin 8s linear infinite;
+  transition: opacity 0.3s ease;
+}
+
+/* Hover state */
+.journey-floating-key:hover {
+  transform: translateX(-50%) translateY(-4px) scale(1.03);
+  box-shadow:
+    0 18px 52px rgba(15, 23, 42, 0.95),
+    0 0 0 1px rgba(148, 163, 184, 0.4) inset,
+    0 0 85px rgba(56, 189, 248, 0.55);
+  border-color: rgba(191, 219, 254, 0.9);
+  background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.35), rgba(15, 23, 42, 0.98));
+}
+
+.journey-floating-key:hover::before {
+  opacity: 1;
+}
+
+/* ===== Icon (🚀) ===== */
+.journey-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 25% 20%, #22d3ee 0%, #0ea5e9 40%, #6366f1 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow:
+    0 4px 16px rgba(56, 189, 248, 0.55),
+    0 0 0 2px rgba(15, 23, 42, 0.85) inset,
+    0 0 20px rgba(56, 189, 248, 0.4);
+  position: relative;
+  overflow: hidden;
+
+  animation:
+    journey-spin 4s linear infinite,
+    journey-icon-glow 2.8s ease-in-out infinite;
+
+  transition:
+    box-shadow 0.28s ease; /* دیگه transform اینجا لازم نیست */
+}
+
+.journey-icon::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  width: 60%;
+  height: 16px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 0, rgba(251, 191, 36, 0.95), rgba(248, 113, 113, 0));
+  filter: blur(4px);
+  opacity: 0.85;
+  transform: translateY(4px);
+}
+
+.journey-floating-key:hover .journey-icon {
+  animation-play-state: paused;  /* همین باعث فریز شدن می‌شود */
+  box-shadow:
+    0 6px 20px rgba(56, 189, 248, 0.75),
+    0 0 0 2px rgba(15, 23, 42, 0.95) inset,
+    0 0 34px rgba(56, 189, 248, 0.65);
+}
+
+/* ===== Text ===== */
+.journey-text {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.journey-label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: #cbd5e1;
+  opacity: 0.9;
+}
+
+.journey-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f9fafb;
+}
+
+/* ===== Animations ===== */
+@keyframes journey-enter {
+  0% {
     opacity: 0;
-    filter: blur(6px);
-    z-index: -1;
-    animation: journey-ring-spin 8s linear infinite;
-    transition: opacity 0.3s ease;
+    transform: translateX(-50%) translateY(-18px) scale(0.9);
   }
-  
-  /* Hover state */
-  .journey-floating-key:hover {
-    transform: translateX(-50%) translateY(-4px) scale(1.03);
-    box-shadow:
-      0 18px 52px rgba(15, 23, 42, 0.95),
-      0 0 0 1px rgba(148, 163, 184, 0.4) inset,
-      0 0 85px rgba(56, 189, 248, 0.55);
-    border-color: rgba(191, 219, 254, 0.9);
-    background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.35), rgba(15, 23, 42, 0.98));
-  }
-  
-  .journey-floating-key:hover::before {
+  100% {
     opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
   }
-  
-  /* ===== Icon (🚀) ===== */
-  .journey-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 999px;
-    background: radial-gradient(circle at 25% 20%, #22d3ee 0%, #0ea5e9 40%, #6366f1 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
+}
+
+@keyframes journey-pulse {
+  0%, 100% {
+    box-shadow:
+      0 12px 40px rgba(15, 23, 42, 0.85),
+      0 0 60px rgba(56, 189, 248, 0.25);
+  }
+  50% {
+    box-shadow:
+      0 16px 52px rgba(15, 23, 42, 0.95),
+      0 0 90px rgba(56, 189, 248, 0.45);
+  }
+}
+
+@keyframes journey-ring-spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes journey-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes journey-icon-glow {
+  0%, 100% {
     box-shadow:
       0 4px 16px rgba(56, 189, 248, 0.55),
       0 0 0 2px rgba(15, 23, 42, 0.85) inset,
-      0 0 20px rgba(56, 189, 248, 0.4);
-    position: relative;
-    overflow: hidden;
-  
-    animation:
-      journey-spin 4s linear infinite,
-      journey-icon-glow 2.8s ease-in-out infinite;
-  
-    transition:
-      box-shadow 0.28s ease; /* دیگه transform اینجا لازم نیست */
+      0 0 18px rgba(56, 189, 248, 0.35);
   }
-  
-  
-  .journey-icon::after {
-    content: "";
-    position: absolute;
-    bottom: -8px;
-    width: 60%;
-    height: 16px;
-    border-radius: 999px;
-    background: radial-gradient(circle at 50% 0, rgba(251, 191, 36, 0.95), rgba(248, 113, 113, 0));
-    filter: blur(4px);
-    opacity: 0.85;
-    transform: translateY(4px);
-  }
-  
-  .journey-floating-key:hover .journey-icon {
-    animation-play-state: paused;  /* همین باعث فریز شدن می‌شود */
+  50% {
     box-shadow:
       0 6px 20px rgba(56, 189, 248, 0.75),
-      0 0 0 2px rgba(15, 23, 42, 0.95) inset,
-      0 0 34px rgba(56, 189, 248, 0.65);
+      0 0 0 2px rgba(15, 23, 42, 0.9) inset,
+      0 0 28px rgba(56, 189, 248, 0.55);
   }
-    
-  
-  /* ===== Text ===== */
-  .journey-text {
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  
-  .journey-label {
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    font-weight: 500;
-    color: #cbd5e1;
-    opacity: 0.9;
-  }
-  
-  .journey-title {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    color: #f9fafb;
-  }
-  
-  /* ===== Animations ===== */
-  @keyframes journey-enter {
-    0% {
-      opacity: 0;
-      transform: translateX(-50%) translateY(-18px) scale(0.9);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
-  }
-  
-  @keyframes journey-pulse {
-    0%, 100% {
-      box-shadow:
-        0 12px 40px rgba(15, 23, 42, 0.85),
-        0 0 60px rgba(56, 189, 248, 0.25);
-    }
-    50% {
-      box-shadow:
-        0 16px 52px rgba(15, 23, 42, 0.95),
-        0 0 90px rgba(56, 189, 248, 0.45);
-    }
-  }
-  
-  @keyframes journey-ring-spin {
-    0%   { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .journey-floating-key {
+    padding: 10px 20px;
+    font-size: 12px;
+    gap: 10px;
+    top: 18px;
+    max-width: 92vw;
+    white-space: normal; /* روی موبایل اجازه چند خطی */
   }
 
-  @keyframes journey-spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }  
-  
-  @keyframes journey-icon-glow {
-    0%, 100% {
-      box-shadow:
-        0 4px 16px rgba(56, 189, 248, 0.55),
-        0 0 0 2px rgba(15, 23, 42, 0.85) inset,
-        0 0 18px rgba(56, 189, 248, 0.35);
-    }
-    50% {
-      box-shadow:
-        0 6px 20px rgba(56, 189, 248, 0.75),
-        0 0 0 2px rgba(15, 23, 42, 0.9) inset,
-        0 0 28px rgba(56, 189, 248, 0.55);
-    }
+  .journey-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
   }
-  
-  /* ===== Responsive ===== */
-  @media (max-width: 768px) {
-    .journey-floating-key {
-      padding: 10px 20px;
-      font-size: 12px;
-      gap: 10px;
-      top: 18px;
-    }
-  
-    .journey-icon {
-      width: 28px;
-      height: 28px;
-      font-size: 16px;
-    }
-  
-    .journey-label {
-      font-size: 10px;
-    }
-  
-    .journey-title {
-      font-size: 13px;
-    }
+
+  .journey-label {
+    font-size: 10px;
   }
-  
-  @media (max-width: 480px) {
-    .journey-floating-key {
-      padding: 9px 16px;
-      font-size: 11px;
-      gap: 8px;
-      top: 14px;
-    }
-  
-    .journey-icon {
-      width: 24px;
-      height: 24px;
-      font-size: 14px;
-    }
-  
-    .journey-label {
-      font-size: 9px;
-    }
-  
-    .journey-title {
-      font-size: 12px;
-    }
+
+  .journey-title {
+    font-size: 13px;
   }
-    
+}
+
+@media (max-width: 480px) {
+  .journey-floating-key {
+    padding: 9px 16px;
+    font-size: 11px;
+    gap: 8px;
+    top: 14px;
+    max-width: 94vw;
+  }
+
+  .journey-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+
+  .journey-label {
+    font-size: 9px;
+  }
+
+  .journey-title {
+    font-size: 12px;
+  }
+}

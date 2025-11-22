@@ -1,9 +1,9 @@
 /* frontend/src/components/layout/Home/style/Home.css */
 
 .home-container {
-    position: relative;
-  }
-   
+  position: relative;
+}
+
 .bottom-icons-bar {
   position: fixed;
   bottom: 28px;
@@ -121,4 +121,58 @@
   0%   { transform: translateY(0); }
   50%  { transform: translateY(-2px); }
   100% { transform: translateY(0); }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .home-container {
+    padding-bottom: 120px; /* جا برای نوار آیکن‌های پایین */
+  }
+
+  .bottom-icons-bar {
+    gap: 22px;
+    padding: 7px 16px;
+    bottom: 20px;
+    max-width: 92vw;
+  }
+
+  .bottom-icon {
+    width: 50px;
+    height: 50px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.7);
+  }
+
+  .bottom-icon-img {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* روی موبایل hover نداریم، تولتیپ رو مخفی می‌کنیم */
+  .bottom-icon .hover-text {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-container {
+    padding-bottom: 130px;
+  }
+
+  .bottom-icons-bar {
+    gap: 18px;
+    padding: 6px 14px;
+    bottom: 16px;
+    max-width: 94vw;
+  }
+
+  .bottom-icon {
+    width: 46px;
+    height: 46px;
+    border-width: 1px;
+  }
+
+  .bottom-icon-img {
+    width: 28px;
+    height: 28px;
+  }
 }
