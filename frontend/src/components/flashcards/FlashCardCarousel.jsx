@@ -118,7 +118,7 @@ const FlashCardCarousel = () => {
       </div>
 
       {/* Carousel Container */}
-      <div className="carousel-container">
+      <div className="carousel-container flashcards-scale">
         {/* Card Counter */}
         <div className="card-counter">
           Card <span>{currentIndex + 1}</span> of <span>{totalCards}</span>
