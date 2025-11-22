@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
+from typing_extensions import TypedDict
 
 class ChatQuery(BaseModel):
     query: str
@@ -35,3 +36,7 @@ class UserProfileUpdate(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+class GraphContext(TypedDict):
+    username: str
+    session_id: str

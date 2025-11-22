@@ -12,8 +12,6 @@ from pydantic import BaseModel
 from common.utils.auth import get_current_user
 from common.utils.controller import (
     getSessionsTitle,
-    handle_user_with_plan,
-    handle_user_without_plan,
     handle_user_test,
     format_uploadedFiles)
 
