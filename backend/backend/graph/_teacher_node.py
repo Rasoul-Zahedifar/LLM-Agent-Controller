@@ -15,17 +15,9 @@ def teacher_node(state: State):
     class Router(TypedDict):
         next: Literal["planner", "__end__"]
     
-    # Direct LLM invocation without agent framework - pass variables directly
-    result = teacher_chain.invoke({
-        "history": state['messages'],
-        "user_query": state['messages'][0].content
-    })
-    
-    # Extract content from the LLM response
-    output = result.content if hasattr(result, 'content') else str(result)
-    
-    # Determine routing
     input_text = TEACHER_NODE_INPUT.format(history=state['messages'], user_query=state['messages'][0].content)
+    result = teacher_chain.invoke(input_text)
+    output = result.content if hasattr(result, 'content') else str(result)
     goto = llm.with_structured_output(Router).invoke(f"Go to planner if teaching is done and the user wants a solution, otherwise go to __end__.\nInput: {input_text}\nOutput: {output}")["next"]
     
     return Command(

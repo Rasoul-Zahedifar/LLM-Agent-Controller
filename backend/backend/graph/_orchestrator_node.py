@@ -44,21 +44,12 @@ def orchestrator_node_teacher(state: State):
     When a control question is detected, it routes to the planner, or teacher in teaching mode.
     """
     class Router(TypedDict):
-        next: Literal["planner", "teacher", "__end__"]
+        next: Literal["teacher", "__end__"]
     
-    # Direct LLM invocation without agent framework - pass variables directly
-    result = orchestrator_chain.invoke({
-        "history": state['messages'],
-        "user_query": state['messages'][0].content
-    })
-    
-    # Extract content from the LLM response
-    output = result.content if hasattr(result, 'content') else str(result)
-    
-    # Determine routing
     input_text = ORCHESTRATOR_NODE_INPUT.format(history=state['messages'], user_query=state['messages'][0].content)
+    result = orchestrator_chain.invoke(input_text)
+    output = result.content if hasattr(result, 'content') else str(result)
     goto = llm.with_structured_output(Router).invoke(f"Go to __end__ if the user asks an ordinary question, otherwise go to teacher if the user asks a control theory question that needs teaching, or go to planner if teaching is already done and the user wants a solution.\nInput: {input_text}\nOutput: {output}")["next"]
-    print("goto orchestrator_teacher", goto)
     
     return Command(
         update={
