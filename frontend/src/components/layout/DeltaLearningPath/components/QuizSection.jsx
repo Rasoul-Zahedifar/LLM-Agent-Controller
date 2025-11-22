@@ -103,8 +103,8 @@ export default function QuizSection({
           position: "relative",
         }}
       >
-        {/* مهم: key به Quiz نمی‌دیم که با عوض شدن section ریست نشه */}
-        <Quiz justShowContents course_slug={lessonId} />
+        {/* مهم: key می‌دیم که با ریست شدن درس، Quiz ریست بشه */}
+        <Quiz key={resetKey} justShowContents course_slug={lessonId} />
 
         {quizSubmitted && (
           <div

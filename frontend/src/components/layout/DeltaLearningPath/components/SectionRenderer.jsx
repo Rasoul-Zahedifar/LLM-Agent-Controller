@@ -42,15 +42,33 @@ export default function SectionRenderer({
         <VideoSection videoURL={videoURL} />
       </div>
 
-      {/* Notes – فقط برای درس فعلی */}
-      <div style={paneStyle(section === "notes")}>
-        <NotesSection lessonId={lessonId} />
-      </div>
+      {/* Notes – برای هر درس یک NotesSection جدا */}
+      {LESSONS.map((l) => {
+        const isCurrentLesson = l.id === lessonId;
 
-      {/* Question Bank – فقط برای درس فعلی */}
-      <div style={paneStyle(section === "qb")}>
-        <QuestionBankSection lessonId={lessonId} />
-      </div>
+        return (
+          <div
+            key={`notes-${l.id}`}
+            style={paneStyle(section === "notes" && isCurrentLesson)}
+          >
+            <NotesSection lessonId={l.id} />
+          </div>
+        );
+      })}
+
+      {/* Question Bank – برای هر درس یک QuestionBankSection جدا */}
+      {LESSONS.map((l) => {
+        const isCurrentLesson = l.id === lessonId;
+
+        return (
+          <div
+            key={`qb-${l.id}`}
+            style={paneStyle(section === "qb" && isCurrentLesson)}
+          >
+            <QuestionBankSection lessonId={l.id} />
+          </div>
+        );
+      })}
 
       {/* Quiz – برای هر درس یک QuizSection جدا، فقط یکی نمایش */}
       {LESSONS.map((l) => {
