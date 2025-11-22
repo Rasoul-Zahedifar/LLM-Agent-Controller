@@ -1,5 +1,6 @@
 // API Constants
-export const API_BASE_URL = 'http://172.20.10.3:8000';
+// export const API_BASE_URL = 'http://172.20.10.3:8000';
+export const API_BASE_URL = 'http://localhost:8000';
 
 // FloatingChatBot Constants
 export const ICON_SIZE = 60;
