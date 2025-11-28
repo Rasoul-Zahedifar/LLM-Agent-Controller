@@ -9,92 +9,97 @@ from langchain_core.messages import HumanMessage
 from common.prompts.prompt import TITLE_PROMPT_TEMPLATE
 from services.openai_client import parse_llm_response
 
+# Constants
+ROUTING_PHRASES = ["Go to teacher", "Go to planner", "Created teaching plan", "User step answer checked"]
+MESSAGE_PRIORITY = ["controller", "orchestrator"]
+
 
 class GenerateTitleOutput(BaseModel):
     title: str = Field(description="Short 3-5 word title")
 
 
 def generate_title_from_messages(messages):
+    """Generate a session title from conversation messages."""
     try:
-        chat_text = "\n".join([f"{m['role']}: {m.get('content','')}" for m in messages if m["role"] in ("user","assistant")])
-        title_prompt = TITLE_PROMPT_TEMPLATE.format(chat_text=chat_text)
+        chat_text = "\n".join([
+            f"{m['role']}: {m.get('content', '')}" 
+            for m in messages 
+            if m["role"] in ("user", "assistant")
+        ])
         result = parse_llm_response(
             preprompt="",
-            text_input=title_prompt,
+            text_input=TITLE_PROMPT_TEMPLATE.format(chat_text=chat_text),
             text_format=GenerateTitleOutput
         )
-        session_title = result.get("title", "").strip().title()
-        return session_title if session_title else None
+        title = result.get("title", "").strip().title()
+        return title if title else None
     except Exception:
         return None
-    
 
-def check_title(sessions, sid):
-        _sessions = sessions.copy()
-        title = _sessions[sid].get("title", "Untitled")
-        if title == "Untitled":
-            message = _sessions[sid].get("message_list", [])
-            generated = generate_title_from_messages(message)
-            _sessions[sid]["title"] = generated or f"Session {sid[:6]}"
-        
-        return _sessions
+
+def update_session_title(username, sid):
+    """Update session title if it's still 'Untitled'."""
+    sessions = db.load_user_sessions(username)
+    if sessions.get(sid, {}).get("title") == "Untitled":
+        messages = sessions[sid].get("message_list", [])
+        title = generate_title_from_messages(messages) or f"Session {sid[:6]}"
+        sessions[sid]["title"] = title
+        db.save_user_sessions(username, sessions)
 
 def safe_extract_text(msg_obj) -> str:
-    """Extract text content from a message object."""
+    """Extract text content from various message object formats."""
     content = getattr(msg_obj, "content", msg_obj)
     
-    # Handle list content (e.g., multiple parts)
     if isinstance(content, list):
         parts = []
-        for c in content:
-            if hasattr(c, "text"):
-                parts.append(c.text)
-            elif isinstance(c, str):
-                parts.append(c)
-            elif isinstance(c, dict) and "text" in c:
-                parts.append(c["text"])
+        for item in content:
+            if hasattr(item, "text"):
+                parts.append(item.text)
+            elif isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and "text" in item:
+                parts.append(item["text"])
         return "\n".join(parts).strip()
     
     return str(content).strip()
 
 
+def is_user_facing_message(content: str) -> bool:
+    """Check if message is user-facing (not internal routing/status)."""
+    if not content:
+        return False
+    return not any(phrase.lower() in content.lower() for phrase in ROUTING_PHRASES)
+
+
+def extract_response_from_messages(messages):
+    """Extract user-facing response from graph messages with priority ordering."""
+    for node_name in MESSAGE_PRIORITY:
+        for msg in reversed(messages):
+            if getattr(msg, "name", None) == node_name:
+                content = safe_extract_text(msg)
+                if is_user_facing_message(content):
+                    return content
+    
+    # Fallback to last message
+    return safe_extract_text(messages[-1]) if messages else None
+
+
 def run_graph(username, sid, mode, user_input):
-    """Run the appropriate graph and save the assistant's response."""
-    # Select the appropriate graph
+    """Run appropriate graph (supervisor/teacher) and extract user-facing response."""
     graph = supervisor_graph if mode == "RESULT-ONLY" else teacher_graph
     
-    # Configure the graph
-    config = {"configurable": {"thread_id": f"thread_{sid}"}}
-    
     try:
-        # Invoke the graph
         result = graph.invoke(
             {"messages": [("user", user_input)]},
-            config=config,
+            config={"configurable": {"thread_id": f"thread_{sid}"}},
             context={"session_id": sid, "username": username},
         )
         
-        # Extract assistant response from result
-        if not result or "messages" not in result or not result["messages"]:
+        if not result or not result.get("messages"):
             print("[run_graph] ERROR: No messages in graph result")
             return None
-            
-        messages = result["messages"]
         
-        # Extract the orchestrator's response (the user-facing message)
-        # Note: The orchestrator node already saves to DB, so we don't save again
-        assistant_content = None
-        for msg in reversed(messages):
-            msg_name = getattr(msg, "name", None)
-            if msg_name == "orchestrator":
-                assistant_content = safe_extract_text(msg)
-                break
-        
-        # Fallback to last message if no orchestrator found
-        if not assistant_content:
-            assistant_content = safe_extract_text(messages[-1])
-        
-        return assistant_content
+        return extract_response_from_messages(result["messages"])
         
     except Exception as e:
         print(f"[run_graph] ERROR: {e}")
@@ -103,53 +108,76 @@ def run_graph(username, sid, mode, user_input):
         return None
 
 def getSessionsTitle(sessions):
-    if(sessions):
-        titles = [{"id": k, "title": v.get("title", "Untitled")} for k, v in sessions.items()]
-        return list(reversed(titles))
-    return []
+    """Get list of session titles in reverse chronological order."""
+    if not sessions:
+        return []
+    return list(reversed([
+        {"id": sid, "title": data.get("title", "Untitled")} 
+        for sid, data in sessions.items()
+    ]))
+
 
 def format_uploadedFiles(files):
-    formatedFiles = []
-    for f in files:
-        formatedFiles.append({
+    """Format uploaded file metadata for API response."""
+    return [
+        {
             "name": f.get("filename", ""),
             "url": os.path.join(var.backend_url, f.get("local_path", "")),
             "id": f.get("file_id", "")
-        })
+        }
+        for f in files
+    ]
 
-    return formatedFiles
+
+def build_user_input_with_history(user_text, memory):
+    """Build user input with conversation history context."""
+    history_lines = [
+        f"{'user' if isinstance(msg, HumanMessage) else 'assistant'}: {getattr(msg, 'content', '')}"
+        for msg in memory.chat_memory.get_messages()
+    ]
+    
+    if history_lines:
+        history_text = "\n".join(history_lines)
+        return f"user query: {user_text}\nhistory: {history_text}"
+    return user_text
+
+
+def get_last_assistant_message(username, sid):
+    """Get the last assistant message from session history."""
+    sessions = db.load_user_sessions(username)
+    messages = sessions.get(sid, {}).get("message_list", [])
+    
+    for msg in reversed(messages):
+        if msg.get("role") == "assistant":
+            return msg.get("content")
+    return None
+
+
+def save_response_to_db(username, sid, mode, response):
+    """Save assistant response to database (RESULT-ONLY mode only)."""
+    if mode == "RESULT-ONLY":
+        db.add_message(username, sid, {"role": "assistant", "content": response})
 
 
 def handle_user_test(username, sid, mode, user_text, memory):
-    """Handle user message: run graph, save response, update session."""
-    # Build conversation history
-    history_lines = []
-    for message in memory.chat_memory.get_messages():
-        role = "user" if isinstance(message, HumanMessage) else "assistant"
-        content = getattr(message, "content", "")
-        history_lines.append(f"{role}: {content}")
+    """Handle user message: run graph, save response, update session, return session."""
+    user_input = build_user_input_with_history(user_text, memory)
+    response = run_graph(username, sid, mode, user_input)
     
-    # Prepare input with history context
-    if history_lines:
-        history_text = "\n".join(history_lines)
-        user_input = f"user query: {user_text}\nhistory: {history_text}"
+    if response:
+        save_response_to_db(username, sid, mode, response)
+        memory.chat_memory.add_ai_message(response)
     else:
-        user_input = user_text
+        # Handle missing response based on mode
+        if mode == "RESULT-ONLY":
+            error_msg = "I apologize, but I encountered an error processing your request."
+            db.add_message(username, sid, {"role": "assistant", "content": error_msg})
+            memory.chat_memory.add_ai_message(error_msg)
+        else:
+            # TEACHING mode: nodes save their own messages, sync memory from DB
+            last_msg = get_last_assistant_message(username, sid)
+            if last_msg:
+                memory.chat_memory.add_ai_message(last_msg)
     
-    # Run the graph and get assistant response
-    assistant_response = run_graph(username, sid, mode, user_input)
-    
-    # Add response to memory
-    if assistant_response:
-        memory.chat_memory.add_ai_message(assistant_response)
-    else:
-        # Fallback response if graph fails
-        fallback = "I apologize, but I encountered an error processing your request."
-        db.add_message(username, sid, {"role": "assistant", "content": fallback})
-        memory.chat_memory.add_ai_message(fallback)
-    
-    # Update session title if needed
-    sessions = check_title(db.load_user_sessions(username), sid)
-    db.save_user_sessions(username, sessions)
-    
+    update_session_title(username, sid)
     return db.get_session(username, sid)

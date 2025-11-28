@@ -25,13 +25,31 @@ const Messages = ({
         }
       }, [messages, chatEndRef]);
 
+    // Render MathJax when messages update
+    useEffect(() => {
+        const renderMath = async () => {
+            // Small delay to ensure DOM is updated
+            await new Promise(resolve => setTimeout(resolve, 10));
+            // @ts-ignore
+            if (typeof window !== 'undefined' && window.MathJax && window.MathJax.typesetPromise) {
+                try {
+                    // @ts-ignore
+                    await window.MathJax.typesetPromise();
+                } catch (err) {
+                    console.error("MathJax render error:", err);
+                }
+            }
+        };
+        renderMath();
+    }, [messages, isLoading]);
+
       const sendHandler = useCallback((value: string) => {
         if(!isLoading){
             setLoadInputingPlaceholder(value)
             setUserInput("")
             onSend(value)
         }
-      }, [isLoading])
+      }, [isLoading, onSend])
 
     return (
         <div className="controller-chat-section">

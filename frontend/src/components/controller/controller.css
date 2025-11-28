@@ -330,11 +330,64 @@
   line-height: 1.6;
 }
 
+.controler_results .step_card .step_header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.controler_results .step_card .step_counter {
+  display: inline-block;
+  padding: 4px 12px;
+  background: linear-gradient(135deg, #6200ea 0%, #7f39fb 100%);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  width: fit-content;
+  box-shadow: 0 2px 4px rgba(98, 0, 234, 0.2);
+}
+
 .controler_results .step_card h2 {
   font-size: 1.25rem;
   font-weight: 600;
   color: #111111;
+  margin: 0;
+}
+
+.controler_results .step_card .step_feedback {
+  font-size: 0.95rem;
+  color: #2c5282;
+  background-color: #e6f2ff;
+  padding: 12px;
+  border-radius: 8px;
   margin-bottom: 12px;
+  border-left: 4px solid #3182ce;
+}
+
+.controler_results .step_card .step_explainer {
+  font-size: 0.95rem;
+  color: #555555;
+  margin-bottom: 12px;
+  line-height: 1.7;
+}
+
+.controler_results .step_card .step_explainer strong {
+  color: #6200ea;
+  font-weight: 600;
+}
+
+.controler_results .step_card .step_question {
+  font-size: 0.95rem;
+  color: #2d3748;
+  background-color: #f7fafc;
+  padding: 12px;
+  border-radius: 8px;
+  border-left: 4px solid #48bb78;
+  font-style: italic;
 }
 
 .controler_results .step_card p {

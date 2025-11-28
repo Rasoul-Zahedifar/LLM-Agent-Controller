@@ -10,11 +10,11 @@ import json
 class Step(BaseModel):
     title: str = Field(description="3-6 words, imperative, scoped")
     concept: str = Field(description="one-sentence concept focus for THIS step only")
-    explainer_md: str = Field(description="2–4 sentences. Include exactly one concrete equation or tiny numeric example if applicable. Use inline LaTeX like ω_n, ζ, G(s). No forward references.")
-    check_question: str = Field(description="ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; no multi-part; no hints.")
-    expected_answer: str = Field(description="short exact answer that directly answers check_question (equation, numeric value with units, or precise statement).")
-    acceptance_criteria: list[str] = Field(description="3 measurable bullets: include specific variables/units/conditions; no vague words like 'clear' or 'reasonable'.")
-    hint_md: str = Field(description="1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols.")
+    explainer_md: str = Field(description="2–4 sentences. Include exactly one concrete equation or tiny numeric example if applicable. Wrap ALL math/equations in \\( and \\) delimiters for inline LaTeX (e.g., \\(ω_n\\), \\(G(s)\\), \\(u(t) = K_P e(t) + K_I ∫e(t)dt\\)). No forward references.")
+    check_question: str = Field(description="ONE Socratic question requiring a short derivation/computation tied to THIS step; use symbols from the user's question; wrap any math in \\( \\) delimiters; no multi-part; no hints.")
+    expected_answer: str = Field(description="short exact answer that directly answers check_question (equation with \\( \\) delimiters, numeric value with units, or precise statement).")
+    acceptance_criteria: list[str] = Field(description="3 measurable bullets: include specific variables/units/conditions with \\( \\) delimiters for any math; no vague words like 'clear' or 'reasonable'.")
+    hint_md: str = Field(description="1–2 sentences. Non-spoiler, concrete nudge toward the check_question using the same variables/symbols wrapped in \\( \\) delimiters.")
 
 
 class PlanCurriculumOutput(BaseModel):
@@ -142,7 +142,7 @@ def create_teaching_plan(username, sid, user_text):
     plan["progress"] = progress
     db.set_plan(username, sid, plan)
 
-    first_response = "Great — I’ll guide you step-by-step to the answer. Let’s start from the basics."
+    first_response = "Great — I'll guide you step-by-step to the answer. Let's start from the basics."
     db.add_message(username, sid, {"role": "assistant", "content": first_response})
 
     step = plan["steps"][progress["idx"]]
@@ -173,7 +173,8 @@ def handle_user_with_plan(username, sid, user_text, plan):
     # We are mid-curriculum → treat this as an answer to current step
     step = plan["steps"][progress["idx"]]
     eval_out = evaluate_answer(user_text, step) or {}
-    if not isinstance(eval_out, dict): eval_out = {}
+    if not isinstance(eval_out, dict):
+        eval_out = {}
 
     # Decide to move or stay (EASY MODE -> always move next)
     if progress["idx"] < len(plan["steps"]) - 1:
@@ -202,7 +203,7 @@ def handle_user_with_plan(username, sid, user_text, plan):
         return False
 
     else:
-        done_msg = "Excellent — you’ve reached the final step. Here is the final result."
+        done_msg = "Excellent — you've reached the final step. Here is the final result."
         db.add_message(username, sid, {"role": "assistant", "content": done_msg})
         
         progress["done"] = True

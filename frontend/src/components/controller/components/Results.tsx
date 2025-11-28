@@ -1,6 +1,6 @@
 // frontend/src/components/controller/components/Results.tsx
 
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import { IControllerMessage } from "../interface";
 
 
@@ -37,10 +37,13 @@ const Results = ({
                 if(i <= item.step_idx){
                     return (
                         <div className="step_card" key={i}>
-                            <h2>{item.title}</h2>
-                            {item.feedback_md && <p>{item.feedback_md}</p>}
-                            {item.explainer_md && <p>Your turn: {item.explainer_md}</p>}
-                            {item.question && <p>{item.question}</p>}
+                            <div className="step_header">
+                                <span className="step_counter">Step {item.step_idx + 1}/{item.total_steps}</span>
+                                <h2>{item.title}</h2>
+                            </div>
+                            {item.feedback_md && <div className="step_feedback" dangerouslySetInnerHTML={{__html: item.feedback_md}} />}
+                            {item.explainer_md && <div className="step_explainer"><strong>Your turn:</strong> <span dangerouslySetInnerHTML={{__html: item.explainer_md}} /></div>}
+                            {item.question && <div className="step_question" dangerouslySetInnerHTML={{__html: item.question}} />}
                         </div>
                     )
                 }
