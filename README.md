@@ -52,7 +52,7 @@ With advanced features like Retrieval-Augmented Generation (RAG), Chain-of-Thoug
 
 ## 🚀 Getting Started
 
-This section provides detailed instructions to set up and launch the **LLM-Agent-Controller**, a web application built with React, Vite, Python, and FastAPI. The application consists of a Streamlit backend, a FastAPI server, and a React + Vite frontend. Follow these steps carefully to prepare and start the application on Windows or Linux.
+This section provides detailed instructions to set up and launch the **LLM-Agent-Controller**, a web application built with React, Vite, Python, and FastAPI. The application consists of a FastAPI server and a React + Vite frontend. Follow these steps carefully to prepare and start the application on Windows or Linux.
 
 ### ✅ Prerequisites
 
@@ -112,7 +112,7 @@ Follow these steps to set up the project on your local machine. These instructio
    pip install -r requirements.txt
    ```
 
-   This installs dependencies like Streamlit, FastAPI, and others listed in `requirements.txt`.
+   This installs dependencies like FastAPI, Uvicorn, and others listed in `requirements.txt`.
 
 4. **Install Frontend Node.js Dependencies**:
 
@@ -144,36 +144,13 @@ Follow these steps to set up the project on your local machine. These instructio
 
 ### 🏃 Launching the Application
 
-The application requires three components to be active: the Streamlit backend, the FastAPI server, and the React + Vite frontend. You’ll need to start each in a separate terminal. Below are detailed instructions for Windows and Linux.
+The application requires two components to be active: the FastAPI server and the React + Vite frontend. You'll need to start each in a separate terminal. Below are detailed instructions for Windows and Linux.
 
 #### On Windows
 
-1. **Start the Streamlit Backend**:
+1. **Start the FastAPI Server**:
 
-   Open a terminal (Command Prompt or PowerShell) and navigate to the project directory:
-
-   ```bash
-   cd path\to\LLM-Agent-Controller
-   ```
-
-   Activate the virtual environment:
-
-   ```bash
-   .venv\Scripts\activate
-   ```
-
-   Navigate to the `backend` directory and start the Streamlit server:
-
-   ```bash
-   cd backend
-   python -m streamlit run app.py --server.headless true
-   ```
-
-   The Streamlit server will start on `http://localhost:8501`. Keep this terminal open.
-
-2. **Start the FastAPI Server**:
-
-   Open a second terminal, navigate to the project directory, and activate the virtual environment:
+   Open a terminal (Command Prompt or PowerShell), navigate to the project directory, and activate the virtual environment:
 
    ```bash
    cd path\to\LLM-Agent-Controller
@@ -189,9 +166,9 @@ The application requires three components to be active: the Streamlit backend, t
 
    The FastAPI server will start on `http://localhost:8000`. Keep this terminal open.
 
-3. **Start the React + Vite Frontend**:
+2. **Start the React + Vite Frontend**:
 
-   Open a third terminal, navigate to the project directory, and enter the `frontend` directory:
+   Open a second terminal, navigate to the project directory, and enter the `frontend` directory:
 
    ```bash
    cd path\to\LLM-Agent-Controller\frontend
@@ -200,42 +177,19 @@ The application requires three components to be active: the Streamlit backend, t
 
    The frontend will start on `http://localhost:5173`. Keep this terminal open.
 
-4. **Access the Application**:
+3. **Access the Application**:
 
-   Open a web browser and go to [http://localhost:5173](http://localhost:5173) to interact with the application. The Streamlit interface (if needed) is available at [http://localhost:8501](http://localhost:8501), and the FastAPI server runs on [http://localhost:8000](http://localhost:8000).
+   Open a web browser and go to [http://localhost:5173](http://localhost:5173) to interact with the application. The FastAPI server runs on [http://localhost:8000](http://localhost:8000).
 
-5. **Stop the Application**:
+4. **Stop the Application**:
 
-   To stop the servers, press `Ctrl+C` in each terminal where the Streamlit, FastAPI, and frontend processes are running.
+   To stop the servers, press `Ctrl+C` in each terminal where the FastAPI and frontend processes are running.
 
 #### On Linux
 
-1. **Start the Streamlit Backend**:
+1. **Start the FastAPI Server**:
 
-   Open a terminal and navigate to the project directory:
-
-   ```bash
-   cd /path/to/LLM-Agent-Controller
-   ```
-
-   Activate the virtual environment:
-
-   ```bash
-   source .venv/bin/activate
-   ```
-
-   Navigate to the `backend` directory and start the Streamlit server:
-
-   ```bash
-   cd backend
-   python3 -m streamlit run app.py --server.headless true
-   ```
-
-   The Streamlit server will start on `http://localhost:8501`. Keep this terminal open.
-
-2. **Start the FastAPI Server**:
-
-   Open a second terminal, navigate to the project directory, and activate the virtual environment:
+   Open a terminal, navigate to the project directory, and activate the virtual environment:
 
    ```bash
    cd /path/to/LLM-Agent-Controller
@@ -251,9 +205,9 @@ The application requires three components to be active: the Streamlit backend, t
 
    The FastAPI server will start on `http://localhost:8000`. Keep this terminal open.
 
-3. **Start the React + Vite Frontend**:
+2. **Start the React + Vite Frontend**:
 
-   Open a third terminal, navigate to the project directory, and enter the `frontend` directory:
+   Open a second terminal, navigate to the project directory, and enter the `frontend` directory:
 
    ```bash
    cd /path/to/LLM-Agent-Controller/frontend
@@ -262,13 +216,13 @@ The application requires three components to be active: the Streamlit backend, t
 
    The frontend will start on `http://localhost:5173`. Keep this terminal open.
 
-4. **Access the Application**:
+3. **Access the Application**:
 
-   Open a web browser and go to [http://localhost:5173](http://localhost:5173) to interact with the application. The Streamlit interface (if needed) is available at [http://localhost:8501](http://localhost:8501), and the FastAPI server runs on [http://localhost:8000](http://localhost:8000).
+   Open a web browser and go to [http://localhost:5173](http://localhost:5173) to interact with the application. The FastAPI server runs on [http://localhost:8000](http://localhost:8000).
 
-5. **Stop the Application**:
+4. **Stop the Application**:
 
-   To stop the servers, press `Ctrl+C` in each terminal where the Streamlit, FastAPI, and frontend processes are running.
+   To stop the servers, press `Ctrl+C` in each terminal where the FastAPI and frontend processes are running.
 
 #### Optional: Running with Docker
 
@@ -294,13 +248,12 @@ The application requires three components to be active: the Streamlit backend, t
 3. **Start the Docker Container**:
 
    ```bash
-   docker run -p 8501:8501 -p 8000:8000 -p 5173:5173 --env-file .env llm-agents-app
+   docker run -p 8000:8000 -p 5173:5173 --env-file .env llm-agents-app
    ```
 
 4. **Access the Application**:
 
    - Frontend: [http://localhost:5173](http://localhost:5173)
-   - Streamlit: [http://localhost:8501](http://localhost:8501)
    - FastAPI: [http://localhost:8000](http://localhost:8000)
 
 5. **Stop the Container**:
@@ -311,10 +264,6 @@ The application requires three components to be active: the Streamlit backend, t
    docker ps
    docker stop <container_id>
    ```
-
-### 📁 Uploading Files
-
-You can upload `PDF` or `TXT` files through the Streamlit interface at [http://localhost:8501](http://localhost:8501). Uploaded files are saved in the `uploaded_docs/` directory in the project root.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -343,11 +292,11 @@ Once the application is running, access the frontend at [http://localhost:5173](
 
 ## Troubleshooting
 
-- **Streamlit or FastAPI fails to start**: Ensure the virtual environment is activated and all dependencies are installed (`pip install -r requirements.txt`). Check that the `.env` file contains a valid OpenAI API key.
-- **Frontend doesn’t load**: Verify that `npm install` was successful in the `frontend` directory. Check for errors in the terminal running `npm run dev`.
-- **Port conflicts**: If ports 8501, 8000, or 5173 are in use, stop other applications or change the ports in the respective commands (e.g., `--port 8001` for FastAPI).
+- **FastAPI fails to start**: Ensure the virtual environment is activated and all dependencies are installed (`pip install -r requirements.txt`). Check that the `.env` file contains a valid OpenAI API key.
+- **Frontend doesn't load**: Verify that `npm install` was successful in the `frontend` directory. Check for errors in the terminal running `npm run dev`.
+- **Port conflicts**: If ports 8000 or 5173 are in use, stop other applications or change the ports in the respective commands (e.g., `--port 8001` for FastAPI).
 - **Docker issues**: Ensure Docker is running and you have sufficient permissions. Check that the `.env` file is correctly formatted.
-- **Browser doesn’t open**: Manually navigate to [http://localhost:5173](http://localhost:5173) in your browser.
+- **Browser doesn't open**: Manually navigate to [http://localhost:5173](http://localhost:5173) in your browser.
 
 For further assistance, check the GitHub issues page or contact the maintainers.
 
