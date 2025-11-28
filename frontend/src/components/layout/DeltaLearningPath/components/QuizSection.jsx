@@ -2,12 +2,37 @@
 import React, { useState, useRef, useEffect } from "react";
 import Quiz from "../../../education/Quiz";
 
+// Custom hook for responsive design
+const useResponsive = () => {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const width = window.innerWidth;
+      setIsMobile(width <= 768);
+    };
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+
+  return { isMobile };
+};
+
 export default function QuizSection({
   lessonId,
   onQuizComplete,
   onQuizReset,
   resetKey,
 }) {
+  const { isMobile } = useResponsive();
+
+  // Force re-render when mobile state changes
+  const [, forceUpdate] = useState(0);
+  useEffect(() => {
+    forceUpdate(prev => prev + 1);
+  }, [isMobile]);
   const quizContainerRef = useRef(null);
   const lastScoreRef = useRef(null);
   const [hasNotified, setHasNotified] = useState(false);
@@ -92,15 +117,22 @@ export default function QuizSection({
   };
 
   return (
-    <div style={{ padding: "32px" }}>
+    <div style={{ padding: isMobile ? "16px" : "32px" }}>
       <div
         ref={quizContainerRef}
         style={{
           background: "#fff",
-          padding: "24px",
-          borderRadius: "12px",
+          padding: isMobile ? "16px" : "24px",
+          borderRadius: isMobile ? "8px" : "12px",
           boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
           position: "relative",
+          maxWidth: isMobile ? "93%" : "1200px",
+          margin: "0 auto",
+          overflowX: "auto",
+          overflowWrap: "break-word",
+          wordBreak: "break-word",
+          hyphens: "auto",
+          width: isMobile ? "100%" : "auto",
         }}
       >
         {/* مهم: key می‌دیم که با ریست شدن درس، Quiz ریست بشه */}
@@ -154,9 +186,9 @@ export default function QuizSection({
             style={{
               background: "#ffffff",
               borderRadius: "16px",
-              padding: "32px",
+              padding: isMobile ? "24px" : "32px",
               maxWidth: "480px",
-              width: "90%",
+              width: isMobile ? "85%" : "85%",
               boxShadow: "0 8px 32px rgba(0,0,0,0.2)",
               textAlign: "center",
             }}

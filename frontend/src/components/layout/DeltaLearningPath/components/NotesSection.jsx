@@ -1,8 +1,33 @@
 // frontend/src/components/layout/DeltaLearningPath/components/NotesSection.jsx
-import React from "react";
+import React, { useState, useEffect, memo } from "react";
 import Notes from "../../../education/Notes";
 
-export default function NotesSection({ lessonId }) {
+// Custom hook for responsive design
+const useResponsive = () => {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const width = window.innerWidth;
+      setIsMobile(width <= 768);
+    };
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+
+  return { isMobile };
+};
+
+const NotesSection = memo(function NotesSection({ lessonId }) {
+  const { isMobile } = useResponsive();
+
+  // Force re-render when mobile state changes
+  const [, forceUpdate] = useState(0);
+  useEffect(() => {
+    forceUpdate(prev => prev + 1);
+  }, [isMobile]);
   return (
     <div
       style={{
@@ -10,27 +35,31 @@ export default function NotesSection({ lessonId }) {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,      
+        minWidth: 0,
         overflow: "hidden",
       }}
     >
       <div
         style={{
           flex: 1,
-          minWidth: 0,      
+          minWidth: 0,
           overflowY: "auto",
-          padding: "32px",
+          padding: isMobile ? "16px" : "32px",
         }}
       >
         <div
           style={{
             background: "#fff",
-            padding: "24px",
-            borderRadius: "12px",
+            padding: isMobile ? "16px" : "24px",
+            borderRadius: isMobile ? "8px" : "12px",
             boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
-            maxWidth: "100%",  
-            overflowX: "hidden",  
-            wordBreak: "break-word" 
+            overflowX: "auto",
+            overflowWrap: "break-word",
+            wordBreak: "break-word",
+            hyphens: "auto",
+            margin: isMobile ? "0" : "0 auto",
+            maxWidth: isMobile ? "93%" : "1200px",
+            width: isMobile ? "100%" : "auto",
           }}
         >
           <Notes justShowContents course_slug={lessonId} />
@@ -38,4 +67,8 @@ export default function NotesSection({ lessonId }) {
       </div>
     </div>
   );
-}
+});
+
+NotesSection.displayName = 'NotesSection';
+
+export default NotesSection;

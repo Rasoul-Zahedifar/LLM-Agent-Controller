@@ -1,5 +1,5 @@
 // frontend/src/components/layout/DeltaLearningPath/DeltaLearningShell.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { LESSONS } from "./config/lessonConfig";
@@ -10,11 +10,33 @@ import Sidebar from "./components/Sidebar";
 import SectionRenderer from "./components/SectionRenderer";
 import LockedLessonModal from "./components/LockedLessonModal";
 
+// Custom hook for responsive design
+const useResponsive = () => {
+  const [isMobile, setIsMobile] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
+
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const width = window.innerWidth;
+      setIsMobile(width <= 768);
+      setIsTablet(width > 768 && width <= 1024);
+    };
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+
+  return { isMobile, isTablet };
+};
+
 export default function DeltaLearningShell({ backTo = "/" }) {
   const navigate = useNavigate();
+  const { isMobile } = useResponsive();
 
   const [activeLesson, setActiveLesson] = useState(LESSONS[0].id);
   const [section, setSection] = useState("video");
+  const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
 
   const [quizScores, setQuizScores] = useState(() => {
     const s = localStorage.getItem("deltaLearningQuizScores");
@@ -55,6 +77,24 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     );
   }, [lockedLessons]);
 
+  // Handle sidebar state on mobile/desktop transition
+  useEffect(() => {
+    if (isMobile) {
+      setSidebarOpen(false);
+    } else {
+      setSidebarOpen(true);
+    }
+  }, [isMobile]);
+
+  // Force re-render on sidebar open/close to ensure content renders properly
+  useEffect(() => {
+    // Small delay to allow DOM to update after sidebar transition
+    const timer = setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [sidebarOpen]);
+
   // MathJax re-typeset
   useEffect(() => {
     if (window.MathJax && window.MathJax.typesetPromise) {
@@ -62,10 +102,10 @@ export default function DeltaLearningShell({ backTo = "/" }) {
         window.MathJax.typesetPromise().catch((err) =>
           console.error("MathJax error:", err)
         );
-      }, 80);
+      }, 100);
       return () => clearTimeout(t);
     }
-  }, [section, activeLesson]);
+  }, [section, activeLesson, sidebarOpen, isMobile]);
 
   const lesson = LESSONS.find((l) => l.id === activeLesson);
 
@@ -77,7 +117,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     return last;
   };
 
-  const handleQuizComplete = (lessonId, score, total) => {
+  const handleQuizComplete = useCallback((lessonId, score, total) => {
     const percentage = total > 0 ? (score / total) * 100 : 0;
 
     setQuizScores((prev) => ({
@@ -101,7 +141,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
         });
       }
     }
-  };
+  }, []);
 
   // Reset a single lesson
   const handleQuizReset = (lessonId) => {
@@ -130,7 +170,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   };
 
   // Lesson click
-  const handleSelectLesson = (lessonId /*, index */) => {
+  const handleSelectLesson = useCallback((lessonId /*, index */) => {
     if (lockedLessons[lessonId]) {
       setLockedTargetLessonId(lessonId);
       setLockedModalOpen(true);
@@ -138,7 +178,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     }
     setActiveLesson(lessonId);
     setSection("video");
-  };
+  }, [lockedLessons]);
 
   const handleGoToQuizFromModal = () => {
     setLockedModalOpen(false);
@@ -165,10 +205,9 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     localStorage.removeItem("deltaLearningLockedLessons");
   };
 
-  const activeLessonScore = quizScores[lesson.id];
-  const quizResetKey = quizResetKeys[lesson.id] || 0;
-
-  const lastUnlockedLesson = getLastUnlockedLesson();
+  const activeLessonScore = useMemo(() => quizScores[lesson.id], [quizScores, lesson.id]);
+  const quizResetKey = useMemo(() => quizResetKeys[lesson.id] || 0, [quizResetKeys, lesson.id]);
+  const lastUnlockedLesson = useMemo(() => getLastUnlockedLesson(), [lockedLessons]);
 
   return (
     <div
@@ -181,22 +220,86 @@ export default function DeltaLearningShell({ backTo = "/" }) {
           "linear-gradient(135deg, #f8f9fa 0%, #e9ecef 50%, #dee2e6 100%)",
       }}
     >
-      <Sidebar
-        lessons={LESSONS}
-        activeLesson={activeLesson}
-        locked={lockedLessons}
-        scores={quizScores}
-        onSelectLesson={handleSelectLesson}
-        section={section}
-        onSectionChange={setSection}
-        onResetAll={() => setShowResetAllModal(true)}
-      />
+      {/* Mobile Sidebar Overlay */}
+      {isMobile && sidebarOpen && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "rgba(0,0,0,0.5)",
+            zIndex: 1000,
+            backdropFilter: "blur(2px)",
+          }}
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Desktop Sidebar */}
+      {!isMobile && (
+        <div
+          style={{
+            width: "340px",
+            flex: "0 0 340px",
+            overflow: "hidden",
+            position: "relative",
+            height: "100vh",
+          }}
+        >
+          <Sidebar
+            lessons={LESSONS}
+            activeLesson={activeLesson}
+            locked={lockedLessons}
+            scores={quizScores}
+            onSelectLesson={handleSelectLesson}
+            section={section}
+            onSectionChange={setSection}
+            onResetAll={() => setShowResetAllModal(true)}
+            onClose={() => setSidebarOpen(false)}
+            isMobile={isMobile}
+          />
+        </div>
+      )}
+
+      {/* Mobile Sidebar */}
+      {isMobile && (
+        <div
+          style={{
+            width: "320px",
+            minWidth: "320px",
+            position: "fixed",
+            top: 0,
+            left: 0,
+            transform: sidebarOpen ? "translateX(0)" : "translateX(-100%)",
+            height: "100vh",
+            zIndex: 1001,
+            transition: "transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+            overflow: "hidden",
+            willChange: "transform",
+          }}
+        >
+          <Sidebar
+            lessons={LESSONS}
+            activeLesson={activeLesson}
+            locked={lockedLessons}
+            scores={quizScores}
+            onSelectLesson={handleSelectLesson}
+            section={section}
+            onSectionChange={setSection}
+            onResetAll={() => setShowResetAllModal(true)}
+            onClose={() => setSidebarOpen(false)}
+            isMobile={isMobile}
+          />
+        </div>
+      )}
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
         {/* Header */}
         <div
           style={{
-            padding: "12px 16px",
+            padding: isMobile ? "10px 16px" : "12px 16px",
             borderBottom: "1px solid rgba(0,0,0,0.08)",
             background:
               "linear-gradient(135deg, #667eea 0%, #764ba2 60%, #f093fb 100%)",
@@ -207,24 +310,46 @@ export default function DeltaLearningShell({ backTo = "/" }) {
             boxShadow: "0 4px 12px rgba(102,126,234,0.25)",
           }}
         >
-          <button
-            onClick={() => navigate(backTo)}
-            style={{
-              padding: "8px 14px",
-              borderRadius: "8px",
-              background: "rgba(255,255,255,0.18)",
-              border: "1px solid rgba(255,255,255,0.4)",
-              cursor: "pointer",
-              color: "#fff",
-              fontWeight: 600,
-            }}
-          >
-            ← Back
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            {isMobile && (
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                style={{
+                  padding: "8px",
+                  borderRadius: "6px",
+                  background: "rgba(255,255,255,0.18)",
+                  border: "1px solid rgba(255,255,255,0.4)",
+                  cursor: "pointer",
+                  color: "#fff",
+                  fontSize: "16px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {sidebarOpen ? "✕" : "☰"}
+              </button>
+            )}
+            <button
+              onClick={() => navigate(backTo)}
+              style={{
+                padding: "8px 14px",
+                borderRadius: "8px",
+                background: "rgba(255,255,255,0.18)",
+                border: "1px solid rgba(255,255,255,0.4)",
+                cursor: "pointer",
+                color: "#fff",
+                fontWeight: 600,
+                fontSize: isMobile ? "14px" : "16px",
+              }}
+            >
+              ← Back
+            </button>
+          </div>
           <div style={{ textAlign: "center", flex: 1 }}>
             <div
               style={{
-                fontSize: "18px",
+                fontSize: isMobile ? "16px" : "18px",
                 fontWeight: 800,
                 letterSpacing: "0.5px",
               }}
@@ -233,7 +358,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
             </div>
             <div
               style={{
-                fontSize: "11px",
+                fontSize: isMobile ? "10px" : "11px",
                 opacity: 0.95,
                 marginTop: 2,
               }}
@@ -245,7 +370,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
                 )}%)`}
             </div>
           </div>
-          <div style={{ width: 80 }} />
+          <div style={{ width: isMobile ? 40 : 80 }} />
         </div>
 
         {/* Main content */}
@@ -328,7 +453,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
               borderRadius: "16px",
               padding: "28px",
               maxWidth: "460px",
-              width: "90%",
+              width: "85%",
               boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
               textAlign: "center",
             }}
