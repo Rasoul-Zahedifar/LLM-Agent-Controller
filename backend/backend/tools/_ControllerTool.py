@@ -312,23 +312,12 @@ def figure_to_base64():
     plt.close()
     return f"data:image/png;base64,{b64}"
 
-
-# --- Explicit args schema (Pydantic v2) ---
-class ControlArgs(BaseModel):
-
-    data: Any = Field(
-        ...,
-        description=(CONTROL_ARGS_DESCRIPTION),
-    )
-
 class ControlTool(BaseTool):
     func: Callable
-    name: str = CONTROL_TOOL_NAME
-    description: str = CONTROL_TOOL_DESCRIPTION
-    args_schema: Type[BaseModel] = ControlArgs
-
-    def _run(self, data: Any, config: dict | None = None) -> str:
+    
+    def _run(self, data: Any) -> str:
         # Normalize & validate 'data'
+        print(type(data))
         if not isinstance(data, dict):
             return (
                 "Error: 'data' must be an object like "
