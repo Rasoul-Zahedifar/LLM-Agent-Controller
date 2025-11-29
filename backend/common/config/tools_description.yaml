@@ -43,7 +43,12 @@ tools_description:
     step_response: "
       description: Computes the step response of a linear system for each input/output pair.
       inputs:
-        sysdata: I/O system(s) or list of I/O systems to compute step response for.
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         timepts: Array-like or float. Time vector or simulation duration. Optional.
       outputs:
         T: Time points for the simulation.
@@ -52,7 +57,12 @@ tools_description:
     impulse_response: "
       description: Computes the impulse response of a linear system for each input/output pair.
       inputs:
-        sysdata: I/O system(s) or list of I/O systems to compute impulse response for.
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         timepts: Array-like or float. Time vector or simulation duration. Optional.
         input_indices: Integer. Specific input index to compute response for. Optional.
         output_indices: Integer. Specific output index to report. Optional.
@@ -63,7 +73,12 @@ tools_description:
     initial_response: "
       description: Computes the time response of a linear system to given initial conditions.
       inputs:
-        sysdata: I/O system(s) or list of I/O systems to compute the response for.
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         timepts: Array-like or float. Time vector or simulation duration. Optional.
         initial_state: Array-like or float. Initial conditions of the system. Optional.
         output_indices: Integer. Specific output index to report. Optional.
@@ -74,7 +89,12 @@ tools_description:
     nyquist: "
       description: Generates a Nyquist plot of a linear system over a specified frequency range.
       inputs:
-        data: LTI system or list of systems to plot.
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         omega: Array-like. Frequencies in rad/s. Optional.
         unit_circle: Boolean. Show unit circle on plot. Optional.
       outputs:
@@ -83,7 +103,12 @@ tools_description:
     margin: "
       description: Computes gain margin, phase margin, and the corresponding crossover frequencies of a SISO loop transfer function.
       inputs:
-        sys: LTI SISO system (state-space or transfer function). Alternative form: mag, phase (deg), omega (rad/s) from bode data.
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
       outputs:
         gm: Gain margin.
         pm: Phase margin in degrees.
@@ -93,7 +118,12 @@ tools_description:
     frequency_response: "
       description: Computes the frequency response G(jω) of a linear system at given frequencies.
       inputs:
-        sysdata: LTI system or list of LTI systems to evaluate.
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         omega: Float or 1D array. Frequencies (rad/s) where the response is computed. Optional.
       outputs:
         mag: Magnitude of the response for each I/O pair.
@@ -103,21 +133,36 @@ tools_description:
     poles: "
       description: Computes the poles of a linear system.
       inputs:
-        sys: LTI system (state-space or transfer function).
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
       outputs:
         poles: Array of system poles."
 
     zeros: "
       description: Computes the zeros of a linear system.
       inputs:
-        sys: LTI system (state-space or transfer function).
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
       outputs:
         zeros: Array of system zeros."
 
     pzmap: "
       description: Plots poles and zeros (and optionally root locus) of a linear system.
       inputs:
-        data: LTI system or list of systems, or precomputed pole/zero data.
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         grid: Bool or str. Controls stability grid / axis style. Optional.
         plot: Bool. If True, generate the plot. Optional.
       outputs:
@@ -128,7 +173,12 @@ tools_description:
     damp: "
       description: Computes natural frequencies, damping ratios, and poles of a linear system.
       inputs:
-        sys: LTI system (state-space or transfer function).
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         doprint: Boolean. If True, also prints a summary table. Optional.
       outputs:
         wn: Array of natural frequencies for each pole.
@@ -138,7 +188,12 @@ tools_description:
     root_locus: "
       description: Plots the root locus of a SISO system by tracking closed-loop poles as gain k varies.
       inputs:
-        sysdata: SISO LTI system or list of systems.
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         gains: Array of loop gains k to evaluate. Optional.
         xlim: Tuple/list. x-axis limits. Optional.
         ylim: Tuple/list. y-axis limits. Optional.
@@ -237,7 +292,12 @@ tools_description:
     h2syn: "
       description: Synthesizes an H2 optimal controller for a given LTI plant.
       inputs:
-        P: Partitioned state-space plant model.
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         nmeas: Number of measured outputs provided to the controller.
         ncon: Number of control inputs generated by the controller.
       outputs:
@@ -246,7 +306,12 @@ tools_description:
     hinfsyn: "
       description: Synthesizes an H-infinity optimal controller for a given LTI plant.
       inputs:
-        P: Partitioned state-space plant model.
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         nmeas: Number of measured outputs provided to the controller.
         ncon: Number of control inputs generated by the controller.
       outputs:
@@ -258,14 +323,24 @@ tools_description:
     dcgain: "
       description: Computes the zero-frequency (DC) gain of a linear system.
       inputs:
-        sys: LTI system (state-space or transfer function).
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
       outputs:
         gain: DC gain value as a complex number or ndarray."
 
     evalfr: "
       description: Evaluates the transfer function of a linear system at a given complex frequency.
       inputs:
-        sys: LTI system (state-space or transfer function).
+        num: Numerator coefficients of the system transfer function. Optional if using state-space representation.
+        den: Denominator coefficients of the system transfer function. Optional if using state-space representation.
+        A: State-space system matrix A. Optional if using transfer function representation.
+        B: State-space system matrix B. Optional if using transfer function representation.
+        C: State-space system matrix C. Optional if using transfer function representation.
+        D: State-space system matrix D. Optional if using transfer function representation.
         x: Complex frequency or array of frequencies (s for continuous, z for discrete).
         squeeze: Boolean. If True, remove singleton dimensions in output. Optional.
       outputs:

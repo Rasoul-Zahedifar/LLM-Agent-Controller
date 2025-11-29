@@ -89,7 +89,7 @@ const Controller = () => {
                     </button>
                 </div>
                 <div className="controller-right">
-                    {messages && <Results results={messages.results} step_side={messages.step_side} type="STEP"/>}
+                    {messages && <Results results={messages.results} step_side={messages.step_side}/>}
                 </div>
             </div>
             {openUploadPopup && <UploadPopup sessionId={activeSessionID} onClose={() => setOpenUploadPopup(false)}/>}

@@ -3,32 +3,21 @@
 import control
 from langchain.tools import BaseTool
 import yaml
+import json
 import common.config.variables as var
-from typing import Callable, Any, Type
+from typing import Callable, Any
 import matplotlib.pyplot as plt
 import io
 import base64
-from common.config.constants import CONTROL_ARGS_DESCRIPTION, CONTROL_TOOL_NAME, CONTROL_TOOL_DESCRIPTION
 import db.sessions as db
 import os
 from threading import local
-from pydantic import BaseModel, Field
 
 # Thread-local storage for tracking images generated during tool execution
 _thread_local = local()
 
-current_dir = os.path.dirname(__file__)    
-project_root = os.path.abspath(os.path.join(current_dir, "../.."))
-target_path = os.path.join(project_root, "common", "config", "tools_description.yaml")
-with open(target_path, 'r') as f:
+with open("common/config/tools_description.yaml", 'r') as f:
     tools_description = yaml.safe_load(f)['tools_description']
-
-def get_sid_from_config(config: dict) -> str | None:
-    thread_id = config.get("configurable", {}).get("thread_id")
-    if thread_id and thread_id.startswith("thread_"):
-        return thread_id.replace("thread_", "")
-    return None
-
 
 def save_figure_to_file(plt, sid):
     """Save figure to file and return the image URL/path. Also stores it in thread-local storage."""
@@ -120,7 +109,7 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        image_url = save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
         # Store image URL in data for later retrieval
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
@@ -138,7 +127,7 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        image_url = save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
         if image_url:
@@ -157,7 +146,7 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        image_url = save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
         if image_url:
@@ -168,7 +157,7 @@ class Tools:
     @staticmethod
     def nyquist(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        image_url = save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
         if image_url:
@@ -200,7 +189,7 @@ class Tools:
     @staticmethod
     def pzmap(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        image_url = save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
         if image_url:
@@ -215,7 +204,7 @@ class Tools:
     @staticmethod
     def root_locus(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        image_url = save_figure_to_file(plt, data.get("sid"))
+        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
         if image_url:
@@ -295,7 +284,6 @@ class Tools:
 ct = Tools()
 
 ct_functions = [
-    ct.tf, ct.ss, ct.tf2ss, ct.ss2tf,
     ct.step_response, ct.impulse_response, ct.initial_response,
     ct.nyquist, ct.margin, ct.frequency_response,
     ct.poles, ct.zeros, ct.pzmap, ct.damp, ct.root_locus,
@@ -316,18 +304,19 @@ class ControlTool(BaseTool):
     func: Callable
     
     def _run(self, data: Any) -> str:
-        # Normalize & validate 'data'
-        print(type(data))
-        if not isinstance(data, dict):
-            return (
-                "Error: 'data' must be an object like "
-                "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
-            )
-        
-        # sid = get_sid_from_config(config)
-        # data["sid"] = sid if sid else "sid_fallback"
         # Debug print
         print("data: ", data)
+        print(type(data))
+
+        if not isinstance(data, dict):
+            try:
+                data = json.loads(data)
+            except (json.JSONDecodeError, TypeError):
+                return (
+                    "Error: 'data' must be an object like "
+                    "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
+                )
+        
 
         try:
             # Call the bound method expecting 'data' kwarg
