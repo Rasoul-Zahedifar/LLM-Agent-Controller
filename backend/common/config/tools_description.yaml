@@ -384,6 +384,14 @@ tools_description:
       outputs:
         X: Solution matrix to the discrete Lyapunov or Sylvester equation."
 
+ode2sys: "
+    description: Converts a standardized ODE string to transfer function (num/den) or state-space (A,B,C,D) representation.
+    inputs:
+        ode_string: Standardized ODE string with y(t) for output, u(t) for input, primes (y', y'') for derivatives, and equation in form 'lhs = rhs'.
+        output_type: Output format - 'tf' for transfer function coefficients or 'ss'/'state_space' for state-space matrices. Optional, defaults to 'tf'.
+    outputs:
+        For 'tf': Dictionary with 'num' and 'den' coefficient arrays.
+        For 'ss': Dictionary with 'A', 'B', 'C', 'D' matrices as nested lists."
 
 
 
