@@ -129,7 +129,7 @@ COMMUNICATOR_NODE_INPUT = """Here is the input query:
     if translate use: translate_tool
     """
 
-CONTROLLER_NODE_INPUT = "{input} Use appropriate order of tools based on: {obs_planner}"
+CONTROLLER_NODE_INPUT = "Here is the input query: {input}\n Use appropriate order of tools to answer the query."
 
 CRITIC_NODE_INPUT = """Here is the input query:
     {input_query}
