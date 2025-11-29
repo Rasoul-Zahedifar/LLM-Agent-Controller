@@ -91,6 +91,7 @@
 
 @media (max-width: 768px) {
   .section-wrapper {
+    width: 70%;
     max-width: 95%;
     margin: 10px auto;
     padding: 10px;
@@ -99,8 +100,11 @@
   }
 
   .section-content {
-    line-height: 1.4;
-    font-size: 13px;
+    line-height: 1.5;
+    font-size: 14px;
+    /* word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto; */
   }
 
   .section-content h1 { font-size: 1.5em; }

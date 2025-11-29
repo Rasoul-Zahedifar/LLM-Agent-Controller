@@ -1,7 +1,25 @@
 // frontend/src/components/layout/Home/BottomBar/SearchMenu.jsx
+import { useEffect, useRef } from "react";
 import searchIcon from "../../../../assets/static/icons-search.png";
 
 const SearchMenu = ({ query, setQuery, submit, close, open, isOpen, response }) => {
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        close();
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen, close]);
   return (
     <div className="search-wrapper">
       <button className="bottom-icon bottom-icon-search" onClick={open}>
@@ -9,7 +27,7 @@ const SearchMenu = ({ query, setQuery, submit, close, open, isOpen, response }) 
         <span className="hover-text">Course Search</span>
       </button>
       {isOpen && (
-        <div className="search-dropdown">
+        <div className="search-dropdown" ref={dropdownRef}>
           <button className="close-button" onClick={close}>
             ×
           </button>

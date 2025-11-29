@@ -1,7 +1,7 @@
 /* frontend/src/components/education/style/EducationCourses.css */
 
 .page-wrapper {
-    width: min(1100px, 100%);
+    width: min(1100px, 95%);
     margin: 0 auto;
     padding: 48px 10px;
     background: var(--bg-page);
