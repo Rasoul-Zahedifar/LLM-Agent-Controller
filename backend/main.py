@@ -18,6 +18,11 @@ path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 os.makedirs(path, exist_ok=True)
 app.mount("/static", StaticFiles(directory=path, html=True), name="static")
 
+# Create ratings.json file if it doesn't exist
+ratings_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ratings.json")
+with open(ratings_path, 'w') as f:
+        f.write("[]")
+
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
