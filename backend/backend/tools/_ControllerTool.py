@@ -109,7 +109,7 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
         # Store image URL in data for later retrieval
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
@@ -127,7 +127,7 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
         if image_url:
@@ -146,7 +146,7 @@ class Tools:
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
-        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
         if image_url:
@@ -157,7 +157,7 @@ class Tools:
     @staticmethod
     def nyquist(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
         if image_url:
@@ -189,7 +189,7 @@ class Tools:
     @staticmethod
     def pzmap(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
         if image_url:
@@ -204,7 +204,7 @@ class Tools:
     @staticmethod
     def root_locus(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        image_url = save_figure_to_file(plt, data.get("sid", "test123"))
+        image_url = save_figure_to_file(plt, data.get("sid"))
         if image_url and "image_urls" not in data:
             data["image_urls"] = []
         if image_url:
@@ -303,7 +303,7 @@ def figure_to_base64():
 class ControlTool(BaseTool):
     func: Callable
     
-    def _run(self, data: Any) -> str:
+    def _run(self, **data: Any) -> str:
         # Debug print
         print("data: ", data)
         print(type(data))
@@ -317,6 +317,8 @@ class ControlTool(BaseTool):
                     "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
                 )
         
+        data['sid'] = "fallback123"
+        # data['sid'] = config.get('session_id', 'fallback123')
 
         try:
             # Call the bound method expecting 'data' kwarg

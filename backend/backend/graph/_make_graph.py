@@ -12,11 +12,11 @@ from models.schemas import GraphContext
 # Supervisor graph setup
 supervisor_builder = StateGraph(State, context_schema=GraphContext)
 supervisor_builder.add_node("orchestrator", orchestrator_node_supervisor)
-supervisor_builder.add_node("planner", planner_node)
+# supervisor_builder.add_node("planner", planner_node)
 supervisor_builder.add_node("controller", controller_node)
 
 supervisor_builder.add_edge(START, "orchestrator")
-supervisor_builder.add_edge("planner", "controller")
+# supervisor_builder.add_edge("planner", "controller")
 supervisor_builder.add_edge("controller", END)
 
 supervisor_graph = supervisor_builder.compile(checkpointer=MemorySaver())
