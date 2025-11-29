@@ -393,22 +393,20 @@ class ControlArgs(BaseModel):
 
 class ControlTool(BaseTool):
     func: Callable
-    name: str = CONTROL_TOOL_NAME
-    description: str = CONTROL_TOOL_DESCRIPTION
-    args_schema: Type[BaseModel] = ControlArgs
+    
+    def _run(self, **data: Any) -> str:
+        # Debug print
+        print("data: ", data)
+        print(type(data))
 
-    def _run(self, data: Any, config: dict | None = None) -> str:
-        # Normalize & validate 'data'
         if not isinstance(data, dict):
             return (
                 "Error: 'data' must be an object like "
                 "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
             )
         
-        # sid = get_sid_from_config(config)
-        # data["sid"] = sid if sid else "sid_fallback"
-        # Debug print
-        print("data: ", data)
+        data['sid'] = "fallback123"
+        # data['sid'] = config.get('session_id', 'fallback123')
 
         try:
             # Call the bound method expecting 'data' kwarg

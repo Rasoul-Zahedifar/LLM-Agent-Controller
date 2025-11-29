@@ -17,7 +17,7 @@ def orchestrator_node_supervisor(state: State, runtime: Runtime[GraphContext]):
     When a control question is detected, it routes to the planner, or teacher in teaching mode.
     """
     class Router(TypedDict):
-        next: Literal["planner", "__end__"]
+        next: Literal["controller", "__end__"]
     
     # Direct LLM invocation without agent framework - pass variables directly
     result = orchestrator_chain.invoke({
@@ -30,7 +30,7 @@ def orchestrator_node_supervisor(state: State, runtime: Runtime[GraphContext]):
     
     # Determine routing
     input_text = ORCHESTRATOR_NODE_INPUT.format(history=state['messages'], user_query=state['messages'][0].content)
-    goto = llm.with_structured_output(Router).invoke(f"Go to planner if the user asks a control theory question, otherwise go to __end__.\nInput: {input_text}\nOutput: {output}")["next"]
+    goto = llm.with_structured_output(Router).invoke(f"Go to controller if the user asks a control theory question, otherwise go to __end__.\nInput: {input_text}\nOutput: {output}")["next"]
 
     return Command(
         update={

@@ -7,16 +7,18 @@ from langgraph.graph import END
 from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 from common.config.constants import CONTROLLER_NODE_INPUT
+from models.schemas import GraphContext
+from langgraph.runtime import Runtime
 
 class ControllerState(State):
     text: str
     obs_planner: str
 
-def controller_node(state: ControllerState):
+def controller_node(state: ControllerState, runtime: Runtime[GraphContext]):
   for i in range(3):
     # try:
-        user_input = CONTROLLER_NODE_INPUT.format(input=state['messages'][0].content, obs_planner=state['obs_planner'])
-        result = controller_agent.invoke(user_input)
+        user_input = CONTROLLER_NODE_INPUT.format(input=state['messages'][0].content)
+        result = controller_agent.invoke(input=user_input, config=runtime.context)
         goto = END
         controller_verbose = verbose_writer(result)
 
