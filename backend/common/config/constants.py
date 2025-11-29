@@ -26,14 +26,6 @@ TEXT_TO_SPEECH_TOOL_DESCRIPTION = "Converts text into speech and returns the aud
 TRANSLATE_TOOL_NAME = "translate_tool"
 TRANSLATE_TOOL_DESCRIPTION = "Translates text from one language to another. It needs the abreviation form of the language name. only give the values, without keys, in the order of text, src_lang, tgt_lang."
 
-# Control System Tools
-CONTROL_TOOL_NAME = "Tools"
-CONTROL_TOOL_DESCRIPTION = "Python-control tool wrapper"
-CONTROL_ARGS_DESCRIPTION = """System definition and options.
-            For TF: {'num': [...], 'den': [...]}.
-            For SS: {'A': [[...]], 'B': [[...]], 'C': [[...]], 'D': [[...]]}.
-            Other optional keys per tool (e.g., 'x0','T','w','p','Q','R','Qn','Rn','nmeas','ncon','s')."""
-
 # Critic Tools
 CRITIC_TOOL_NAME_INIT = "critic_tool"
 CRITIC_TOOL_DESCRIPTION_INIT = "A tool for the Critic to validate if the output aligns with the input"

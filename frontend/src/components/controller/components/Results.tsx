@@ -5,13 +5,11 @@ import { IControllerMessage } from "../interface";
 
 
 interface IResultsProp {
-    type: "STEP" | "RESULT"
     results: IControllerMessage["results"]
     step_side: IControllerMessage["step_side"]
 }
 
 const Results = ({
-    type,
     results,
     step_side
 }: IResultsProp) => {
@@ -29,11 +27,11 @@ const Results = ({
         };
 
         renderMath();
-    }, [results, step_side, type]);
+    }, [results, step_side]);
 
     return (
         <div className="controler_results">
-            {type=="STEP" && step_side.map((item, i) => {
+            {step_side.map((item, i) => {
                 if(i <= item.step_idx){
                     return (
                         <div className="step_card" key={i}>
@@ -49,7 +47,7 @@ const Results = ({
                 }
             })}
 
-            {type=="RESULT" && results.map((item, i) => (
+            {results.map((item, i) => (
                 <div key={i}>
                     <div className="resault" key={i}>
                         {item.message}
