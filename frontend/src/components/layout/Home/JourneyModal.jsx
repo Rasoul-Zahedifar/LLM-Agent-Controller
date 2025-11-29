@@ -1,10 +1,26 @@
 // frontend/src/components/layout/Home/JourneyModal.jsx
+import { useEffect, useRef } from "react";
 import styles from "./style/JourneyModel.module.css";
 
 const JourneyModal = ({ onSkip, onStart }) => {
+  const modalRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (modalRef.current && !modalRef.current.contains(event.target)) {
+        onSkip();
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [onSkip]);
     return (
       <div className={styles.journey_overlay}>
-        <div className={styles.journey_modal}>
+        <div className={styles.journey_modal} ref={modalRef}>
           <div className={styles.journey_subtitle}>Delta • Guided Learning</div>
 
           <h2 className={styles.journey_title}>Ready For A Delicious Learning Journey?</h2>

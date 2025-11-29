@@ -1,6 +1,6 @@
 // frontend/src/components/layout/FloatingChatBot/ChatBox.jsx
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import refreshIcon from "../../../assets/static/icons-refresh.png";
 
 const ChatBox = ({
@@ -21,12 +21,33 @@ const ChatBox = ({
   handleHeaderMouseDown,
   handleRefresh,
 }) => {
+  const chatBoxWrapperRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (chatBoxWrapperRef.current && !chatBoxWrapperRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen, setIsOpen]);
+
   if (!isOpen) return null;
 
   return (
     <div
       className="chatbot-box chatbot-box-animate"
-      ref={chatBoxRef}
+      ref={(el) => {
+        chatBoxRef.current = el;
+        chatBoxWrapperRef.current = el;
+      }}
       style={{
         top: `${chatBoxPosition.y}px`,
         left: `${chatBoxPosition.x}px`,
