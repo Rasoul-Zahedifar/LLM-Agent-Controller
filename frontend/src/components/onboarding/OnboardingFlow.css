@@ -1,0 +1,598 @@
+/* frontend/src/components/onboarding/OnboardingFlow.css */
+
+/* Onboarding Overlay */
+.onboarding-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Onboarding Modal */
+.onboarding-modal {
+  background: white;
+  border-radius: 24px;
+  padding: 35px 40px;
+  max-width: 650px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Close Button */
+.onboarding-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  font-size: 36px;
+  color: #999;
+  cursor: pointer;
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+.onboarding-close:hover {
+  background-color: #f0f0f0;
+  color: #333;
+  transform: rotate(90deg);
+}
+
+/* Header */
+.onboarding-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.onboarding-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.onboarding-subtitle {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* Education Levels Grid */
+.education-levels-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.education-level-card {
+  background: #f8f9fa;
+  border: 2px solid #e0e0e0;
+  border-radius: 14px;
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.education-level-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  border-color: #7f39fb;
+}
+
+.education-level-card.selected {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  color: white;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.level-emoji {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.level-label {
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* Grade Numbers Section */
+.grade-numbers-section {
+  margin-top: 20px;
+  margin-bottom: 25px;
+}
+
+.grade-numbers-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.grade-numbers-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.grade-number-btn {
+  min-width: 50px;
+  height: 50px;
+  background: #f8f9fa;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.grade-number-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: #667eea;
+  background: #fff;
+}
+
+.grade-number-btn.selected {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  color: white;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+}
+
+/* Interests Grid */
+.interests-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.interest-card {
+  background: #f8f9fa;
+  border: 2px solid #e0e0e0;
+  border-radius: 14px;
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  color: #333;
+}
+
+.interest-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  border-color: #7f39fb;
+}
+
+.interest-card.selected {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  color: white;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.interest-emoji {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.interest-label {
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Actions */
+.onboarding-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.onboarding-btn {
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  min-width: 120px;
+}
+
+.onboarding-btn-skip {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+.onboarding-btn-skip:hover {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.onboarding-btn-next,
+.onboarding-btn-submit {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.onboarding-btn-next:hover,
+.onboarding-btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+}
+
+.onboarding-btn-next:disabled,
+.onboarding-btn-submit:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+/* Progress Indicator */
+.onboarding-progress {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.progress-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #e0e0e0;
+  transition: all 0.3s ease;
+}
+
+.progress-dot.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  transform: scale(1.2);
+}
+
+/* Dark Theme Support */
+@media (prefers-color-scheme: dark) {
+  .onboarding-modal {
+    background: #1e1e1e;
+    color: #e0e0e0;
+  }
+
+  .onboarding-title {
+    color: #e0e0e0;
+  }
+
+  .onboarding-subtitle {
+    color: #999;
+  }
+
+  .onboarding-close {
+    color: #999;
+  }
+
+  .onboarding-close:hover {
+    background-color: #2c2c2c;
+    color: #e0e0e0;
+  }
+
+  .grade-level-card,
+  .interest-card {
+    background-color: #2c2c2c;
+    border-color: #444;
+    color: #e0e0e0;
+  }
+
+  .grade-level-card:hover,
+  .interest-card:hover {
+    border-color: #7f39fb;
+  }
+
+  .onboarding-btn-skip {
+    background-color: #2c2c2c;
+    color: #e0e0e0;
+  }
+
+  .onboarding-btn-skip:hover {
+    background-color: #3a3a3a;
+  }
+
+  .progress-dot {
+    background-color: #444;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .onboarding-modal {
+    padding: 40px 30px;
+    max-height: 90vh;
+  }
+
+  .onboarding-title {
+    font-size: 26px;
+  }
+
+  .grade-levels-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+  }
+
+  .interests-grid {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 12px;
+  }
+
+  .grade-emoji {
+    font-size: 40px;
+  }
+
+  .interest-emoji {
+    font-size: 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .onboarding-modal {
+    padding: 30px 20px;
+  }
+
+  .onboarding-title {
+    font-size: 22px;
+  }
+
+  .onboarding-subtitle {
+    font-size: 14px;
+  }
+
+  .grade-levels-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .interests-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .onboarding-actions {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .onboarding-btn {
+    width: 100%;
+  }
+}
+
+/* Courses Grid */
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.onboarding-course-card {
+  background: #f8f9fa;
+  border: 2px solid #e0e0e0;
+  border-radius: 14px;
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  color: #333;
+}
+
+.onboarding-course-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  border-color: #7f39fb;
+}
+
+.onboarding-course-card.selected {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  color: white;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  transform: scale(1.05);
+  font-weight: 600;
+}
+
+.onboarding-course-emoji {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.onboarding-course-label {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* Pagination Controls */
+.pagination-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 20px 0 15px 0;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 10px;
+}
+
+.pagination-btn {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+  transform: translateY(-2px);
+}
+
+.pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination-info {
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  min-width: 100px;
+  text-align: center;
+}
+
+.onboarding-btn-back {
+  background-color: #e0e0e0;
+  color: #666;
+}
+
+.onboarding-btn-back:hover {
+  background-color: #d0d0d0;
+  color: #333;
+}
+
+/* Dark mode for new elements */
+@media (prefers-color-scheme: dark) {
+  .education-level-card,
+  .grade-number-btn {
+    background-color: #2c2c2c;
+    border-color: #444;
+    color: #e0e0e0;
+  }
+
+  .education-level-card:hover,
+  .grade-number-btn:hover {
+    border-color: #7f39fb;
+  }
+
+  .onboarding-course-card {
+    background-color: #2c2c2c;
+    border-color: #444;
+    color: #e0e0e0;
+  }
+
+  .onboarding-course-card:hover {
+    border-color: #7f39fb;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  .onboarding-course-card.selected {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-color: #667eea;
+    color: white;
+    font-weight: 600;
+  }
+
+  .grade-numbers-label {
+    color: #e0e0e0;
+  }
+
+  .pagination-controls {
+    background: #2c2c2c;
+  }
+
+  .pagination-btn {
+    background: #1e1e1e;
+    border-color: #444;
+    color: #e0e0e0;
+  }
+
+  .pagination-btn:hover:not(:disabled) {
+    background: #667eea;
+    border-color: #667eea;
+  }
+
+  .pagination-info {
+    color: #999;
+  }
+
+  .onboarding-btn-back {
+    background-color: #2c2c2c;
+    color: #e0e0e0;
+  }
+
+  .onboarding-btn-back:hover {
+    background-color: #3a3a3a;
+  }
+}
+

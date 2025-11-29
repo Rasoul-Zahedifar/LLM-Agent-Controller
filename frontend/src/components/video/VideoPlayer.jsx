@@ -1,7 +1,10 @@
+// frontend/src/components/video/VideoPlayer.jsx
+
 import useVideoController from "../../hooks/video/useVideoController"
 import { convertTimeToString } from "../../utils/formatTime";
 import { FaPlay, FaPause, FaCompress } from "react-icons/fa";
-import "./videoPlayer.css"
+import "./style/videoPlayer.css"
+import { useEffect } from "react";
 
 const getFormatedTime = (timeInSeconds) => {
   const str = convertTimeToString(timeInSeconds);
@@ -10,8 +13,15 @@ const getFormatedTime = (timeInSeconds) => {
 
 export default function VideoPlayer({
     videoURL,
+    setCurrentTime=undefined,
 }) {
     const { register, videoState } = useVideoController();
+
+    useEffect(()=>{
+        if(setCurrentTime){
+            setCurrentTime(videoState.currentTime)
+        }
+    }, [videoState.currentTime, setCurrentTime])
 
     if(!videoURL){
         return(

@@ -1,0 +1,36 @@
+// frontend/src/components/layout/Home/CardGrid.jsx
+import Card from "./Card";
+
+import flashIcon from "../../../assets/static/flash1.png";
+import controllerIcon from "../../../assets/static/controller_solver.svg";
+import bookIcon from "../../../assets/static/book.svg";
+
+const CardGrid = ({ disabled, onFlash, onController, onEducation }) => {
+  return (
+    <div className="card-container">
+      <Card
+        cardClass="flash"
+        label="Flash Card"
+        icon={flashIcon}
+        disabled={disabled}
+        onClick={onFlash}
+      />
+      <Card
+        cardClass="controller"
+        label="LLM-Agent-Controller"
+        icon={controllerIcon}
+        disabled={disabled}
+        onClick={onController}
+      />
+      <Card
+        cardClass="education"
+        label="Education"
+        icon={bookIcon}
+        disabled={disabled}
+        onClick={onEducation}
+      />
+    </div>
+  );
+};
+
+export default CardGrid;

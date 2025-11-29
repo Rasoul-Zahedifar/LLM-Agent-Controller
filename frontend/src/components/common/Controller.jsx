@@ -1,20 +1,21 @@
-// frontend/src/components/Controller.jsx
+// frontend/src/components/common/Controller.jsx
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../../assets/style/main.css';
 import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
+import { API_BASE_URL, DEFAULT_MODEL, DEFAULT_TEMPERATURE, LLM_MODELS } from '../../constants/constants';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8000' // Point to the backend server
+  baseURL: API_BASE_URL // Point to the backend server
 });
 
 const Controller = () => {
   const [sessions, setSessions] = useState({});
   const [activeSession, setActiveSession] = useState(null);
-  const [model, setModel] = useState('gpt-4o');
-  const [temperature, setTemperature] = useState(0.0);
+  const [model, setModel] = useState(DEFAULT_MODEL);
+  const [temperature, setTemperature] = useState(DEFAULT_TEMPERATURE);
   const [message, setMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -84,10 +85,9 @@ const Controller = () => {
         <div className="controller-sidebar-content">
           <button onClick={handleBackToMenu} className="controller-button">⬅ Back to Menu</button>
           <select className="controller-select" value={model} onChange={(e) => setModel(e.target.value)}>
-            <option value="gpt-4o">GPT-4o</option>
-            <option value="gpt-3.5-turbo">GPT-3.5-turbo</option>
-            <option value="deepseek-chat">DeepSeek Chat</option>
-            <option value="claude-3.5-sonnet-20240620">Claude 3.5 Sonnet</option>
+            {LLM_MODELS.map((m) => (
+              <option key={m.value} value={m.value}>{m.label}</option>
+            ))}
           </select>
           <input
             type="range"

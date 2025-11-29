@@ -1,6 +1,7 @@
-// frontend/src/components/FlashCardTopics.jsx
+// frontend/src/components/flashcards/FlashCardTopics.jsx
 
 import { Link } from 'react-router-dom';
+import "./style/FlashCardTopics.css";
 
 const FlashCardTopics = () => {
   const topics = [

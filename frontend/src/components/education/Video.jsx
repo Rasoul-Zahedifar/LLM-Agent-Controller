@@ -1,8 +1,12 @@
+// frontend/src/components/education/Video.jsx
 import { useParams, Link } from 'react-router-dom';
 import VideoPlayer from '../video/VideoPlayer';
 import ackermannVideo from "../../assets/static/ackermann.mp4"
 import polePlacementVideo from "../../assets/static/polePlacement.mp4"
 import stepResponseVideo from "../../assets/static/stepResponse.mp4"
+import { useContext, useEffect, useState } from 'react';
+import { PageDataContext } from '../../PageDataContext';
+import "./style/Sections.css";
 
 const video_urls = {
     "ackermann": {
@@ -11,15 +15,34 @@ const video_urls = {
     "pole-placement": {
         "videoURL": polePlacementVideo
     },
-    "step response": {
+    "step-response": {
         "videoURL": stepResponseVideo
     }
 }
 
 
-const Video = () => {
-  const { slug } = useParams();
-  const video = video_urls[slug]
+const Video = ({course_slug=""}) => {
+  const { slug:slug_2 } = useParams();
+  const slug = course_slug && course_slug.trim() !== "" ? course_slug : slug_2;
+  const [prevCurrTime, setPrevCurrTime] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const pageDataContext = useContext(PageDataContext);
+  const video = video_urls[slug];
+
+  useEffect(()=>{
+    if(currentTime-prevCurrTime >= 5){
+      setPrevCurrTime(currentTime)
+      pageDataContext.setPageData({
+        ...pageDataContext.pageData,
+        data:{
+          slug_2,
+          slug,
+          currentTime,
+        }
+      })
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentTime])
 
   if(!video){
     return (
@@ -39,7 +62,7 @@ const Video = () => {
         <h1>Educational Video for {slug.replace(/-/g, ' ').toUpperCase()}</h1>
         <p>Watch the video to learn more about the topic.</p>
       </header>
-      <VideoPlayer videoURL={video["videoURL"]}/>
+      <VideoPlayer videoURL={video["videoURL"]} setCurrentTime={setCurrentTime}/>
     </div>
   );
 };

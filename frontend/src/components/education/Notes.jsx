@@ -1,78 +1,69 @@
-// frontend/src/components/Notes.jsx
+// frontend/src/components/education/Notes.jsx
 
-import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useContext, useEffect, useMemo, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';     // collapse multiple hyphens
+import useFetchJson from '../../hooks/useFetchJson';
+import { PageDataContext } from '../../PageDataContext';
+import { COURSE_FILES, TITLES } from '../../constants/constants';
+import "./style/Sections.css";
 
-const Notes = ({justShowContents=false}) => {
-  const { slug } = useParams();
+const typesetMath = () => {
+  if (window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise();
+  }
+};
+
+const Notes = ({justShowContents=false, course_slug=""}) => {
+  const { slug:slug_2 } = useParams();
+  const slug = course_slug || slug_2
+  const canonicalSlug = String(slug || '')
+  .trim()
+  .toLowerCase()
+  .replace(/\s+/g, '-')      // spaces -> hyphens
+  .replace(/-+/g, '-');
+
   const [content, setContent] = useState('<p class="section-loading">Loading notes…</p>');
   const [title, setTitle] = useState('');
+  const data = useFetchJson(COURSE_FILES[canonicalSlug]);
+  const pageDataContext = useContext(PageDataContext);
 
-  // Normalize the incoming slug (spaces -> hyphens, lowercase)
-  const canonicalSlug = String(slug || '')
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, '-')      // spaces -> hyphens
-    .replace(/-+/g, '-');      // collapse multiple hyphens
+  const htmlData = useMemo(() => {
+    if(data){
+      return Object.values(data).join(" ");
+    }
+    return "";
+  }, [data])
 
-  // Map *canonical* slugs to files under /public/content/
-  const COURSE_FILES = {
-    'ackermann': 'content/ackermann.html',
-    'acker-meth': 'content/ackermann.html',
-    'step-response': 'content/step-response.html',
-    'pole-placement': 'content/pole-placement.html',
-    // Add more canonical slugs here...
-  };
-
-  const TITLES = {
-    'ackermann': "Ackermann's Formulas Notes",
-    'acker-meth': "Ackermann's Formulas Notes",
-    'step-response': 'Step Response Notes',
-    'pole-placement': 'Pole Placement'
-  };
 
   const prettyTitle = TITLES[canonicalSlug] || 'Notes';
 
-  useEffect(() => {
-    const loadHtml = async () => {
-      const filePath = COURSE_FILES[canonicalSlug];
-
-      if (!filePath) {
-        console.warn('[Notes] Unknown slug:', slug, '-> canonical:', canonicalSlug);
-        setContent('<p class="section-error">Unknown course notes.</p>');
-        return;
-      }
-
-      try {
-        // IMPORTANT: put your files under /public/content/ so /content/... is served
-        const res = await fetch(`/${filePath}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-
-        let html = await res.text();
-
-        // If your HTML uses relative <img src="..."> paths, prefix to your static dir (/public/assets/static/)
-        const staticDir = '/assets/static/';
-        html = html.replace(
-          /<img\s+([^>]*?)src=["'](?!https?:\/\/|\/)([^"']+)["']([^>]*)>/g,
-          (_, before, src, after) => `<img ${before}src="${staticDir}${src}"${after}>`
-        );
-
-        setContent(html);
-      } catch (err) {
-        console.error('[Notes] Failed to load', filePath, err);
-        setContent('<p class="section-error">Failed to load notes.</p>');
-      }
-    };
-
-    setTitle(prettyTitle);
-    loadHtml();
-  }, [slug, canonicalSlug, prettyTitle]);
-
-  // 🔑 Re-typeset after content changes
-  useEffect(() => {
-    if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
-      window.MathJax.typesetPromise();
+  useEffect(()=>{
+    if(data && !justShowContents){
+      pageDataContext.setPageData({
+        ...pageDataContext.pageData,
+        data,
+      })
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
+
+  useEffect(() => {
+    const staticDir = '/assets/static/';
+    const html = htmlData.replace(
+      /<img\s+([^>]*?)src=["'](?!https?:\/\/|\/)([^"']+)["']([^>]*)>/g,
+      (_, before, src, after) => `<img ${before}src="${staticDir}${src}"${after}>`
+    );
+
+    setContent(html);
+    setTitle(prettyTitle);
+  }, [course_slug, slug_2, slug, canonicalSlug, prettyTitle, htmlData]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      typesetMath();
+    }, 100);
+
+    return ()=> clearTimeout(timer);
   }, [content]);
 
   if(justShowContents){

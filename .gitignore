@@ -1,13 +1,17 @@
 # ------------------------
 # Python / Django backend
 # ------------------------
-Output_dir/
+output_dir/
 user_data/
+test.py
+test.ipynb
 __pycache__/
 project_structure.md
 run.py
 *.py[cod]
 *$py.class
+backend/static/user_images/
+backend/static/user_uploaded_files/
 
 # Django specific
 *.log
@@ -16,6 +20,7 @@ run.py
 *.pyo
 *.pyd
 *.db
+llm_memory.sqlite3
 db.sqlite3
 db.sqlite3-journal
 media/
@@ -67,6 +72,7 @@ yarn.lock
 /.vite
 coverage/
 backend/users.json
+backend/ratings.json
 
 # ------------------------
 # IDEs / Editors

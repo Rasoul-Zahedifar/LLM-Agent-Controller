@@ -8,7 +8,7 @@
   {
     "title": "Step Response",
     "description": "Analyze time-domain behavior, overshoot, settling time, and steady-state error under step input.",
-    "slug": "step response",
+    "slug": "step-response",
     "active": true
   },
   {

@@ -1,6 +1,8 @@
+// frontend/src/components/common/Accordion/Accordion.jsx
+
 import{ useState } from "react";
 import { FaChevronDown } from "react-icons/fa";
-import "./accordion.css"
+import "./style/accordion.css"
 
 const AccordionItem = ({ title, children }) => {
   const [isOpen, setIsOpen] = useState(false);

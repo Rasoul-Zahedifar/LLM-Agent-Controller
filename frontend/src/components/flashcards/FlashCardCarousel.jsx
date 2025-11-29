@@ -1,7 +1,8 @@
-// frontend/src/components/FlashCardCarousel.jsx
+// frontend/src/components/flashcards/FlashCardCarousel.jsx
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import "./style/FlashCardCarousel.css";
 
 const FlashCardCarousel = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -117,7 +118,7 @@ const FlashCardCarousel = () => {
       </div>
 
       {/* Carousel Container */}
-      <div className="carousel-container">
+      <div className="carousel-container flashcards-scale">
         {/* Card Counter */}
         <div className="card-counter">
           Card <span>{currentIndex + 1}</span> of <span>{totalCards}</span>
