@@ -167,7 +167,8 @@ export const MATHJAX_CDN_URL = 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3
 export const MATHJAX_CDN_URL_ALT = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';
 
 // Time Constants
-export const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
+// export const ONE_DAY_IN_MS = 24 * 60 * 60 * 1000;
+export const ONE_DAY_IN_MS = 5;
 
 // File Upload Constants
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB

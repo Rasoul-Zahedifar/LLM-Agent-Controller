@@ -27,10 +27,16 @@ const RouteTracker = () => {
 
   const handleRatingSubmit = async (ratingData) => {
     try {
+      // Get token from localStorage
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+
       // Send rating to backend
       await fetch(`${API_BASE_URL}/api/rating`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
           rating: ratingData.rating,
           feedback: ratingData.feedback,
