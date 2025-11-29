@@ -8,7 +8,6 @@ from typing import Callable, Any, Type
 import matplotlib.pyplot as plt
 import io
 import base64
-from common.config.constants import CONTROL_ARGS_DESCRIPTION, CONTROL_TOOL_NAME, CONTROL_TOOL_DESCRIPTION
 import db.sessions as db
 import os
 from threading import local
@@ -365,7 +364,7 @@ class Tools:
 ct = Tools()
 
 ct_functions = [
-    ct.tf, ct.ss, ct.tf2ss, ct.ss2tf, ct.ode2sys,
+    ct.ode2sys,
     ct.step_response, ct.impulse_response, ct.initial_response,
     ct.nyquist, ct.margin, ct.frequency_response,
     ct.poles, ct.zeros, ct.pzmap, ct.damp, ct.root_locus,
@@ -382,15 +381,6 @@ def figure_to_base64():
     plt.close()
     return f"data:image/png;base64,{b64}"
 
-
-# --- Explicit args schema (Pydantic v2) ---
-class ControlArgs(BaseModel):
-
-    data: Any = Field(
-        ...,
-        description=(CONTROL_ARGS_DESCRIPTION),
-    )
-
 class ControlTool(BaseTool):
     func: Callable
     
@@ -400,10 +390,13 @@ class ControlTool(BaseTool):
         print(type(data))
 
         if not isinstance(data, dict):
-            return (
-                "Error: 'data' must be an object like "
-                "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
-            )
+            try:
+                data = json.loads(data)
+            except (json.JSONDecodeError, TypeError):
+                return (
+                    "Error: 'data' must be an object like "
+                    "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
+                )
         
         data['sid'] = "fallback123"
         # data['sid'] = config.get('session_id', 'fallback123')
@@ -423,7 +416,6 @@ class ControlTool(BaseTool):
 
     async def _arun(self, data: Any) -> str:
         raise NotImplementedError("Async execution not supported yet.")
-
 
 controller_tool = [
     ControlTool(

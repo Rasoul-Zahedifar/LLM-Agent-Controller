@@ -384,35 +384,24 @@ tools_description:
       outputs:
         X: Solution matrix to the discrete Lyapunov or Sylvester equation."
 
-ode2sys: "
-    description: Converts a standardized ODE string to transfer function (num/den) or state-space (A,B,C,D) representation.
-    inputs:
-        ode_string: Standardized ODE string with y(t) for output, u(t) for input, primes (y', y'') for derivatives, and equation in form 'lhs = rhs'.
-        output_type: Output format - 'tf' for transfer function coefficients or 'ss'/'state_space' for state-space matrices. Optional, defaults to 'tf'.
-    outputs:
-        For 'tf': Dictionary with 'num' and 'den' coefficient arrays.
-        For 'ss': Dictionary with 'A', 'B', 'C', 'D' matrices as nested lists."
+    ode2sys: "
+      description: Converts a standardized ODE (Ordinary Differential Equation) string to either a transfer function (num/den) or state-space (A,B,C,D) representation.
+      inputs:
+        ode_string: A standardized ODE string representing the differential equation in the form `lhs = rhs`. Example valid form: `y'' + 2y' + y = u`.
+        output_type: tf: Transfer function representation (default) or ss: State-space representation.
+      outputs:
+        - tf:
+            description: >
+              If the `output_type` is `'tf'`, returns a dictionary containing the transfer function coefficients:
+            fields:
+              - num: A list of numerator coefficients of the transfer function.
+              - den: A list of denominator coefficients of the transfer function.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
-
-  
-
-
-
+        - ss:
+            description: >
+              If the `output_type` is `'ss'`, returns a dictionary containing the state-space matrices:
+            fields:
+              - A: The system dynamics matrix.
+              - B: The input matrix.
+              - C: The output matrix.
+              - D: The feedthrough matrix."
