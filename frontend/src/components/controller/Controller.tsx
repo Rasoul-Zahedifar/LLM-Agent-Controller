@@ -47,7 +47,7 @@ const Controller = () => {
             fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", {
                 id: activeSessionID,
                 message: msg,
-                mode: "TEACHING"
+                mode: "RESULT-ONLY"
             })
             .then(data => setMessages(data))
             .finally(()=> setIsLoading(false))
