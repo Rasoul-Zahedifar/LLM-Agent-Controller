@@ -325,8 +325,8 @@ class ControlTool(BaseTool):
             result = self.func(data=data)
 
             # If any matplotlib figure was produced by control.*, return image
-            if "pyplot" in str(type(result)) or plt.get_fignums():
-                return figure_to_base64()
+            # if "pyplot" in str(type(result)) or plt.get_fignums():
+            #     return figure_to_base64()
 
             # Fallback: stringify numeric/matrix results
             return str(result)
