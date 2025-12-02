@@ -97,49 +97,30 @@ def set_plan(username, id, plan):
 
 def add_result(username, id, result):
     sessions = load_user_sessions(username)
-    sessions[id]["results"] = result
+    if(sessions.get(id, {}).get("results", None) == None):
+        sessions[id]["results"] = []
+    sessions[id]["results"].append(result)
     save_user_sessions(username, sessions)
 
-def get_imageNames(sid):
-    current_dir = os.path.dirname(__file__)    
-    project_root = os.path.abspath(os.path.join(current_dir, "../.."))
-    # Use the correct path: static/user_images/ instead of static/Images/
-    target_dir = os.path.join(project_root, var.USER_IMAGE_PATH, sid)
+    return sessions
+
+def get_imageFiles(sid):
+    target_dir = os.path.join(var.USER_IMAGE_PATH, sid)
 
     if not os.path.exists(target_dir):
         return []
 
     image_files = [
-        f for f in os.listdir(target_dir)
+        os.path.join(target_dir, f) for f in os.listdir(target_dir)
         if f.lower().endswith(".png") and os.path.isfile(os.path.join(target_dir, f))
     ]
     
     return image_files
 
-def get_last_index(sid):
-    image_files = get_imageNames(sid)
-    if not image_files:
-        return None
-
-    numeric_files = []
-    for f in image_files:
-        name, _ = os.path.splitext(f)
-        # Handle both "img_{index}" format and numeric-only filenames
-        if name.startswith("img_"):
-            try:
-                idx = int(name.replace("img_", ""))
-                numeric_files.append(idx)
-            except ValueError:
-                pass
-        elif name.isdigit():
-            numeric_files.append(int(name))
-
-    if not numeric_files:
-        return None
-
-    last_index = max(numeric_files)
-
-    return last_index
+def get_new_imgName(sid):
+    unique_id = uuid.uuid4().hex
+    image_filename = f"img_{unique_id}.png"
+    return image_filename
 
 def get_uploaded_files(username, sid):
     sessions = load_user_sessions(username)
