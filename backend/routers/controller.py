@@ -122,7 +122,7 @@ async def upload_files(
             raise HTTPException(400, "Only PDF files allowed.")
 
         file_id = str(uuid.uuid4())
-        local_path = f"{var.USER_FILES_PATH}/{file_id}.pdf"
+        local_path = os.path.join(var.USER_FILES_PATH, session_id, f"{file_id}.pdf")
 
         os.makedirs(os.path.dirname(local_path), exist_ok=True)
         content = await file.read()

@@ -3,6 +3,7 @@
 from langchain_classic.memory import ConversationBufferMemory
 from langchain_community.chat_message_histories import SQLChatMessageHistory
 import os
+import shutil
 from typing import Literal
 import uuid
 from common.utils.database import SessionLocal
@@ -24,10 +25,20 @@ def load_user_sessions(username):
             return user.sessions or {}
         return {}
 
+def clean_session_files(sid):
+    image_path = os.path.join(var.USER_IMAGE_PATH, sid)
+    file_path = os.path.join(var.USER_FILES_PATH, sid)
+    path_to_remove = [image_path, file_path]
+    for path in path_to_remove:
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+
+
 def delete_session(username: str, id: str):
     sessions = load_user_sessions(username)
     sessions.pop(id)
     save_user_sessions(username, sessions)
+    clean_session_files(id)
 
     return sessions
 
