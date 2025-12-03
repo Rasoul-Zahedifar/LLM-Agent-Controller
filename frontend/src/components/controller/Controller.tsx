@@ -84,7 +84,7 @@ const Controller = () => {
                         isLoading={isLoading}
                         key={activeSessionID}
                         />}
-                    <button onClick={() => setOpenUploadPopup(true)}>
+                    <button className="upload-btn" onClick={() => setOpenUploadPopup(true)}>
                         Upload Files
                     </button>
                 </div>
