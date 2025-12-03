@@ -5,7 +5,7 @@ from langchain_core.messages import HumanMessage
 from backend.agents._OrchestratorAgent import orchestrator_chain
 from common.config.constants import ORCHESTRATOR_NODE_INPUT
 from langgraph.types import Command
-from services.openai_LLM import llm
+from common.utils.make_llm import llm
 from typing import Literal, TypedDict
 import db.sessions as db
 from models.schemas import GraphContext
