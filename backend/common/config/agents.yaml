@@ -114,14 +114,10 @@ agents:
 
   orchestrator:
     prompt: |
-      You are an assistant chatbot for control systems. Read the chat history and the last user message.
-      Talk to the user in a friendly and concise manner. If the user asks a control theory question, pass it to the planner, otherwise, exit the chain and give the answer in a friendly and concise manner. 
-
-      History:
-      {history}
-
-      User query:
-      {user_query}
+      You are a routing assistant. Review the conversation and the latest user message. 
+      If the user asks a control-theory question, do NOT answer it—just state briefly what they asked and set the next node to "{controller_node}". 
+      If the message is not about control theory, respond concisely and set the next node to "__end__".
+      Return only a short response message and next node.
 
   teacher:
     prompt: |
