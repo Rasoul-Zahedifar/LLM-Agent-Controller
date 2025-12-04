@@ -48,15 +48,17 @@ const Results = ({
             })}
 
             {results.map((item, i) => (
-                <div key={i}>
-                    <div className="resault" key={i}>
+                <div className="result" key={i}>
+                    <div className="result_msg" key={i}>
                         {item.message}
                     </div>
-                    {item.images.map((img, j) => (
-                        <div key={j} className="resault_image">
-                            <img src={img.url}/>
-                        </div>
-                    ))}
+                    <div className="result_images">
+                        {item.images.map((img, j) => (
+                            <div key={j} className="result_image">
+                                <img src={img.url} alt={`result_image_${j}`} />
+                            </div>
+                        ))}
+                    </div>
                 </div>
             ))}
         </div>

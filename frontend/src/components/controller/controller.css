@@ -33,6 +33,7 @@
   z-index: 1000;
   height: 24px;
   width: 28px;
+  margin-bottom: 16px;
 }
 
 .controller-toggle-sidebar:hover {
@@ -153,12 +154,64 @@
   width: calc(100vw - 250px);
 }
 
+.controller-left-footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.controller-main .upload-btn {
+  display: inline-block;
+  max-width: 120px;
+  width: 100%;
+  padding: 10px 16px;
+  font-size: 14px;
+  color: #333;
+  background-color: #ffffff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border 0.15s ease;
+}
+
+.controller-main .upload-btn:hover {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.controller-main .upload-btn:active {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  background: #eee;
+  border-color: #aaa;
+}
+
+.controller-main .agent-mode-btn {
+  min-width: 120px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border: 1px solid #ccc;
+  background-color: white;
+  cursor: pointer;
+  outline: none;
+  text-transform: capitalize;
+}
+
+.controller-main .agent-mode-btn:hover {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.controller-main .agent-mode-btn:active {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.2);
+}
+
 .controller-left {
   flex: 1;
   display: flex;
   flex-direction: column;
   padding: 20px;
-  gap: 15px;
   margin-left: 50px;
   border-radius: 12px;
   margin-bottom: 10px;
@@ -167,7 +220,7 @@
 .controller-right {
   flex: 1;
   background-color: #fafafa;
-  border-left: 1px solid #e0e0e0;
+  box-shadow: 0 0 4px 1px #e0e0e0;
   color: #666;
   font-weight: bold;
   margin: 20px;
@@ -178,46 +231,61 @@
   overflow-y: auto;
 }
 
-.controler_resaults {
-    font-size: 16px;
-    color: rgb(57, 57, 57);
-    text-align: justify;
+.controler_results .result {
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+  margin: 16px 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  color: #333333;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
-.controler_resaults .resault{
-    margin-bottom: 8px;
+.controler_results .result:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
-.controler_resaults .resault_image{
-    margin: 0 32px;
-    margin-top: 24px;
-    height: auto;
-    border-radius: 4px;
-    border: #f1f1f1 1px solid;
-    box-shadow: 1px 1px rgb(200, 200, 200);
+.controler_results .result_msg {
+  font-size: 1rem;
+  color: #444444;
+  margin-bottom: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
 }
 
-.controler_resaults .resault_image img {
-    width: 100%;
-    border-radius: 4px;
+.controler_results .result_images {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
+
+.controler_results .result_image img {
+  width: 100%;
+  max-width: 600px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  display: block;
+  object-fit: contain;
+}
+
 
 .controller-chat-section {
   flex: 2;
   display: flex;
   flex-direction: column;
-  background-color: #fafafa;
-  border-radius: 12px;
   overflow: hidden;
-  margin-left: 5px;
 }
 
 .controller-chat-box {
   flex: 1;
   padding: 15px;
   overflow-y: auto;
-  max-height: 60vh; /* Reduced size for chat box */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background-color: #fafafa;
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 12px;
 }
 
@@ -249,9 +317,8 @@
 .controller-input-section {
   display: flex;
   gap: 10px;
-  padding: 10px;
+  padding: 10px 0;
   background-color: #fff;
-  border-top: 1px solid #e0e0e0;
 }
 
 .controller-input {

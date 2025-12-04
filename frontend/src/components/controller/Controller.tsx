@@ -15,6 +15,7 @@ const Controller = () => {
     const [messages, setMessages] = useState<IControllerMessage>();
     const [isLoading, setIsLoading] = useState(false);
     const [openUploadPopup, setOpenUploadPopup] = useState(false);
+    const [agentMode, setAgentMode] = useState<"RESULT-ONLY"|"TEACHING">("RESULT-ONLY")
 
     useEffect(() => {
         if(activeSessionID){
@@ -47,12 +48,12 @@ const Controller = () => {
             fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", {
                 id: activeSessionID,
                 message: msg,
-                mode: "RESULT-ONLY"
+                mode: agentMode
             })
             .then(data => setMessages(data))
             .finally(()=> setIsLoading(false))
         }  
-    }, [setIsLoading, setMessages, activeSessionID])
+    }, [setIsLoading, setMessages, activeSessionID, agentMode])
 
     if(!activeSessionID) {
         return(
@@ -84,9 +85,16 @@ const Controller = () => {
                         isLoading={isLoading}
                         key={activeSessionID}
                         />}
-                    <button onClick={() => setOpenUploadPopup(true)}>
-                        Upload Files
-                    </button>
+                    <div className="controller-left-footer">
+                        <button className="upload-btn" onClick={() => setOpenUploadPopup(true)}>
+                            Upload Files
+                        </button>
+                        <button
+                            onClick={()=> setAgentMode((prev) => (prev === "TEACHING" ? "RESULT-ONLY" : "TEACHING"))}
+                            className={"agent-mode-btn"}>
+                            {agentMode.toLowerCase()}
+                        </button>
+                    </div>
                 </div>
                 <div className="controller-right">
                     {messages && <Results results={messages.results} step_side={messages.step_side}/>}

@@ -215,7 +215,7 @@ SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_PATH}"
 
 USER_IMAGE_PATH = "static/user_images/"
 USER_FILES_PATH = "static/user_uploaded_files/"
-BACKEND_URL = "127.0.0.1:8000/"
+BACKEND_URL = "http://127.0.0.1:8000/"
 
 
 # ============================================================================

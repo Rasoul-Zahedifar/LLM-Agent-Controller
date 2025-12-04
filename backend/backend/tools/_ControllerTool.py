@@ -1,7 +1,8 @@
 # backend/backend/tools/_ControllerTool.py
 
 import control
-from langchain.tools import BaseTool
+from langchain.tools import BaseTool, ToolRuntime
+from models.schemas import GraphContext
 import yaml
 import common.config.variables as var
 from typing import Callable, Any, Type
@@ -16,8 +17,8 @@ import sympy as sp
 import numpy as np
 import re
 
-# Thread-local storage for tracking images generated during tool execution
-_thread_local = local()
+matplotlib.use("agg")  # Use a non-interactive backend
+import matplotlib.pyplot as plt
 
 current_dir = os.path.dirname(__file__)    
 project_root = os.path.abspath(os.path.join(current_dir, "../.."))
@@ -33,48 +34,20 @@ def get_sid_from_config(config: dict) -> str | None:
 
 
 def save_figure_to_file(plt, sid):
-    """Save figure to file and return the image URL/path. Also stores it in thread-local storage."""
+    """Save figure to file and return the image URL/path."""
     if plt.get_fignums():
         current_fig = plt.gcf()
         if len(current_fig.get_axes()) > 0 and len(current_fig.get_axes()[0].get_lines()) > 0:
-            current_dir = os.path.dirname(__file__)    
-            project_root = os.path.abspath(os.path.join(current_dir, "../.."))
-            # Ensure directory exists
-            image_dir = os.path.join(project_root, var.USER_IMAGE_PATH, sid)
+            image_dir = os.path.join(var.USER_IMAGE_PATH, sid)
             os.makedirs(image_dir, exist_ok=True)
+
+            image_filename = db.get_new_imgName(sid)
             
-            # Get last index and increment
-            last_idx = db.get_last_index(sid)
-            if last_idx is None:
-                new_idx = 0
-            else:
-                # Extract numeric part from img_{index} format or use last_idx directly
-                new_idx = last_idx + 1
-            
-            image_filename = f"img_{new_idx}.png"
             image_path = os.path.join(image_dir, image_filename)
             plt.savefig(image_path)
-            
-            # Build full image URL
-            image_url = os.path.join(var.USER_IMAGE_PATH, sid, image_filename)
-            # Store in thread-local storage for retrieval later
-            if not hasattr(_thread_local, 'generated_images'):
-                _thread_local.generated_images = []
-            _thread_local.generated_images.append(image_url)
-            
-            return image_url
+                        
+            return image_path
     return None
-
-def get_generated_images():
-    """Get list of image URLs generated in the current thread."""
-    if hasattr(_thread_local, 'generated_images'):
-        return _thread_local.generated_images.copy()
-    return []
-
-def clear_generated_images():
-    """Clear the list of generated images for the current thread."""
-    if hasattr(_thread_local, 'generated_images'):
-        _thread_local.generated_images = []
 
 class Tools:
     @staticmethod
@@ -183,66 +156,59 @@ class Tools:
     def step_response(data: dict):
         sys = Tools.sysdata_wrapper(data)
         time, response = control.step_response(sys)
-        plt.figure()
+        fig = plt.figure()
         plt.plot(time, response)
         plt.title("Step Response")
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
         image_url = save_figure_to_file(plt, data.get("sid"))
-        # Store image URL in data for later retrieval
-        if image_url and "image_urls" not in data:
-            data["image_urls"] = []
-        if image_url:
-            data["image_urls"].append(image_url)
-        return control.step_response(sys)
+        plt.clf()
+        plt.close(fig)
+        return f"Step response computed. Image saved at: {image_url}"
 
     @staticmethod
     def impulse_response(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        time, response = control.step_response(sys)
-        plt.figure()
+        time, response = control.impulse_response(sys)
+        fig = plt.figure()
         plt.plot(time, response)
         plt.title("Impulse Response")
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
         image_url = save_figure_to_file(plt, data.get("sid"))
-        if image_url and "image_urls" not in data:
-            data["image_urls"] = []
-        if image_url:
-            data["image_urls"].append(image_url)
-        return control.impulse_response(sys)
+        plt.clf()
+        plt.close(fig)
+        return f"Impulse response computed. Image saved at: {image_url}"
 
     @staticmethod
     def initial_response(data: dict):
         sys = Tools.sysdata_wrapper(data)
-        x0 = data.get("x0")
-        T = data.get("T")
-        time, response = control.step_response(sys)
-        plt.figure()
+        time, response = control.initial_response(sys)
+        fig = plt.figure()
         plt.plot(time, response)
         plt.title("Initial Response")
         plt.xlabel("Time (s)")
         plt.ylabel("Response")
         plt.grid(True)
         image_url = save_figure_to_file(plt, data.get("sid"))
-        if image_url and "image_urls" not in data:
-            data["image_urls"] = []
-        if image_url:
-            data["image_urls"].append(image_url)
-        return control.initial_response(sys, T=T, X0=x0)
+        plt.clf()
+        plt.close(fig)
+        return f"Initial response computed. Image saved at: {image_url}"
 
     # --- Frequency-domain analysis ---
     @staticmethod
     def nyquist(data: dict):
         sys = Tools.sysdata_wrapper(data)
+        fig = plt.figure()
+        plt.title("Nyquist Plot")
+        plt.grid(True)
+        control.nyquist_plot(sys, plot=True)
         image_url = save_figure_to_file(plt, data.get("sid"))
-        if image_url and "image_urls" not in data:
-            data["image_urls"] = []
-        if image_url:
-            data["image_urls"].append(image_url)
-        return control.nyquist(sys)
+        plt.clf()
+        plt.close(fig)
+        return f"Nyquist plot computed. Image saved at: {image_url}"
 
     @staticmethod
     def margin(data: dict):
@@ -269,12 +235,14 @@ class Tools:
     @staticmethod
     def pzmap(data: dict):
         sys = Tools.sysdata_wrapper(data)
+        fig = plt.figure()
+        plt.title("Pole-Zero Map")
+        plt.grid(True)
+        control.pzmap(sys, plot=True)
         image_url = save_figure_to_file(plt, data.get("sid"))
-        if image_url and "image_urls" not in data:
-            data["image_urls"] = []
-        if image_url:
-            data["image_urls"].append(image_url)
-        return control.pzmap(sys)
+        plt.clf()
+        plt.close(fig)
+        return f"Pole-zero map computed. Image saved at: {image_url}"
 
     @staticmethod
     def damp(data: dict):
@@ -284,12 +252,14 @@ class Tools:
     @staticmethod
     def root_locus(data: dict):
         sys = Tools.sysdata_wrapper(data)
+        fig = plt.figure()
+        plt.title("Root Locus")
+        plt.grid(True)
+        control.root_locus(sys, plot=True)
         image_url = save_figure_to_file(plt, data.get("sid"))
-        if image_url and "image_urls" not in data:
-            data["image_urls"] = []
-        if image_url:
-            data["image_urls"].append(image_url)
-        return control.root_locus(sys)
+        plt.clf()
+        plt.close(fig)
+        return f"Root locus computed. Image saved at: {image_url}"
 
     # --- Control design ---
     @staticmethod
@@ -384,11 +354,7 @@ def figure_to_base64():
 class ControlTool(BaseTool):
     func: Callable
     
-    def _run(self, **data: Any) -> str:
-        # Debug print
-        print("data: ", data)
-        print(type(data))
-
+    def _run(self, runtime: ToolRuntime[GraphContext], **data: Any) -> str:
         if not isinstance(data, dict):
             try:
                 data = json.loads(data)
@@ -398,18 +364,12 @@ class ControlTool(BaseTool):
                     "{'num':[...],'den':[...]} or {'A':[[...]],'B':[[...]],'C':[[...]],'D':[[...]]}."
                 )
         
-        data['sid'] = "fallback123"
-        # data['sid'] = config.get('session_id', 'fallback123')
+        data['sid'] = runtime.context.get("session_id", "fallback123")
+        # Debug print
+        print(data)
 
         try:
-            # Call the bound method expecting 'data' kwarg
             result = self.func(data=data)
-
-            # If any matplotlib figure was produced by control.*, return image
-            if "pyplot" in str(type(result)) or plt.get_fignums():
-                return figure_to_base64()
-
-            # Fallback: stringify numeric/matrix results
             return str(result)
         except Exception as e:
             return f"Error: {e}"

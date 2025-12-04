@@ -84,13 +84,13 @@ def extract_response_from_messages(messages):
     return safe_extract_text(messages[-1]) if messages else None
 
 
-def run_graph(username, sid, mode, user_input):
+def run_graph(username, sid, mode, messages):
     """Run appropriate graph (supervisor/teacher) and extract user-facing response."""
     graph = supervisor_graph if mode == "RESULT-ONLY" else teacher_graph
     
     try:
         result = graph.invoke(
-            {"messages": [("user", user_input)]},
+            {"messages": messages[:4]},  # Limit to last 4 messages
             config={"configurable": {"thread_id": f"thread_{sid}"}},
             context={"session_id": sid, "username": username},
         )
@@ -136,10 +136,7 @@ def build_user_input_with_history(user_text, memory):
         for msg in memory.chat_memory.get_messages()
     ]
     
-    if history_lines:
-        history_text = "\n".join(history_lines)
-        return f"user query: {user_text}\nhistory: {history_text}"
-    return user_text
+    return history_lines
 
 
 def get_last_assistant_message(username, sid):
@@ -161,13 +158,13 @@ def save_response_to_db(username, sid, mode, response):
 
 def handle_user_test(username, sid, mode, user_text, memory):
     """Handle user message: run graph, save response, update session, return session."""
-    user_input = build_user_input_with_history(user_text, memory)
-    response = run_graph(username, sid, mode, user_input)
+    messages = build_user_input_with_history(user_text, memory)
+    response = run_graph(username, sid, mode, messages)
     
     if response:
         save_response_to_db(username, sid, mode, response)
         memory.chat_memory.add_ai_message(response)
-    else:
+    else: 
         # Handle missing response based on mode
         if mode == "RESULT-ONLY":
             error_msg = "I apologize, but I encountered an error processing your request."

@@ -32,15 +32,11 @@ export interface IControllerMessage {
         "content": string;
     }[]
     "results": {
-        "agent": string,
         "message": string,
-        "verbose": string,
-        "next": string,
         "images": {
             "url": string,
         }[],
         "pdf": string,
-        "user_input": string
     }[]
     "step_side": {
         "role": string,
