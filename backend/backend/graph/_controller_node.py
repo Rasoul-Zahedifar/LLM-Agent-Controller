@@ -1,47 +1,39 @@
 # backend/backend/graph/_controller_node.py
 
 from common.config.config import State
-from common.config.config import verbose_writer
 from backend.agents._ControllerAgent import controller_agent
 from langgraph.graph import END
-from langchain_core.messages import HumanMessage
 from langgraph.types import Command
-from common.config.constants import CONTROLLER_NODE_INPUT
 from models.schemas import GraphContext
 from langgraph.runtime import Runtime
+from common.config.variables import backend_url
+import db.sessions as db
+import os
 
 class ControllerState(State):
     text: str
     obs_planner: str
 
 def controller_node(state: ControllerState, runtime: Runtime[GraphContext]):
-  for i in range(3):
-    # try:
-        user_input = CONTROLLER_NODE_INPUT.format(input=state['messages'][0].content)
-        result = controller_agent.invoke(input=user_input, config=runtime.context)
-        goto = END
-        controller_verbose = verbose_writer(result)
+    temp_imgFiles = db.get_imageFiles(runtime.context.get("session_id"))
 
-        return Command(
-            update={
-                "messages": [
-                    HumanMessage(content=[result['output'], controller_verbose], name="controller")
-                ],
-            },
-            goto=goto,
-        )
-  
-    # except Exception as e:
-    #
-    #   print("\n\nTry Again!!!\n\n")
-    #   # goto = "debugger"
-    #   var.memory_saved = f"An error has been ocuured. So, Debuger agent must be called.\nInput query is: {state['messages'][0].content}"
-    #   er = f"An error has been ocuured. So, Debuger agent must be called.\nInput query is: {state['messages'][0].content}"
-    #   # return Command(
-    #   #     update={
-    #   #         "messages": [
-    #   #             HumanMessage(content=[er, controller_verbose], name="controller")
-    #   #         ],
-    #   #     },
-    #   #     goto=goto,
-    #   # )
+    result = controller_agent.invoke({"messages": state['messages']},
+                                      context=runtime.context)
+    
+    new_imgFiles = db.get_imageFiles(runtime.context.get("session_id"))
+    generated_images = [img for img in new_imgFiles if img not in temp_imgFiles]
+    dbResult = {
+        "message": result['messages'][-1].content,
+        "images": [{"url": os.path.join(backend_url, imgPath)} for imgPath in generated_images],
+    }
+    db.add_result(runtime.context.get("username"),
+                runtime.context.get("session_id"),
+                dbResult)
+    goto = END
+
+    return Command(
+        update={
+            "messages": result["messages"],
+        },
+        goto=goto,
+    )
