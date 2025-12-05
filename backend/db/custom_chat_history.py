@@ -100,6 +100,9 @@ class CustomChatMessageHistory(BaseChatMessageHistory):
     
     def _load_messages(self) -> None:
         """Load messages from database."""
+        # Clear existing messages to ensure fresh load
+        self._messages = []
+        
         try:
             with SessionLocal() as db:
                 messages_data = db.query(ChatMessage).filter(
@@ -136,7 +139,7 @@ class CustomChatMessageHistory(BaseChatMessageHistory):
                         except Exception:
                             # Skip malformed messages
                             continue
-        except Exception as e:
+        except Exception:
             # If table doesn't exist or query fails, start with empty messages
             # The table will be created automatically when first message is added
             self._messages = []

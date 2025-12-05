@@ -65,7 +65,7 @@ const Sidebar = ({
 
   // Update preferences on the server
   const updatePreferences = useCallback(
-    async (updates: { llm_choice?: string; llm_temperature?: number; answering_mode?: string }) => {
+    async (updates: { llm_type?: string; llm_temperature?: number; answering_mode?: string }) => {
       try {
         await fetchInstance("/api/controller/preferences", "PUT", updates);
         // Reload sidebar data to reflect the change
@@ -92,8 +92,8 @@ const Sidebar = ({
             }
           : prev
       );
-      // Update on server
-      updatePreferences({ llm_choice: value });
+      // Update on server - use llm_type to match backend schema
+      updatePreferences({ llm_type: value });
     },
     [updatePreferences]
   );

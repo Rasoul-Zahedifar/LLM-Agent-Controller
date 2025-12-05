@@ -98,8 +98,10 @@ def run_graph(username, sid, mode, messages, llm_model=None, llm_temperature=Non
         })
     
     try:
+        # Take the last 4 messages (most recent), not the first 4
+        recent_messages = messages[-4:] if len(messages) > 4 else messages
         result = graph.invoke(
-            {"messages": messages[:4]},  # Limit to last 4 messages
+            {"messages": recent_messages},
             config={"configurable": {"thread_id": f"thread_{sid}"}},
             context=context,
         )
@@ -139,13 +141,13 @@ def format_uploadedFiles(files):
 
 
 def build_user_input_with_history(user_text, memory):
-    """Build user input with conversation history context."""
-    history_lines = [
-        f"{'user' if isinstance(msg, HumanMessage) else 'assistant'}: {getattr(msg, 'content', '')}"
-        for msg in memory.chat_memory.get_messages()
-    ]
+    """Build user input with conversation history context.
+    Returns LangChain message objects for use with the graph."""
+    # Get all messages from memory (these are already LangChain message objects)
+    messages = memory.chat_memory.get_messages()
     
-    return history_lines
+    # Return the messages directly - the graph expects LangChain message objects
+    return messages
 
 
 def get_last_assistant_message(username, sid):
