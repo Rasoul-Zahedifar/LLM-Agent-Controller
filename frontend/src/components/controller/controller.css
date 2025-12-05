@@ -21,14 +21,12 @@
   flex-direction: column;
   position: fixed;
   top: 0;
-  left: -290px;
+  left: -250px;
   height: 100vh;
   transition: left 0.3s ease;
   z-index: 999;
   overflow-y: auto;
-  margin-right: 5px;
 }
-
 .controller-toggle-sidebar {
   z-index: 1000;
   height: 24px;
@@ -43,11 +41,6 @@
 
 .controller-sidebar.open {
   left: 0; 
-}
-
-.controller-main.sidebar-open {
-  margin-left: 250px; 
-  transition: margin-left 0.3s ease;
 }
 
 .controller-sidebar-content {
@@ -152,6 +145,7 @@
 .controller-main.sidebar-open {
   margin-left: 250px;
   width: calc(100vw - 250px);
+  transition: margin-left 0.3s ease, width 0.3s ease;
 }
 
 .controller-left-footer {
