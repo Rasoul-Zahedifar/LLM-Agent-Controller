@@ -1,5 +1,6 @@
 // frontend/src/components/controller/components/Sidebar.tsx
 
+import React from "react";
 import { Link } from "react-router-dom";
 import { ISidebar, ISidebarData } from "../interface";
 import { useCallback, useEffect, useState } from "react";

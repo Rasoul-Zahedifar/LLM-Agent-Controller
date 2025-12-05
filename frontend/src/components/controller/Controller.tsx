@@ -1,5 +1,6 @@
 // frontend/src/components/controller/Controller.tsx
 
+import React from "react";
 import { useCallback, useEffect, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import { IControllerMessage } from "./interface";

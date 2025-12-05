@@ -1,3 +1,4 @@
+import React from "react";
 import { useState, useEffect, useCallback } from "react";
 // @ts-ignore
 import styles from "./UploadPopup.module.css";
