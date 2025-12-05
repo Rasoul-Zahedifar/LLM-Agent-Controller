@@ -45,7 +45,7 @@ class GraphContext(TypedDict):
     llm_provider: str | None
 
 class UserPreferenceBase(BaseModel):
-    llm_choice: Optional[str] = "gpt-4"
+    llm_type: Optional[str] = "gpt-4"
     llm_temperature: Optional[float] = 0.0
     answering_mode: Optional[str] = "result-only"
 
@@ -53,7 +53,7 @@ class UserPreferenceCreate(UserPreferenceBase):
     pass
 
 class UserPreferenceUpdate(BaseModel):
-    llm_choice: Optional[str] = None
+    llm_type: Optional[str] = None
     llm_temperature: Optional[float] = None
     answering_mode: Optional[str] = None
 

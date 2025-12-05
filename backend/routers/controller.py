@@ -45,7 +45,7 @@ async def sidebar_data(
         # Create default preferences
         preferences = models.UserPreference(
             username=username,
-            llm_choice="gpt-4o",
+            llm_type="gpt-4o",
             llm_temperature=0.0,
             answering_mode="result-only"
         )
@@ -61,7 +61,7 @@ async def sidebar_data(
                 { "title": "DeepSeek Chat", "value": "deepseek-chat" },
                 { "title": "Claude 3.5 Sonnet", "value": "claude-3.5-sonnet-20240620" }
             ],
-            "active_model": preferences.llm_choice or "gpt-4o"
+            "active_model": preferences.llm_type or "gpt-4o"
         },
         "session_titles": titles,
         "temperature": preferences.llm_temperature if preferences.llm_temperature is not None else 0.0,
@@ -97,7 +97,7 @@ async def handle_user_message(
         # Create default preferences
         preferences = models.UserPreference(
             username=username,
-            llm_choice="gpt-4o",
+            llm_type="gpt-4o",
             llm_temperature=0.0,
             answering_mode="result-only"
         )
@@ -109,15 +109,15 @@ async def handle_user_message(
     answering_mode = preferences.answering_mode or "result-only"
     mode = "TEACHING" if answering_mode == "teaching" else "RESULT-ONLY"
     
-    # Map LLM choice to provider and update global config temporarily
-    llm_choice = preferences.llm_choice or "gpt-4o"
-    temperature = preferences.llm_temperature if preferences.llm_temperature is not None else 0.0
+    # Map LLM type to provider and update global config temporarily
+    llm_type = preferences.llm_type or "gpt-4o"
+    llm_temperature = preferences.llm_temperature if preferences.llm_temperature is not None else 0.0
     
     # Determine provider based on model name
     provider = "openai"
-    if "deepseek" in llm_choice.lower():
+    if "deepseek" in llm_type.lower():
         provider = "deepseek"
-    elif "claude" in llm_choice.lower():
+    elif "claude" in llm_type.lower():
         provider = "anthropic"
 
     # Find the matching config key or use a default
@@ -125,19 +125,20 @@ async def handle_user_message(
     
     # Update the active LLM config with user preferences
     if active_key in config_module._config:
-        config_module._config[active_key]["model"] = llm_choice
-        config_module._config[active_key]["temperature"] = temperature
+        config_module._config[active_key]["model"] = llm_type
+        config_module._config[active_key]["temperature"] = llm_temperature
         config_module._config[active_key]["provider"] = provider
     
     user_text = data.message
     db.add_message(username, data.id, {"role": "user", "content": user_text})
     
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
-    memory = db.get_memmory(data.id, memory_mode)
+    # Sync llm_type and llm_temperature from UserPreference to ChatMessage
+    memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
     memory.chat_memory.add_user_message(user_text)
     session = handle_user_test(username, data.id, mode, user_text, memory, 
-                              llm_model=llm_choice, 
-                              llm_temperature=temperature, 
+                              llm_model=llm_type, 
+                              llm_temperature=llm_temperature, 
                               llm_provider=provider)
     return session
     
@@ -164,7 +165,7 @@ async def get_preferences(
         # Create default preferences
         preferences = models.UserPreference(
             username=username,
-            llm_choice="gpt-4o",
+            llm_type="gpt-4o",
             llm_temperature=0.0,
             answering_mode="result-only"
         )
@@ -173,7 +174,7 @@ async def get_preferences(
         db_session.refresh(preferences)
     
     return {
-        "llm_choice": preferences.llm_choice or "gpt-4o",
+        "llm_type": preferences.llm_type or "gpt-4o",
         "llm_temperature": preferences.llm_temperature if preferences.llm_temperature is not None else 0.0,
         "answering_mode": preferences.answering_mode or "result-only",
     }
@@ -195,8 +196,8 @@ async def update_preferences(
         db_session.add(preferences)
     
     # Update only provided fields
-    if preference_update.llm_choice is not None:
-        preferences.llm_choice = preference_update.llm_choice
+    if preference_update.llm_type is not None:
+        preferences.llm_type = preference_update.llm_type
     if preference_update.llm_temperature is not None:
         preferences.llm_temperature = preference_update.llm_temperature
     if preference_update.answering_mode is not None:
@@ -206,7 +207,7 @@ async def update_preferences(
     db_session.refresh(preferences)
     
     return {
-        "llm_choice": preferences.llm_choice or "gpt-4o",
+        "llm_type": preferences.llm_type or "gpt-4o",
         "llm_temperature": preferences.llm_temperature if preferences.llm_temperature is not None else 0.0,
         "answering_mode": preferences.answering_mode or "result-only",
     }
@@ -225,7 +226,7 @@ async def delete_session(
         models.UserPreference.username == username
     ).first()
     
-    active_model = preferences.llm_choice if preferences else "gpt-4o"
+    active_model = preferences.llm_type if preferences else "gpt-4o"
     temperature = preferences.llm_temperature if preferences and preferences.llm_temperature is not None else 0.0
     
     return {
@@ -255,7 +256,7 @@ async def add_session(
         models.UserPreference.username == username
     ).first()
     
-    active_model = preferences.llm_choice if preferences else "gpt-4o"
+    active_model = preferences.llm_type if preferences else "gpt-4o"
     temperature = preferences.llm_temperature if preferences and preferences.llm_temperature is not None else 0.0
 
     return {

@@ -1,7 +1,7 @@
 # backend/db/sessions.py
 
 from langchain_classic.memory import ConversationBufferMemory
-from langchain_community.chat_message_histories import SQLChatMessageHistory
+from db.custom_chat_history import CustomChatMessageHistory
 import os
 import shutil
 from typing import Literal
@@ -80,13 +80,25 @@ def add_step_message(username, id, message):
 
     return sessions
 
-def get_memmory(id, mode: Literal["teaching", "result-only"]) -> ConversationBufferMemory:
-    DIR_PATH = os.path.dirname(os.path.abspath(__file__))
-    MEMORY_PATH = os.path.join(DIR_PATH, "llm_memory.sqlite3")
+def get_memmory(username: str, id: str, mode: Literal["teaching", "result-only"], llm_type: str = None, llm_temperature: float = None) -> ConversationBufferMemory:
+    """
+    Get conversation memory for a specific user, session, and mode.
+    Messages are stored in app.db with separate username, session_id, and mode columns.
+    LLM type and temperature are synced from UserPreference.
     
-    history = SQLChatMessageHistory(
-        session_id=f"{id}:{mode}",
-        connection_string=f"sqlite:///{MEMORY_PATH}",
+    Args:
+        username: The username
+        id: The session ID
+        mode: The mode ("teaching" or "result-only")
+        llm_type: The LLM model type used (e.g., "gpt-4", "claude")
+        llm_temperature: The temperature used for the LLM
+    """
+    history = CustomChatMessageHistory(
+        username=username,
+        session_id=id,
+        mode=mode,
+        llm_type=llm_type,
+        llm_temperature=llm_temperature
     )
     return ConversationBufferMemory(return_messages=True, chat_memory=history)
 
