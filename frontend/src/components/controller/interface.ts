@@ -1,7 +1,8 @@
 export interface ISidebar {
     isSidebarOpen: boolean;
     activeSessionID: string;
-    setActiveSession: (id: string) => void
+    setActiveSession: (id: string) => void;
+    onPreferenceChange?: () => void;
 }
 
 export interface ISessionsList {
@@ -24,6 +25,7 @@ export interface ISidebarData {
         title: string;
     }[];
     temperature: number;
+    answering_mode: string;
 }
 
 export interface IControllerMessage {

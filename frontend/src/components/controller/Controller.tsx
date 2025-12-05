@@ -18,6 +18,23 @@ const Controller = () => {
     const [openUploadPopup, setOpenUploadPopup] = useState(false);
     const [agentMode, setAgentMode] = useState<"RESULT-ONLY"|"TEACHING">("RESULT-ONLY")
 
+    // Load preferences function
+    const loadPreferences = useCallback(() => {
+        fetchInstance<{ answering_mode: string }>("/api/controller/preferences", "GET")
+            .then(data => {
+                const mode = data.answering_mode === "teaching" ? "TEACHING" : "RESULT-ONLY";
+                setAgentMode(mode);
+            })
+            .catch(err => {
+                console.error("Failed to load preferences:", err);
+            });
+    }, []);
+
+    // Load preferences on mount
+    useEffect(() => {
+        loadPreferences();
+    }, [loadPreferences]);
+
     useEffect(() => {
         if(activeSessionID){
             fetchInstance<IControllerMessage>(`/api/controller/sessions/${activeSessionID}`, "GET")
@@ -59,11 +76,12 @@ const Controller = () => {
     if(!activeSessionID) {
         return(
             <div className="controller-app">
-                <Sidebar
-                    isSidebarOpen={true}
-                    activeSessionID={activeSessionID ?? ""}
-                    setActiveSession={(id) => setActiveSessionID(id)}
-                />
+            <Sidebar
+                isSidebarOpen={true}
+                activeSessionID={activeSessionID ?? ""}
+                setActiveSession={(id) => setActiveSessionID(id)}
+                onPreferenceChange={loadPreferences}
+            />
             </div>
         )
     }
@@ -74,6 +92,7 @@ const Controller = () => {
                 isSidebarOpen={isSidebarOpen}
                 activeSessionID={activeSessionID ?? ""}
                 setActiveSession={(id) => setActiveSessionID(id)}
+                onPreferenceChange={loadPreferences}
             />
             <div className={`controller-main ${isSidebarOpen ? 'sidebar-open' : ''}`}>
                 <div className="controller-left">
@@ -89,11 +108,6 @@ const Controller = () => {
                     <div className="controller-left-footer">
                         <button className="upload-btn" onClick={() => setOpenUploadPopup(true)}>
                             Upload Files
-                        </button>
-                        <button
-                            onClick={()=> setAgentMode((prev) => (prev === "TEACHING" ? "RESULT-ONLY" : "TEACHING"))}
-                            className={"agent-mode-btn"}>
-                            {agentMode.toLowerCase()}
                         </button>
                     </div>
                 </div>

@@ -9,7 +9,11 @@ import uuid
 import db.sessions as db
 import os
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 from common.utils.auth import get_current_user
+from common.utils.database import get_db
+import models.schemas as schemas
+import models.models as models
 from common.utils.controller import (
     getSessionsTitle,
     handle_user_test,
@@ -19,9 +23,35 @@ router = APIRouter()
 openAIClient = AsyncOpenAI()
 
 @router.get("/sidebar")
-async def sidebar_data(username: str = Depends(get_current_user)):
+async def sidebar_data(
+    username: str = Depends(get_current_user),
+    db_session: Session = Depends(get_db)
+):
     sessions = db.load_user_sessions(username)
     titles = getSessionsTitle(sessions)
+    
+    # Get user preferences
+    db_user = db_session.query(models.User).filter(models.User.username == username).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Get or create user preferences
+    preferences = db_session.query(models.UserPreference).filter(
+        models.UserPreference.username == username
+    ).first()
+    
+    if not preferences:
+        # Create default preferences
+        preferences = models.UserPreference(
+            username=username,
+            llm_choice="gpt-4o",
+            llm_temperature=0.0,
+            answering_mode="result-only"
+        )
+        db_session.add(preferences)
+        db_session.commit()
+        db_session.refresh(preferences)
+    
     return {
         "models": {
             "list": [
@@ -30,10 +60,11 @@ async def sidebar_data(username: str = Depends(get_current_user)):
                 { "title": "DeepSeek Chat", "value": "deepseek-chat" },
                 { "title": "Claude 3.5 Sonnet", "value": "claude-3.5-sonnet-20240620" }
             ],
-            "active_model": "gpt-4o"
+            "active_model": preferences.llm_choice or "gpt-4o"
         },
         "session_titles": titles,
-        "temperature": 0,
+        "temperature": preferences.llm_temperature if preferences.llm_temperature is not None else 0.0,
+        "answering_mode": preferences.answering_mode or "result-only",
     }
     
 @router.get("/sessions/{session_id}")
@@ -68,10 +99,84 @@ async def handle_user_message(data: MessageBase, username: str = Depends(get_cur
     #     session = handle_user_with_plan(username, data.id, user_text, plan, memory)
     #     return session
     
+@router.get("/preferences")
+async def get_preferences(
+    username: str = Depends(get_current_user),
+    db_session: Session = Depends(get_db)
+):
+    """Get user preferences"""
+    preferences = db_session.query(models.UserPreference).filter(
+        models.UserPreference.username == username
+    ).first()
+    
+    if not preferences:
+        # Create default preferences
+        preferences = models.UserPreference(
+            username=username,
+            llm_choice="gpt-4o",
+            llm_temperature=0.0,
+            answering_mode="result-only"
+        )
+        db_session.add(preferences)
+        db_session.commit()
+        db_session.refresh(preferences)
+    
+    return {
+        "llm_choice": preferences.llm_choice or "gpt-4o",
+        "llm_temperature": preferences.llm_temperature if preferences.llm_temperature is not None else 0.0,
+        "answering_mode": preferences.answering_mode or "result-only",
+    }
+
+@router.put("/preferences")
+async def update_preferences(
+    preference_update: schemas.UserPreferenceUpdate,
+    username: str = Depends(get_current_user),
+    db_session: Session = Depends(get_db)
+):
+    """Update user preferences"""
+    preferences = db_session.query(models.UserPreference).filter(
+        models.UserPreference.username == username
+    ).first()
+    
+    if not preferences:
+        # Create new preferences
+        preferences = models.UserPreference(username=username)
+        db_session.add(preferences)
+    
+    # Update only provided fields
+    if preference_update.llm_choice is not None:
+        preferences.llm_choice = preference_update.llm_choice
+    if preference_update.llm_temperature is not None:
+        preferences.llm_temperature = preference_update.llm_temperature
+    if preference_update.answering_mode is not None:
+        preferences.answering_mode = preference_update.answering_mode
+    
+    db_session.commit()
+    db_session.refresh(preferences)
+    
+    return {
+        "llm_choice": preferences.llm_choice or "gpt-4o",
+        "llm_temperature": preferences.llm_temperature if preferences.llm_temperature is not None else 0.0,
+        "answering_mode": preferences.answering_mode or "result-only",
+    }
+
 @router.delete("/sessions/{session_id}")
-async def delete_session(session_id, username: str = Depends(get_current_user)):
+async def delete_session(
+    session_id, 
+    username: str = Depends(get_current_user),
+    db_session: Session = Depends(get_db)
+):
     sessions = db.delete_session(username, session_id)
     titles = getSessionsTitle(sessions)
+    
+    # Get user preferences for response
+    preferences = db_session.query(models.UserPreference).filter(
+        models.UserPreference.username == username
+    ).first()
+    
+    active_model = preferences.llm_choice if preferences else "gpt-4o"
+    temperature = preferences.llm_temperature if preferences and preferences.llm_temperature is not None else 0.0
+    
     return {
         "models": {
             "list": [
@@ -80,16 +185,27 @@ async def delete_session(session_id, username: str = Depends(get_current_user)):
                 { "title": "DeepSeek Chat", "value": "deepseek-chat" },
                 { "title": "Claude 3.5 Sonnet", "value": "claude-3.5-sonnet-20240620" }
             ],
-            "active_model": "gpt-4o"
+            "active_model": active_model
         },
         "session_titles": titles,
-        "temperature": 0,
+        "temperature": temperature,
     }
 
 @router.post("/sessions")
-async def add_session(username: str = Depends(get_current_user)):
+async def add_session(
+    username: str = Depends(get_current_user),
+    db_session: Session = Depends(get_db)
+):
     sessions = db.add_session(username)
     titles = getSessionsTitle(sessions)
+
+    # Get user preferences for response
+    preferences = db_session.query(models.UserPreference).filter(
+        models.UserPreference.username == username
+    ).first()
+    
+    active_model = preferences.llm_choice if preferences else "gpt-4o"
+    temperature = preferences.llm_temperature if preferences and preferences.llm_temperature is not None else 0.0
 
     return {
         "models": {
@@ -99,10 +215,10 @@ async def add_session(username: str = Depends(get_current_user)):
                 { "title": "DeepSeek Chat", "value": "deepseek-chat" },
                 { "title": "Claude 3.5 Sonnet", "value": "claude-3.5-sonnet-20240620" }
             ],
-            "active_model": "gpt-4o"
+            "active_model": active_model
         },
         "session_titles": titles,
-        "temperature": 0,
+        "temperature": temperature,
     }
 
 @router.get("/sessions/{session_id}/uploaded_files")

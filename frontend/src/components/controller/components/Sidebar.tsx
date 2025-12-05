@@ -10,10 +10,11 @@ const Sidebar = ({
   isSidebarOpen,
   activeSessionID,
   setActiveSession,
+  onPreferenceChange,
 }: ISidebar) => {
   const [data, setData] = useState<ISidebarData | null>(null);
 
-  useEffect(() => {
+  const loadSidebarData = useCallback(() => {
     fetchInstance<ISidebarData>("/api/controller/sidebar", "GET")
       .then((payload) => {
         const firstId = payload?.session_titles?.length
@@ -26,6 +27,10 @@ const Sidebar = ({
         console.error("Failed to load sidebar data:", err);
       });
   }, [setActiveSession]);
+
+  useEffect(() => {
+    loadSidebarData();
+  }, [loadSidebarData]);
 
   const onDeleteSession = useCallback(
     (id: string) => {
@@ -58,7 +63,24 @@ const Sidebar = ({
       });
   }, [setActiveSession]);
 
-  // handle model change locally; consider POSTing to server if necessary
+  // Update preferences on the server
+  const updatePreferences = useCallback(
+    async (updates: { llm_choice?: string; llm_temperature?: number; answering_mode?: string }) => {
+      try {
+        await fetchInstance("/api/controller/preferences", "PUT", updates);
+        // Reload sidebar data to reflect the change
+        loadSidebarData();
+        // Notify parent component of preference change
+        if (onPreferenceChange) {
+          onPreferenceChange();
+        }
+      } catch (err) {
+        console.error("Failed to update preferences:", err);
+      }
+    },
+    [onPreferenceChange, loadSidebarData]
+  );
+
   const onModelChange = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
       const value = e.target.value;
@@ -70,16 +92,30 @@ const Sidebar = ({
             }
           : prev
       );
+      // Update on server
+      updatePreferences({ llm_choice: value });
     },
-    []
+    [updatePreferences]
   );
 
   const onTemperatureChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const val = parseFloat(e.target.value);
       setData((prev) => (prev ? { ...prev, temperature: val } : prev));
+      // Update on server
+      updatePreferences({ llm_temperature: val });
     },
-    []
+    [updatePreferences]
+  );
+
+  const onAnsweringModeChange = useCallback(
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      const value = e.target.value;
+      setData((prev) => (prev ? { ...prev, answering_mode: value } : prev));
+      // Update on server
+      updatePreferences({ answering_mode: value });
+    },
+    [updatePreferences]
   );
 
   if (!data) return null;
@@ -124,6 +160,20 @@ const Sidebar = ({
             aria-label="Temperature"
           />
         </div>
+
+        <label htmlFor="answering-mode-select" style={{ display: "none" }}>
+          Answering mode select
+        </label>
+        <select
+          id="answering-mode-select"
+          className="controller-select"
+          value={data.answering_mode || "result-only"}
+          onChange={onAnsweringModeChange}
+          aria-label="Choose answering mode"
+        >
+          <option value="result-only">Result Only</option>
+          <option value="teaching">Teaching</option>
+        </select>
 
         <button
           className="controller-button"
