@@ -4,18 +4,35 @@ import control
 from langchain.tools import BaseTool, ToolRuntime
 from models.schemas import GraphContext
 import yaml
-import json
 import common.config.variables as var
-from typing import Callable, Any
+from typing import Callable, Any, Type
+import matplotlib.pyplot as plt
 import matplotlib
+import io
+import base64
 import db.sessions as db
 import os
+from threading import local
+from pydantic import BaseModel, Field
+import sympy as sp
+import numpy as np
+import re
 
 matplotlib.use("agg")  # Use a non-interactive backend
 import matplotlib.pyplot as plt
 
-with open("common/config/tools_description.yaml", 'r') as f:
+current_dir = os.path.dirname(__file__)    
+project_root = os.path.abspath(os.path.join(current_dir, "../.."))
+target_path = os.path.join(project_root, "common", "config", "tools_description.yaml")
+with open(target_path, 'r') as f:
     tools_description = yaml.safe_load(f)['tools_description']
+
+def get_sid_from_config(config: dict) -> str | None:
+    thread_id = config.get("configurable", {}).get("thread_id")
+    if thread_id and thread_id.startswith("thread_"):
+        return thread_id.replace("thread_", "")
+    return None
+
 
 def save_figure_to_file(plt, sid):
     """Save figure to file and return the image URL/path."""
@@ -67,6 +84,73 @@ class Tools:
     def ss2tf(data: dict):
         sys = control.ss(data["A"], data["B"], data["C"], data["D"])
         return control.ss2tf(sys)
+
+    @staticmethod
+    def ode2sys(data: dict):
+        """Convert standardized ODE string to transfer function or state space representation"""
+        ode_str = data.get("ode_string", "")
+        output_type = data.get("output_type", "tf")  # "tf" for transfer function, "ss" for state space
+
+        t = sp.symbols('t', real=True)
+        s = sp.symbols('s', complex=True)
+
+        def _prime_to_diff(txt):
+            txt = re.sub(r'\by\b(?!\()', 'y(t)', txt)
+            txt = re.sub(r'\bu\b(?!\()', 'u(t)', txt)
+            def repl(varname):
+                def _r(m):
+                    marks = m.group(1)
+                    n = len(marks)
+                    return f"Derivative({varname}(t), (t, {n}))"
+                return _r
+            txt = re.sub(r"y\(t\)(['\"]+)", repl('y'), txt)
+            txt = re.sub(r"u\(t\)(['\"]+)", repl('u'), txt)
+            return txt
+
+        def _to_eq(txt):
+            lhs_str, rhs_str = (txt.split('=', 1) + ['0'])[:2] if '=' in txt else (txt, '0')
+            local_dict = {'t': t, 'y': sp.Function('y'), 'u': sp.Function('u'), 'Derivative': sp.Derivative}
+            lhs = sp.sympify(lhs_str, locals=local_dict)
+            rhs = sp.sympify(rhs_str, locals=local_dict)
+            return sp.Eq(lhs, rhs)
+
+        def _laplace_replace(expr):
+            Y, U = sp.symbols('Y U')
+            for der in sorted(expr.atoms(sp.Derivative), key=lambda d: len(d.variables), reverse=True):
+                base = der.expr
+                if base == sp.Function('y')(t) or base == sp.Function('u')(t):
+                    n = len(der.variables)
+                    expr = expr.xreplace({der: (s**n) * (Y if base == sp.Function('y')(t) else U)})
+            expr = expr.xreplace({sp.Function('y')(t): Y, sp.Function('u')(t): U})
+            return expr
+
+        parsed = _prime_to_diff(ode_str)
+        eq = _to_eq(parsed)
+
+        lhs_s = _laplace_replace(eq.lhs)
+        rhs_s = _laplace_replace(eq.rhs)
+
+        Y, U = sp.symbols('Y U')
+        tf_expr = sp.simplify(sp.solve(sp.Eq(lhs_s, rhs_s), Y)[0] / U)
+
+        num, den = sp.fraction(sp.together(tf_expr))
+        num_coeffs = [float(c) for c in sp.Poly(num, s).all_coeffs()]
+        den_coeffs = [float(c) for c in sp.Poly(den, s).all_coeffs()]
+
+        if output_type == "ss" or output_type == "state_space":
+            # Convert transfer function to state space
+            sys = control.tf(num_coeffs, den_coeffs)
+            ss_sys = control.tf2ss(sys)
+            return {
+                "A": ss_sys.A.tolist(),
+                "B": ss_sys.B.tolist(),
+                "C": ss_sys.C.tolist(),
+                "D": ss_sys.D.tolist()
+            }
+        else:
+            # Return transfer function coefficients
+            return {"num": num_coeffs, "den": den_coeffs}
+
 
     # --- Time-domain analysis ---
     @staticmethod
@@ -251,13 +335,22 @@ class Tools:
 ct = Tools()
 
 ct_functions = [
-    ct.step_response, ct.nyquist, ct.root_locus,
-    # ct.impulse_response, ct.initial_response,
-    # ct.margin, ct.frequency_response,
-    # ct.poles, ct.zeros, ct.pzmap, ct.damp,
-    # ct.lqr, ct.dlqr, ct.acker, ct.place, ct.place_varga, ct.lqe, ct.dlqe, ct.h2syn, ct.hinfsyn,
-    # ct.dcgain, ct.evalfr, ct.ctrb, ct.obsv, ct.lyap, ct.dlyap,
+    ct.ode2sys,
+    ct.step_response, ct.impulse_response, ct.initial_response,
+    ct.nyquist, ct.margin, ct.frequency_response,
+    ct.poles, ct.zeros, ct.pzmap, ct.damp, ct.root_locus,
+    ct.lqr, ct.dlqr, ct.acker, ct.place, ct.place_varga, ct.lqe, ct.dlqe, ct.h2syn, ct.hinfsyn,
+    ct.dcgain, ct.evalfr, ct.ctrb, ct.obsv, ct.lyap, ct.dlyap,
 ]
+
+
+def figure_to_base64():
+    buf = io.BytesIO()
+    plt.savefig(buf, format="png", bbox_inches="tight")
+    buf.seek(0)
+    b64 = base64.b64encode(buf.read()).decode("utf-8")
+    plt.close()
+    return f"data:image/png;base64,{b64}"
 
 class ControlTool(BaseTool):
     func: Callable
@@ -285,7 +378,6 @@ class ControlTool(BaseTool):
     async def _arun(self, data: Any) -> str:
         raise NotImplementedError("Async execution not supported yet.")
 
-
 controller_tool = [
     ControlTool(
         name=func.__name__,
@@ -294,6 +386,7 @@ controller_tool = [
     )
     for func in ct_functions
 ]
+
 
 # Keep compatibility exports
 tools = [tool.func for tool in controller_tool]
