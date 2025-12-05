@@ -40,3 +40,55 @@ class Token(BaseModel):
 class GraphContext(TypedDict):
     username: str
     session_id: str
+
+class UserPreferenceBase(BaseModel):
+    llm_choice: Optional[str] = "gpt-4"
+    llm_temperature: Optional[float] = 0.0
+    answering_mode: Optional[str] = "result-only"
+
+class UserPreferenceCreate(UserPreferenceBase):
+    pass
+
+class UserPreferenceUpdate(BaseModel):
+    llm_choice: Optional[str] = None
+    llm_temperature: Optional[float] = None
+    answering_mode: Optional[str] = None
+
+class UserPreference(UserPreferenceBase):
+    id: int
+    username: str
+
+    class Config:
+        orm_mode = True
+
+class UISettingsBase(BaseModel):
+    theme_mode: Optional[str] = "light"
+    system_theme_sync: Optional[bool] = False
+    sound_enabled: Optional[bool] = True
+    high_contrast_mode: Optional[bool] = False
+    primary_color: Optional[str] = "#007bff"
+    background_color: Optional[str] = "#ffffff"
+    accent_color: Optional[str] = "#ff6b6b"
+    font_style: Optional[str] = "sans-serif"
+    font_size: Optional[float] = 1.0
+
+class UISettingsCreate(UISettingsBase):
+    pass
+
+class UISettingsUpdate(BaseModel):
+    theme_mode: Optional[str] = None
+    system_theme_sync: Optional[bool] = None
+    sound_enabled: Optional[bool] = None
+    high_contrast_mode: Optional[bool] = None
+    primary_color: Optional[str] = None
+    background_color: Optional[str] = None
+    accent_color: Optional[str] = None
+    font_style: Optional[str] = None
+    font_size: Optional[float] = None
+
+class UISettings(UISettingsBase):
+    id: int
+    username: str
+
+    class Config:
+        orm_mode = True
