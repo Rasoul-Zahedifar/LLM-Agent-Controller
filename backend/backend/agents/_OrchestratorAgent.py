@@ -1,11 +1,9 @@
 # backend/backend/agents/_OrchestratorAgent.py
 
 import yaml
-from langchain_core.prompts import ChatPromptTemplate
-from common.utils.make_llm import llm
+from common.utils.make_llm import get_llm, get_llm_from_context, get_llm_cache_key
 from langchain.agents.middleware import wrap_model_call, ModelRequest, ModelResponse
 from typing import Literal, TypedDict
-from langgraph.runtime import Runtime
 from langchain.agents import create_agent
 
 with open('common/config/agents.yaml', 'r') as f:
@@ -27,13 +25,16 @@ class OrchestratorResultOnlyOutput(TypedDict):
 @wrap_model_call
 def dynamic_model_selection(request: ModelRequest, handler) -> ModelResponse:
     mode = request.runtime.context.get("mode", "RESULT-ONLY")
+    
+    # Get LLM from context (user preferences) or fallback to config
+    llm_instance = get_llm_from_context(request.runtime.context)
 
     if mode=="TEACHING":
         prompt = orchestrator_prompt.format(controller_node="teacher")
-        model = llm.with_structured_output(OrchestratorTeacherOutput)
+        model = llm_instance.with_structured_output(OrchestratorTeacherOutput)
     else:
         prompt = orchestrator_prompt.format(controller_node="controller")
-        model = llm.with_structured_output(OrchestratorResultOnlyOutput)
+        model = llm_instance.with_structured_output(OrchestratorResultOnlyOutput)
 
     return handler(request.override(model=model, system_prompt=prompt))
 
@@ -53,9 +54,32 @@ def orchestrator_postprocess(request: ModelRequest, handler) -> ModelResponse:
     response.result[-1] = message
     return response
 
-orchestrator_agent = create_agent(
-    model=llm,
-    system_prompt=orchestrator_prompt,
-    middleware=[dynamic_model_selection, orchestrator_postprocess],
-    debug=True
-)
+# Cache for orchestrator agents: key is (model, temperature, provider)
+_orchestrator_agent_cache: dict[tuple[str, float, str], any] = {}
+
+def get_orchestrator_agent(context=None):
+    """Get orchestrator agent with LLM from context or fresh from config. Uses caching."""
+    # Get cache key from context or config
+    cache_key = get_llm_cache_key(context)
+    
+    # Return cached agent if available
+    if cache_key in _orchestrator_agent_cache:
+        return _orchestrator_agent_cache[cache_key]
+    
+    # Get LLM instance (which is also cached)
+    llm_instance = get_llm_from_context(context) if context else get_llm()
+    
+    # Create new agent
+    agent = create_agent(
+        model=llm_instance,
+        system_prompt=orchestrator_prompt,
+        middleware=[dynamic_model_selection, orchestrator_postprocess],
+        debug=True
+    )
+    
+    # Cache the agent
+    _orchestrator_agent_cache[cache_key] = agent
+    return agent
+
+# For backward compatibility, create with default LLM
+orchestrator_agent = get_orchestrator_agent()

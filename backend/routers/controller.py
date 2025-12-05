@@ -18,6 +18,7 @@ from common.utils.controller import (
     getSessionsTitle,
     handle_user_test,
     format_uploadedFiles)
+import common.config.config as config_module
 
 router = APIRouter()
 openAIClient = AsyncOpenAI()
@@ -79,15 +80,65 @@ async def get_session(session_id, username: str = Depends(get_current_user)):
 class MessageBase(BaseModel):
     id: str
     message: str
-    mode: Literal["TEACHING", "RESULT-ONLY"]
+    mode: Literal["TEACHING", "RESULT-ONLY"] | None = None
 
 @router.put("/sessions/messages")
-async def handle_user_message(data: MessageBase, username: str = Depends(get_current_user)):
+async def handle_user_message(
+    data: MessageBase, 
+    username: str = Depends(get_current_user),
+    db_session: Session = Depends(get_db)
+):
+    # Get user preferences from database
+    preferences = db_session.query(models.UserPreference).filter(
+        models.UserPreference.username == username
+    ).first()
+    
+    if not preferences:
+        # Create default preferences
+        preferences = models.UserPreference(
+            username=username,
+            llm_choice="gpt-4o",
+            llm_temperature=0.0,
+            answering_mode="result-only"
+        )
+        db_session.add(preferences)
+        db_session.commit()
+        db_session.refresh(preferences)
+    
+    # Always use answering_mode from database (not from request)
+    answering_mode = preferences.answering_mode or "result-only"
+    mode = "TEACHING" if answering_mode == "teaching" else "RESULT-ONLY"
+    
+    # Map LLM choice to provider and update global config temporarily
+    llm_choice = preferences.llm_choice or "gpt-4o"
+    temperature = preferences.llm_temperature if preferences.llm_temperature is not None else 0.0
+    
+    # Determine provider based on model name
+    provider = "openai"
+    if "deepseek" in llm_choice.lower():
+        provider = "deepseek"
+    elif "claude" in llm_choice.lower():
+        provider = "anthropic"
+
+    # Find the matching config key or use a default
+    active_key = config_module._config.get("active_llm", "llm_gpt4")
+    
+    # Update the active LLM config with user preferences
+    if active_key in config_module._config:
+        config_module._config[active_key]["model"] = llm_choice
+        config_module._config[active_key]["temperature"] = temperature
+        config_module._config[active_key]["provider"] = provider
+    
     user_text = data.message
     db.add_message(username, data.id, {"role": "user", "content": user_text})
-    memory = db.get_memmory(data.id, data.mode)
+    
+    memory_mode = "teaching" if mode == "TEACHING" else "result-only"
+    memory = db.get_memmory(data.id, memory_mode)
     memory.chat_memory.add_user_message(user_text)
-    session = handle_user_test(username, data.id, data.mode, user_text, memory)
+    session = handle_user_test(username, data.id, mode, user_text, memory, 
+                              llm_model=llm_choice, 
+                              llm_temperature=temperature, 
+                              llm_provider=provider)
     return session
     
     # plan = db.get_plan(username, data.id)

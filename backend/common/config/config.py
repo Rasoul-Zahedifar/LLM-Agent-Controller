@@ -39,11 +39,6 @@ _config = {
         "temperature": 0.0,
         "provider": "openai"
     },
-    # "llm_gemini": {
-    #     "model": "gemini-1.5-flash",
-    #     "temperature": 0.0,
-    #     "provider": "google"
-    # },
     "llm_deepseek": {
         "model": "deepseek-chat",
         "temperature": 0.0,

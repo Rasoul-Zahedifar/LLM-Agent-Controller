@@ -80,7 +80,7 @@ def add_step_message(username, id, message):
 
     return sessions
 
-def get_memmory(id, mode: Literal["STEP", "AGENT"]) -> ConversationBufferMemory:
+def get_memmory(id, mode: Literal["teaching", "result-only"]) -> ConversationBufferMemory:
     DIR_PATH = os.path.dirname(os.path.abspath(__file__))
     MEMORY_PATH = os.path.join(DIR_PATH, "llm_memory.sqlite3")
     

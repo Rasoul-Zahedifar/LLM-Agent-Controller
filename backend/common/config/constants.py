@@ -205,7 +205,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 48
 # ============================================================================
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.path.join(os.path.dirname(BASE_DIR), "db", "agent.db")
+DB_PATH = os.path.join(os.path.dirname(BASE_DIR), "db", "app.db")
 SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_PATH}"
 
 

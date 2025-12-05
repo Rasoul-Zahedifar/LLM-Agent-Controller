@@ -40,6 +40,9 @@ class Token(BaseModel):
 class GraphContext(TypedDict):
     username: str
     session_id: str
+    llm_model: str | None
+    llm_temperature: float | None
+    llm_provider: str | None
 
 class UserPreferenceBase(BaseModel):
     llm_choice: Optional[str] = "gpt-4"

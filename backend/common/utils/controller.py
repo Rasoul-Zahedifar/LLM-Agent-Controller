@@ -84,15 +84,24 @@ def extract_response_from_messages(messages):
     return safe_extract_text(messages[-1]) if messages else None
 
 
-def run_graph(username, sid, mode, messages):
+def run_graph(username, sid, mode, messages, llm_model=None, llm_temperature=None, llm_provider=None):
     """Run appropriate graph (supervisor/teacher) and extract user-facing response."""
     graph = supervisor_graph if mode == "RESULT-ONLY" else teacher_graph
+    
+    # Build context with LLM config if provided
+    context = {"session_id": sid, "username": username}
+    if llm_model and llm_temperature is not None and llm_provider:
+        context.update({
+            "llm_model": llm_model,
+            "llm_temperature": llm_temperature,
+            "llm_provider": llm_provider
+        })
     
     try:
         result = graph.invoke(
             {"messages": messages[:4]},  # Limit to last 4 messages
             config={"configurable": {"thread_id": f"thread_{sid}"}},
-            context={"session_id": sid, "username": username},
+            context=context,
         )
         
         if not result or not result.get("messages"):
@@ -156,10 +165,10 @@ def save_response_to_db(username, sid, mode, response):
         db.add_message(username, sid, {"role": "assistant", "content": response})
 
 
-def handle_user_test(username, sid, mode, user_text, memory):
+def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm_temperature=None, llm_provider=None):
     """Handle user message: run graph, save response, update session, return session."""
     messages = build_user_input_with_history(user_text, memory)
-    response = run_graph(username, sid, mode, messages)
+    response = run_graph(username, sid, mode, messages, llm_model, llm_temperature, llm_provider)
     
     if response:
         save_response_to_db(username, sid, mode, response)
