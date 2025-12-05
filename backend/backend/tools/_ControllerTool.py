@@ -7,6 +7,7 @@ import yaml
 import common.config.variables as var
 from typing import Callable, Any, Type
 import matplotlib.pyplot as plt
+import matplotlib
 import io
 import base64
 import db.sessions as db
