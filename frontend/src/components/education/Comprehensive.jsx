@@ -6,7 +6,7 @@ import VideoPlayer from "../video/VideoPlayer";
 import ackermannVideo from "../../assets/static/ackermann.mp4";
 import polePlacementVideo from "../../assets/static/polePlacement.mp4";
 import stepResponseVideo from "../../assets/static/stepResponse.mp4";
-import BodePlotsVideo from "../../assets/static/BodePlots.mp4";
+import bodePlotVideo from "../../assets/static/bodePlot.mp4";
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -22,8 +22,8 @@ const video_urls = {
     "step-response": { 
         "videoURL": stepResponseVideo
     },
-    "Bode plot": { 
-        "videoURL": BodePlotsVideo
+    "bode-plot": { 
+        "videoURL": bodePlotVideo
     }
 
 };
@@ -32,7 +32,7 @@ const titles = {
     'ackermann': "Ackermann's Formulas Notes",
     'step-response': 'Step Response Notes',
     'pole-placement': 'Pole Placement',
-    'Bode plot': 'Bode Plots and Frequency Response'
+    'bode-plot': 'Bode Plots and Frequency Response'
 };
 
 const suggestedVideos = {
@@ -51,7 +51,7 @@ const suggestedVideos = {
         { title: "Step Response of a System", videoId: "virn3Nnwb3A" },
         { title: "Step Response | 1st Order System | CS | Control Systems", videoId: "PobJ0HdB71g" }
     ],
-    'Bode plot': [ 
+    'bode-plot': [ 
         { title: "Control System Lectures - Bode Plots, Introduction", videoId: "_eh1conN6YM&list=PLUMWjy5jgHK24TCFwngV5MeiruHxt1BQR&index=2" },
         { title: "Bode Plot Explained: Basics, Procedure, Parameters, Stability, and Advantages", videoId: "h4tOpurJbyg&list=PLgwJf8NK-2e5RK504Ik6tATzea8DiYKh_" },
         { title: "Bode Plot Example", videoId: "WQzu2rnHG9A" }
