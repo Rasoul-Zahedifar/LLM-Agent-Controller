@@ -1,6 +1,6 @@
 // frontend/src/components/layout/Home/Home.jsx
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import CardGrid from "./CardGrid";
 import JourneyKey from "./JourneyKey";
@@ -10,6 +10,8 @@ import BottomBar from "./BottomBar/BottomBar";
 import useJourney from "./hooks/useJourney";
 import useSearch from "./hooks/useSearch";
 import useHelpTour from "./hooks/useHelpTour";
+import fetchInstance from "../../../api/fetchInstance";
+import UserRankDisplay from "../../common/UserRankDisplay";
 import logoutIcon from "../../../assets/static/logout.png";
 import "./style/Home.css";
 import "./style/CardsContainer.css";
@@ -29,6 +31,29 @@ const Home = () => {
   const search = useSearch(navigate);
   // Help tour state (which step, active or not)
   const help = useHelpTour();
+  // User score state
+  const [userScore, setUserScore] = useState(0);
+  const [scoreLoading, setScoreLoading] = useState(true);
+  const [username, setUsername] = useState('Player');
+
+  // Fetch user score and username on component mount
+  useEffect(() => {
+    const fetchUserScore = async () => {
+      try {
+        const response = await fetchInstance('/api/grade/user-score');
+        setUserScore(response.total_score || 0);
+        setUsername(response.username || localStorage.getItem('username') || 'Player');
+      } catch (error) {
+        console.error('Failed to fetch user score:', error);
+        setUserScore(0);
+        setUsername(localStorage.getItem('username') || 'Player');
+      } finally {
+        setScoreLoading(false);
+      }
+    };
+
+    fetchUserScore();
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -44,9 +69,12 @@ const Home = () => {
 
   return (
     <div className={`home-container ${help.active ? 'help-active' : ''}`}>
+      {/* User Rank Display - Upper Left Corner */}
+      <UserRankDisplay score={userScore} loading={scoreLoading} username={username} />
+
       {/* Floating Guided Journey key (side button) */}
       {journey.showKey && <JourneyKey onStart={handleBeginJourney} />}
-      
+
       {/* Guided Journey intro popup */}
       {journey.showModal && (
         <JourneyModal onSkip={journey.skipJourney} onStart={handleBeginJourney} />
