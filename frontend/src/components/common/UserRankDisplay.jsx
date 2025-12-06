@@ -14,7 +14,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
 
   // Define Dota2-style ranking system based on score
   const getRankInfo = (score) => {
-    if (score === 0) return {
+    if (score < 5) return {
       name: 'HERALD',
       icon: '🛡️',
       tier: 'I',
@@ -25,7 +25,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.1
     };
 
-    if (score < 5) return {
+    if (score < 15) return {
       name: 'GUARDIAN',
       icon: '⚔️',
       tier: 'II',
@@ -36,7 +36,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.3
     };
 
-    if (score < 15) return {
+    if (score < 45) return {
       name: 'CRUSADER',
       icon: '🔥',
       tier: 'III',
@@ -47,7 +47,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.5
     };
 
-    if (score < 30) return {
+    if (score < 90) return {
       name: 'ARCHON',
       icon: '⚡',
       tier: 'IV',
@@ -58,7 +58,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.7
     };
 
-    if (score < 50) return {
+    if (score < 150) return {
       name: 'LEGEND',
       icon: '🌟',
       tier: 'V',
@@ -69,7 +69,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.8
     };
 
-    if (score < 75) return {
+    if (score < 225) return {
       name: 'ANCIENT',
       icon: '🐉',
       tier: 'VI',
@@ -80,7 +80,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.9
     };
 
-    if (score < 100) return {
+    if (score < 320) return {
       name: 'DIVINE',
       icon: '✨',
       tier: 'VII',
