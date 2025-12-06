@@ -18,7 +18,6 @@ from common.utils.controller import (
     getSessionsTitle,
     handle_user_test,
     format_uploadedFiles)
-import common.config.config as config_module
 
 router = APIRouter()
 openAIClient = AsyncOpenAI()
@@ -72,7 +71,7 @@ async def sidebar_data(
 async def get_session(session_id, username: str = Depends(get_current_user)):
     session = db.get_session(username, session_id)
 
-    if(session == None):
+    if session is None:
         HTTPException(status_code=404, detail="Session not found")
     else:
         return session
@@ -109,7 +108,7 @@ async def handle_user_message(
     answering_mode = preferences.answering_mode or "result-only"
     mode = "TEACHING" if answering_mode == "teaching" else "RESULT-ONLY"
     
-    # Map LLM type to provider and update global config temporarily
+    # Map LLM type to provider (user-specific settings passed via context)
     llm_type = preferences.llm_type or "gpt-4o"
     llm_temperature = preferences.llm_temperature if preferences.llm_temperature is not None else 0.0
     
@@ -119,15 +118,6 @@ async def handle_user_message(
         provider = "deepseek"
     elif "claude" in llm_type.lower():
         provider = "anthropic"
-
-    # Find the matching config key or use a default
-    active_key = config_module._config.get("active_llm", "llm_gpt4")
-    
-    # Update the active LLM config with user preferences
-    if active_key in config_module._config:
-        config_module._config[active_key]["model"] = llm_type
-        config_module._config[active_key]["temperature"] = llm_temperature
-        config_module._config[active_key]["provider"] = provider
     
     user_text = data.message
     db.add_message(username, data.id, {"role": "user", "content": user_text})
