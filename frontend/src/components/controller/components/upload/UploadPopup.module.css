@@ -6,74 +6,316 @@
   display: grid;
   place-items: center;
   z-index: 999;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .popup {
-  width: min(500px, 90vw);
+  width: min(600px, 90vw);
+  max-height: 90vh;
   background: #1f1f23;
   color: #fff;
   border-radius: 14px;
   padding: 24px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
 h2 {
-  margin-top: 0;
+  margin: 0;
   font-size: 24px;
+  font-weight: 600;
 }
 
-.fileInput {
-  margin-top: 12px;
-  margin-bottom: 16px;
+.closeIconBtn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.closeIconBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hiddenFileInput {
+  display: none;
+}
+
+.dropZone {
+  border: 2px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.02);
+  margin-bottom: 24px;
+}
+
+.dropZone:hover {
+  border-color: rgba(34, 211, 238, 0.5);
+  background: rgba(34, 211, 238, 0.05);
+}
+
+.dropZoneActive {
+  border-color: #22d3ee;
+  background: rgba(34, 211, 238, 0.1);
+  transform: scale(1.02);
+}
+
+.dropZoneContent {
+  pointer-events: none;
+}
+
+.dropZoneIcon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.dropZoneText {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.dropZoneHint {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.selectedFiles {
+  margin-bottom: 24px;
+}
+
+.selectedFiles h3 {
+  margin: 0 0 12px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.selectedFileList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.selectedFileItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.selectedFileItem:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.fileInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fileName {
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileSize {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.removeBtn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.removeBtn:hover {
+  background: rgba(231, 76, 60, 0.2);
+  color: #e74c3c;
 }
 
 .uploadBtn {
   background: linear-gradient(90deg, #22d3ee, #a78bfa);
   border: none;
-  padding: 10px 16px;
+  padding: 12px 20px;
   border-radius: 10px;
   cursor: pointer;
   color: #0b0b0b;
   font-weight: 600;
+  font-size: 15px;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.uploadBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(34, 211, 238, 0.3);
+}
+
+.uploadBtn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.uploadBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(11, 11, 11, 0.3);
+  border-top-color: #0b0b0b;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.uploadedHeader {
+  margin: 24px 0 12px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .fileList {
   list-style: none;
   padding: 0;
-  margin-top: 12px;
+  margin: 0 0 20px 0;
+  max-height: 300px;
+  overflow-y: auto;
 }
 
-.fileList li {
-  padding: 8px 0;
+.fileItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.2s ease;
+}
+
+.fileItem:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+}
+
+.fileItem:last-child {
+  border-bottom: none;
 }
 
 .closeBtn {
-  margin-top: 20px;
+  margin-top: auto;
   width: 100%;
-  padding: 10px 16px;
+  padding: 12px 20px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: transparent;
   color: #fff;
   cursor: pointer;
+  font-weight: 500;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.closeBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .deleteBtn {
-  margin-left: 12px;
-  padding: 4px 10px;
+  padding: 6px 14px;
   font-size: 0.85rem;
   border: none;
   border-radius: 6px;
   cursor: pointer;
   background-color: #e74c3c;
   color: white;
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  font-weight: 500;
+  transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
-.deleteBtn:hover {
+.deleteBtn:hover:not(:disabled) {
   background-color: #c0392b;
+  transform: translateY(-1px);
+}
+
+.deleteBtn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .deleteBtn:disabled {
