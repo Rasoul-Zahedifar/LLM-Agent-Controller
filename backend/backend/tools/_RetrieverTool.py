@@ -380,7 +380,7 @@ class Configuration_ret(IndexConfiguration):
     )
 
     response_model: Annotated[str, {"__template_metadata__": {"kind": "llm"}}] = field(
-        default="gpt-3.5-turbo",
+        default="gpt-4o",
         metadata={
             "description": (
                 "The language model used for generating responses. "
@@ -397,7 +397,7 @@ class Configuration_ret(IndexConfiguration):
     )
 
     query_model: Annotated[str, {"__template_metadata__": {"kind": "llm"}}] = field(
-        default="gpt-3.5-turbo",
+        default="gpt-4o",
         metadata={
             "description": (
                 "The language model used for processing and refining queries. "

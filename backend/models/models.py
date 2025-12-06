@@ -25,7 +25,7 @@ class UserPreference(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, ForeignKey("users.username"), unique=True, nullable=False, index=True)
-    llm_type = Column(String, nullable=True, default="gpt-4")
+    llm_type = Column(String, nullable=True, default="gpt-4o")
     llm_temperature = Column(Float, nullable=True, default=0.0)
     answering_mode = Column(String, nullable=True, default="result-only")
     created_at = Column(DateTime, default=func.now(), nullable=False)
