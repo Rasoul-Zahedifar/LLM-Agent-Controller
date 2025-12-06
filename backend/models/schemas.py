@@ -95,3 +95,13 @@ class UISettings(UISettingsBase):
 
     class Config:
         orm_mode = True
+
+class GradeAnswerData(BaseModel):
+    course_slug: str
+    question_id: int
+    user_answer: int
+    correct_answer: int
+    score: int = 1
+
+class GradeAnswersBatch(BaseModel):
+    answers: List[GradeAnswerData]

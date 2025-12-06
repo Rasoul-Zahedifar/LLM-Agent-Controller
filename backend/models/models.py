@@ -18,6 +18,7 @@ class User(Base):
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
     preferences = relationship("UserPreference", back_populates="user", uselist=False)
     ui_settings = relationship("UISettings", back_populates="user", uselist=False)
+    quiz_answers = relationship("QuizAnswer", back_populates="user")
 
 class UserPreference(Base):
     __tablename__ = "user_preference"
@@ -72,3 +73,18 @@ class ChatMessage(Base):
     
     # Relationship to User
     user = relationship("User")
+
+class QuizAnswer(Base):
+    __tablename__ = "quiz_answers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    course_slug = Column(String, nullable=False)
+    question_id = Column(Integer, nullable=False)
+    user_answer = Column(Integer, nullable=False)  # Index of selected option
+    correct_answer = Column(Integer, nullable=False)  # Index of correct option
+    score = Column(Integer, default=1)  # Score earned for this question (currently 1)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=True)
+
+    user = relationship("User", back_populates="quiz_answers")

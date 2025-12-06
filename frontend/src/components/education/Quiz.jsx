@@ -4,6 +4,7 @@ import { useState, useEffect, useContext, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import useFetchJson from '../../hooks/useFetchJson';
 import { PageDataContext } from '../../PageDataContext';
+import fetchInstance from '../../api/fetchInstance';
 import "./style/Sections.css";
 // ───────────────────────────────────────────
 // MathJax helpers (load once + typeset on change)
@@ -83,15 +84,40 @@ const Quiz = ({ justShowContents = false , course_slug=""}) => {
   // ───────────────────────────────────────────
   // Submit
   // ───────────────────────────────────────────
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitted) return;
+
     let newScore = 0;
+    const answersToSave = [];
+
     quizQuestions.forEach((q) => {
-      if (answers[q.id] === q.correct_option) newScore++;
+      const isCorrect = answers[q.id] === q.correct_option;
+      if (isCorrect) newScore++;
+
+      // Prepare answer data for saving
+      answersToSave.push({
+        course_slug: slug,
+        question_id: q.id,
+        user_answer: answers[q.id] || -1, // -1 if not answered
+        correct_answer: q.correct_option,
+        score: isCorrect ? 1 : 0
+      });
     });
+
     setScore(newScore);
     setSubmitted(true);
+
+    // Save answers to database
+    try {
+      await fetchInstance('/api/grade/save-answers', 'POST', {
+        answers: answersToSave
+      });
+      console.log('Quiz answers saved successfully');
+    } catch (error) {
+      console.error('Failed to save quiz answers:', error);
+      // Don't show error to user as quiz submission was successful
+    }
   };
 
   // ───────────────────────────────────────────
