@@ -125,7 +125,6 @@ async def handle_user_message(
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
     # Sync llm_type and llm_temperature from UserPreference to ChatMessage
     memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
-    memory.chat_memory.add_user_message(user_text)
     session = handle_user_test(username, data.id, mode, user_text, memory, 
                               llm_model=llm_type, 
                               llm_temperature=llm_temperature, 

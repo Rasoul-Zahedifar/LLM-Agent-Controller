@@ -5,7 +5,6 @@ import db.sessions as db
 from backend.graph._make_graph import supervisor_graph, teacher_graph
 import common.config.variables as var
 from pydantic import BaseModel, Field
-from langchain_core.messages import HumanMessage
 from common.prompts.prompt import TITLE_PROMPT_TEMPLATE
 from services.openai_client import parse_llm_response
 
@@ -140,14 +139,20 @@ def format_uploadedFiles(files):
     ]
 
 
-def build_user_input_with_history(user_text, memory):
+def build_user_input_with_history(user_text, memory, username, sid):
     """Build user input with conversation history context.
     Returns LangChain message objects for use with the graph."""
-    # Get all messages from memory (these are already LangChain message objects)
-    messages = memory.chat_memory.get_messages()
-    
-    # Return the messages directly - the graph expects LangChain message objects
-    return messages
+    file_ids = db.get_uploaded_files(username, sid)
+    if file_ids:
+        file_ids = [f.get("openai_id") for f in file_ids if f.get("openai_id")]
+        if file_ids:
+            for file_id in file_ids:
+                # LangChain HumanMessage expects file inputs as a list
+                # OpenAI API requires type "file" (not "input_file")
+                memory.chat_memory.add_user_message([{"type": "file", "file_id": file_id}])
+    # Pass user_text as a string, not a dict
+    memory.chat_memory.add_user_message(user_text)
+    return memory.chat_memory.get_messages()
 
 
 def get_last_assistant_message(username, sid):
@@ -169,7 +174,7 @@ def save_response_to_db(username, sid, mode, response):
 
 def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm_temperature=None, llm_provider=None):
     """Handle user message: run graph, save response, update session, return session."""
-    messages = build_user_input_with_history(user_text, memory)
+    messages = build_user_input_with_history(user_text, memory, username, sid)
     response = run_graph(username, sid, mode, messages, llm_model, llm_temperature, llm_provider)
     
     if response:
