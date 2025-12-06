@@ -183,6 +183,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
 
 // Helper function to calculate next rank threshold
 const getNextRankThreshold = (currentScore) => {
+  if (currentScore < 1) return 1;
   if (currentScore < 5) return 5;
   if (currentScore < 15) return 15;
   if (currentScore < 30) return 30;
