@@ -88,3 +88,61 @@ class QuizAnswer(Base):
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=True)
 
     user = relationship("User", back_populates="quiz_answers")
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(String, primary_key=True, index=True)  # UUID or unique ID
+    username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    type = Column(String, nullable=False)  # 'course', 'quiz', 'update', 'achievement', 'forum'
+    title = Column(String, nullable=False)
+    message = Column(Text, nullable=False)
+    time_ago = Column(String, nullable=False)  # e.g., "2 hours ago"
+    unread = Column(Boolean, default=True)
+    icon = Column(String, nullable=True)  # emoji icon
+    course_slug = Column(String, nullable=True)  # for course-related notifications
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relationship to User
+    user = relationship("User")
+
+class UserActivityLog(Base):
+    __tablename__ = "user_activity_log"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    activity_type = Column(String, nullable=False)  # 'login', 'course_view', 'quiz_attempt', 'lesson_complete'
+    activity_data = Column(JSON, nullable=True)  # Additional data like course_slug, quiz_score, etc.
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+
+    # Relationship to User
+    user = relationship("User")
+
+class NotificationSettings(Base):
+    __tablename__ = "notification_settings"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, ForeignKey("users.username"), unique=True, nullable=False, index=True)
+
+    # Notification preferences
+    enable_course_reminders = Column(Boolean, default=True)
+    enable_quiz_reminders = Column(Boolean, default=True)
+    enable_achievement_notifications = Column(Boolean, default=True)
+    enable_system_updates = Column(Boolean, default=True)
+
+    # Frequency settings (in days)
+    course_reminder_frequency = Column(Integer, default=3)  # Remind every 3 days if no activity
+    quiz_reminder_frequency = Column(Integer, default=7)    # Remind weekly for quizzes
+
+    # Daily limits
+    max_daily_notifications = Column(Integer, default=3)
+
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relationship to User
+    user = relationship("User", back_populates="notification_settings", uselist=False)
+
+# Add relationship to User model
+User.notification_settings = relationship("NotificationSettings", back_populates="user", uselist=False)
