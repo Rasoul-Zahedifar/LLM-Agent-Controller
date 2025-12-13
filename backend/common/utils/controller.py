@@ -172,17 +172,8 @@ def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm
     response = run_graph(username, sid, mode, messages, llm_model, llm_temperature, llm_provider)
 
     if response:
-        final_message = response
-        if("messages" in response and response["messages"]):
-            final_message = response["messages"][-1]
-
-        content = (
-            final_message.get("content")
-            if hasattr(final_message, "content")
-            else final_message
-        )
         if(mode == "RESULT-ONLY"):
-            db.add_message(username, sid, {"role": "assistant", "content": content})
+            db.add_message(username, sid, {"role": "assistant", "content": response})
         memory.chat_memory.add_ai_message(response)
     else: 
         # Handle missing response based on mode

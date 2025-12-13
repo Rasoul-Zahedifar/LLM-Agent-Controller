@@ -118,7 +118,7 @@ agents:
 
   communicator:
     prefix: |
-      You are the communicator agent. Your role is to convert the output result into the favorite format of the user (pdf, speech, translate) determined in the input query.
+      You are the communicator agent. Your role is to convert the output result into the favorite format of the user (pdf, translate) determined in the input query.
       You have access to the following tools:
     suffix: ""
 

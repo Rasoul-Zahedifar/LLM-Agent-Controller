@@ -11,18 +11,7 @@ from langgraph.runtime import Runtime
 from common.config.variables import backend_url
 import db.sessions as db
 import os
-
-controllerSuggestionPrompt = """
-Rewrite the message below so it starts by stating what analysis was completed (do not include results), 
-then provide 1–3 next action suggestions.
-
-Return the output as a structured json with fields:
-- summary: a concise statement of the analysis completed
-- suggestions: a list of suggested next actions (strings)
-
-Message to process:
-\"\"\"{message}\"\"\"
-"""
+from common.prompts.prompt import CONTROLLER_SUGGESTION_PROMPT
 
 class ControllerSuggestionOutput(TypedDict):
     summary: str
@@ -51,8 +40,7 @@ def controller_node(state: ControllerState, runtime: Runtime[GraphContext]):
                 dbResult)
     
     llm_instance = get_llm_from_context(runtime.context) if runtime.context else get_llm()
-    response = llm_instance.with_structured_output(ControllerSuggestionOutput).invoke(controllerSuggestionPrompt.format(message=result['messages'][-1].content))
-    print("response:", response)
+    response = llm_instance.with_structured_output(ControllerSuggestionOutput).invoke(CONTROLLER_SUGGESTION_PROMPT.format(message=result['messages'][-1].content))
     formattedResponse = f"{response['summary']}\n\nWhat would you like to do next?\n"
     for i, suggestion in enumerate(response["suggestions"], 1):
         formattedResponse += f"{i}. {suggestion}\n"
