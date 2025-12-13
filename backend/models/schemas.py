@@ -105,3 +105,49 @@ class GradeAnswerData(BaseModel):
 
 class GradeAnswersBatch(BaseModel):
     answers: List[GradeAnswerData]
+
+class NotificationBase(BaseModel):
+    type: str
+    title: str
+    message: str
+    time_ago: str
+    unread: bool = True
+    icon: Optional[str] = None
+    course_slug: Optional[str] = None
+
+class NotificationCreate(NotificationBase):
+    pass
+
+class NotificationUpdate(BaseModel):
+    unread: Optional[bool] = None
+
+class Notification(NotificationBase):
+    id: str
+    username: str
+    created_at: Any
+    updated_at: Any
+
+    class Config:
+        orm_mode = True
+
+# Only used schemas
+class NotificationSettingsUpdate(BaseModel):
+    enable_course_reminders: Optional[bool] = None
+    enable_quiz_reminders: Optional[bool] = None
+    enable_achievement_notifications: Optional[bool] = None
+    enable_system_updates: Optional[bool] = None
+    course_reminder_frequency: Optional[int] = None
+    quiz_reminder_frequency: Optional[int] = None
+    max_daily_notifications: Optional[int] = None
+
+class NotificationSettings(BaseModel):
+    enable_course_reminders: bool
+    enable_quiz_reminders: bool
+    enable_achievement_notifications: bool
+    enable_system_updates: bool
+    course_reminder_frequency: int
+    quiz_reminder_frequency: int
+    max_daily_notifications: int
+
+    class Config:
+        orm_mode = True

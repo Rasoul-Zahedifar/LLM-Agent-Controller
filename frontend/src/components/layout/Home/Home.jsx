@@ -12,6 +12,7 @@ import useSearch from "./hooks/useSearch";
 import useHelpTour from "./hooks/useHelpTour";
 import fetchInstance from "../../../api/fetchInstance";
 import UserRankDisplay from "../../common/UserRankDisplay";
+import NotificationBar from "../../common/NotificationBar";
 import logoutIcon from "../../../assets/static/logout.png";
 import "./style/Home.css";
 import "./style/CardsContainer.css";
@@ -71,6 +72,9 @@ const Home = () => {
     <div className={`home-container ${help.active ? 'help-active' : ''}`}>
       {/* User Rank Display - Upper Left Corner */}
       <UserRankDisplay score={userScore} loading={scoreLoading} username={username} />
+
+      {/* Notification Bar - Upper Right Corner */}
+      <NotificationBar />
 
       {/* Floating Guided Journey key (side button) */}
       {journey.showKey && <JourneyKey onStart={handleBeginJourney} />}
