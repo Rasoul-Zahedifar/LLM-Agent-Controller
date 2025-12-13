@@ -7,7 +7,6 @@ test.py
 test.ipynb
 __pycache__/
 project_structure.md
-run.py
 *.py[cod]
 *$py.class
 backend/static/user_images/

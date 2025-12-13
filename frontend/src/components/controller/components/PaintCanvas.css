@@ -1,0 +1,295 @@
+/* frontend/src/components/controller/components/PaintCanvas.css */
+
+.paint-canvas-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+
+.paint-canvas-modal {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    width: 90%;
+    max-width: 900px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.paint-canvas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #f8f9fa;
+}
+
+.paint-canvas-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.paint-canvas-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #666;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.paint-canvas-close:hover {
+    background-color: #e0e0e0;
+    color: #333;
+}
+
+.paint-canvas-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 24px;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #fafafa;
+    flex-wrap: wrap;
+}
+
+.paint-tool-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.paint-tool-group label {
+    font-size: 14px;
+    color: #666;
+    font-weight: 500;
+}
+
+.paint-color-selector {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.paint-color-btn {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+    padding: 0;
+}
+
+.paint-color-btn:hover {
+    transform: scale(1.1);
+    border-color: #6200ea;
+}
+
+.paint-color-btn.active {
+    border-color: #6200ea;
+    border-width: 3px;
+    transform: scale(1.1);
+}
+
+.paint-color-input {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.2s, border-color 0.2s;
+    background: none;
+}
+
+.paint-color-input:hover {
+    transform: scale(1.1);
+    border-color: #6200ea;
+}
+
+.paint-brush-slider {
+    width: 100px;
+    cursor: pointer;
+}
+
+.paint-brush-size {
+    font-size: 14px;
+    color: #666;
+    min-width: 40px;
+}
+
+.paint-clear-btn {
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #666;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    margin-left: auto;
+}
+
+.paint-clear-btn:hover {
+    background-color: #f0f0f0;
+    border-color: #999;
+}
+
+.paint-canvas-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background-color: #f5f5f5;
+    overflow: auto;
+}
+
+.paint-canvas {
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    background-color: #ffffff;
+    cursor: crosshair;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.paint-canvas-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid #e0e0e0;
+    background-color: #f8f9fa;
+}
+
+.paint-cancel-btn {
+    padding: 10px 20px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #666;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.paint-cancel-btn:hover {
+    background-color: #f0f0f0;
+    border-color: #999;
+}
+
+.paint-save-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    background-color: #6200ea;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.paint-save-btn:hover {
+    background-color: #7f39fb;
+    transform: translateY(-1px);
+}
+
+.paint-save-btn:active {
+    transform: translateY(0);
+}
+
+/* Dark theme support */
+@media (prefers-color-scheme: dark) {
+    .paint-canvas-modal {
+        background-color: #1e1e1e;
+    }
+
+    .paint-canvas-header {
+        background-color: #2c2c2c;
+        border-bottom-color: #333;
+    }
+
+    .paint-canvas-header h2 {
+        color: #e0e0e0;
+    }
+
+    .paint-canvas-close {
+        color: #999;
+    }
+
+    .paint-canvas-close:hover {
+        background-color: #333;
+        color: #e0e0e0;
+    }
+
+    .paint-canvas-toolbar {
+        background-color: #252525;
+        border-bottom-color: #333;
+    }
+
+    .paint-tool-group label {
+        color: #ccc;
+    }
+
+    .paint-brush-size {
+        color: #ccc;
+    }
+
+    .paint-clear-btn {
+        background-color: #2c2c2c;
+        border-color: #444;
+        color: #ccc;
+    }
+
+    .paint-clear-btn:hover {
+        background-color: #333;
+        border-color: #555;
+    }
+
+    .paint-canvas-container {
+        background-color: #1a1a1a;
+    }
+
+    .paint-canvas {
+        border-color: #444;
+    }
+
+    .paint-canvas-footer {
+        background-color: #2c2c2c;
+        border-top-color: #333;
+    }
+
+    .paint-cancel-btn {
+        background-color: #2c2c2c;
+        border-color: #444;
+        color: #ccc;
+    }
+
+    .paint-cancel-btn:hover {
+        background-color: #333;
+        border-color: #555;
+    }
+}
+

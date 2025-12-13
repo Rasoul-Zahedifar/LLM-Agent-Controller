@@ -4,20 +4,25 @@ import React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IControllerMessage } from "../interface";
 import { FaSpinner } from "react-icons/fa";
+import PaintCanvas from "./PaintCanvas";
+import fetchInstance from "../../../api/fetchInstance";
 
 interface IMessagesProp {
     messages: IControllerMessage["message_list"];
     onSend: (value: string) => void;
-    isLoading: boolean
+    isLoading: boolean;
+    sessionId: string | null;
 }
 
 const Messages = ({
     messages,
     onSend,
     isLoading,
+    sessionId,
 }:IMessagesProp) => {
     const [userInput, setUserInput] = useState("")
     const [loadingInputPlaceholder, setLoadInputingPlaceholder] = useState("")
+    const [showPaintCanvas, setShowPaintCanvas] = useState(false)
     const chatEndRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
@@ -52,6 +57,40 @@ const Messages = ({
         }
       }, [isLoading, onSend])
 
+      const handlePaintSave = useCallback(async (imageDataUrl: string) => {
+        if (!sessionId || isLoading) return;
+
+        try {
+            setShowPaintCanvas(false);
+            setLoadInputingPlaceholder("Drawing question...");
+            
+            // Convert data URL to blob
+            const response = await fetch(imageDataUrl);
+            const blob = await response.blob();
+            
+            // Create FormData
+            const formData = new FormData();
+            formData.append('image', blob, 'paint-question.png');
+            
+            // Send to backend for OCR processing
+            const result = await fetchInstance<{ text: string }>(
+                `/api/controller/sessions/${sessionId}/process_paint_image`,
+                "POST",
+                formData
+            );
+            
+            // Send the extracted text as a regular message
+            if (result.text) {
+                onSend(result.text);
+            } else {
+                onSend("I couldn't read the text from your drawing. Please try again or type your question.");
+            }
+        } catch (error) {
+            console.error("Error processing paint image:", error);
+            onSend("Error processing your drawing. Please try again or type your question.");
+        }
+      }, [sessionId, isLoading, onSend])
+
     return (
         <div className="controller-chat-section">
             <div className="controller-chat-box">
@@ -80,6 +119,14 @@ const Messages = ({
                 <div ref={chatEndRef} />
             </div>
             <div className="controller-input-section">
+                <button 
+                    className="controller-paint-btn" 
+                    onClick={() => setShowPaintCanvas(true)}
+                    disabled={isLoading}
+                    title="Draw or write your question"
+                >
+                    🎨
+                </button>
                 <input
                     type="text"
                     value={userInput}
@@ -93,6 +140,12 @@ const Messages = ({
                     {!isLoading && "Send"}
                 </button>
             </div>
+            {showPaintCanvas && (
+                <PaintCanvas
+                    onSave={handlePaintSave}
+                    onClose={() => setShowPaintCanvas(false)}
+                />
+            )}
         </div>
     )
 }

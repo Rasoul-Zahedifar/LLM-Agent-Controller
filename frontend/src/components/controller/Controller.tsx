@@ -103,6 +103,7 @@ const Controller = () => {
                         onSend={handleSend}
                         messages={messages.message_list}
                         isLoading={isLoading}
+                        sessionId={activeSessionID}
                         key={activeSessionID}
                         />}
                     <div className="controller-left-footer">
