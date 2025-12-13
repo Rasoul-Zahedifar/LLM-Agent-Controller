@@ -6,8 +6,7 @@ from transformers import MarianMTModel, MarianTokenizer
 from common.config.config import device
 import torch
 import common.config.variables as var
-from common.config.constants import HUMAN_TOOL_NAME, HUMAN_TOOL_DESCRIPTION, TEXT_TO_PDF_TOOL_NAME, TEXT_TO_PDF_TOOL_DESCRIPTION, TEXT_TO_SPEECH_TOOL_NAME, TEXT_TO_SPEECH_TOOL_DESCRIPTION, TRANSLATE_TOOL_NAME, TRANSLATE_TOOL_DESCRIPTION
-# import TTS
+from common.config.constants import HUMAN_TOOL_NAME, HUMAN_TOOL_DESCRIPTION, TEXT_TO_PDF_TOOL_NAME, TEXT_TO_PDF_TOOL_DESCRIPTION, TRANSLATE_TOOL_NAME, TRANSLATE_TOOL_DESCRIPTION
 
 #Communicator Tool
 human_tool = Tool(
@@ -26,41 +25,6 @@ text_to_pdf_tool = Tool(
     name=TEXT_TO_PDF_TOOL_NAME,
     description=TEXT_TO_PDF_TOOL_DESCRIPTION,
     func=text_to_pdf)
-
-class TextToSpeech:
-    def __init__(self, model_name="tts_models/en/ljspeech/tacotron2-DDC", device=None):
-        """
-        Initializes the TextToSpeech model.
-
-        Args:
-            model_name (str): The name of the TTS model to be used.
-            device (torch.device or str): The device to run the model on, either 'cuda' or 'cpu'.
-        """
-        self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        # self.tts_model = TTS(model_name)
-        # self.tts_model.to(self.device)
-
-    def _run(self, text, filename="output_dir/result"):
-        """
-        Converts text to speech and saves it as an audio file.
-
-        Args:
-            text (str): The text to be converted into speech.
-            filename (str): The name of the output audio file.
-
-        Returns:
-            dict: The path to the generated audio file.
-        """
-
-        text = var.Controller_message
-        audio_path = f"./{filename}_{var.iteration+1}.wav"
-        # self.tts_model.tts_to_file(text=text, file_path=audio_path)
-        return {"audio_path": audio_path}
-
-text_to_speech_tool = Tool(
-    name=TEXT_TO_SPEECH_TOOL_NAME,
-    description=TEXT_TO_SPEECH_TOOL_DESCRIPTION,
-    func=TextToSpeech()._run)
 
 
 def translate_text(text, src_lang='en', tgt_lang='fr'):
@@ -106,4 +70,4 @@ translate_tool = Tool(
     func=lambda input_str: translate_text(*[s.strip().strip('"') for s in input_str.split('", "')])
 )
 
-communicator_tools = [human_tool, text_to_pdf_tool, text_to_speech_tool, translate_tool]
+communicator_tools = [human_tool, text_to_pdf_tool, translate_tool]
