@@ -5,7 +5,6 @@ import db.sessions as db
 from backend.graph._make_graph import supervisor_graph, teacher_graph
 import common.config.variables as var
 from pydantic import BaseModel, Field
-from langchain_core.messages import HumanMessage
 from common.prompts.prompt import TITLE_PROMPT_TEMPLATE
 from services.openai_client import parse_llm_response
 
@@ -140,14 +139,66 @@ def format_uploadedFiles(files):
     ]
 
 
-def build_user_input_with_history(user_text, memory):
+def build_user_input_with_history(user_text, memory, username, sid):
     """Build user input with conversation history context.
     Returns LangChain message objects for use with the graph."""
-    # Get all messages from memory (these are already LangChain message objects)
-    messages = memory.chat_memory.get_messages()
+    import base64
     
-    # Return the messages directly - the graph expects LangChain message objects
-    return messages
+    files = db.get_uploaded_files(username, sid)
+    sessions = db.load_user_sessions(username)
+    files_updated = False
+    
+    if files:
+        for idx, file_info in enumerate(files):
+            # Skip if file was already sent to LLM
+            if file_info.get("sent_to_llm"):
+                continue
+                
+            mime_type = file_info.get("mime_type")
+            
+            # Infer MIME type from file extension if not stored (backward compatibility)
+            if not mime_type:
+                local_path = file_info.get("local_path", "")
+                if local_path.lower().endswith((".jpg", ".jpeg")):
+                    mime_type = "image/jpeg"
+                elif local_path.lower().endswith(".png"):
+                    mime_type = "image/png"
+                elif local_path.lower().endswith(".pdf"):
+                    mime_type = "application/pdf"
+            
+            # Handle PDFs using OpenAI file_id
+            if mime_type == "application/pdf" and file_info.get("openai_id"):
+                memory.chat_memory.add_user_message([{"type": "file", "file_id": file_info["openai_id"]}])
+                # Mark as sent
+                sessions[sid]["uploaded_files"][idx]["sent_to_llm"] = True
+                files_updated = True
+            
+            # Handle images using base64 encoding
+            elif mime_type and mime_type.startswith("image/"):
+                local_path = file_info.get("local_path")
+                if local_path and os.path.exists(local_path):
+                    try:
+                        with open(local_path, "rb") as img_file:
+                            img_data = base64.b64encode(img_file.read()).decode("utf-8")
+                            memory.chat_memory.add_user_message([{
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": f"data:{mime_type};base64,{img_data}"
+                                }
+                            }])
+                        # Mark as sent
+                        sessions[sid]["uploaded_files"][idx]["sent_to_llm"] = True
+                        files_updated = True
+                    except Exception as e:
+                        print(f"Error loading image file {local_path}: {e}")
+    
+    # Save updated file status if any files were marked as sent
+    if files_updated:
+        db.save_user_sessions(username, sessions)
+    
+    # Pass user_text as a string, not a dict
+    memory.chat_memory.add_user_message(user_text)
+    return memory.chat_memory.get_messages()
 
 
 def get_last_assistant_message(username, sid):
@@ -169,7 +220,7 @@ def save_response_to_db(username, sid, mode, response):
 
 def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm_temperature=None, llm_provider=None):
     """Handle user message: run graph, save response, update session, return session."""
-    messages = build_user_input_with_history(user_text, memory)
+    messages = build_user_input_with_history(user_text, memory, username, sid)
     response = run_graph(username, sid, mode, messages, llm_model, llm_temperature, llm_provider)
     
     if response:

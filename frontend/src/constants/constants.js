@@ -153,8 +153,8 @@ export const INTERESTS_PER_PAGE = 10;
 
 // LLM Model Constants
 export const LLM_MODELS = [
+  { value: 'gpt-5', label: 'GPT-5' },
   { value: 'gpt-4o', label: 'GPT-4o' },
-  { value: 'gpt-3.5-turbo', label: 'GPT-3.5-turbo' },
   { value: 'deepseek-chat', label: 'DeepSeek Chat' },
   { value: 'claude-3.5-sonnet-20240620', label: 'Claude 3.5 Sonnet' },
 ];

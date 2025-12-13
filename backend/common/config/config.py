@@ -29,13 +29,13 @@ def verbose_writer(result):
 # LLM config manager
 # Global in-memory config
 _config = {
-    "llm_gpt4": {
-        "model": "gpt-4",
+    "llm_gpt4o": {
+        "model": "gpt-4o",
         "temperature": 0.0,
         "provider": "openai"
     },
-    "llm_gpt4o": {
-        "model": "gpt-4o",
+    "llm_gpt5": {
+        "model": "gpt-5",
         "temperature": 0.0,
         "provider": "openai"
     },
@@ -49,7 +49,7 @@ _config = {
         "temperature": 0.0,
         "provider": "anthropic"
     },
-    "active_llm": "llm_gpt4"
+    "active_llm": "llm_gpt4o"
 }
 
 def load_config():

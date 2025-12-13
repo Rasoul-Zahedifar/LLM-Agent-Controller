@@ -18,7 +18,6 @@ from common.utils.controller import (
     getSessionsTitle,
     handle_user_test,
     format_uploadedFiles)
-import common.config.config as config_module
 
 router = APIRouter()
 openAIClient = AsyncOpenAI()
@@ -56,8 +55,8 @@ async def sidebar_data(
     return {
         "models": {
             "list": [
+                { "title": "GPT-5", "value": "gpt-5" },
                 { "title": "GPT-4o", "value": "gpt-4o" },
-                { "title": "GPT-3.5-turbo", "value": "gpt-3.5-turbo" },
                 { "title": "DeepSeek Chat", "value": "deepseek-chat" },
                 { "title": "Claude 3.5 Sonnet", "value": "claude-3.5-sonnet-20240620" }
             ],
@@ -72,7 +71,7 @@ async def sidebar_data(
 async def get_session(session_id, username: str = Depends(get_current_user)):
     session = db.get_session(username, session_id)
 
-    if(session == None):
+    if session is None:
         HTTPException(status_code=404, detail="Session not found")
     else:
         return session
@@ -109,7 +108,7 @@ async def handle_user_message(
     answering_mode = preferences.answering_mode or "result-only"
     mode = "TEACHING" if answering_mode == "teaching" else "RESULT-ONLY"
     
-    # Map LLM type to provider and update global config temporarily
+    # Map LLM type to provider (user-specific settings passed via context)
     llm_type = preferences.llm_type or "gpt-4o"
     llm_temperature = preferences.llm_temperature if preferences.llm_temperature is not None else 0.0
     
@@ -119,15 +118,6 @@ async def handle_user_message(
         provider = "deepseek"
     elif "claude" in llm_type.lower():
         provider = "anthropic"
-
-    # Find the matching config key or use a default
-    active_key = config_module._config.get("active_llm", "llm_gpt4")
-    
-    # Update the active LLM config with user preferences
-    if active_key in config_module._config:
-        config_module._config[active_key]["model"] = llm_type
-        config_module._config[active_key]["temperature"] = llm_temperature
-        config_module._config[active_key]["provider"] = provider
     
     user_text = data.message
     db.add_message(username, data.id, {"role": "user", "content": user_text})
@@ -135,7 +125,6 @@ async def handle_user_message(
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
     # Sync llm_type and llm_temperature from UserPreference to ChatMessage
     memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
-    memory.chat_memory.add_user_message(user_text)
     session = handle_user_test(username, data.id, mode, user_text, memory, 
                               llm_model=llm_type, 
                               llm_temperature=llm_temperature, 
@@ -232,8 +221,8 @@ async def delete_session(
     return {
         "models": {
             "list": [
+                { "title": "GPT-5", "value": "gpt-5" },
                 { "title": "GPT-4o", "value": "gpt-4o" },
-                { "title": "GPT-3.5-turbo", "value": "gpt-3.5-turbo" },
                 { "title": "DeepSeek Chat", "value": "deepseek-chat" },
                 { "title": "Claude 3.5 Sonnet", "value": "claude-3.5-sonnet-20240620" }
             ],
@@ -262,8 +251,8 @@ async def add_session(
     return {
         "models": {
             "list": [
+                { "title": "GPT-5", "value": "gpt-5" },
                 { "title": "GPT-4o", "value": "gpt-4o" },
-                { "title": "GPT-3.5-turbo", "value": "gpt-3.5-turbo" },
                 { "title": "DeepSeek Chat", "value": "deepseek-chat" },
                 { "title": "Claude 3.5 Sonnet", "value": "claude-3.5-sonnet-20240620" }
             ],
@@ -285,25 +274,49 @@ async def upload_files(
     files: List[UploadFile] = File(...),
     username: str = Depends(get_current_user)
 ):
+    # Allowed file extensions
+    allowed_extensions = {".pdf", ".jpg", ".jpeg", ".png"}
+    
     for file in files:
-        if not file.filename.lower().endswith(".pdf"):
-            raise HTTPException(400, "Only PDF files allowed.")
+        # Get file extension
+        file_ext = os.path.splitext(file.filename.lower())[1]
+        
+        if file_ext not in allowed_extensions:
+            raise HTTPException(
+                400, 
+                "File type not allowed. Allowed types: PDF, JPG, JPEG, and PNG"
+            )
 
         file_id = str(uuid.uuid4())
-        local_path = os.path.join(var.USER_FILES_PATH, session_id, f"{file_id}.pdf")
+        # Preserve original file extension
+        local_path = os.path.join(var.USER_FILES_PATH, session_id, f"{file_id}{file_ext}")
 
         os.makedirs(os.path.dirname(local_path), exist_ok=True)
         content = await file.read()
         with open(local_path, "wb") as out:
             out.write(content)
 
-        try:
-            openai_file = await openAIClient.files.create(
-                file=open(local_path, "rb"),
-                purpose="user_data"
-            )
-        except Exception as e:
-            raise HTTPException(500, f"OpenAI upload failed: {str(e)}")
+        # Determine MIME type
+        mime_type = file.content_type
+        if not mime_type:
+            if file_ext in [".jpg", ".jpeg"]:
+                mime_type = "image/jpeg"
+            elif file_ext == ".png":
+                mime_type = "image/png"
+            elif file_ext == ".pdf":
+                mime_type = "application/pdf"
+
+        # Only upload PDFs to OpenAI Files API
+        openai_id = None
+        if file_ext == ".pdf":
+            try:
+                openai_file = await openAIClient.files.create(
+                    file=open(local_path, "rb"),
+                    purpose="user_data"
+                )
+                openai_id = openai_file.id
+            except Exception as e:
+                raise HTTPException(500, f"OpenAI upload failed: {str(e)}")
 
         db.add_uploaded_file(
             username=username,
@@ -311,7 +324,8 @@ async def upload_files(
             file_id=file_id,
             filename=file.filename,
             local_path=local_path,
-            openai_id=openai_file.id
+            openai_id=openai_id,
+            mime_type=mime_type
         )
 
     return {
@@ -337,10 +351,12 @@ async def delete_file(session_id, data: FileBase, username: str = Depends(get_cu
     except Exception as e:
         raise HTTPException(500, f"Failed to delete local file: {str(e)}")
 
-    try:
-        await openAIClient.files.delete(file_record["openai_id"])
-    except Exception as e:
-        print("Warning: Failed to delete OpenAI file:", e)
+    # Only delete from OpenAI if openai_id exists (images don't have openai_id)
+    if file_record.get("openai_id"):
+        try:
+            await openAIClient.files.delete(file_record["openai_id"])
+        except Exception as e:
+            print("Warning: Failed to delete OpenAI file:", e)
 
     db.delete_uploaded_file(
         username=username,
