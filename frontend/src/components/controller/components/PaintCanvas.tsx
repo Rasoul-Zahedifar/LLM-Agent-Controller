@@ -166,7 +166,7 @@ const PaintCanvas: React.FC<PaintCanvasProps> = ({ onSave, onClose }) => {
                         Cancel
                     </button>
                     <button className="paint-save-btn" onClick={handleSave}>
-                        Send Question
+                        Send
                     </button>
                 </div>
             </div>

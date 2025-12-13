@@ -3,7 +3,6 @@
 import React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IControllerMessage } from "../interface";
-import { FaSpinner } from "react-icons/fa";
 import PaintCanvas from "./PaintCanvas";
 import fetchInstance from "../../../api/fetchInstance";
 
@@ -12,6 +11,56 @@ interface IMessagesProp {
     onSend: (value: string) => void;
     isLoading: boolean;
     sessionId: string | null;
+}
+
+// Type definitions for Web Speech API
+interface SpeechRecognition extends EventTarget {
+    continuous: boolean;
+    interimResults: boolean;
+    lang: string;
+    start: () => void;
+    stop: () => void;
+    abort: () => void;
+    onresult: (event: SpeechRecognitionEvent) => void;
+    onerror: (event: SpeechRecognitionErrorEvent) => void;
+    onend: () => void;
+}
+
+interface SpeechRecognitionEvent {
+    results: SpeechRecognitionResultList;
+    resultIndex: number;
+}
+
+interface SpeechRecognitionErrorEvent {
+    error: string;
+    message: string;
+}
+
+interface SpeechRecognitionResultList {
+    length: number;
+    item(index: number): SpeechRecognitionResult;
+    [index: number]: SpeechRecognitionResult;
+}
+
+interface SpeechRecognitionResult {
+    length: number;
+    item(index: number): SpeechRecognitionAlternative;
+    [index: number]: SpeechRecognitionAlternative;
+    isFinal: boolean;
+}
+
+interface SpeechRecognitionAlternative {
+    transcript: string;
+    confidence: number;
+}
+
+interface WindowWithSpeechRecognition extends Window {
+    SpeechRecognition?: {
+        new (): SpeechRecognition;
+    };
+    webkitSpeechRecognition?: {
+        new (): SpeechRecognition;
+    };
 }
 
 const Messages = ({
@@ -23,7 +72,60 @@ const Messages = ({
     const [userInput, setUserInput] = useState("")
     const [loadingInputPlaceholder, setLoadInputingPlaceholder] = useState("")
     const [showPaintCanvas, setShowPaintCanvas] = useState(false)
+    const [isRecording, setIsRecording] = useState(false)
+    const [isSpeechSupported, setIsSpeechSupported] = useState(false)
+    const [isProcessingVoice, setIsProcessingVoice] = useState(false)
+    const [isProcessingPaint, setIsProcessingPaint] = useState(false)
+    const recognitionRef = useRef<SpeechRecognition | null>(null)
+    const collectedTextRef = useRef<string>("")
     const chatEndRef = useRef<HTMLDivElement>(null)
+
+    // Initialize speech recognition
+    useEffect(() => {
+        const windowWithSpeech = window as unknown as WindowWithSpeechRecognition;
+        const SpeechRecognition = windowWithSpeech.SpeechRecognition || windowWithSpeech.webkitSpeechRecognition;
+        setIsSpeechSupported(!!SpeechRecognition);
+        
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true; // Get interim results to collect text as we go
+            recognition.lang = 'en-US';
+            
+            recognition.onresult = (event: SpeechRecognitionEvent) => {
+                let interim = '';
+                let final = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        final += transcript + ' ';
+                    } else {
+                        interim += transcript;
+                    }
+                }
+                
+                // Add final results to collected text
+                if (final) {
+                    collectedTextRef.current += final;
+                }
+            };
+            
+            recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+                console.error('Speech recognition error:', event.error);
+                if (event.error !== 'no-speech' && event.error !== 'aborted') {
+                    alert('Speech recognition error: ' + event.error);
+                }
+                setIsRecording(false);
+            };
+            
+            recognition.onend = () => {
+                setIsRecording(false);
+            };
+            
+            recognitionRef.current = recognition;
+        }
+    }, []);
 
     useEffect(() => {
         if (chatEndRef.current) {
@@ -62,7 +164,7 @@ const Messages = ({
 
         try {
             setShowPaintCanvas(false);
-            setLoadInputingPlaceholder("Drawing question...");
+            setIsProcessingPaint(true);
             
             // Convert data URL to blob
             const response = await fetch(imageDataUrl);
@@ -79,17 +181,53 @@ const Messages = ({
                 formData
             );
             
-            // Send the extracted text as a regular message
+            // Put the extracted text in the input box for user to edit and send
             if (result.text) {
-                onSend(result.text);
+                setUserInput(result.text);
             } else {
-                onSend("I couldn't read the text from your drawing. Please try again or type your question.");
+                setUserInput("I couldn't read the text from your drawing. Please try again or type your question.");
             }
         } catch (error) {
             console.error("Error processing paint image:", error);
-            onSend("Error processing your drawing. Please try again or type your question.");
+            setUserInput("Error processing your drawing. Please try again or type your question.");
+        } finally {
+            setIsProcessingPaint(false);
         }
-      }, [sessionId, isLoading, onSend])
+      }, [sessionId, isLoading])
+
+      const handleVoiceToggle = useCallback(() => {
+        if (!recognitionRef.current || isLoading || isProcessingVoice) return;
+        
+        if (isRecording) {
+            // Stop recording
+            recognitionRef.current.stop();
+            setIsRecording(false);
+            setIsProcessingVoice(true);
+            
+            // Wait a bit for final results, then process
+            setTimeout(() => {
+                const finalText = collectedTextRef.current.trim();
+                collectedTextRef.current = "";
+                
+                if (finalText) {
+                    setUserInput(finalText);
+                } else {
+                    setUserInput("No speech detected. Please try again.");
+                }
+                setIsProcessingVoice(false);
+            }, 500);
+        } else {
+            // Start recording
+            collectedTextRef.current = "";
+            try {
+                recognitionRef.current.start();
+                setIsRecording(true);
+            } catch (error) {
+                console.error('Error starting speech recognition:', error);
+                alert('Could not start voice recording. Please check your microphone permissions.');
+            }
+        }
+      }, [isRecording, isLoading, isProcessingVoice])
 
     return (
         <div className="controller-chat-section">
@@ -127,16 +265,43 @@ const Messages = ({
                 >
                     🎨
                 </button>
+                {isSpeechSupported && (
+                    <button 
+                        className={`controller-voice-btn ${isRecording ? 'recording' : ''}`}
+                        onClick={handleVoiceToggle}
+                        disabled={isLoading || isProcessingVoice || isProcessingPaint}
+                        title={isRecording ? "Stop recording" : "Start voice input"}
+                    >
+                        {(isProcessingVoice || isRecording) ? '🔴' : '🎤'}
+                    </button>
+                )}
                 <input
                     type="text"
                     value={userInput}
-                    onChange={(e) => setUserInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && sendHandler(userInput)}
+                    onChange={(e) => !isRecording && !isProcessingVoice && !isProcessingPaint && setUserInput(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !isRecording && !isProcessingVoice && !isProcessingPaint) {
+                            sendHandler(userInput);
+                        }
+                    }}
                     className="controller-input"
-                    placeholder="Say something"
+                    placeholder={
+                        isProcessingPaint ? "Processing drawing..." :
+                        isProcessingVoice ? "Processing voice..." :
+                        isRecording ? "Recording... Click microphone to stop" : 
+                        "Type or speak your message"
+                    }
+                    disabled={isRecording || isProcessingVoice || isProcessingPaint}
                 />
-                <button onClick={() => sendHandler(userInput)} className="controller-send" disabled={isLoading}>
-                    {isLoading && <FaSpinner className="spin"/>}
+                {(isProcessingVoice || isProcessingPaint) && (
+                    <span className="controller-spinner" style={{ marginRight: '10px' }}></span>
+                )}
+                <button 
+                    onClick={() => !isRecording && !isProcessingVoice && !isProcessingPaint && sendHandler(userInput)} 
+                    className="controller-send" 
+                    disabled={isLoading || isRecording || isProcessingVoice || isProcessingPaint}
+                >
+                    {isLoading && <span className="controller-spinner" style={{ marginRight: '6px' }}></span>}
                     {!isLoading && "Send"}
                 </button>
             </div>
