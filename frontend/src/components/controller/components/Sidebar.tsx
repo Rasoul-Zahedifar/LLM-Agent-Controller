@@ -17,16 +17,29 @@ const Sidebar = ({
   const loadSidebarData = useCallback(() => {
     fetchInstance<ISidebarData>("/api/controller/sidebar", "GET")
       .then((payload) => {
-        const firstId = payload?.session_titles?.length
-          ? payload.session_titles[0].id
-          : "";
-        setActiveSession(firstId);
         setData(payload);
+        // Only set active session to first if no session is currently active
+        // or if the current active session no longer exists
+        if (!activeSessionID) {
+          const firstId = payload?.session_titles?.length
+            ? payload.session_titles[0].id
+            : "";
+          setActiveSession(firstId);
+        } else {
+          // Check if current active session still exists
+          const sessionExists = payload?.session_titles?.some(
+            (s) => s.id === activeSessionID
+          );
+          if (!sessionExists && payload?.session_titles?.length) {
+            // Current session was deleted, set to first available
+            setActiveSession(payload.session_titles[0].id);
+          }
+        }
       })
       .catch((err) => {
         console.error("Failed to load sidebar data:", err);
       });
-  }, [setActiveSession]);
+  }, [setActiveSession, activeSessionID]);
 
   useEffect(() => {
     loadSidebarData();
