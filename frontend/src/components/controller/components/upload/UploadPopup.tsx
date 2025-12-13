@@ -28,8 +28,17 @@ export default function UploadPopup({
 
   const handleFileSelect = useCallback((fileList: FileList | null) => {
     if (!fileList) return;
-    const pdfFiles = Array.from(fileList).filter(file => file.type === "application/pdf");
-    setSelectedFiles(prev => [...prev, ...pdfFiles]);
+    // Accept PDF and image files
+    const allowedTypes = [
+      "application/pdf",
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+    ];
+    const validFiles = Array.from(fileList).filter(file => 
+      allowedTypes.includes(file.type.toLowerCase())
+    );
+    setSelectedFiles(prev => [...prev, ...validFiles]);
   }, []);
 
   const handleFileInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -109,7 +118,7 @@ export default function UploadPopup({
     <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className={styles.popup} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
-          <h2>Upload PDF Files</h2>
+          <h2>Upload Files</h2>
           <button className={styles.closeIconBtn} onClick={onClose} aria-label="Close">
             ×
           </button>
@@ -125,7 +134,7 @@ export default function UploadPopup({
           <input
             ref={fileInputRef}
             type="file"
-            accept="application/pdf"
+            accept="application/pdf,image/jpeg,image/jpg,image/png"
             multiple
             onChange={handleFileInputChange}
             className={styles.hiddenFileInput}
@@ -133,9 +142,9 @@ export default function UploadPopup({
           <div className={styles.dropZoneContent}>
             <div className={styles.dropZoneIcon}>📄</div>
             <p className={styles.dropZoneText}>
-              {isDragging ? "Drop PDF files here" : "Click to select or drag and drop PDF files"}
+              {isDragging ? "Drop files here" : "Click to select or drag and drop PDF or image files"}
             </p>
-            <p className={styles.dropZoneHint}>Multiple files supported</p>
+            <p className={styles.dropZoneHint}>Multiple files supported (PDF, JPG, PNG)</p>
           </div>
         </div>
 
