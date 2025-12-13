@@ -20,8 +20,6 @@ HUMAN_TOOL_DESCRIPTION = "Use this tool to communicate with a human operator for
 TEXT_TO_PDF_TOOL_NAME = "text_to_pdf_tool"
 TEXT_TO_PDF_TOOL_DESCRIPTION = "Converts provided text into a PDF file write all the messages into pdf."
 
-TEXT_TO_SPEECH_TOOL_NAME = "text_to_speech_tool"
-TEXT_TO_SPEECH_TOOL_DESCRIPTION = "Converts text into speech and returns the audio file path."
 
 TRANSLATE_TOOL_NAME = "translate_tool"
 TRANSLATE_TOOL_DESCRIPTION = "Translates text from one language to another. It needs the abreviation form of the language name. only give the values, without keys, in the order of text, src_lang, tgt_lang."
@@ -125,7 +123,6 @@ COMMUNICATOR_NODE_INPUT = """Here is the input query:
     Convert the answer into the format asked in the user query.
     then,
     if pdf use: text_to_pdf_tool
-    if speech use: text_to_speech_tool
     if translate use: translate_tool
     """
 

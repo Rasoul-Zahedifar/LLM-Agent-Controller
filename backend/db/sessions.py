@@ -153,7 +153,7 @@ def get_uploaded_files(username, sid):
 
     return sessions[sid].get("uploaded_files", [])
 
-def add_uploaded_file(username, sid, file_id, filename, local_path, openai_id):
+def add_uploaded_file(username, sid, file_id, filename, local_path, openai_id, mime_type=None):
     sessions = load_user_sessions(username)
 
     if sessions[sid].get("uploaded_files", None) is None:
@@ -163,7 +163,9 @@ def add_uploaded_file(username, sid, file_id, filename, local_path, openai_id):
         "filename": filename,
         "local_path": local_path,
         "openai_id": openai_id,
-        "file_id": file_id
+        "file_id": file_id,
+        "mime_type": mime_type,
+        "sent_to_llm": False  # Track whether file has been sent to LLM
     }
 
     sessions[sid]["uploaded_files"].append(file_record)
