@@ -294,6 +294,11 @@
   border-radius: 12px;
 }
 
+.controller-message p {
+  padding: 4px 0;
+  margin: 0;
+}
+
 .controller-message.user {
   background-color: #6200ea;
   color: #fff;

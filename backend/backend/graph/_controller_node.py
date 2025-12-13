@@ -1,5 +1,7 @@
 # backend/backend/graph/_controller_node.py
 
+from typing import TypedDict, List
+from common.utils.make_llm import get_llm_from_context, get_llm
 from common.config.config import State
 from backend.agents._ControllerAgent import get_controller_agent
 from langgraph.graph import END
@@ -9,6 +11,22 @@ from langgraph.runtime import Runtime
 from common.config.variables import backend_url
 import db.sessions as db
 import os
+
+controllerSuggestionPrompt = """
+Rewrite the message below so it starts by stating what analysis was completed (do not include results), 
+then provide 1–3 next action suggestions.
+
+Return the output as a structured json with fields:
+- summary: a concise statement of the analysis completed
+- suggestions: a list of suggested next actions (strings)
+
+Message to process:
+\"\"\"{message}\"\"\"
+"""
+
+class ControllerSuggestionOutput(TypedDict):
+    summary: str
+    suggestions: List[str]
 
 class ControllerState(State):
     text: str
@@ -31,8 +49,16 @@ def controller_node(state: ControllerState, runtime: Runtime[GraphContext]):
     db.add_result(runtime.context.get("username"),
                 runtime.context.get("session_id"),
                 dbResult)
-    goto = END
+    
+    llm_instance = get_llm_from_context(runtime.context) if runtime.context else get_llm()
+    response = llm_instance.with_structured_output(ControllerSuggestionOutput).invoke(controllerSuggestionPrompt.format(message=result['messages'][-1].content))
+    print("response:", response)
+    formattedResponse = f"{response['summary']}\n\nWhat would you like to do next?\n"
+    for i, suggestion in enumerate(response["suggestions"], 1):
+        formattedResponse += f"{i}. {suggestion}\n"
+    result["messages"].append({"role": "assistant", "content": formattedResponse})
 
+    goto = END
     return Command(
         update={
             "messages": result["messages"],
