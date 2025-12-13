@@ -52,8 +52,8 @@ const suggestedVideos = {
         { title: "Step Response | 1st Order System | CS | Control Systems", videoId: "PobJ0HdB71g" }
     ],
     'bode-plot': [ 
-        { title: "Control System Lectures - Bode Plots, Introduction", videoId: "_eh1conN6YM&list=PLUMWjy5jgHK24TCFwngV5MeiruHxt1BQR&index=2" },
-        { title: "Bode Plot Explained: Basics, Procedure, Parameters, Stability, and Advantages", videoId: "h4tOpurJbyg&list=PLgwJf8NK-2e5RK504Ik6tATzea8DiYKh_" },
+        { title: "Control System Lectures - Bode Plots, Introduction", videoId: "_eh1conN6YM" },
+        { title: "Bode Plot Explained: Basics, Procedure, Parameters, Stability, and Advantages", videoId: "h4tOpurJbyg" },
         { title: "Bode Plot Example", videoId: "WQzu2rnHG9A" }
     ]
 };

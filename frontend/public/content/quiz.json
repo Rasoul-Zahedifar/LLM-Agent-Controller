@@ -81,6 +81,38 @@
             "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s)H(s)=\\dfrac{K}{s(s+3)(s+6)} \\)</div>\n\n    <h3>1) System Parameters</h3>\n    <ul>\n      <li>Poles: \\(0, -3, -6\\) (\\(n=3\\)); zeros: none (\\(m=0\\)); branches: \\(3\\).</li>\n    </ul>\n\n    <h3>2) Real-Axis Segments</h3>\n    <p>On-locus where an odd number of poles/zeros lie to the right: <b>on</b> \\((-3,0)\\) and \\((-\\infty,-6)\\); <b>off</b> \\((-6,-3)\\), \\((0,\\infty)\\).</p>\n\n    <h3>3) Asymptotes</h3>\n    <p>Centroid \\(\\sigma_a=\\dfrac{\\sum p_i - \\sum z_i}{n-m}=\\dfrac{0-3-6}{3}=-3\\). Angles \\(\\phi_a=\\dfrac{(2k+1)180^\\circ}{3}\\Rightarrow 60^\\circ,180^\\circ,300^\\circ.\\)</p>\n\n    <h3>4) Breakaway Points</h3>\n    <p>\\(K=-s(s+3)(s+6)=-(s^3+9s^2+18s)\\Rightarrow \\tfrac{dK}{ds}=-(3s^2+18s+18)=0\\) gives \\(s^2+6s+6=0\\Rightarrow s=-3\\pm\\sqrt{3}\\). Only \\(s\\approx-1.268\\) lies on an on-locus segment; \\(s\\approx-4.732\\) does not.</p>\n\n    <h3>5) Imaginary-Axis Crossing & Stability</h3>\n    <p>Closed-loop characteristic: \\(s^3+9s^2+18s+K=0\\). Routh array yields stability for \\(0<K<162\\). At \\(K=162\\), crossing occurs at \\(s=\\pm j\\,3\\sqrt{2}\\) (i.e., \\(\\omega=3\\sqrt{2}\\)).</p>\n\n    <h3>6) Pole Placement for \\(\\zeta=0.64\\) (estimate)</h3>\n    <p>Constant-\\(\\zeta\\) line angle \\(\\beta=\\cos^{-1}(0.64)\\approx50.3^\\circ\\). Intersect this with the root locus to select \\(s\\approx-\\zeta\\omega_n\\pm j\\,\\omega_n\\sqrt{1-\\zeta^2}\\) and set \\(K=|s|\\,|s+3|\\,|s+6|\\) accordingly (numerical selection depends on chosen point on the locus).</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>B</strong> — <em>σ_a = −3; angles 60°, 180°, 300°; valid breakaway at s ≈ −1.268; crossing at ω = 3√2 with K = 162; stable for 0 &lt; K &lt; 162</em></div>\n  </div>\n</section>\n",
             "correct_option": 1
           }
+    ]},
+    {"course": "bode-plot",
+    "problems": [
+          {
+            "id": 1,
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Bode Magnitude Slope Analysis</h2>\n</div>\n<div class=\"box\">\n  <p>Consider the transfer function:</p>\n  \\[\n    G(s) = \\frac{5(s+2)}{s(s+1)(s+10)}.\n  \\]\n  <h2>Task</h2>\n  <p>Determine the slope of the Bode magnitude plot at frequencies much higher than 10 rad/s.</p>\n</div>\n",
+            "options": [
+              "0 dB/decade",
+              "-20 dB/decade",
+              "-40 dB/decade",
+              "-60 dB/decade"
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s) = \\frac{5(s+2)}{s(s+1)(s+10)} \\)</div>\n\n    <h3>Step 1: Identify high-frequency behavior</h3>\n    <p>For \\(\\omega \\gg 10\\), the highest-order terms dominate:</p>\n    <ul>\n      <li>Numerator: \\(s+2 \\sim s\\) → contributes <strong>+20 dB/decade</strong>.</li>\n      <li>Denominator: \\(s(s+1)(s+10) \\sim s^3\\) → contributes <strong>-60 dB/decade</strong>.</li>\n    </ul>\n\n    <h3>Step 2: Combine slopes</h3>\n    <p>Net slope = numerator slope + denominator slope = 20 - 60 = <strong>-40 dB/decade</strong>.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>C</strong> — <em>-40 dB/decade at high frequencies</em></div>\n  </div>\n</section>\n",
+            "correct_option": 2
+          },
+          {
+            "id": 2,
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 2:</strong> Identify Transfer Function from Bode Plot</h2>\n</div>\n<div class=\"box\">\n  <p>Which transfer function corresponds to the given Bode plot?</p>\n\n  <!-- Single image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/bodePlotQuiz2.jpg\" alt=\"Bode Plot\" style=\"max-width:80%; margin-bottom:10px;\" />\n  </div>\n</div>\n",
+            "options": [
+              "\\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\)",
+              "\\(G_2(s) = \\frac{10(s+2)}{(s+1)(s+10)}\\)",
+              "\\(G_3(s) = \\frac{10(s+5)}{s(s+10)}\\)",
+              "\\(G_4(s) = \\frac{5}{s^2(s+10)}\\)"
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1: Analyze Magnitude</h2>\n    <ul>\n      <li>Initial slope: -20 dB/decade → one integrator at origin.</li>\n      <li>Rules out G2(s) (Type 0) and G4(s) (Type 2).</li>\n      <li>Slope changes at 1 rad/s and 10 rad/s indicate poles at those frequencies.</li>\n      <li>G1(s) has poles at s=1 and s=10: \n        <ul>\n          <li>Initial slope: -20 dB/decade (integrator)</li>\n          <li>After 1 rad/s: -40 dB/decade</li>\n          <li>After 10 rad/s: -60 dB/decade → matches plot</li>\n        </ul>\n      </li>\n      <li>Other options do not match high-frequency slope.</li>\n    </ul>\n\n    <h2>Step 2: Analyze Phase</h2>\n    <p>For \\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\):</p>\n    <ul>\n      <li>Integrator 1/s → -90°</li>\n      <li>Pole at s+1 → -tan<sup>-1</sup>(ω/1)</li>\n      <li>Pole at s+10 → -tan<sup>-1</sup>(ω/10)</li>\n      <li>Total phase: φ(ω) = -90° - tan<sup>-1</sup>(ω/1) - tan<sup>-1</sup>(ω/10)</li>\n    </ul>\n    <p>Phase at key frequencies:</p>\n    <table>\n      <tr><th>ω</th><th>Phase contribution</th><th>Total phase</th></tr>\n      <tr><td>ω ≪ 1</td><td>~0° from poles</td><td>-90°</td></tr>\n      <tr><td>ω = 1</td><td>-45° from first pole</td><td>-135°</td></tr>\n      <tr><td>ω = 10</td><td>-84° from second pole</td><td>-219°</td></tr>\n      <tr><td>ω ≫ 10</td><td>-90° each pole</td><td>-270°</td></tr>\n    </table>\n    <p>Matches expected Bode phase plot.</p>\n\n    <h2>Step 3: Conclusion</h2>\n    <p>Magnitude: initial slope -20 dB/decade → -60 dB/decade at high frequency.</p>\n    <p>Phase: starts at -90°, transitions at each pole, ends near -270°.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>\\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\)</em></div>\n  </div>\n</section>\n",
+            "correct_option": 0
+          }
+           
+          
+          
+          
+        
     ]}
     ]
 }

@@ -18,23 +18,28 @@ export const COURSE_FILES = {
   'ackermann': '/content/ackermann.json',
   'step-response': '/content/step-response.json',
   'pole-placement': '/content/pole-placement.json',
+  'bode-plot':'/content/bode-plot.json'
 };
 
 export const TITLES = {
   'ackermann': "Ackermann's Formulas Notes",
   'step-response': 'Step Response Notes',
-  'pole-placement': 'Pole Placement'
+  'pole-placement': 'Pole Placement',
+  'bode-plot': 'Bode Plot',
 };
 
 // DeltaLearningPath Config Constants
 import ackermannVideo from "../assets/static/ackermann.mp4";
 import polePlacementVideo from "../assets/static/polePlacement.mp4";
 import stepResponseVideo from "../assets/static/stepResponse.mp4";
+import bodePlotVideo from "../assets/static/bodePlot.mp4"
 
 export const VIDEO_URLS = {
   ackermann: { videoURL: ackermannVideo },
   "pole-placement": { videoURL: polePlacementVideo },
   "step-response": { videoURL: stepResponseVideo },
+  "bode-plot": { videoURL: bodePlotVideo },
+
 };
 
 export const SHELL = {
