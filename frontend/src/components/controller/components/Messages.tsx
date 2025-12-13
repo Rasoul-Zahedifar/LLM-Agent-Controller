@@ -58,7 +58,11 @@ const Messages = ({
                 {messages.map((msg, idx) => (
                     <div key={idx} className={`controller-message ${msg.role}`}>
                         <span className="message-icon">{msg.role === 'user' ? '🧑' : '🤖'}</span>
-                        <span className="message-content">{msg.content}</span>
+                        <span className="message-content">
+                            {msg.content.split("\n").map((line, i) => (
+                                i==0 ? <span key={i}>{line}</span> : <p key={i}>{line}</p>
+                            ))}
+                        </span>
                     </div>
                 ))}
                 {isLoading && (
