@@ -4,14 +4,13 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import styles from "./UploadPopup.module.css";
 import fetchInstance from "../../../../api/fetchInstance";
 import { IUploadedFiles } from "./interface";
+import { useActiveSessionID } from "../../useActiveSessionID";
 
 interface IUploadPopup {
-    sessionId: string;
     onClose: () => void;
 }
 
 export default function UploadPopup({ 
-    sessionId,
     onClose 
 }: IUploadPopup) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -20,11 +19,12 @@ export default function UploadPopup({
   const [deleting, setDeleting] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const {activeSessionID} = useActiveSessionID()
 
   useEffect(() => {
-    fetchInstance<IUploadedFiles>(`/api/controller/sessions/${sessionId}/uploaded_files`, "GET")
+    fetchInstance<IUploadedFiles>(`/api/controller/sessions/${activeSessionID}/uploaded_files`, "GET")
       .then((data)=> setUploaded(data.files));
-  }, [sessionId]);
+  }, [activeSessionID]);
 
   const handleFileSelect = useCallback((fileList: FileList | null) => {
     if (!fileList) return;
@@ -82,7 +82,7 @@ export default function UploadPopup({
       formData.append("files", f);
     });
 
-    fetchInstance<IUploadedFiles>(`/api/controller/sessions/${sessionId}/upload_file`, "POST", formData)
+    fetchInstance<IUploadedFiles>(`/api/controller/sessions/${activeSessionID}/upload_file`, "POST", formData)
       .then((data) => {
         setUploaded(data.files);
         setSelectedFiles([]);
@@ -91,12 +91,12 @@ export default function UploadPopup({
         console.error("Upload error:", error);
       })
       .finally(() => setLoading(false));
-  }, [selectedFiles, sessionId]);
+  }, [selectedFiles, activeSessionID]);
 
   const deleteFile = useCallback((fileID: string) => {
       setDeleting(fileID);
 
-      fetchInstance<IUploadedFiles>(`/api/controller/sessions/${sessionId}/delete_file`, "POST", { file_id: fileID })
+      fetchInstance<IUploadedFiles>(`/api/controller/sessions/${activeSessionID}/delete_file`, "POST", { file_id: fileID })
         .then((data) => {
           setUploaded(data.files);
         })
@@ -104,7 +104,7 @@ export default function UploadPopup({
           console.error("Delete error:", error);
         })
         .finally(() => setDeleting(null));
-      }, [sessionId]);
+      }, [activeSessionID]);
 
   const formatFileSize = (bytes: number): string => {
     if (bytes === 0) return "0 Bytes";

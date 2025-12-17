@@ -34,8 +34,10 @@ export default async <T>(
     }
 
     if (!res.ok) {
-      const error = await res.json();
-      throw error;
+      throw {
+        status: res.status,
+        body: await res.json(),
+      };
     }
 
     return await res.json();

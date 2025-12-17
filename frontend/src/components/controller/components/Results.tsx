@@ -1,7 +1,8 @@
 // frontend/src/components/controller/components/Results.tsx
 
-import React, { useEffect } from "react";
+import React from "react";
 import { IControllerMessage } from "../interface";
+import { useMathJax } from "../../../hooks/useMathJax";
 
 
 interface IResultsProp {
@@ -13,21 +14,7 @@ const Results = ({
     results,
     step_side
 }: IResultsProp) => {
-    useEffect(() => {
-        const renderMath = async () => {
-        // @ts-ignore
-        if (typeof window !== 'undefined' && window.MathJax && window.MathJax.typesetPromise) {
-            try {
-                // @ts-ignore
-                await window.MathJax.typesetPromise();
-            } catch (err) {
-                console.error("MathJax render error:", err);
-            }
-        }
-        };
-
-        renderMath();
-    }, [results, step_side]);
+    useMathJax([results, step_side]);
 
     return (
         <div className="controler_results">
