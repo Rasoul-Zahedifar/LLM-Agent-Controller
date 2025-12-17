@@ -127,7 +127,7 @@ const useMessages = ({
     }, []);
 
     const sendUserInput = useCallback(() => {
-        if(!isLoading){
+        if(!isLoading && userInput){
             setIsLoading(true)
             setUserInput("")
             send(userInput, activeSessionID)

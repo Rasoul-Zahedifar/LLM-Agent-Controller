@@ -164,7 +164,7 @@
   left: 50%;
   bottom: 24px;
   transform: translateX(-50%);
-  transition: bottom .3s cubic-bezier(0.075, 0.82, 0.165, 1);
+  transition: bottom .3s ease-in-out;
 }
 
 .controller-main .message_input_container.center {
