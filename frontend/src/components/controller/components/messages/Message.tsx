@@ -1,4 +1,9 @@
 import { IControllerMessage } from "../../interface";
+import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import "katex/dist/katex.min.css";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 
 interface IProps {
     message: IControllerMessage["message_list"][0]
@@ -7,11 +12,17 @@ interface IProps {
 const Message = ({message}: IProps) => {
     return (
         <div className={`controller-message ${message.role}`}>
-            <span className="message-icon">{message.role === 'user' ? '🧑' : '🤖'}</span>
             <span className="message-content">
-                {message.content.split("\n").map((line, i) => (
-                    i==0 ? <span key={i}>{line}</span> : <p key={i}>{line}</p>
-                ))}
+                {message.role==="user" &&
+                    <span>{message.content}</span>
+                }
+                {message.role==="assistant" &&
+                    <Markdown 
+                        remarkPlugins={[remarkGfm, remarkMath]}
+                        rehypePlugins={[rehypeKatex]}>
+                            {message.content}
+                    </Markdown>
+                }
             </span>
         </div>
     );

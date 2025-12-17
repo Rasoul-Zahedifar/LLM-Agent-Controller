@@ -8,6 +8,7 @@ import common.config.variables as var
 from typing import Callable, Any
 import matplotlib.pyplot as plt
 import matplotlib
+from common.config.constants import BACKEND_URL
 import db.sessions as db
 import os
 import sympy as sp
@@ -35,7 +36,7 @@ def save_figure_to_file(plt, sid):
             image_path = os.path.join(image_dir, image_filename)
             plt.savefig(image_path)
                         
-            return image_path
+            return os.path.join(BACKEND_URL, image_path)
     return None
 
 class Tools:
