@@ -73,15 +73,14 @@ async def sidebar_data(
 async def get_session(session_id, username: str = Depends(get_current_user)):
     session = db.get_session(username, session_id)
 
-    if session is None:
-        HTTPException(status_code=404, detail="Session not found")
-    else:
+    if session:
         return session
+    else:
+        raise HTTPException(status_code=404, detail="Session not found")
     
 class MessageBase(BaseModel):
     id: str
     message: str
-    mode: Literal["TEACHING", "RESULT-ONLY"] | None = None
 
 @router.put("/sessions/messages")
 async def handle_user_message(

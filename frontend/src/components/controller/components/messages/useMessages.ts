@@ -1,0 +1,227 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { SpeechRecognition, SpeechRecognitionErrorEvent, SpeechRecognitionEvent, WindowWithSpeechRecognition } from "./interface";
+import { useActiveSessionID } from "../../useActiveSessionID";
+import { IControllerMessage, ISidebarData } from "../../interface";
+import fetchInstance from "../../../../api/fetchInstance";
+
+interface IProps {
+    loadSidebarData: () => void
+}
+
+const useMessages = ({
+    loadSidebarData
+}: IProps) => {
+    const [messages, setMessages] = useState<IControllerMessage>();
+    const {activeSessionID, setActiveSessionID} = useActiveSessionID();
+    const [openUploadPopup, setOpenUploadPopup] = useState(false)
+    const [isRecording, setIsRecording] = useState(false)
+    const [showPaintCanvas, setShowPaintCanvas] = useState(false)
+    const [isSpeechSupported, setIsSpeechSupported] = useState(false)
+    const [isProcessingVoice, setIsProcessingVoice] = useState(false)
+    const [isProcessingPaint, setIsProcessingPaint] = useState(false)
+    const recognitionRef = useRef<SpeechRecognition | null>(null)
+    const [isLoading, setIsLoading] = useState(false);
+    const [userInput, setUserInput] = useState("");
+    const collectedTextRef = useRef<string>("")
+    
+    useEffect(() => {
+        if(activeSessionID){
+            fetchInstance<IControllerMessage>(`/api/controller/sessions/${activeSessionID}`, "GET")
+                .then(data => setMessages(data))
+                .catch((err) => {
+                    console.log(err)
+                    if(err.status === 404){
+                        setActiveSessionID("")
+                    }
+                })
+        } else {
+            setMessages({"message_list":[], "results": [], "step_side": []})
+        }
+    }, [activeSessionID])
+    
+
+    useEffect(() => {
+        const windowWithSpeech = window as unknown as WindowWithSpeechRecognition;
+        const SpeechRecognition = windowWithSpeech.SpeechRecognition || windowWithSpeech.webkitSpeechRecognition;
+        setIsSpeechSupported(!!SpeechRecognition);
+        
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true; // Get interim results to collect text as we go
+            recognition.lang = 'en-US';
+            
+            recognition.onresult = (event: SpeechRecognitionEvent) => {
+                let interim = '';
+                let final = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        final += transcript + ' ';
+                    } else {
+                        interim += transcript;
+                    }
+                }
+                
+                // Add final results to collected text
+                if (final) {
+                    collectedTextRef.current += final;
+                }
+            };
+            
+            recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+                console.error('Speech recognition error:', event.error);
+                if (event.error !== 'no-speech' && event.error !== 'aborted') {
+                    alert('Speech recognition error: ' + event.error);
+                }
+                setIsRecording(false);
+            };
+            
+            recognition.onend = () => {
+                setIsRecording(false);
+            };
+            
+            recognitionRef.current = recognition;
+        }
+    }, []);
+
+    const send = useCallback(async (value: string, sessionID: string) => {
+        let newSessionCreated = false
+        
+        setMessages(prev => {
+            if (!prev) { 
+                return {
+                    message_list: [{ content: value, role: "user" }],
+                    results: [],
+                    step_side: []
+                }
+            }
+            
+            return { ...prev, message_list: [ ...prev.message_list, { content: value, role: "user" } ] }; 
+        });
+
+        if(!sessionID) {
+            try {
+                const payload = await fetchInstance<ISidebarData>("/api/controller/sessions", "POST")
+                const firstId = payload?.session_titles?.length ? payload.session_titles[0].id : "";
+                sessionID = firstId
+                newSessionCreated = true
+            } catch (e) {
+                return
+            }
+        }
+
+        try {
+            const data = await fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", {
+                id: sessionID,
+                message: value,
+            })
+            setMessages(data)
+        } catch (e) {}
+
+        if(newSessionCreated){
+            loadSidebarData()
+            setActiveSessionID(sessionID)
+        }
+    }, []);
+
+    const sendUserInput = useCallback(() => {
+        if(!isLoading && userInput){
+            setIsLoading(true)
+            setUserInput("")
+            send(userInput, activeSessionID)
+                .finally(() => setIsLoading(false))
+            
+        }
+     }, [userInput, isLoading, send, setUserInput, activeSessionID])
+
+    const handlePaintSave = useCallback(async (imageDataUrl: string) => {
+        if (!activeSessionID || isLoading) return;
+
+        try {
+            setShowPaintCanvas(false);
+            setIsProcessingPaint(true);
+            
+            // Convert data URL to blob
+            const response = await fetch(imageDataUrl);
+            const blob = await response.blob();
+            
+            // Create FormData
+            const formData = new FormData();
+            formData.append('image', blob, 'paint-question.png');
+            
+            // Send to backend for OCR processing
+            const result = await fetchInstance<{ text: string }>(
+                `/api/controller/sessions/${activeSessionID}/process_paint_image`,
+                "POST",
+                formData
+            );
+            
+            // Put the extracted text in the input box for user to edit and send
+            if (result.text) {
+                setUserInput(result.text);
+            } else {
+                setUserInput("I couldn't read the text from your drawing. Please try again or type your question.");
+            }
+        } catch (error) {
+            console.error("Error processing paint image:", error);
+            setUserInput("Error processing your drawing. Please try again or type your question.");
+        } finally {
+            setIsProcessingPaint(false);
+        }
+        }, [activeSessionID, isLoading])
+
+    const handleVoiceToggle = useCallback(() => {
+        if (!recognitionRef.current || isLoading || isProcessingVoice) return;
+        
+        if (isRecording) {
+            // Stop recording
+            recognitionRef.current.stop();
+            setIsRecording(false);
+            setIsProcessingVoice(true);
+            
+            // Wait a bit for final results, then process
+            setTimeout(() => {
+                const finalText = collectedTextRef.current.trim();
+                collectedTextRef.current = "";
+                
+                if (finalText) {
+                    setUserInput(finalText);
+                } else {
+                    setUserInput("No speech detected. Please try again.");
+                }
+                setIsProcessingVoice(false);
+            }, 500);
+        } else {
+            // Start recording
+            collectedTextRef.current = "";
+            try {
+                recognitionRef.current.start();
+                setIsRecording(true);
+            } catch (error) {
+                console.error('Error starting speech recognition:', error);
+                alert('Could not start voice recording. Please check your microphone permissions.');
+            }
+        }}, [isRecording, isLoading, isProcessingVoice])
+
+    return {
+        messages,
+        isRecording,
+        isLoading,
+        isProcessingPaint,
+        isSpeechSupported,
+        isProcessingVoice,
+        userInput,
+        setUserInput,
+        sendUserInput,
+        showPaintCanvas,
+        setShowPaintCanvas,
+        handlePaintSave,
+        openUploadPopup,
+        setOpenUploadPopup,
+        handleVoiceToggle
+    }
+}
+
+export default useMessages;
