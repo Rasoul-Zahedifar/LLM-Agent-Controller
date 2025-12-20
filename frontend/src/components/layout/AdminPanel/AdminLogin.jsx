@@ -1,4 +1,4 @@
-// frontend/src/components/layout/Admin/AdminLogin.jsx
+// frontend/src/components/layout/AdminPanel/AdminLogin.jsx
 
 import React, { useState } from 'react';
 import { API_BASE_URL } from '../../../constants/constants';

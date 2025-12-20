@@ -15,7 +15,7 @@ import FloatingChatBot from "./components/layout/FloatingChatBot/FloatingChatBot
 import Feedback from "./components/layout/Feedback/Feedback";
 import Comprehensive from './components/education/Comprehensive';
 import Login from './components/layout/Login/Login';
-import Admin from './components/layout/Admin/Admin';
+import Admin from './components/layout/AdminPanel/AdminHome';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
