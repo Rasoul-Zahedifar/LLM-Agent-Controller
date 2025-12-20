@@ -1,4 +1,4 @@
-// frontend/src/components/layout/Admin/AdminNotifications.jsx
+// frontend/src/components/layout/AdminPanel/AdminNotifications.jsx
 
 import React, { useState } from 'react';
 

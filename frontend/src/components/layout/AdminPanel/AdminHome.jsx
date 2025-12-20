@@ -1,4 +1,4 @@
-// frontend/src/components/layout/Admin/Admin.jsx
+// frontend/src/components/layout/AdminPanel/AdminHome.jsx
 
 import React, { useState, useEffect } from 'react';
 import AdminLogin from './AdminLogin';
