@@ -113,7 +113,6 @@ const Quiz = ({ justShowContents = false , course_slug=""}) => {
       await fetchInstance('/api/grade/save-answers', 'POST', {
         answers: answersToSave
       });
-      console.log('Quiz answers saved successfully');
     } catch (error) {
       console.error('Failed to save quiz answers:', error);
       // Don't show error to user as quiz submission was successful

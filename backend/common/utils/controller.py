@@ -7,6 +7,7 @@ import common.config.variables as var
 from pydantic import BaseModel, Field
 from common.prompts.prompt import TITLE_PROMPT_TEMPLATE
 from services.openai_client import parse_llm_response
+from backend.parser._DeltaJourneyParser import get_delta_journey_context
 
 # Constants
 ROUTING_PHRASES = ["Go to teacher", "Go to planner", "Created teaching plan", "User step answer checked"]
@@ -139,6 +140,85 @@ def format_uploadedFiles(files):
     ]
 
 
+def format_journey_context(journey_context):
+    """Format Delta Journey context into a concise summary for the LLM.
+    
+    This function extracts relevant information from the journey context
+    (current lesson, section, content) and formats it as contextual information
+    to help the LLM provide more relevant and specific answers.
+    """
+    if not journey_context:
+        return ""
+    
+    try:
+        lesson = journey_context.get("lesson", {})
+        section = journey_context.get("section", "")
+        content = journey_context.get("content", {})
+        
+        # Build context summary
+        context_parts = []
+        
+        # Add lesson information
+        if lesson:
+            lesson_title = lesson.get("title", "")
+            lesson_topic = lesson.get("topic", "")
+            if lesson_title or lesson_topic:
+                context_parts.append("[DELTA JOURNEY CONTEXT]")
+                context_parts.append(f"Current Lesson: {lesson_title} ({lesson_topic})")
+        
+        # Add section information
+        section_names = {
+            "video": "watching the video lecture",
+            "notes": "reading the course notes",
+            "quiz": "taking the quiz",
+            "qb": "working on question bank problems",
+            "suggested": "viewing suggested supplementary videos"
+        }
+        section_desc = section_names.get(section, section)
+        if section_desc:
+            context_parts.append(f"Current Section: User is {section_desc}")
+        
+        # Add content-specific context
+        if content:
+            content_type = content.get("type", "")
+            summary = content.get("summary", {})
+            
+            if content_type == "notes" and summary:
+                # Add overview of notes sections
+                sections = summary.get("sections", [])
+                if sections:
+                    context_parts.append(f"Available note sections: {', '.join(sections)}")
+                    
+                # Add a brief overview (limited to avoid token bloat)
+                overview = summary.get("overview", "")
+                if overview:
+                    # Limit overview length
+                    overview_snippet = overview[:800] + "..." if len(overview) > 800 else overview
+                    context_parts.append(f"Notes overview:\n{overview_snippet}")
+            
+            elif content_type == "questionbank" and summary:
+                count = summary.get("count", 0)
+                topics = summary.get("topics", [])
+                context_parts.append(f"Question Bank: {count} problems available")
+                if topics:
+                    context_parts.append(f"Topics: {', '.join(topics)}")
+            
+            elif content_type == "quiz" and summary:
+                count = summary.get("count", 0)
+                context_parts.append(f"Quiz: {count} problems")
+                
+            elif content_type == "video":
+                context_parts.append("User is watching the video lecture")
+        
+        context_parts.append("[END DELTA JOURNEY CONTEXT]\n")
+        
+        return "\n".join(context_parts)
+        
+    except Exception as e:
+        print(f"[format_journey_context] ERROR: {e}")
+        return ""
+
+
 def build_user_input_with_history(user_text, memory, username, sid):
     """Build user input with conversation history context.
     Returns LangChain message objects for use with the graph."""
@@ -212,9 +292,36 @@ def get_last_assistant_message(username, sid):
     return None
 
 
-def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm_temperature=None, llm_provider=None):
-    """Handle user message: run graph, save response, update session, return session."""
-    messages = build_user_input_with_history(user_text, memory, username, sid)
+def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm_temperature=None, llm_provider=None, page_data=None):
+    """Handle user message: run graph, save response, update session, return session.
+    
+    Args:
+        username: User identifier
+        sid: Session ID
+        mode: Mode (RESULT-ONLY or TEACHING)
+        user_text: User's input text
+        memory: Conversation memory
+        llm_model: LLM model to use
+        llm_temperature: Temperature setting
+        llm_provider: Provider (openai, anthropic, etc.)
+        page_data: Optional page context data (e.g., from Delta Journey)
+    """
+    # Process page_data if provided (e.g., from Delta Journey)
+    context_prefix = ""
+    if page_data:
+        try:
+            context_prefix = get_delta_journey_context(page_data)
+            if context_prefix:
+                print(f"[handle_user_test] Added Delta Journey context ({len(context_prefix)} chars)")
+        except Exception as e:
+            print(f"[handle_user_test] Error processing page_data: {e}")
+    
+    # Prepend context to user text if available
+    enhanced_user_text = user_text
+    if context_prefix:
+        enhanced_user_text = f"{context_prefix}\n\nUser Question: {user_text}"
+    
+    messages = build_user_input_with_history(enhanced_user_text, memory, username, sid)
     response = run_graph(username, sid, mode, messages, llm_model, llm_temperature, llm_provider)
 
     if response:

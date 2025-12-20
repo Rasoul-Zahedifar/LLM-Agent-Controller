@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useContext } from "react";
 import { SpeechRecognition, SpeechRecognitionErrorEvent, SpeechRecognitionEvent, WindowWithSpeechRecognition } from "./interface";
 import { useActiveSessionID } from "../../useActiveSessionID";
 import { IControllerMessage, ISidebarData } from "../../interface";
 import fetchInstance from "../../../../api/fetchInstance";
+import { PageDataContext } from "../../../../PageDataContext";
 
 interface IProps {
     loadSidebarData: () => void;
@@ -26,12 +27,14 @@ const useMessages = ({
     const [userInput, setUserInput] = useState("");
     const collectedTextRef = useRef<string>("")
     
+    // Get page context from PageDataContext
+    const { pageData } = useContext(PageDataContext);
+    
     useEffect(() => {
         if(activeSessionID){
             fetchInstance<IControllerMessage>(`/api/controller/sessions/${activeSessionID}`, "GET")
                 .then(data => setMessages(data))
                 .catch((err) => {
-                    console.log(err)
                     if(err.status === 404){
                         setActiveSessionID("")
                     }
@@ -115,18 +118,22 @@ const useMessages = ({
         }
 
         try {
-            const data = await fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", {
+            const payload = {
                 id: sessionID,
                 message: value,
-            })
+                page_data: pageData, // Include PageDataContext for Delta Journey and other contexts
+            };
+            const data = await fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", payload);
             setMessages(data)
-        } catch (e) {}
+        } catch (e) {
+            console.error('[Controller] Error sending message:', e);
+        }
 
         if(newSessionCreated){
             loadSidebarData()
             setActiveSessionID(sessionID)
         }
-    }, [loadSidebarData, setActiveSessionID]);
+    }, [loadSidebarData, setActiveSessionID, pageData]);
 
     const sendUserInput = useCallback(() => {
         if(!isLoading && userInput){

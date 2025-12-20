@@ -1,5 +1,5 @@
 // frontend/src/components/layout/DeltaLearningPath/DeltaLearningShell.jsx
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useContext } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import fetchInstance from '../../../api/fetchInstance';
 
@@ -11,6 +11,7 @@ import Sidebar from "./components/Sidebar";
 import SectionRenderer from "./components/SectionRenderer";
 import LockedLessonModal from "./components/LockedLessonModal";
 import ControllerDrawer from "./components/ControllerDrawer";
+import { PageDataContext } from "../../../PageDataContext";
 
 // Custom hook for responsive design
 const useResponsive = () => {
@@ -57,14 +58,15 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   const [showResetAllModal, setShowResetAllModal] = useState(false);
   const [isControllerDrawerOpen, setIsControllerDrawerOpen] = useState(false);
 
+  // Use existing PageDataContext for sharing context with chatbot/controller
+  const { setPageData } = useContext(PageDataContext);
+
   // Save journey progress to database
   const saveProgress = async (progress) => {
     try {
-      console.log('Saving progress to database:', progress);
       await fetchInstance('/api/journey/progress', 'PUT', progress, {
         'Content-Type': 'application/json',
       });
-      console.log('Progress saved successfully');
     } catch (error) {
       console.error('Failed to save progress:', error);
     }
@@ -74,9 +76,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   useEffect(() => {
     const loadProgress = async () => {
       try {
-        console.log('Loading progress from database...');
         const response = await fetchInstance('/api/journey/progress');
-        console.log('Loaded progress:', response);
 
         // Set quiz scores
         if (response.quiz_scores) {
@@ -96,7 +96,6 @@ export default function DeltaLearningShell({ backTo = "/" }) {
             locks[l.id] = i === 0 ? false : true; // First lesson unlocked, others locked
           });
           setLockedLessons(locks);
-          console.log('Setting default progress for new user:', locks);
           // Save initial state to database
           await saveProgress({ locked_lessons: locks, quiz_scores: {} });
         }
@@ -121,13 +120,33 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   // Save progress to database when both states are loaded and changed
   useEffect(() => {
     if (quizScoresLoaded && lockedLessonsLoaded && Object.keys(lockedLessons).length > 0) {
-      console.log('useEffect triggered - saving progress:', { lockedLessons, quizScores });
       const timeoutId = setTimeout(() => {
         saveProgress({ locked_lessons: lockedLessons, quiz_scores: quizScores });
       }, 100); // Small delay to ensure state updates are complete
       return () => clearTimeout(timeoutId);
     }
   }, [quizScores, lockedLessons, quizScoresLoaded, lockedLessonsLoaded]);
+
+  // Get current lesson object (needed by multiple hooks)
+  const lesson = LESSONS.find((l) => l.id === activeLesson);
+
+  // Update PageDataContext when lesson or section changes
+  // This provides context to both FloatingChatBot and Controller
+  useEffect(() => {
+    if (lesson) {
+      const contextData = {
+        lesson: {
+          id: lesson.id,
+          title: lesson.title,
+          topic: lesson.topic,
+        },
+        section: section,
+        videoUrl: VIDEO_URLS[lesson.id]?.videoURL,
+      };
+      setPageData(contextData);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeLesson, section]);
 
   // Handle sidebar state on mobile/desktop transition
   useEffect(() => {
@@ -158,8 +177,6 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       return () => clearTimeout(t);
     }
   }, [section, activeLesson, sidebarOpen, isMobile, isControllerDrawerOpen]);
-
-  const lesson = LESSONS.find((l) => l.id === activeLesson);
 
   const getLastUnlockedLesson = () => {
     let last = null;

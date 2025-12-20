@@ -36,9 +36,10 @@ def clean_session_files(sid):
 
 def delete_session(username: str, id: str):
     sessions = load_user_sessions(username)
-    sessions.pop(id)
-    save_user_sessions(username, sessions)
-    clean_session_files(id)
+    if id in sessions:
+        sessions.pop(id)
+        save_user_sessions(username, sessions)
+        clean_session_files(id)
 
     return sessions
 
