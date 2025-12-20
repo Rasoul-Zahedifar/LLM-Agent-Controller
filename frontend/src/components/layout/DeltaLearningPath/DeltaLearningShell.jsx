@@ -107,7 +107,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       }, 100);
       return () => clearTimeout(t);
     }
-  }, [section, activeLesson, sidebarOpen, isMobile]);
+  }, [section, activeLesson, sidebarOpen, isMobile, isControllerDrawerOpen]);
 
   const lesson = LESSONS.find((l) => l.id === activeLesson);
 
