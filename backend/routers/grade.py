@@ -27,6 +27,9 @@ async def save_grade_answers(
         if not db_user:
             raise HTTPException(status_code=404, detail="User not found")
 
+        # Calculate total points earned from this batch
+        total_points = sum(answer_data.score for answer_data in answers_batch.answers)
+
         # Save each answer
         saved_answers = []
         for answer_data in answers_batch.answers:
@@ -40,6 +43,13 @@ async def save_grade_answers(
             )
             db.add(grade_answer)
             saved_answers.append(grade_answer)
+
+        # Update user total score
+        if total_points > 0:
+            if db_user.score is None:
+                db_user.score = 0
+            db_user.score += total_points
+            db_user.updated_at = func.now()
 
         db.commit()
 
@@ -73,13 +83,8 @@ async def get_user_score(
         if not db_user:
             raise HTTPException(status_code=404, detail="User not found")
 
-        # Calculate total score
-        total_score = db.query(func.sum(models.QuizAnswer.score)).filter(
-            models.QuizAnswer.username == db_user.username
-        ).scalar() or 0
-
         return {
-            "total_score": total_score,
+            "total_score": db_user.score,
             "username": current_user
         }
 

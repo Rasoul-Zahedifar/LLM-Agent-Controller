@@ -49,3 +49,4 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
         return username
     except jwt.PyJWTError:
         raise credentials_exception
+        

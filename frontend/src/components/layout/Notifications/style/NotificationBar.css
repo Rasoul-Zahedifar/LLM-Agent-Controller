@@ -348,7 +348,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 23%;  
+  width: 23%;
 }
 
 .settings-button {
@@ -360,6 +360,7 @@
   padding: 4px;
   border-radius: 4px;
   transition: all 0.2s ease;
+  margin-right: 8px;
 }
 
 .settings-button:hover {

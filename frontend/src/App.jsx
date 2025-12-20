@@ -15,6 +15,7 @@ import FloatingChatBot from "./components/layout/FloatingChatBot/FloatingChatBot
 import Feedback from "./components/layout/Feedback/Feedback";
 import Comprehensive from './components/education/Comprehensive';
 import Login from './components/layout/Login/Login';
+import Admin from './components/layout/Admin/Admin';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
@@ -37,6 +38,7 @@ const AppContent = () => {
       <Routes>
         <Route path={ROUTES.LOGIN} element={<Login />} />
         <Route path={ROUTES.HOME} element={<ProtectedRoute><Home /></ProtectedRoute>} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="/learning" element={<ProtectedRoute><DeltaLearningShell /></ProtectedRoute>} />
         <Route path={`${ROUTES.CONTROLLER}/:activeSessionID?`} element={<ProtectedRoute><Controller /></ProtectedRoute>} />
         <Route path="/flashcard" element={<ProtectedRoute><FlashCardTopics /></ProtectedRoute>} />
