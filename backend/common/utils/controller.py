@@ -212,19 +212,13 @@ def get_last_assistant_message(username, sid):
     return None
 
 
-def save_response_to_db(username, sid, mode, response):
-    """Save assistant response to database (RESULT-ONLY mode only)."""
-    if mode == "RESULT-ONLY":
-        db.add_message(username, sid, {"role": "assistant", "content": response})
-
-
 def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm_temperature=None, llm_provider=None):
     """Handle user message: run graph, save response, update session, return session."""
     messages = build_user_input_with_history(user_text, memory, username, sid)
     response = run_graph(username, sid, mode, messages, llm_model, llm_temperature, llm_provider)
-    
+
     if response:
-        save_response_to_db(username, sid, mode, response)
+        db.add_message(username, sid, {"role": "assistant", "content": response})
         memory.chat_memory.add_ai_message(response)
     else: 
         # Handle missing response based on mode

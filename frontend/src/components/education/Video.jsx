@@ -4,6 +4,7 @@ import VideoPlayer from '../video/VideoPlayer';
 import ackermannVideo from "../../assets/static/ackermann.mp4"
 import polePlacementVideo from "../../assets/static/polePlacement.mp4"
 import stepResponseVideo from "../../assets/static/stepResponse.mp4"
+import bodePlotVideo from "../../assets/static/bodePlot.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -17,6 +18,9 @@ const video_urls = {
     },
     "step-response": {
         "videoURL": stepResponseVideo
+    },
+    "bode-plot": {
+        "videoURL": bodePlotVideo
     }
 }
 

@@ -18,9 +18,11 @@ from common.utils.controller import (
     getSessionsTitle,
     handle_user_test,
     format_uploadedFiles)
+import base64
 
 router = APIRouter()
-openAIClient = AsyncOpenAI()
+import common.config.config as cfg
+openAIClient = AsyncOpenAI(api_key=cfg.api_key)
 
 @router.get("/sidebar")
 async def sidebar_data(
@@ -71,15 +73,14 @@ async def sidebar_data(
 async def get_session(session_id, username: str = Depends(get_current_user)):
     session = db.get_session(username, session_id)
 
-    if session is None:
-        HTTPException(status_code=404, detail="Session not found")
-    else:
+    if session:
         return session
+    else:
+        raise HTTPException(status_code=404, detail="Session not found")
     
 class MessageBase(BaseModel):
     id: str
     message: str
-    mode: Literal["TEACHING", "RESULT-ONLY"] | None = None
 
 @router.put("/sessions/messages")
 async def handle_user_message(
@@ -368,3 +369,77 @@ async def delete_file(session_id, data: FileBase, username: str = Depends(get_cu
         "message": "File deleted successfully.",
         "files": format_uploadedFiles(db.get_uploaded_files(username, session_id))
     }
+
+@router.post("/sessions/{session_id}/process_paint_image")
+async def process_paint_image(
+    session_id: str,
+    image: UploadFile = File(...),
+    username: str = Depends(get_current_user)
+):
+    """Process an image using OCR/vision to extract text."""
+    try:
+        # Read image data
+        image_data = await image.read()
+        
+        # Convert to base64 for OpenAI API
+        image_base64 = base64.b64encode(image_data).decode('utf-8')
+        
+        # Determine image format
+        content_type = image.content_type or "image/png"
+        if content_type == "image/jpeg" or content_type == "image/jpg":
+            image_format = "jpeg"
+        elif content_type == "image/png":
+            image_format = "png"
+        else:
+            image_format = "png"  # default
+        
+        # Use OpenAI vision API to extract text
+        try:
+            response = await openAIClient.chat.completions.create(
+                model="gpt-4o",
+                messages=[
+                    {
+                        "role": "user",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Extract all text from this image. If there are any questions, mathematical equations, or problems written, transcribe them exactly as they appear. Return only the text content, no explanations."
+                            },
+                            {
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": f"data:image/{image_format};base64,{image_base64}"
+                                }
+                            }
+                        ]
+                    }
+                ],
+                max_tokens=1000
+            )
+            
+            extracted_text = response.choices[0].message.content.strip()
+            
+            if not extracted_text or extracted_text.lower() in ["no text found", "no text", ""]:
+                return {
+                    "text": "I couldn't find any text in your drawing. Please make sure your writing is clear and try again."
+                }
+            
+            return {
+                "text": extracted_text
+            }
+            
+        except Exception as e:
+            print(f"OpenAI vision API error: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"Failed to process image: {str(e)}"
+            )
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Error processing image: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error processing image: {str(e)}"
+        )

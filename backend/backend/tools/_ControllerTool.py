@@ -5,17 +5,13 @@ from langchain.tools import BaseTool, ToolRuntime
 from models.schemas import GraphContext
 import yaml
 import common.config.variables as var
-from typing import Callable, Any, Type
+from typing import Callable, Any
 import matplotlib.pyplot as plt
 import matplotlib
-import io
-import base64
+from common.config.constants import BACKEND_URL
 import db.sessions as db
 import os
-from threading import local
-from pydantic import BaseModel, Field
 import sympy as sp
-import numpy as np
 import re
 
 matplotlib.use("agg")  # Use a non-interactive backend
@@ -26,13 +22,6 @@ project_root = os.path.abspath(os.path.join(current_dir, "../.."))
 target_path = os.path.join(project_root, "common", "config", "tools_description.yaml")
 with open(target_path, 'r') as f:
     tools_description = yaml.safe_load(f)['tools_description']
-
-def get_sid_from_config(config: dict) -> str | None:
-    thread_id = config.get("configurable", {}).get("thread_id")
-    if thread_id and thread_id.startswith("thread_"):
-        return thread_id.replace("thread_", "")
-    return None
-
 
 def save_figure_to_file(plt, sid):
     """Save figure to file and return the image URL/path."""
@@ -47,7 +36,7 @@ def save_figure_to_file(plt, sid):
             image_path = os.path.join(image_dir, image_filename)
             plt.savefig(image_path)
                         
-            return image_path
+            return os.path.join(BACKEND_URL, image_path)
     return None
 
 class Tools:
@@ -342,15 +331,6 @@ ct_functions = [
     ct.lqr, ct.dlqr, ct.acker, ct.place, ct.place_varga, ct.lqe, ct.dlqe, ct.h2syn, ct.hinfsyn,
     ct.dcgain, ct.evalfr, ct.ctrb, ct.obsv, ct.lyap, ct.dlyap,
 ]
-
-
-def figure_to_base64():
-    buf = io.BytesIO()
-    plt.savefig(buf, format="png", bbox_inches="tight")
-    buf.seek(0)
-    b64 = base64.b64encode(buf.read()).decode("utf-8")
-    plt.close()
-    return f"data:image/png;base64,{b64}"
 
 class ControlTool(BaseTool):
     func: Callable

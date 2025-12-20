@@ -54,10 +54,10 @@
     "active": false
   },
   {
-    "title": "Bode Plots & Frequency Response",
+    "title": "Bode Plot & Frequency Response",
     "description": "Use magnitude/phase vs. frequency to understand bandwidth, resonance, and robustness.",
-    "slug": "bode-plots",
-    "active": false
+    "slug": "bode-plot",
+    "active": true
   },
   {
     "title": "Nyquist Plot & Stability Criterion",

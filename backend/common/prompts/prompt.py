@@ -402,3 +402,15 @@ History (last turns may help disambiguate):
 User message:
 {user_msg}
 """
+
+CONTROLLER_SUGGESTION_PROMPT = """
+Rewrite the message below so it starts by stating what analysis was completed (do not include results), 
+then provide 1–3 next action suggestions.
+
+Return the output as a structured json with fields:
+- summary: a concise statement of the analysis completed
+- suggestions: a list of suggested next actions (strings)
+
+Message to process:
+\"\"\"{message}\"\"\"
+"""

@@ -40,7 +40,7 @@ const AppContent = () => {
         <Route path={ROUTES.HOME} element={<ProtectedRoute><Home /></ProtectedRoute>} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/learning" element={<ProtectedRoute><DeltaLearningShell /></ProtectedRoute>} />
-        <Route path={ROUTES.CONTROLLER} element={<ProtectedRoute><Controller /></ProtectedRoute>} />
+        <Route path={`${ROUTES.CONTROLLER}/:activeSessionID?`} element={<ProtectedRoute><Controller /></ProtectedRoute>} />
         <Route path="/flashcard" element={<ProtectedRoute><FlashCardTopics /></ProtectedRoute>} />
         <Route path="/flashcard/system-characteristics" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />
         <Route path="/education" element={<ProtectedRoute><EducationCourses /></ProtectedRoute>} />
@@ -51,7 +51,7 @@ const AppContent = () => {
         <Route path="/education/course/:slug/video" element={<ProtectedRoute><Video /></ProtectedRoute>} />
         <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
         <Route path="/education/course/:slug/comprehensive" element={<ProtectedRoute><Comprehensive /></ProtectedRoute>} />
-        <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} />
+        {/* <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} /> */}
       </Routes>
     </PageDataContextProvider>
   );

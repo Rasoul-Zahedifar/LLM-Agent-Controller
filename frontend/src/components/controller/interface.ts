@@ -1,17 +1,3 @@
-export interface ISidebar {
-    isSidebarOpen: boolean;
-    activeSessionID: string;
-    setActiveSession: (id: string) => void;
-    onPreferenceChange?: () => void;
-}
-
-export interface ISessionsList {
-    session_titles: ISidebarData["session_titles"];
-    active_session: string;
-    onDeleteSession: (id: string) => void;
-    onSetActiveSession: (id: string) => void;
-}
-
 export interface ISidebarData {
     models: {
         list: {
@@ -25,6 +11,12 @@ export interface ISidebarData {
         title: string;
     }[];
     temperature: number;
+    answering_mode: string;
+}
+
+export interface IPreferences {
+    llm_type: string;
+    llm_temperature: number;
     answering_mode: string;
 }
 
