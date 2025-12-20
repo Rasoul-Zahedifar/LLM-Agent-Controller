@@ -101,7 +101,7 @@ const Quiz = ({ justShowContents = false , course_slug=""}) => {
         question_id: q.id,
         user_answer: answers[q.id] || -1, // -1 if not answered
         correct_answer: q.correct_option,
-        score: isCorrect ? 1 : 0
+        score: isCorrect ? 5 : 0
       });
     });
 

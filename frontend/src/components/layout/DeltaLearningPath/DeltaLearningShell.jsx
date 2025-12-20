@@ -1,6 +1,7 @@
 // frontend/src/components/layout/DeltaLearningPath/DeltaLearningShell.jsx
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import fetchInstance from '../../../api/fetchInstance';
 
 import { LESSONS } from "./config/lessonConfig";
 import { VIDEO_URLS } from "./config/videoConfig";
@@ -32,27 +33,18 @@ const useResponsive = () => {
 
 export default function DeltaLearningShell({ backTo = "/" }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { isMobile } = useResponsive();
 
   const [activeLesson, setActiveLesson] = useState(LESSONS[0].id);
   const [section, setSection] = useState("video");
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
 
-  const [quizScores, setQuizScores] = useState(() => {
-    const s = localStorage.getItem("deltaLearningQuizScores");
-    return s ? JSON.parse(s) : {};
-  });
+  const [quizScores, setQuizScores] = useState({});
+  const [quizScoresLoaded, setQuizScoresLoaded] = useState(false);
 
-  const [lockedLessons, setLockedLessons] = useState(() => {
-    const saved = localStorage.getItem("deltaLearningLockedLessons");
-    if (saved) return JSON.parse(saved);
-
-    const locks = {};
-    LESSONS.forEach((l, i) => {
-      locks[l.id] = i === 0 ? false : true;
-    });
-    return locks;
-  });
+  const [lockedLessons, setLockedLessons] = useState({});
+  const [lockedLessonsLoaded, setLockedLessonsLoaded] = useState(false);
 
   const [quizResetKeys, setQuizResetKeys] = useState({});
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
@@ -63,19 +55,77 @@ export default function DeltaLearningShell({ backTo = "/" }) {
 
   const [showResetAllModal, setShowResetAllModal] = useState(false);
 
-  useEffect(() => {
-    localStorage.setItem(
-      "deltaLearningQuizScores",
-      JSON.stringify(quizScores)
-    );
-  }, [quizScores]);
+  // Save journey progress to database
+  const saveProgress = async (progress) => {
+    try {
+      console.log('Saving progress to database:', progress);
+      await fetchInstance('/api/journey/progress', 'PUT', progress, {
+        'Content-Type': 'application/json',
+      });
+      console.log('Progress saved successfully');
+    } catch (error) {
+      console.error('Failed to save progress:', error);
+    }
+  };
 
+  // Load journey progress from database
   useEffect(() => {
-    localStorage.setItem(
-      "deltaLearningLockedLessons",
-      JSON.stringify(lockedLessons)
-    );
-  }, [lockedLessons]);
+    const loadProgress = async () => {
+      try {
+        console.log('Loading progress from database...');
+        const response = await fetchInstance('/api/journey/progress');
+        console.log('Loaded progress:', response);
+
+        // Set quiz scores
+        if (response.quiz_scores) {
+          setQuizScores(response.quiz_scores);
+        } else {
+          setQuizScores({});
+        }
+        setQuizScoresLoaded(true);
+
+        // Set locked lessons
+        if (response.locked_lessons && Object.keys(response.locked_lessons).length > 0) {
+          setLockedLessons(response.locked_lessons);
+        } else {
+          // For new users: only first lesson unlocked
+          const locks = {};
+          LESSONS.forEach((l, i) => {
+            locks[l.id] = i === 0 ? false : true; // First lesson unlocked, others locked
+          });
+          setLockedLessons(locks);
+          console.log('Setting default progress for new user:', locks);
+          // Save initial state to database
+          await saveProgress({ locked_lessons: locks, quiz_scores: {} });
+        }
+      } catch (error) {
+        console.error('Failed to load progress:', error);
+        // Fallback: first lesson unlocked, others locked
+        setQuizScores({});
+        setQuizScoresLoaded(true);
+        const locks = {};
+        LESSONS.forEach((l, i) => {
+          locks[l.id] = i === 0 ? false : true;
+        });
+        setLockedLessons(locks);
+      } finally {
+        setLockedLessonsLoaded(true);
+      }
+    };
+
+    loadProgress();
+  }, []);
+
+  // Save progress to database when both states are loaded and changed
+  useEffect(() => {
+    if (quizScoresLoaded && lockedLessonsLoaded && Object.keys(lockedLessons).length > 0) {
+      console.log('useEffect triggered - saving progress:', { lockedLessons, quizScores });
+      const timeoutId = setTimeout(() => {
+        saveProgress({ locked_lessons: lockedLessons, quiz_scores: quizScores });
+      }, 100); // Small delay to ensure state updates are complete
+      return () => clearTimeout(timeoutId);
+    }
+  }, [quizScores, lockedLessons, quizScoresLoaded, lockedLessonsLoaded]);
 
   // Handle sidebar state on mobile/desktop transition
   useEffect(() => {
@@ -117,6 +167,19 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     return last;
   };
 
+  // Handle navigation to last unlocked lesson from notification
+  useEffect(() => {
+    if (searchParams.get("goto") === "last") {
+      const lastUnlocked = getLastUnlockedLesson();
+      if (lastUnlocked) {
+        setActiveLesson(lastUnlocked.id);
+        setSection("video");
+        // Clean up URL
+        navigate("/learning", { replace: true });
+      }
+    }
+  }, [searchParams, lockedLessons]);
+
   const handleQuizComplete = useCallback((lessonId, score, total) => {
     const percentage = total > 0 ? (score / total) * 100 : 0;
 
@@ -127,19 +190,23 @@ export default function DeltaLearningShell({ backTo = "/" }) {
 
     if (percentage >= 70) {
       const idx = LESSONS.findIndex((l) => l.id === lessonId);
-      if (idx >= 0 && idx < LESSONS.length - 1) {
-        const next = LESSONS[idx + 1];
-        setLockedLessons((prev) => {
+      setLockedLessons((prev) => {
+        const updated = { ...prev };
+
+        // Unlock next lesson if exists
+        if (idx >= 0 && idx < LESSONS.length - 1) {
+          const next = LESSONS[idx + 1];
           const wasLocked = prev[next.id];
-          const updated = { ...prev, [next.id]: false };
+          updated[next.id] = false;
           if (wasLocked) {
             setUnlockedLessonTitle(next.title);
             setShowUnlockToast(true);
             setTimeout(() => setShowUnlockToast(false), 4000);
           }
-          return updated;
-        });
-      }
+        }
+
+        return updated;
+      });
     }
   }, []);
 
@@ -198,11 +265,11 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       locks[l.id] = i === 0 ? false : true;
     });
     setLockedLessons(locks);
+    // Save reset state to database
+    saveProgress({ locked_lessons: locks, quiz_scores: {} });
     setActiveLesson(LESSONS[0].id);
     setSection("video");
     setQuizResetKeys({});
-    localStorage.removeItem("deltaLearningQuizScores");
-    localStorage.removeItem("deltaLearningLockedLessons");
   };
 
   const activeLessonScore = useMemo(() => quizScores[lesson.id], [quizScores, lesson.id]);

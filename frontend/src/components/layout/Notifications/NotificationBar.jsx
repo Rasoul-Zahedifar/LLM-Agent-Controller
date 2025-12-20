@@ -1,39 +1,100 @@
-// frontend/src/components/common/NotificationBar.jsx
+// frontend/src/components/layout/Notifications/NotificationBar.jsx
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import fetchInstance from '../../api/fetchInstance';
+import fetchInstance from '../../../api/fetchInstance';
+import DailyStreakPopup from './DailyStreakPopup';
 import NotificationSettings from './NotificationSettings';
-import './NotificationBar.css';
+import './style/NotificationBar.css';
 
-const NotificationBar = () => {
+const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [activeTab, setActiveTab] = useState('reminders');
   const [showSettings, setShowSettings] = useState(false);
+  const [dailyStreakPopup, setDailyStreakPopup] = useState({ isOpen: false, data: null, username: '' });
 
   // Fetch notifications from API
   useEffect(() => {
-    const fetchNotifications = async () => {
-      try {
-        const response = await fetchInstance('/api/notifications');
-        setNotifications(response.notifications || []);
-      } catch (error) {
-        console.error('Failed to fetch notifications:', error);
-        setNotifications([]);
-      }
-    };
-
     fetchNotifications();
   }, []);
+
+  const fetchNotifications = async () => {
+    try {
+      const response = await fetchInstance('/api/notifications');
+      const newNotifications = response.notifications || [];
+
+      // Check for unread streak notification
+      const streakNotification = newNotifications.find(
+        notif => notif.type === 'streak' && notif.unread
+      );
+
+      if (streakNotification) {
+        // Make sure we only show popup once per notification (per browser)
+        const popupKey = `streak_popup_shown_${streakNotification.id}`;
+        const alreadyShown = localStorage.getItem(popupKey);
+
+        if (!alreadyShown) {
+          // Parse streak data from notification message
+          // Message format: "You earned X points for your Y day streak! Come back tomorrow for Z more points!"
+          const messageParts = streakNotification.message.match(
+            /earned (\d+) points for your (\d+) day streak! Come back tomorrow for (\d+) more points/
+          );
+
+          const currentStreak = messageParts ? parseInt(messageParts[2]) : 1;
+
+          // Get user profile to get proper username
+          try {
+            const userProfile = await fetchInstance('/api/user/profile');
+            setDailyStreakPopup({
+              isOpen: true,
+              data: {
+                current_streak: currentStreak,
+                total_streak_score: 0
+              },
+              username: userProfile.username
+            });
+            if (onStreakPopupOpen) onStreakPopupOpen();
+          } catch (profileError) {
+            console.error('Failed to fetch user profile:', profileError);
+            // Fallback to localStorage
+            const username = localStorage.getItem('username') || 'User';
+            setDailyStreakPopup({
+              isOpen: true,
+              data: {
+                current_streak: currentStreak,
+                total_streak_score: 0
+              },
+              username: username
+            });
+            if (onStreakPopupOpen) onStreakPopupOpen();
+          }
+
+          // Remember that we've shown this popup so we don't show again on next Home visit
+          localStorage.setItem(popupKey, 'shown');
+        }
+      }
+
+      setNotifications(newNotifications);
+    } catch (error) {
+      console.error('Failed to fetch notifications:', error);
+      setNotifications([]);
+    }
+  };
 
   const unreadCount = notifications.filter(n => n.unread).length;
 
   const getFilteredNotifications = () => {
     switch (activeTab) {
       case 'courses':
-        return notifications.filter(n => n.type === 'course' || n.type === 'quiz');
+        return notifications.filter(n =>
+          n.type === 'course' ||
+          n.type === 'quiz' ||
+          n.type === 'study_reminder' ||
+          n.type === 'quiz_reminder' ||
+          n.type === 'journey_reminder'
+        );
       case 'updates':
         return notifications.filter(n => n.type === 'update' || n.type === 'achievement');
       case 'forum':
@@ -83,9 +144,18 @@ const NotificationBar = () => {
       markAsRead(notification.id);
     }
 
-    // Navigate to course if it has course_slug
+    // Navigate based on notification type and course_slug
     if (notification.course_slug) {
-      navigate(`/education/course/${notification.course_slug}`);
+      if (notification.course_slug === "journey") {
+        // Navigate to learning path (journey) - will auto-select last unlocked lesson
+        navigate("/learning?goto=last");
+      } else if (notification.course_slug === "education") {
+        // Navigate to education section
+        navigate("/education");
+      } else {
+        // Regular course navigation
+        navigate(`/education/course/${notification.course_slug}`);
+      }
       setIsExpanded(false); // Close notification panel
     }
   };
@@ -213,7 +283,18 @@ const NotificationBar = () => {
         </div>
       )}
 
-      {/* Settings Modal */}
+      {/* Daily Streak Popup */}
+      <DailyStreakPopup
+        isOpen={dailyStreakPopup.isOpen}
+        onClose={() => {
+          setDailyStreakPopup({ isOpen: false, data: null, username: '' });
+          if (onStreakPopupClose) onStreakPopupClose();
+        }}
+        username={dailyStreakPopup.username}
+        streakData={dailyStreakPopup.data}
+      />
+
+      {/* Notification Settings */}
       <NotificationSettings
         isOpen={showSettings}
         onClose={() => setShowSettings(false)}
