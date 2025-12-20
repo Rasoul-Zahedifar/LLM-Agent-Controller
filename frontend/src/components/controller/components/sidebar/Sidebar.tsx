@@ -13,15 +13,17 @@ interface IProps {
   loadSidebarData: () => void
   data: ISidebarData | null
   setData: Dispatch<SetStateAction<ISidebarData | null>>
+  drawerMode?: boolean
 }
 
 const Sidebar = ({
   open,
   loadSidebarData,
   data,
-  setData
+  setData,
+  drawerMode = false
 }: IProps) => {
-  const {activeSessionID, setActiveSessionID} = useActiveSessionID();
+  const {activeSessionID, setActiveSessionID} = useActiveSessionID(drawerMode);
   
 
   const onAddSession = useCallback(() => {
@@ -33,7 +35,7 @@ const Sidebar = ({
         setActiveSessionID(firstId);
         setData(payload);
     })
-  }, []); 
+  }, [setActiveSessionID, setData]); 
   
   const onDeleteSession = useCallback((id: string) => {
     fetchInstance<ISidebarData>(`/api/controller/sessions/${id}`, "DELETE")
@@ -43,7 +45,7 @@ const Sidebar = ({
         }
         setData(payload);
         })
-  }, [activeSessionID]);
+  }, [activeSessionID, setActiveSessionID, setData]);
 
   return (
     <div className={`controller-sidebar ${open ? "open" : ""}`}>
@@ -69,6 +71,7 @@ const Sidebar = ({
         {data && <SessionsList
           session_titles={data.session_titles}
           onDeleteSession={(id) => onDeleteSession(id)}
+          drawerMode={drawerMode}
         />}
       </div>
     </div>

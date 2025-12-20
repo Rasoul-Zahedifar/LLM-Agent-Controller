@@ -9,6 +9,7 @@ import { suggestedVideos } from "./config/suggestedVideoConfig";
 import Sidebar from "./components/Sidebar";
 import SectionRenderer from "./components/SectionRenderer";
 import LockedLessonModal from "./components/LockedLessonModal";
+import ControllerDrawer from "./components/ControllerDrawer";
 
 // Custom hook for responsive design
 const useResponsive = () => {
@@ -62,6 +63,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   const [unlockedLessonTitle, setUnlockedLessonTitle] = useState("");
 
   const [showResetAllModal, setShowResetAllModal] = useState(false);
+  const [isControllerDrawerOpen, setIsControllerDrawerOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(
@@ -370,7 +372,37 @@ export default function DeltaLearningShell({ backTo = "/" }) {
                 )}%)`}
             </div>
           </div>
-          <div style={{ width: isMobile ? 40 : 80 }} />
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <button
+              onClick={() => setIsControllerDrawerOpen(true)}
+              style={{
+                padding: "8px 14px",
+                borderRadius: "8px",
+                background: "rgba(255,255,255,0.18)",
+                border: "1px solid rgba(255,255,255,0.4)",
+                cursor: "pointer",
+                color: "#fff",
+                fontWeight: 600,
+                fontSize: isMobile ? "14px" : "16px",
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "rgba(255,255,255,0.28)";
+                e.currentTarget.style.transform = "translateY(-1px)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "rgba(255,255,255,0.18)";
+                e.currentTarget.style.transform = "translateY(0)";
+              }}
+              title="Ask the AI Agent for help"
+            >
+              <span style={{ fontSize: "18px" }}>🤖</span>
+              {!isMobile && <span>Ask AI</span>}
+            </button>
+          </div>
         </div>
 
         {/* Main content */}
@@ -430,6 +462,12 @@ export default function DeltaLearningShell({ backTo = "/" }) {
           </div>
         </div>
       )}
+
+      {/* Controller Drawer */}
+      <ControllerDrawer
+        isOpen={isControllerDrawerOpen}
+        onClose={() => setIsControllerDrawerOpen(false)}
+      />
 
       {/* Reset All modal */}
       {showResetAllModal && (

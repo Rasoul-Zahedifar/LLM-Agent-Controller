@@ -5,14 +5,16 @@ import { IControllerMessage, ISidebarData } from "../../interface";
 import fetchInstance from "../../../../api/fetchInstance";
 
 interface IProps {
-    loadSidebarData: () => void
+    loadSidebarData: () => void;
+    drawerMode?: boolean;
 }
 
 const useMessages = ({
-    loadSidebarData
+    loadSidebarData,
+    drawerMode = false
 }: IProps) => {
     const [messages, setMessages] = useState<IControllerMessage>();
-    const {activeSessionID, setActiveSessionID} = useActiveSessionID();
+    const {activeSessionID, setActiveSessionID} = useActiveSessionID(drawerMode);
     const [openUploadPopup, setOpenUploadPopup] = useState(false)
     const [isRecording, setIsRecording] = useState(false)
     const [showPaintCanvas, setShowPaintCanvas] = useState(false)
@@ -124,7 +126,7 @@ const useMessages = ({
             loadSidebarData()
             setActiveSessionID(sessionID)
         }
-    }, []);
+    }, [loadSidebarData, setActiveSessionID]);
 
     const sendUserInput = useCallback(() => {
         if(!isLoading && userInput){

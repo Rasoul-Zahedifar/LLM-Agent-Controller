@@ -5,13 +5,15 @@ import { ISidebarData } from "../../interface";
 interface IProps {
     session_titles: ISidebarData["session_titles"];
     onDeleteSession: (id: string) => void;
+    drawerMode?: boolean;
 }
 
 const SessionsList = ({
     session_titles,
     onDeleteSession,
+    drawerMode = false
 }: IProps) => {
-    const {activeSessionID, setActiveSessionID} = useActiveSessionID();
+    const {activeSessionID, setActiveSessionID} = useActiveSessionID(drawerMode);
 
     return (
         <div className="controller-sessions">

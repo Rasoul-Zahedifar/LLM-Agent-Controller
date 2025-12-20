@@ -9,11 +9,13 @@ import PaintCanvas from "./PaintCanvas";
 import UploadPopup from "../upload/UploadPopup";
 
 interface IProps {
-    loadSidebarData: () => void
+    loadSidebarData: () => void;
+    drawerMode?: boolean;
 }
 
 const Messages = ({
-    loadSidebarData
+    loadSidebarData,
+    drawerMode = false
 }: IProps) => {
     const {
         messages,
@@ -30,7 +32,7 @@ const Messages = ({
         setShowPaintCanvas,
         handlePaintSave,
         openUploadPopup,
-        setOpenUploadPopup} = useMessages({loadSidebarData})
+        setOpenUploadPopup} = useMessages({loadSidebarData, drawerMode})
     const chatEndRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
