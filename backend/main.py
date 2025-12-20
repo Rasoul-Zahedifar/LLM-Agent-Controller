@@ -7,6 +7,10 @@ from fastapi.staticfiles import StaticFiles
 import os
 import sys
 from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 backend_dir = Path(__file__).resolve()
 if str(backend_dir) not in sys.path:
@@ -23,10 +27,13 @@ ratings_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ratings
 with open(ratings_path, 'w') as f:
         f.write("[]")
 
-# Configure CORS
+# Configure CORS from environment variable
+cors_origins_str = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://172.20.10.3:5173")
+cors_origins = [origin.strip() for origin in cors_origins_str.split(",")]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://172.20.10.3:5173"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
