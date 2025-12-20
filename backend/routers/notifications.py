@@ -104,13 +104,13 @@ def ensure_study_and_quiz_reminders(db: Session, username: str):
                         "Test your knowledge and unlock new lessons in your learning journey."
                     )
                 quiz_notif = models.Notification(
-                    id=str(uuid.uuid4()),
-                    username=username,
+            id=str(uuid.uuid4()),
+            username=username,
                     type="quiz_reminder",
                     title="Quiz Reminder",
                     message=quiz_message,
                     time_ago="Just now",
-                    unread=True,
+            unread=True,
                     icon="🧠",
                     course_slug="education"
                 )
@@ -146,13 +146,13 @@ def ensure_study_and_quiz_reminders(db: Session, username: str):
                         "Explore interactive lessons and unlock new knowledge step by step."
                     )
                 journey_notif = models.Notification(
-                    id=str(uuid.uuid4()),
-                    username=username,
+        id=str(uuid.uuid4()),
+        username=username,
                     type="journey_reminder",
                     title="Study Reminder",
                     message=journey_message,
                     time_ago="Just now",
-                    unread=True,
+        unread=True,
                     icon="📚",
                     course_slug="journey"
                 )

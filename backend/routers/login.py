@@ -1,11 +1,11 @@
 # backend/routers/login.py
 
-from fastapi import APIRouter, HTTPException, Depends, HTTPException, status
-from sqlalchemy.orm import Session
-from common.utils.database import engine, get_db, Base
-import models.schemas as schemas
-import models.models as models
-import common.utils.auth as auth
+from fastapi import APIRouter, HTTPException, Depends, HTTPException, status 
+from sqlalchemy.orm import Session 
+from common.utils.database import engine, get_db, Base 
+import models.schemas as schemas 
+import models.models as models 
+import common.utils.auth as auth 
 from datetime import timedelta, datetime, date
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 import secrets
@@ -100,7 +100,7 @@ def update_user_profile(
     db_user = db.query(models.User).filter(models.User.username == current_user).first()
     if not db_user:
         raise HTTPException(status_code=404, detail="User not found")
-
+    
     # Update user basic info
     if profile_update.grade_level is not None:
         db_user.grade_level = profile_update.grade_level
@@ -108,7 +108,7 @@ def update_user_profile(
         db_user.courses = profile_update.courses
     if profile_update.interests is not None:
         db_user.interests = profile_update.interests
-
+    
     # Update or create user preferences
     db_prefs = db.query(models.UserPreference).filter(models.UserPreference.username == current_user).first()
     if not db_prefs:
@@ -149,134 +149,3 @@ def update_user_profile(
     return user_data
 
 
-@router.post("/journey/check")
-def check_journey_popup(
-    db: Session = Depends(get_db),
-    current_user: str = Depends(auth.get_current_user)
-):
-    """
-    Decide if we should show the guided journey popup for this user today.
-    - Shows at most once per day per user
-    """
-    today = date.today()
-
-    user = db.query(models.User).filter(models.User.username == current_user).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-
-    # Initialize fields if needed
-    if user.journey_show_count is None:
-        user.journey_show_count = 0
-
-    # If already shown today -> don't show again
-    if user.journey_last_shown_at and user.journey_last_shown_at.date() == today:
-        return {"show": False}
-
-    # First time today -> show and update meta
-    user.journey_last_shown_at = datetime.combine(today, datetime.min.time())
-    user.journey_show_count = (user.journey_show_count or 0) + 1
-    db.commit()
-
-    return {"show": True}
-
-
-@router.post("/admin/login")
-def admin_login(request: dict):
-    """Admin login with password"""
-    # Simple admin password check - in production, use proper authentication
-    ADMIN_PASSWORD = "admin123"  # Change this in production
-    password = request.get("password")
-
-    if password == ADMIN_PASSWORD:
-        # Create a simple admin token (in production, use JWT)
-        import secrets
-        admin_token = secrets.token_hex(32)
-        return {"admin_token": admin_token, "message": "Admin login successful"}
-    else:
-        raise HTTPException(status_code=401, detail="Invalid admin password")
-
-
-@router.get("/admin/stats")
-def get_admin_stats(
-    db: Session = Depends(get_db),
-    admin_token: str = Depends(get_current_admin)
-):
-    """Get admin statistics"""
-    try:
-        user_count = db.query(models.User).count()
-        return {"user_count": user_count}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
-
-
-@router.get("/admin/users")
-def get_all_users(
-    db: Session = Depends(get_db),
-    admin_token: str = Depends(get_current_admin)
-):
-    """Get all users for admin"""
-    try:
-        users = db.query(models.User).all()
-        return [
-            {
-                "id": user.id,
-                "username": user.username,
-                "grade_level": user.grade_level,
-                "courses": user.courses,
-                "created_at": user.created_at
-            }
-            for user in users
-        ]
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
-
-
-@router.get("/journey/progress")
-def get_journey_progress(
-    current_user: str = Depends(auth.get_current_user),
-    db: Session = Depends(get_db)
-):
-    """Get user's journey progress (locked lessons and quiz scores)"""
-    try:
-        user = db.query(models.User).filter(models.User.username == current_user).first()
-        if not user:
-            raise HTTPException(status_code=404, detail="User not found")
-
-        return {
-            "locked_lessons": user.locked_lessons or {},
-            "quiz_scores": user.quiz_scores or {}
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        print(f"Error in get_journey_progress: {str(e)}")
-        raise HTTPException(status_code=500, detail="An error occurred while fetching journey progress")
-
-
-@router.put("/journey/progress")
-def update_journey_progress(
-    progress: Dict[str, Any],
-    current_user: str = Depends(auth.get_current_user),
-    db: Session = Depends(get_db)
-):
-    """Update user's journey progress (locked lessons and quiz scores)"""
-    try:
-        user = db.query(models.User).filter(models.User.username == current_user).first()
-        if not user:
-            raise HTTPException(status_code=404, detail="User not found")
-
-        # Update both locked lessons and quiz scores
-        if "locked_lessons" in progress:
-            user.locked_lessons = progress["locked_lessons"]
-        if "quiz_scores" in progress:
-            user.quiz_scores = progress["quiz_scores"]
-
-        db.commit()
-
-        return {"success": True, "message": "Journey progress updated successfully"}
-    except HTTPException:
-        raise
-    except Exception as e:
-        print(f"Error in update_journey_progress: {str(e)}")
-        db.rollback()
-        raise HTTPException(status_code=500, detail="An error occurred while updating journey progress")
