@@ -57,6 +57,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
 
   const [showResetAllModal, setShowResetAllModal] = useState(false);
   const [isControllerDrawerOpen, setIsControllerDrawerOpen] = useState(false);
+  const [currentVideoTime, setCurrentVideoTime] = useState(0);
 
   // Use existing PageDataContext for sharing context with chatbot/controller
   const { setPageData } = useContext(PageDataContext);
@@ -130,7 +131,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   // Get current lesson object (needed by multiple hooks)
   const lesson = LESSONS.find((l) => l.id === activeLesson);
 
-  // Update PageDataContext when lesson or section changes
+  // Update PageDataContext when lesson, section, or video time changes
   // This provides context to both FloatingChatBot and Controller
   useEffect(() => {
     if (lesson) {
@@ -142,11 +143,12 @@ export default function DeltaLearningShell({ backTo = "/" }) {
         },
         section: section,
         videoUrl: VIDEO_URLS[lesson.id]?.videoURL,
+        currentTime: section === "video" ? currentVideoTime : 0,
       };
       setPageData(contextData);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeLesson, section]);
+  }, [activeLesson, section, currentVideoTime]);
 
   // Handle sidebar state on mobile/desktop transition
   useEffect(() => {
@@ -496,9 +498,11 @@ export default function DeltaLearningShell({ backTo = "/" }) {
             lessonId={lesson.id}
             videoURL={VIDEO_URLS[lesson.id]?.videoURL}
             suggested={suggestedVideos[lesson.id]}
-            quizResetKeys={quizResetKeys}      // ← قبلاً quizResetKey بود
+            quizResetKeys={quizResetKeys}
             onQuizComplete={handleQuizComplete}
             onQuizReset={handleQuizReset}
+            onVideoTimeUpdate={setCurrentVideoTime}
+            shouldPauseVideo={isControllerDrawerOpen}
           />
         </div>
       </div>

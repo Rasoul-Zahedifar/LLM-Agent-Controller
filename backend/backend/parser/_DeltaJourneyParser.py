@@ -77,17 +77,24 @@ def get_delta_journey_context(page_data: dict) -> str:
                 context_parts.append(quiz_content)
                 
         elif section == "video":
-            # For video, check if we have video_url or timestamp
-            video_context = page_data.get("videoContext", {})
-            current_time = video_context.get("currentTime", 0)
-            
-            if lesson_id and current_time:
-                # Get subtitles up to current timestamp
-                subtitle_text = parse_vtt(lesson_id, current_time)
-                if subtitle_text:
-                    context_parts.append(f"VIDEO SUBTITLES (up to {current_time}s):")
-                    context_parts.append("-" * 80)
-                    context_parts.append(subtitle_text)
+            # Get subtitles up to current video timestamp
+            current_time = page_data.get("currentTime", 0)
+            print(f"[DeltaJourneyParser] Current time: {current_time}")
+            print(f"[DeltaJourneyParser] Lesson ID: {lesson_id}")
+            if lesson_id and current_time > 0:
+                try:
+                    # Get subtitles up to current timestamp
+                    subtitle_text = parse_vtt(lesson_id, current_time)
+                    if subtitle_text:
+                        context_parts.append(f"VIDEO TRANSCRIPT (up to {int(current_time)}s):")
+                        context_parts.append("-" * 80)
+                        context_parts.append(subtitle_text)
+                        print(f"[DeltaJourneyParser] Loaded video transcript up to {current_time}s ({len(subtitle_text)} chars)")
+                    else:
+                        context_parts.append(f"User is watching the video lecture: {lesson_title}")
+                except Exception as e:
+                    print(f"[DeltaJourneyParser] Error loading video subtitles: {e}")
+                    context_parts.append(f"User is watching the video lecture: {lesson_title}")
             else:
                 context_parts.append(f"User is watching the video lecture: {lesson_title}")
                 
