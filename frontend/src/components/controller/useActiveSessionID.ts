@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ROUTES } from "../../constants/constants";
 
@@ -7,23 +7,34 @@ type UseActiveSessionIDReturn = {
   setActiveSessionID: (id: string) => void;
 };
 
-export function useActiveSessionID(drawerMode: boolean = false): UseActiveSessionIDReturn {
+type UseActiveSessionIDOptions = {
+  drawerMode?: boolean;
+  drawerActiveSessionID?: string;
+  setDrawerActiveSessionID?: (id: string) => void;
+};
+
+export function useActiveSessionID(options: UseActiveSessionIDOptions = {}): UseActiveSessionIDReturn {
+  const { 
+    drawerMode = false, 
+    drawerActiveSessionID = "", 
+    setDrawerActiveSessionID 
+  } = options;
+  
   const params = useParams<{ activeSessionID: string }>();
   const navigate = useNavigate();
-  const [localSessionID, setLocalSessionID] = useState<string>("");
 
   const setActiveSessionID = useCallback((id: string) => {
-    if (drawerMode) {
-      // In drawer mode, use local state instead of navigation
-      setLocalSessionID(id);
-    } else {
+    if (drawerMode && setDrawerActiveSessionID) {
+      // In drawer mode, use shared state from parent
+      setDrawerActiveSessionID(id);
+    } else if (!drawerMode) {
       // Normal mode, use navigation
       navigate(`${ROUTES.CONTROLLER}/${id}`, { replace: false });
     }
-  }, [navigate, drawerMode]);
+  }, [navigate, drawerMode, setDrawerActiveSessionID]);
 
-  // In drawer mode, completely ignore URL params
-  const activeSessionID = drawerMode ? localSessionID : (params.activeSessionID ?? "");
+  // In drawer mode, use shared state from parent; otherwise use URL params
+  const activeSessionID = drawerMode ? drawerActiveSessionID : (params.activeSessionID ?? "");
 
   return {
     activeSessionID,

@@ -14,6 +14,8 @@ interface IProps {
   data: ISidebarData | null
   setData: Dispatch<SetStateAction<ISidebarData | null>>
   drawerMode?: boolean
+  drawerActiveSessionID?: string
+  setDrawerActiveSessionID?: (id: string) => void
 }
 
 const Sidebar = ({
@@ -21,9 +23,15 @@ const Sidebar = ({
   loadSidebarData,
   data,
   setData,
-  drawerMode = false
+  drawerMode = false,
+  drawerActiveSessionID,
+  setDrawerActiveSessionID
 }: IProps) => {
-  const {activeSessionID, setActiveSessionID} = useActiveSessionID(drawerMode);
+  const {activeSessionID, setActiveSessionID} = useActiveSessionID({
+    drawerMode,
+    drawerActiveSessionID,
+    setDrawerActiveSessionID
+  });
   
 
   const onAddSession = useCallback(() => {
@@ -72,6 +80,8 @@ const Sidebar = ({
           session_titles={data.session_titles}
           onDeleteSession={(id) => onDeleteSession(id)}
           drawerMode={drawerMode}
+          drawerActiveSessionID={drawerActiveSessionID}
+          setDrawerActiveSessionID={setDrawerActiveSessionID}
         />}
       </div>
     </div>

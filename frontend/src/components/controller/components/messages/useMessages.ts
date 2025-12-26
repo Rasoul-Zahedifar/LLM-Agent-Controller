@@ -8,14 +8,22 @@ import { PageDataContext } from "../../../../PageDataContext";
 interface IProps {
     loadSidebarData: () => void;
     drawerMode?: boolean;
+    drawerActiveSessionID?: string;
+    setDrawerActiveSessionID?: (id: string) => void;
 }
 
 const useMessages = ({
     loadSidebarData,
-    drawerMode = false
+    drawerMode = false,
+    drawerActiveSessionID,
+    setDrawerActiveSessionID
 }: IProps) => {
     const [messages, setMessages] = useState<IControllerMessage>();
-    const {activeSessionID, setActiveSessionID} = useActiveSessionID(drawerMode);
+    const {activeSessionID, setActiveSessionID} = useActiveSessionID({
+        drawerMode,
+        drawerActiveSessionID,
+        setDrawerActiveSessionID
+    });
     const [openUploadPopup, setOpenUploadPopup] = useState(false)
     const [isRecording, setIsRecording] = useState(false)
     const [showPaintCanvas, setShowPaintCanvas] = useState(false)
@@ -42,7 +50,7 @@ const useMessages = ({
         } else {
             setMessages({"message_list":[], "results": [], "step_side": []})
         }
-    }, [activeSessionID])
+    }, [activeSessionID, setActiveSessionID])
     
 
     useEffect(() => {
