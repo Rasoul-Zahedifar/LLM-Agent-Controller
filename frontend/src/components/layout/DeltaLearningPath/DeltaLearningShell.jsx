@@ -145,6 +145,14 @@ export default function DeltaLearningShell({ backTo = "/" }) {
         videoUrl: VIDEO_URLS[lesson.id]?.videoURL,
         currentTime: section === "video" ? currentVideoTime : 0,
       };
+      
+      // Include suggested videos URLs when in suggested section
+      if (section === "suggested") {
+        const videos = suggestedVideos[lesson.id] || [];
+        contextData.suggestedVideos = videos;
+        console.log(`[DeltaLearningShell] Lesson: ${lesson.id}, Suggested videos:`, videos);
+      }
+      
       setPageData(contextData);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

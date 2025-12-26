@@ -18,26 +18,20 @@ def get_delta_journey_context(page_data: dict) -> str:
         Formatted string with FULL content relevant to user's current view
     """
     if not page_data:
-        print("[DeltaJourneyParser] No page_data provided")
         return ""
-    
-    print(f"[DeltaJourneyParser] Processing page_data: {page_data}")
+
     
     try:
         lesson = page_data.get("lesson", {})
         section = page_data.get("section", "")
         
-        print(f"[DeltaJourneyParser] Lesson: {lesson}, Section: {section}")
         
         if not lesson or not section:
-            print("[DeltaJourneyParser] Missing lesson or section")
             return ""
         
         lesson_id = lesson.get("id", "")
         lesson_title = lesson.get("title", "")
         lesson_topic = lesson.get("topic", "")
-        
-        print(f"[DeltaJourneyParser] Loading content for lesson_id: {lesson_id}, section: {section}")
         
         context_parts = [
             "=" * 80,
@@ -59,15 +53,12 @@ def get_delta_journey_context(page_data: dict) -> str:
                 context_parts.append(notes_content)
                 
         elif section == "qb":  # Question Bank
-            print(f"[DeltaJourneyParser] Loading question bank for {lesson_id}")
             qb_content = load_questionbank_content(lesson_id)
-            print(f"[DeltaJourneyParser] QB content length: {len(qb_content) if qb_content else 0}")
             if qb_content:
                 context_parts.append("QUESTION BANK (FULL CONTENT):")
                 context_parts.append("-" * 80)
                 context_parts.append(qb_content)
-            else:
-                print("[DeltaJourneyParser] No QB content loaded")
+
                 
         elif section == "quiz":
             quiz_content = load_quiz_content(lesson_id)
@@ -79,8 +70,7 @@ def get_delta_journey_context(page_data: dict) -> str:
         elif section == "video":
             # Get subtitles up to current video timestamp
             current_time = page_data.get("currentTime", 0)
-            print(f"[DeltaJourneyParser] Current time: {current_time}")
-            print(f"[DeltaJourneyParser] Lesson ID: {lesson_id}")
+
             if lesson_id and current_time > 0:
                 try:
                     # Get subtitles up to current timestamp
@@ -89,17 +79,27 @@ def get_delta_journey_context(page_data: dict) -> str:
                         context_parts.append(f"VIDEO TRANSCRIPT (up to {int(current_time)}s):")
                         context_parts.append("-" * 80)
                         context_parts.append(subtitle_text)
-                        print(f"[DeltaJourneyParser] Loaded video transcript up to {current_time}s ({len(subtitle_text)} chars)")
                     else:
                         context_parts.append(f"User is watching the video lecture: {lesson_title}")
                 except Exception as e:
-                    print(f"[DeltaJourneyParser] Error loading video subtitles: {e}")
                     context_parts.append(f"User is watching the video lecture: {lesson_title}")
             else:
                 context_parts.append(f"User is watching the video lecture: {lesson_title}")
                 
         elif section == "suggested":
             context_parts.append(f"User is viewing suggested supplementary videos for: {lesson_title}")
+            # Include suggested videos URLs if available
+            suggested_videos = page_data.get("suggestedVideos", [])
+            if suggested_videos and len(suggested_videos) > 0:
+                context_parts.append("\nSUGGESTED VIDEOS:")
+                context_parts.append("-" * 80)
+                for video in suggested_videos:
+                    video_title = video.get("title", "Unknown")
+                    video_id = video.get("videoId", "")
+                    video_url = f"https://www.youtube.com/watch?v={video_id}" if video_id else "N/A"
+                    context_parts.append(f"  • {video_title}")
+                    context_parts.append(f"    URL: {video_url}")
+                context_parts.append("-" * 80)
         
         context_parts.append("")
         context_parts.append("=" * 80)
@@ -107,13 +107,9 @@ def get_delta_journey_context(page_data: dict) -> str:
         context_parts.append("=" * 80)
         
         result = "\n".join(context_parts)
-        print(f"[DeltaJourneyParser] Returning context of length: {len(result)}")
         return result
         
-    except Exception as e:
-        print(f"[get_delta_journey_context] ERROR: {e}")
-        import traceback
-        traceback.print_exc()
+    except Exception:
         return ""
 
 
@@ -127,10 +123,8 @@ def load_notes_content(lesson_id: str) -> str:
         # Notes are stored in frontend/public/content/{lesson_id}.json
         content_path = os.path.join(project_root, "frontend", "public", "content", f"{lesson_id}.json")
         
-        print(f"[load_notes_content] Looking for: {content_path}")
         
         if not os.path.exists(content_path):
-            print(f"[load_notes_content] File not found: {content_path}")
             return ""
         
         with open(content_path, 'r', encoding='utf-8') as f:
@@ -145,8 +139,7 @@ def load_notes_content(lesson_id: str) -> str:
         
         return "\n".join(formatted_sections)
         
-    except Exception as e:
-        print(f"[load_notes_content] ERROR loading {lesson_id}: {e}")
+    except Exception:
         return ""
 
 
@@ -159,27 +152,20 @@ def load_questionbank_content(lesson_id: str) -> str:
         
         content_path = os.path.join(project_root, "frontend", "public", "content", "questionbank.json")
         
-        print(f"[load_questionbank_content] Looking for: {content_path}")
-        
         if not os.path.exists(content_path):
-            print(f"[load_questionbank_content] File not found: {content_path}")
             return ""
         
         with open(content_path, 'r', encoding='utf-8') as f:
             qb_data = json.load(f)
-        
-        print(f"[load_questionbank_content] Loaded JSON with {len(qb_data.get('sections', []))} sections")
         
         # Find the section for this lesson
         lesson_section = None
         for section in qb_data.get("sections", []):
             if section.get("course") == lesson_id:
                 lesson_section = section
-                print(f"[load_questionbank_content] Found section for {lesson_id}")
                 break
         
         if not lesson_section:
-            print(f"[load_questionbank_content] No section found for lesson_id: {lesson_id}")
             return ""
         
         # Format all problems with FULL content
@@ -206,10 +192,7 @@ def load_quiz_content(lesson_id: str) -> str:
         
         content_path = os.path.join(project_root, "frontend", "public", "content", "quiz.json")
         
-        print(f"[load_quiz_content] Looking for: {content_path}")
-        
         if not os.path.exists(content_path):
-            print(f"[load_quiz_content] File not found: {content_path}")
             return ""
         
         with open(content_path, 'r', encoding='utf-8') as f:
@@ -243,7 +226,6 @@ def load_quiz_content(lesson_id: str) -> str:
         
         return "\n".join(formatted_problems)
         
-    except Exception as e:
-        print(f"[load_quiz_content] ERROR loading {lesson_id}: {e}")
+    except Exception:
         return ""
 
