@@ -18,7 +18,7 @@ def planner_node(state: PlannerState):
     result = planner_agent.invoke({"input": input})
 
     goto = "controller"
-    verbose = verbose_writer(result)
+    verbose = verbose_writer(result, agent_name="Planner")
 
     return Command(
         update={

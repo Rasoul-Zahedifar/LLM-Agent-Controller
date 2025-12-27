@@ -78,6 +78,8 @@ file_path = ""
 
 out_dir = ""
 
+should_print_history = True
+
 # memory = ConversationBufferMemory(return_messages=True)
 
 # # Step 2: Clarification Chain - Check if task is clear or needs clarification

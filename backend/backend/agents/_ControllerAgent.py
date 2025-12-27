@@ -16,5 +16,5 @@ def get_controller_agent(llm_instance):
                         tools=controller_tools,
                         system_prompt=controller_prompt,
                         context_schema=GraphContext,
-                        debug=True)
+                        debug=False)
     return agent

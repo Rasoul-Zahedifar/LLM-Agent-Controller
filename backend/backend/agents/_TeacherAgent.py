@@ -15,5 +15,5 @@ def get_teacher_agent(llm_instance):
                         tools=teacher_tools,
                         system_prompt=teacher_prompt,
                         context_schema=GraphContext,
-                        debug=True)
+                        debug=False)
     return agent

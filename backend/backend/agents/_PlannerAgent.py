@@ -17,5 +17,5 @@ planner_prompt = ChatPromptTemplate.from_messages([
 
 planner_agent = initialize_agent(llm=llm, tools=[*planner_tools],
                                  system_message=planner_prompt,
-                                 verbose=True, handle_parsing_errors=True,
+                                 verbose=False, handle_parsing_errors=True,
                                  return_intermediate_steps=True)
