@@ -33,7 +33,7 @@ def get_controller_agent(context=None):
                         tools=controller_tools,
                         system_prompt=controller_prompt,
                         context_schema=GraphContext,
-                        debug=True)
+                        debug=False)
     
     # Cache the agent
     _controller_agent_cache[cache_key] = agent

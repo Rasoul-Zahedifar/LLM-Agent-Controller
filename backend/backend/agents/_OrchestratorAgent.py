@@ -74,7 +74,7 @@ def get_orchestrator_agent(context=None):
         model=llm_instance,
         system_prompt=orchestrator_prompt,
         middleware=[dynamic_model_selection, orchestrator_postprocess],
-        debug=True
+        debug=False
     )
     
     # Cache the agent

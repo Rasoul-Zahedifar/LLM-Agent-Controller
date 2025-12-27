@@ -30,7 +30,7 @@ def get_teacher_agent(context=None):
                         tools=teacher_tools,
                         system_prompt=teacher_prompt,
                         context_schema=GraphContext,
-                        debug=True)
+                        debug=False)
     
     # Cache the agent
     _teacher_agent_cache[cache_key] = agent

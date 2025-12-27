@@ -13,4 +13,4 @@ debugger_prefix = agents_config['debugger']['prefix']
 debugger_suffix = agents_config['debugger']['suffix']
 
 
-debugger_agent = initialize_agent(llm=llm, tools=[*debugger_tools], agent_kwargs={'prefix':debugger_prefix}, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
+debugger_agent = initialize_agent(llm=llm, tools=[*debugger_tools], agent_kwargs={'prefix':debugger_prefix}, verbose=False, handle_parsing_errors=True, return_intermediate_steps=True)

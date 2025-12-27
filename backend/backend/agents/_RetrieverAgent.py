@@ -13,4 +13,4 @@ retriever_prefix = agents_config['retriever']['prefix']
 retriever_suffix = agents_config['retriever']['suffix']
 
 
-retriever_agent = initialize_agent(llm=llm, tools=[*retriever_tools], agent_kwargs={'prefix':retriever_prefix}, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
+retriever_agent = initialize_agent(llm=llm, tools=[*retriever_tools], agent_kwargs={'prefix':retriever_prefix}, verbose=False, handle_parsing_errors=True, return_intermediate_steps=True)

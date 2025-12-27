@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from common.prompts.prompt import TITLE_PROMPT_TEMPLATE
 from services.openai_client import parse_llm_response
 from backend.parser._DeltaJourneyParser import get_delta_journey_context
+from common.utils.print_history import print_message_history
 
 # Constants
 ROUTING_PHRASES = ["Go to teacher", "Go to planner", "Created teaching plan", "User step answer checked"]
@@ -100,6 +101,10 @@ def run_graph(username, sid, mode, messages, llm_model=None, llm_temperature=Non
     try:
         # Take the last 4 messages (most recent), not the first 4
         recent_messages = messages[-4:] if len(messages) > 4 else messages
+        
+        if var.should_print_history:
+            print_message_history(recent_messages, title=f"Input Messages (Session: {sid[:8]}, Mode: {mode})")
+        
         result = graph.invoke(
             {"messages": recent_messages},
             config={"configurable": {"thread_id": f"thread_{sid}"}},
@@ -109,6 +114,10 @@ def run_graph(username, sid, mode, messages, llm_model=None, llm_temperature=Non
         if not result or not result.get("messages"):
             print("[run_graph] ERROR: No messages in graph result")
             return None
+        
+        # Print output messages (enabled by default)
+        if var.should_print_history:
+            print_message_history(result["messages"], title=f"Output Messages (Session: {sid[:8]})")
         
         return extract_response_from_messages(result["messages"])
         

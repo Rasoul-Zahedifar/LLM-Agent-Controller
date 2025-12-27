@@ -12,7 +12,7 @@ def retriever_node(state: State):
     input = RETRIEVER_NODE_INPUT.format(input_query=state['messages'][0].content)
     result = retriever_agent.invoke(input)
     goto = "planner"
-    verbose = verbose_writer(result)
+    verbose = verbose_writer(result, agent_name="Retriever")
     return Command(
         update={
             "messages": [

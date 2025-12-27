@@ -17,7 +17,7 @@ def critic_node(state: State):
     class Router(TypedDict):
         next: Literal["memory", "controller"]
     goto = llm.with_structured_output(Router).invoke(result["input"]+"\n"+result["output"])["next"]
-    verbose = verbose_writer(result)
+    verbose = verbose_writer(result, agent_name="Critic")
     return Command(
         update={
             "messages": [
