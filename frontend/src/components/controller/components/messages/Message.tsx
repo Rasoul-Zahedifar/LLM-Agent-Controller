@@ -1,9 +1,5 @@
+import { MarkdownRenderer } from "../../../common/MarkdownRenderer";
 import { IControllerMessage } from "../../interface";
-import Markdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import "katex/dist/katex.min.css";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
 
 interface IProps {
     message: IControllerMessage["message_list"][0]
@@ -17,11 +13,7 @@ const Message = ({message}: IProps) => {
                     <span>{message.content}</span>
                 }
                 {message.role==="assistant" &&
-                    <Markdown 
-                        remarkPlugins={[remarkGfm, remarkMath]}
-                        rehypePlugins={[rehypeKatex]}>
-                            {message.content}
-                    </Markdown>
+                    <MarkdownRenderer content={message.content}/>
                 }
             </span>
         </div>

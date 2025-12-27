@@ -46,7 +46,7 @@ const Messages = ({
 
     useEffect(() => {
         if (chatEndRef.current) {
-            chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+            chatEndRef.current.scrollIntoView({ behavior: 'smooth', block: "nearest" });
         }
     }, [messages?.message_list.length, chatEndRef]);
 

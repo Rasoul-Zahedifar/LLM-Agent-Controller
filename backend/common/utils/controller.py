@@ -89,7 +89,7 @@ def run_graph(username, sid, mode, messages, llm_model=None, llm_temperature=Non
     graph = supervisor_graph if mode == "RESULT-ONLY" else teacher_graph
     
     # Build context with LLM config if provided
-    context = {"session_id": sid, "username": username}
+    context = {"session_id": sid, "username": username, "mode": mode}
     if llm_model and llm_temperature is not None and llm_provider:
         context.update({
             "llm_model": llm_model,

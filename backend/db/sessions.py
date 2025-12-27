@@ -1,6 +1,7 @@
 # backend/db/sessions.py
 
 from langchain_classic.memory import ConversationBufferMemory
+from models.plan import TeachingPlan
 from db.custom_chat_history import CustomChatMessageHistory
 import os
 import shutil
@@ -103,20 +104,39 @@ def get_memmory(username: str, id: str, mode: Literal["teaching", "result-only"]
     )
     return ConversationBufferMemory(return_messages=True, chat_memory=history)
 
-def get_plan(username, id):
+def get_plans(username, id) -> TeachingPlan:
     sessions = load_user_sessions(username)
-    session = sessions.get(id, None)
-    plan = session.get("plan", None)
-    if(plan and plan != {}):
-        return plan
-    else:
-        return None
+    plans = sessions.get(id, None).get("plans", [])
 
-def set_plan(username, id, plan):
+    return plans
+
+def add_plan(username, sid, plan: TeachingPlan):
     sessions = load_user_sessions(username)
-    sessions[id]["plan"] = plan
+    if(sessions.get(sid, {}).get("plans", None) == None):
+        sessions[sid]["plans"] = []
+    sessions[sid]["plans"].append(plan)
     save_user_sessions(username, sessions)
 
+    return sessions
+
+def update_plan_progress(username, sid, plan_id, current_step_index):
+    sessions = load_user_sessions(username)
+    plans = sessions[sid].get("plans", [])
+
+    for plan in plans:
+        if(plan.get("id", None) == plan_id):
+            if current_step_index < 0 or current_step_index >= len(plan.get("steps", [])):
+                return {
+                    "error": "current_step_index out of range",
+                    "max_index": len(plan.get("steps", [])) - 1
+                }
+            plan["current_step_index"] = current_step_index
+            break
+    
+    if(plan):
+        sessions[sid]["plan"] = plans
+        save_user_sessions(username, sessions)
+    
     return sessions
 
 def add_result(username, id, result):
