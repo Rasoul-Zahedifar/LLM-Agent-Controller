@@ -1,6 +1,6 @@
 // frontend/src/components/layout/DeltaLearningPath/components/VideoSection.jsx
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import VideoPlayer from "../../../video/VideoPlayer";
 
 // Custom hook for responsive design
@@ -21,8 +21,9 @@ const useResponsive = () => {
   return { isMobile };
 };
 
-export default function VideoSection({ videoURL }) {
+export default function VideoSection({ videoURL, onVideoTimeUpdate, shouldPause }) {
   const { isMobile } = useResponsive();
+  const videoPlayerRef = useRef(null);
 
   // Force re-render when mobile state changes
   const [, forceUpdate] = useState(0);
@@ -48,7 +49,12 @@ export default function VideoSection({ videoURL }) {
           boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
         }}
       >
-        <VideoPlayer videoURL={videoURL} />
+        <VideoPlayer 
+          videoURL={videoURL} 
+          setCurrentTime={onVideoTimeUpdate}
+          shouldPause={shouldPause}
+          ref={videoPlayerRef}
+        />
       </div>
     </div>
   );

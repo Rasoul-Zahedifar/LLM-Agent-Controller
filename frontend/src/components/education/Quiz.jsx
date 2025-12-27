@@ -101,7 +101,7 @@ const Quiz = ({ justShowContents = false , course_slug=""}) => {
         question_id: q.id,
         user_answer: answers[q.id] || -1, // -1 if not answered
         correct_answer: q.correct_option,
-        score: isCorrect ? 1 : 0
+        score: isCorrect ? 5 : 0
       });
     });
 
@@ -113,7 +113,6 @@ const Quiz = ({ justShowContents = false , course_slug=""}) => {
       await fetchInstance('/api/grade/save-answers', 'POST', {
         answers: answersToSave
       });
-      console.log('Quiz answers saved successfully');
     } catch (error) {
       console.error('Failed to save quiz answers:', error);
       // Don't show error to user as quiz submission was successful

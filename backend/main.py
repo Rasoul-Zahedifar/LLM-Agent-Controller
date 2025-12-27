@@ -2,11 +2,15 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import feedback, course_search, chatbot, controller, login, grade, notifications
+from routers import feedback, course_search, chatbot, controller, login, grade, notifications, admin, journey
 from fastapi.staticfiles import StaticFiles
 import os
 import sys
 from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 backend_dir = Path(__file__).resolve()
 if str(backend_dir) not in sys.path:
@@ -23,10 +27,13 @@ ratings_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ratings
 with open(ratings_path, 'w') as f:
         f.write("[]")
 
-# Configure CORS
+# Configure CORS from environment variable
+cors_origins_str = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://172.20.10.3:5173")
+cors_origins = [origin.strip() for origin in cors_origins_str.split(",")]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://172.20.10.3:5173"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -36,6 +43,8 @@ app.include_router(feedback.router, prefix="/api", tags=["feedback"])
 app.include_router(course_search.router, prefix="/api", tags=["course_search"])
 app.include_router(chatbot.router, prefix="/api", tags=["chat"])
 app.include_router(login.router, prefix="/api", tags=["login"])
+app.include_router(admin.router, prefix="/api/admin", tags=["admin"])
+app.include_router(journey.router, prefix="/api/journey", tags=["journey"])
 app.include_router(controller.router, prefix="/api/controller", tags=["chat"])
 app.include_router(grade.router, prefix="/api", tags=["grade"])
 app.include_router(notifications.router, prefix="/api", tags=["notifications"])

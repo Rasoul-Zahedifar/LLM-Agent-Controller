@@ -12,9 +12,9 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
     setDisplayUsername(storedUsername);
   }, [username]);
 
-  // Define Dota2-style ranking system based on score
+  // Define Dota2-style ranking system based on score (5 points per question)
   const getRankInfo = (score) => {
-    if (score < 5) return {
+    if (score < 20) return {
       name: 'HERALD',
       icon: '🛡️',
       tier: 'I',
@@ -25,7 +25,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.1
     };
 
-    if (score < 15) return {
+    if (score < 200) return {
       name: 'GUARDIAN',
       icon: '⚔️',
       tier: 'II',
@@ -36,7 +36,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.3
     };
 
-    if (score < 45) return {
+    if (score < 600) return {
       name: 'CRUSADER',
       icon: '🔥',
       tier: 'III',
@@ -47,7 +47,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.5
     };
 
-    if (score < 90) return {
+    if (score < 1400) return {
       name: 'ARCHON',
       icon: '⚡',
       tier: 'IV',
@@ -58,7 +58,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.7
     };
 
-    if (score < 150) return {
+    if (score < 3000) return {
       name: 'LEGEND',
       icon: '🌟',
       tier: 'V',
@@ -69,7 +69,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.8
     };
 
-    if (score < 225) return {
+    if (score < 6000) return {
       name: 'ANCIENT',
       icon: '🐉',
       tier: 'VI',
@@ -80,7 +80,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       flameIntensity: 0.9
     };
 
-    if (score < 320) return {
+    if (score < 12000) return {
       name: 'DIVINE',
       icon: '✨',
       tier: 'VII',
@@ -115,12 +115,12 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
   }
 
   const nextRankPoints = Math.max(0, getNextRankThreshold(score) - score);
-  const nextRankName = score >= 100 ? 'MAX' : getRankInfo(getNextRankThreshold(score)).name;
-  const currentRankMin = score === 0 ? 0 : (score < 5 ? 0 : score < 15 ? 5 : score < 30 ? 15 : score < 50 ? 30 : score < 75 ? 50 : score < 100 ? 75 : 100);
-  const progressPercentage = score >= 100 ? 100 : ((score - currentRankMin) / (getNextRankThreshold(score) - currentRankMin)) * 100;
+  const nextRankName = score >= 12000 ? 'MAX' : getRankInfo(getNextRankThreshold(score)).name;
+  const currentRankMin = score === 0 ? 0 : (score < 20 ? 0 : score < 200 ? 20 : score < 600 ? 200 : score < 1400 ? 600 : score < 3000 ? 1400 : score < 6000 ? 3000 : score < 12000 ? 6000 : 12000);
+  const progressPercentage = score >= 12000 ? 100 : ((score - currentRankMin) / (getNextRankThreshold(score) - currentRankMin)) * 100;
 
   return (
-    <div className={`user-rank-display ${score >= 100 ? 'legendary' : ''} ${score >= 75 ? 'divine' : ''}`}>
+    <div className={`user-rank-display ${score >= 12000 ? 'legendary' : ''} ${score >= 6000 ? 'divine' : ''}`}>
       <div className="rank-header">
         <div className="user-info">
           <div className="username">{displayUsername}</div>
@@ -136,7 +136,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
           </span>
           <div className="rank-glow"></div>
           {/* Fantasy sparkles for divine ranks */}
-          {(score >= 75) && (
+          {(score >= 6000) && (
             <>
               <div className="fantasy-sparkle sparkle-1">✦</div>
               <div className="fantasy-sparkle sparkle-2">✧</div>
@@ -170,7 +170,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
         </div>
       )}
 
-      {score >= 100 && (
+      {score >= 12000 && (
         <div className="max-rank-indicator">
           <span className="max-star">⭐</span>
           <span className="max-text">MAX RANK</span>
@@ -181,16 +181,17 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
   );
 };
 
-// Helper function to calculate next rank threshold
+// Helper function to calculate next rank threshold (5 points per question system)
 const getNextRankThreshold = (currentScore) => {
-  if (currentScore < 1) return 1;
-  if (currentScore < 5) return 5;
-  if (currentScore < 15) return 15;
-  if (currentScore < 30) return 30;
-  if (currentScore < 50) return 50;
-  if (currentScore < 75) return 75;
-  if (currentScore < 100) return 100;
-  return currentScore + 25; // For higher ranks
+  if (currentScore < 1) return 20; // HERALD threshold
+  if (currentScore < 20) return 20; // HERALD threshold
+  if (currentScore < 200) return 200; // GUARDIAN threshold
+  if (currentScore < 600) return 600; // CRUSADER threshold
+  if (currentScore < 1400) return 1400; // ARCHON threshold
+  if (currentScore < 3000) return 3000; // LEGEND threshold
+  if (currentScore < 6000) return 6000; // ANCIENT threshold
+  if (currentScore < 12000) return 12000; // DIVINE threshold
+  return currentScore + 4000; // For IMMORTAL and beyond (no max rank)
 };
 
 export default UserRankDisplay;

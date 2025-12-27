@@ -48,7 +48,7 @@ export default function useVideoController() {
                   isFullscreen: false,
                 }));
               })
-              .catch((e: unknown) => console.log(e));
+              .catch(() => {});
           } else {
             (videoElm.parentElement as HTMLDivElement)
               .requestFullscreen()
@@ -58,7 +58,7 @@ export default function useVideoController() {
                   isFullscreen: true,
                 }));
               })
-              .catch((e: unknown) => console.log(e));
+              .catch(() => {});
           }
         },
       });

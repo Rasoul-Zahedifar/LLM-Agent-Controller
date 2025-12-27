@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { STORAGE_KEYS } from "../../../../constants/constants";
+import fetchInstance from "../../../../api/fetchInstance";
 
 const useJourney = () => {
   const [showKey, setShowKey] = useState(false);
@@ -18,16 +19,19 @@ const useJourney = () => {
 
     setShowKey(true);
 
-    const today = new Date().toISOString().slice(0, 10);
-    const stored = JSON.parse(localStorage.getItem("journeyPopupMeta") || "{}");
+    const checkJourney = async () => {
+      try {
+        // Ask backend if we should show journey popup for this user today
+        const response = await fetchInstance("/api/journey/check", "POST");
+        if (response.show) {
+          setShowModal(true);
+        }
+      } catch (error) {
+        console.error("Failed to check journey popup:", error);
+      }
+    };
 
-    let meta = { date: today, count: stored.date === today ? stored.count : 0 };
-
-    if (meta.count < 3) {
-      setShowModal(true);
-      meta.count += 1;
-      localStorage.setItem("journeyPopupMeta", JSON.stringify(meta));
-    }
+    checkJourney();
   }, []);
 
   return {

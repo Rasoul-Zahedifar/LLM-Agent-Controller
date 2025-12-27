@@ -1,6 +1,7 @@
 // frontend/src/components/layout/DeltaLearningPath/DeltaLearningShell.jsx
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useCallback, useMemo, useContext } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import fetchInstance from '../../../api/fetchInstance';
 
 import { LESSONS } from "./config/lessonConfig";
 import { VIDEO_URLS } from "./config/videoConfig";
@@ -9,6 +10,8 @@ import { suggestedVideos } from "./config/suggestedVideoConfig";
 import Sidebar from "./components/Sidebar";
 import SectionRenderer from "./components/SectionRenderer";
 import LockedLessonModal from "./components/LockedLessonModal";
+import ControllerDrawer from "./components/ControllerDrawer";
+import { PageDataContext } from "../../../PageDataContext";
 
 // Custom hook for responsive design
 const useResponsive = () => {
@@ -32,27 +35,18 @@ const useResponsive = () => {
 
 export default function DeltaLearningShell({ backTo = "/" }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { isMobile } = useResponsive();
 
   const [activeLesson, setActiveLesson] = useState(LESSONS[0].id);
   const [section, setSection] = useState("video");
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
 
-  const [quizScores, setQuizScores] = useState(() => {
-    const s = localStorage.getItem("deltaLearningQuizScores");
-    return s ? JSON.parse(s) : {};
-  });
+  const [quizScores, setQuizScores] = useState({});
+  const [quizScoresLoaded, setQuizScoresLoaded] = useState(false);
 
-  const [lockedLessons, setLockedLessons] = useState(() => {
-    const saved = localStorage.getItem("deltaLearningLockedLessons");
-    if (saved) return JSON.parse(saved);
-
-    const locks = {};
-    LESSONS.forEach((l, i) => {
-      locks[l.id] = i === 0 ? false : true;
-    });
-    return locks;
-  });
+  const [lockedLessons, setLockedLessons] = useState({});
+  const [lockedLessonsLoaded, setLockedLessonsLoaded] = useState(false);
 
   const [quizResetKeys, setQuizResetKeys] = useState({});
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
@@ -62,20 +56,107 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   const [unlockedLessonTitle, setUnlockedLessonTitle] = useState("");
 
   const [showResetAllModal, setShowResetAllModal] = useState(false);
+  const [isControllerDrawerOpen, setIsControllerDrawerOpen] = useState(false);
+  const [currentVideoTime, setCurrentVideoTime] = useState(0);
 
-  useEffect(() => {
-    localStorage.setItem(
-      "deltaLearningQuizScores",
-      JSON.stringify(quizScores)
-    );
-  }, [quizScores]);
+  // Use existing PageDataContext for sharing context with chatbot/controller
+  const { setPageData } = useContext(PageDataContext);
 
+  // Save journey progress to database
+  const saveProgress = async (progress) => {
+    try {
+      await fetchInstance('/api/journey/progress', 'PUT', progress, {
+        'Content-Type': 'application/json',
+      });
+    } catch (error) {
+      console.error('Failed to save progress:', error);
+    }
+  };
+
+  // Load journey progress from database
   useEffect(() => {
-    localStorage.setItem(
-      "deltaLearningLockedLessons",
-      JSON.stringify(lockedLessons)
-    );
-  }, [lockedLessons]);
+    const loadProgress = async () => {
+      try {
+        const response = await fetchInstance('/api/journey/progress');
+
+        // Set quiz scores
+        if (response.quiz_scores) {
+          setQuizScores(response.quiz_scores);
+        } else {
+          setQuizScores({});
+        }
+        setQuizScoresLoaded(true);
+
+        // Set locked lessons
+        if (response.locked_lessons && Object.keys(response.locked_lessons).length > 0) {
+          setLockedLessons(response.locked_lessons);
+        } else {
+          // For new users: only first lesson unlocked
+          const locks = {};
+          LESSONS.forEach((l, i) => {
+            locks[l.id] = i === 0 ? false : true; // First lesson unlocked, others locked
+          });
+          setLockedLessons(locks);
+          // Save initial state to database
+          await saveProgress({ locked_lessons: locks, quiz_scores: {} });
+        }
+      } catch (error) {
+        console.error('Failed to load progress:', error);
+        // Fallback: first lesson unlocked, others locked
+        setQuizScores({});
+        setQuizScoresLoaded(true);
+        const locks = {};
+        LESSONS.forEach((l, i) => {
+          locks[l.id] = i === 0 ? false : true;
+        });
+        setLockedLessons(locks);
+      } finally {
+        setLockedLessonsLoaded(true);
+      }
+    };
+
+    loadProgress();
+  }, []);
+
+  // Save progress to database when both states are loaded and changed
+  useEffect(() => {
+    if (quizScoresLoaded && lockedLessonsLoaded && Object.keys(lockedLessons).length > 0) {
+      const timeoutId = setTimeout(() => {
+        saveProgress({ locked_lessons: lockedLessons, quiz_scores: quizScores });
+      }, 100); // Small delay to ensure state updates are complete
+      return () => clearTimeout(timeoutId);
+    }
+  }, [quizScores, lockedLessons, quizScoresLoaded, lockedLessonsLoaded]);
+
+  // Get current lesson object (needed by multiple hooks)
+  const lesson = LESSONS.find((l) => l.id === activeLesson);
+
+  // Update PageDataContext when lesson, section, or video time changes
+  // This provides context to both FloatingChatBot and Controller
+  useEffect(() => {
+    if (lesson) {
+      const contextData = {
+        lesson: {
+          id: lesson.id,
+          title: lesson.title,
+          topic: lesson.topic,
+        },
+        section: section,
+        videoUrl: VIDEO_URLS[lesson.id]?.videoURL,
+        currentTime: section === "video" ? currentVideoTime : 0,
+      };
+      
+      // Include suggested videos URLs when in suggested section
+      if (section === "suggested") {
+        const videos = suggestedVideos[lesson.id] || [];
+        contextData.suggestedVideos = videos;
+        console.log(`[DeltaLearningShell] Lesson: ${lesson.id}, Suggested videos:`, videos);
+      }
+      
+      setPageData(contextData);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeLesson, section, currentVideoTime]);
 
   // Handle sidebar state on mobile/desktop transition
   useEffect(() => {
@@ -105,9 +186,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       }, 100);
       return () => clearTimeout(t);
     }
-  }, [section, activeLesson, sidebarOpen, isMobile]);
-
-  const lesson = LESSONS.find((l) => l.id === activeLesson);
+  }, [section, activeLesson, sidebarOpen, isMobile, isControllerDrawerOpen]);
 
   const getLastUnlockedLesson = () => {
     let last = null;
@@ -116,6 +195,19 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     });
     return last;
   };
+
+  // Handle navigation to last unlocked lesson from notification
+  useEffect(() => {
+    if (searchParams.get("goto") === "last") {
+      const lastUnlocked = getLastUnlockedLesson();
+      if (lastUnlocked) {
+        setActiveLesson(lastUnlocked.id);
+        setSection("video");
+        // Clean up URL
+        navigate("/learning", { replace: true });
+      }
+    }
+  }, [searchParams, lockedLessons]);
 
   const handleQuizComplete = useCallback((lessonId, score, total) => {
     const percentage = total > 0 ? (score / total) * 100 : 0;
@@ -127,19 +219,23 @@ export default function DeltaLearningShell({ backTo = "/" }) {
 
     if (percentage >= 70) {
       const idx = LESSONS.findIndex((l) => l.id === lessonId);
-      if (idx >= 0 && idx < LESSONS.length - 1) {
-        const next = LESSONS[idx + 1];
-        setLockedLessons((prev) => {
+      setLockedLessons((prev) => {
+        const updated = { ...prev };
+
+        // Unlock next lesson if exists
+        if (idx >= 0 && idx < LESSONS.length - 1) {
+          const next = LESSONS[idx + 1];
           const wasLocked = prev[next.id];
-          const updated = { ...prev, [next.id]: false };
+          updated[next.id] = false;
           if (wasLocked) {
             setUnlockedLessonTitle(next.title);
             setShowUnlockToast(true);
             setTimeout(() => setShowUnlockToast(false), 4000);
           }
-          return updated;
-        });
-      }
+        }
+
+        return updated;
+      });
     }
   }, []);
 
@@ -198,11 +294,11 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       locks[l.id] = i === 0 ? false : true;
     });
     setLockedLessons(locks);
+    // Save reset state to database
+    saveProgress({ locked_lessons: locks, quiz_scores: {} });
     setActiveLesson(LESSONS[0].id);
     setSection("video");
     setQuizResetKeys({});
-    localStorage.removeItem("deltaLearningQuizScores");
-    localStorage.removeItem("deltaLearningLockedLessons");
   };
 
   const activeLessonScore = useMemo(() => quizScores[lesson.id], [quizScores, lesson.id]);
@@ -370,7 +466,37 @@ export default function DeltaLearningShell({ backTo = "/" }) {
                 )}%)`}
             </div>
           </div>
-          <div style={{ width: isMobile ? 40 : 80 }} />
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <button
+              onClick={() => setIsControllerDrawerOpen(true)}
+              style={{
+                padding: "8px 14px",
+                borderRadius: "8px",
+                background: "rgba(255,255,255,0.18)",
+                border: "1px solid rgba(255,255,255,0.4)",
+                cursor: "pointer",
+                color: "#fff",
+                fontWeight: 600,
+                fontSize: isMobile ? "14px" : "16px",
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "rgba(255,255,255,0.28)";
+                e.currentTarget.style.transform = "translateY(-1px)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "rgba(255,255,255,0.18)";
+                e.currentTarget.style.transform = "translateY(0)";
+              }}
+              title="Ask the AI Agent for help"
+            >
+              <span style={{ fontSize: "18px" }}>🤖</span>
+              {!isMobile && <span>Ask AI</span>}
+            </button>
+          </div>
         </div>
 
         {/* Main content */}
@@ -380,9 +506,11 @@ export default function DeltaLearningShell({ backTo = "/" }) {
             lessonId={lesson.id}
             videoURL={VIDEO_URLS[lesson.id]?.videoURL}
             suggested={suggestedVideos[lesson.id]}
-            quizResetKeys={quizResetKeys}      // ← قبلاً quizResetKey بود
+            quizResetKeys={quizResetKeys}
             onQuizComplete={handleQuizComplete}
             onQuizReset={handleQuizReset}
+            onVideoTimeUpdate={setCurrentVideoTime}
+            shouldPauseVideo={isControllerDrawerOpen}
           />
         </div>
       </div>
@@ -430,6 +558,12 @@ export default function DeltaLearningShell({ backTo = "/" }) {
           </div>
         </div>
       )}
+
+      {/* Controller Drawer */}
+      <ControllerDrawer
+        isOpen={isControllerDrawerOpen}
+        onClose={() => setIsControllerDrawerOpen(false)}
+      />
 
       {/* Reset All modal */}
       {showResetAllModal && (

@@ -1,6 +1,5 @@
 # backend/routers/controller.py
 
-from typing import Literal
 from fastapi import APIRouter, HTTPException, Depends, UploadFile, File
 from openai import AsyncOpenAI
 from typing import List
@@ -19,9 +18,10 @@ from common.utils.controller import (
     handle_user_test,
     format_uploadedFiles)
 import base64
+import common.config.config as cfg
 
 router = APIRouter()
-import common.config.config as cfg
+
 openAIClient = AsyncOpenAI(api_key=cfg.api_key)
 
 @router.get("/sidebar")
@@ -81,6 +81,7 @@ async def get_session(session_id, username: str = Depends(get_current_user)):
 class MessageBase(BaseModel):
     id: str
     message: str
+    page_data: dict = {}  # Optional page context with default empty dict
 
 @router.put("/sessions/messages")
 async def handle_user_message(
@@ -88,7 +89,6 @@ async def handle_user_message(
     username: str = Depends(get_current_user),
     db_session: Session = Depends(get_db)
 ):
-    # Get user preferences from database
     preferences = db_session.query(models.UserPreference).filter(
         models.UserPreference.username == username
     ).first()
@@ -121,17 +121,20 @@ async def handle_user_message(
         provider = "anthropic"
     
     user_text = data.message
-    db.add_message(username, data.id, {"role": "user", "content": user_text})
+    page_data = data.page_data  # Extract page_data from request
+    db.add_message(username, data.id, {"role": "user", "content": data.message})  # Store original message
     
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
     # Sync llm_type and llm_temperature from UserPreference to ChatMessage
     memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
-    session = handle_user_test(username, data.id, mode, user_text, memory, 
+    session = handle_user_test(username, data.id, mode, user_text, memory,
                               llm_model=llm_type, 
                               llm_temperature=llm_temperature, 
-                              llm_provider=provider)
+                              llm_provider=provider,
+                              page_data=page_data)  # Pass page_data to handler
     return session
-    
+
+
 @router.get("/preferences")
 async def get_preferences(
     username: str = Depends(get_current_user),

@@ -1,7 +1,7 @@
 // frontend/src/components/layout/DeltaLearningPath/config/suggestedVideoConfig.js
 
 export const suggestedVideos = {
-    ackermann: [
+    "ackermann": [
       { title: "State space feedback 4", videoId: "0mI9So8fTdk" },
       { title: "Ackermann Lecture", videoId: "9x55qQkF4Hg" },
       { title: "Pole Placement using Ackermann", videoId: "28EDyyb96pQ" }

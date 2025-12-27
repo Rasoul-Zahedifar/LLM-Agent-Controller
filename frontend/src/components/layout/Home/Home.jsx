@@ -12,7 +12,7 @@ import useSearch from "./hooks/useSearch";
 import useHelpTour from "./hooks/useHelpTour";
 import fetchInstance from "../../../api/fetchInstance";
 import UserRankDisplay from "../../common/UserRankDisplay";
-import NotificationBar from "../../common/NotificationBar";
+import NotificationBar from "../Notifications/NotificationBar";
 import logoutIcon from "../../../assets/static/logout.png";
 import "./style/Home.css";
 import "./style/CardsContainer.css";
@@ -36,6 +36,8 @@ const Home = () => {
   const [userScore, setUserScore] = useState(0);
   const [scoreLoading, setScoreLoading] = useState(true);
   const [username, setUsername] = useState('Player');
+  // Track if streak popup is currently open to sequence popups
+  const [isStreakPopupOpen, setIsStreakPopupOpen] = useState(false);
 
   // Fetch user score and username on component mount
   useEffect(() => {
@@ -74,13 +76,16 @@ const Home = () => {
       <UserRankDisplay score={userScore} loading={scoreLoading} username={username} />
 
       {/* Notification Bar - Upper Right Corner */}
-      <NotificationBar />
+      <NotificationBar
+        onStreakPopupOpen={() => setIsStreakPopupOpen(true)}
+        onStreakPopupClose={() => setIsStreakPopupOpen(false)}
+      />
 
       {/* Floating Guided Journey key (side button) */}
       {journey.showKey && <JourneyKey onStart={handleBeginJourney} />}
 
-      {/* Guided Journey intro popup */}
-      {journey.showModal && (
+      {/* Guided Journey intro popup (shown after streak popup if both exist) */}
+      {journey.showModal && !isStreakPopupOpen && (
         <JourneyModal onSkip={journey.skipJourney} onStart={handleBeginJourney} />
       )}
 

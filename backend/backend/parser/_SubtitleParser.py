@@ -9,11 +9,10 @@ def parse_vtt(slug, timestamp):
     up to and including the one active at the given timestamp.
     Output is plain text (no timestamps or line breaks).
     """
-    relative_path = f"../assets/subtitles/{slug}.vtt"
+    relative_path = f"../../common/assets/subtitles/{slug}.vtt"
 
     current_dir = os.path.dirname(os.path.abspath(__file__))
     file_path = os.path.join(current_dir, relative_path)
-
     if not os.path.exists(file_path):
         raise "Subtitle File Not Found"
 

@@ -7,9 +7,15 @@ import Messages from "./components/messages/Messages";
 import fetchInstance from "../../api/fetchInstance";
 import { ISidebarData } from "./interface";
 
-const Controller = () => {
+interface ControllerProps {
+    drawerMode?: boolean;
+}
+
+const Controller = ({ drawerMode = false }: ControllerProps) => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [data, setData] = useState<ISidebarData | null>(null);
+    // Shared state for drawer mode to fix session clicking
+    const [drawerActiveSessionID, setDrawerActiveSessionID] = useState<string>("");
 
     const loadSidebarData = useCallback(() => {
         fetchInstance<ISidebarData>("/api/controller/sidebar", "GET")
@@ -26,12 +32,19 @@ const Controller = () => {
                 open={isSidebarOpen}
                 data={data}
                 setData={setData}
-                loadSidebarData={loadSidebarData}/>
+                loadSidebarData={loadSidebarData}
+                drawerMode={drawerMode}
+                drawerActiveSessionID={drawerActiveSessionID}
+                setDrawerActiveSessionID={setDrawerActiveSessionID}/>
             <div className="controller-main">
                 <button className="controller-toggle-sidebar" onClick={() => setIsSidebarOpen(prev => !prev)}>
                     {isSidebarOpen ? '◄' : '☰'}
                 </button>
-                <Messages loadSidebarData={loadSidebarData}/>
+                <Messages 
+                    loadSidebarData={loadSidebarData} 
+                    drawerMode={drawerMode}
+                    drawerActiveSessionID={drawerActiveSessionID}
+                    setDrawerActiveSessionID={setDrawerActiveSessionID}/>
             </div>
         </div>
     );

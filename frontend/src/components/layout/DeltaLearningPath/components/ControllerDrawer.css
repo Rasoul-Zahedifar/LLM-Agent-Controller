@@ -1,0 +1,162 @@
+/* frontend/src/components/layout/DeltaLearningPath/components/ControllerDrawer.css */
+
+/* Overlay */
+.controller-drawer-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  z-index: 9998;
+}
+
+.controller-drawer-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Drawer */
+.controller-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 90vw;
+  max-width: 1200px;
+  background: #ffffff;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+}
+
+.controller-drawer.open {
+  transform: translateX(0);
+}
+
+/* Drawer Header */
+.controller-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 60%, #f093fb 100%);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+  flex-shrink: 0;
+}
+
+.controller-drawer-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.3px;
+}
+
+.controller-drawer-icon {
+  font-size: 24px;
+  animation: controller-drawer-icon-pulse 2s ease-in-out infinite;
+}
+
+@keyframes controller-drawer-icon-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.controller-drawer-close {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 300;
+  transition: all 0.2s ease;
+}
+
+.controller-drawer-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+.controller-drawer-close:active {
+  transform: scale(0.95);
+}
+
+/* Drawer Content */
+.controller-drawer-content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Override controller styles when inside drawer */
+.controller-drawer-content .controller-app {
+  height: 100%;
+  width: 100%;
+}
+
+/* Hide the "Back to Menu" button when controller is inside drawer */
+.controller-drawer-content .controller-sidebar-content > a[href="/"] {
+  display: none;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .controller-drawer {
+    width: 100vw;
+    max-width: 100vw;
+  }
+
+  .controller-drawer-header {
+    padding: 16px 20px;
+  }
+
+  .controller-drawer-title {
+    font-size: 18px;
+  }
+
+  .controller-drawer-icon {
+    font-size: 22px;
+  }
+
+  .controller-drawer-close {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .controller-drawer-header {
+    padding: 14px 16px;
+  }
+
+  .controller-drawer-title {
+    font-size: 16px;
+  }
+
+  .controller-drawer-icon {
+    font-size: 20px;
+  }
+}
+

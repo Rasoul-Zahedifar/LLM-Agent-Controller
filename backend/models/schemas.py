@@ -24,6 +24,11 @@ class User(UserBase):
     grade_level: Optional[Dict[str, Any]] = None
     courses: Optional[List[str]] = None
     interests: Optional[List[str]] = None
+    enable_quiz_reminders: Optional[bool] = True
+    quiz_reminder_frequency: Optional[int] = 7
+    enable_course_reminders: Optional[bool] = True
+    course_reminder_frequency: Optional[int] = 3
+    enable_community_notifications: Optional[bool] = True
 
     class Config:
         orm_mode = True
@@ -32,6 +37,13 @@ class UserProfileUpdate(BaseModel):
     grade_level: Optional[Dict[str, Any]] = None
     courses: Optional[List[str]] = None
     interests: Optional[List[str]] = None
+    enable_quiz_reminders: Optional[bool] = None
+    quiz_reminder_frequency: Optional[int] = None
+    enable_course_reminders: Optional[bool] = None
+    course_reminder_frequency: Optional[int] = None
+    enable_community_notifications: Optional[bool] = None
+    locked_lessons: Optional[Dict[str, bool]] = None
+    quiz_scores: Optional[Dict[str, Any]] = None
 
 class Token(BaseModel):
     access_token: str
@@ -48,6 +60,11 @@ class UserPreferenceBase(BaseModel):
     llm_type: Optional[str] = "gpt-4o"
     llm_temperature: Optional[float] = 0.0
     answering_mode: Optional[str] = "result-only"
+    enable_quiz_reminders: Optional[bool] = True
+    quiz_reminder_frequency: Optional[int] = 7
+    enable_course_reminders: Optional[bool] = True
+    course_reminder_frequency: Optional[int] = 3
+    enable_community_notifications: Optional[bool] = True
 
 class UserPreferenceCreate(UserPreferenceBase):
     pass
@@ -56,6 +73,11 @@ class UserPreferenceUpdate(BaseModel):
     llm_type: Optional[str] = None
     llm_temperature: Optional[float] = None
     answering_mode: Optional[str] = None
+    enable_quiz_reminders: Optional[bool] = None
+    quiz_reminder_frequency: Optional[int] = None
+    enable_course_reminders: Optional[bool] = None
+    course_reminder_frequency: Optional[int] = None
+    enable_community_notifications: Optional[bool] = None
 
 class UserPreference(UserPreferenceBase):
     id: int
@@ -121,33 +143,17 @@ class NotificationCreate(NotificationBase):
 class NotificationUpdate(BaseModel):
     unread: Optional[bool] = None
 
+class AdminNotificationRequest(BaseModel):
+    title: str
+    message: str
+    icon: Optional[str] = "📢"
+    course_slug: Optional[str] = None
+
 class Notification(NotificationBase):
     id: str
     username: str
     created_at: Any
     updated_at: Any
-
-    class Config:
-        orm_mode = True
-
-# Only used schemas
-class NotificationSettingsUpdate(BaseModel):
-    enable_course_reminders: Optional[bool] = None
-    enable_quiz_reminders: Optional[bool] = None
-    enable_achievement_notifications: Optional[bool] = None
-    enable_system_updates: Optional[bool] = None
-    course_reminder_frequency: Optional[int] = None
-    quiz_reminder_frequency: Optional[int] = None
-    max_daily_notifications: Optional[int] = None
-
-class NotificationSettings(BaseModel):
-    enable_course_reminders: bool
-    enable_quiz_reminders: bool
-    enable_achievement_notifications: bool
-    enable_system_updates: bool
-    course_reminder_frequency: int
-    quiz_reminder_frequency: int
-    max_daily_notifications: int
 
     class Config:
         orm_mode = True
