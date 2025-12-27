@@ -13,6 +13,7 @@ import db.sessions as db
 import os
 import sympy as sp
 import re
+from pathlib import Path
 
 matplotlib.use("agg")  # Use a non-interactive backend
 import matplotlib.pyplot as plt
@@ -36,7 +37,7 @@ def save_figure_to_file(plt, sid):
             image_path = os.path.join(image_dir, image_filename)
             plt.savefig(image_path)
                         
-            return os.path.join(BACKEND_URL, image_path)
+            return f"{BACKEND_URL}/{Path(image_path).as_posix()}"
     return None
 
 class Tools:
