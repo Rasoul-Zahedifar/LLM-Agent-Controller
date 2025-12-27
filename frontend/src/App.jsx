@@ -1,13 +1,14 @@
 // frontend/src/App.jsx
 
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Home from './components/layout/Home/Home';
 import FlashCardTopics from './components/flashcards/FlashCardTopics';
 import FlashCardCarousel from './components/flashcards/FlashCardCarousel';
 import EducationCourses from './components/education/EducationCourses';
-import CourseMenu from './components/education/CourseMenu'; 
+import CourseMenu from './components/education/CourseMenu';
 import QuestionBank from './components/education/QuestionBank';
-import Notes from './components/education/Notes'; 
+import Notes from './components/education/Notes';
 import Quiz from './components/education/Quiz';
 import Video from './components/education/Video';
 import Controller from './components/controller/Controller';
@@ -16,10 +17,11 @@ import Feedback from "./components/layout/Feedback/Feedback";
 import Comprehensive from './components/education/Comprehensive';
 import Login from './components/layout/Login/Login';
 import Admin from './components/layout/AdminPanel/AdminHome';
+import MaintenanceMode from './components/layout/Maintenance/MaintenanceMode';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
-import { STORAGE_KEYS, ROUTES } from './constants/constants';
+import { STORAGE_KEYS, ROUTES, API_BASE_URL } from './constants/constants';
 
 // Simple ProtectedRoute component to check for auth token
 const ProtectedRoute = ({ children }) => {
@@ -27,32 +29,71 @@ const ProtectedRoute = ({ children }) => {
   return token ? children : <Navigate to={ROUTES.LOGIN} replace />;
 };
 
+// Component to check system status and show maintenance mode if needed
+const SystemStatusChecker = ({ children }) => {
+  const [systemActive, setSystemActive] = React.useState(true);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    const checkSystemStatus = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/admin/system/status/public`);
+        if (response.ok) {
+          const status = await response.json();
+          setSystemActive(status.system_active);
+        } else {
+          // If API fails, assume system is active
+          setSystemActive(true);
+        }
+      } catch (error) {
+        // If API fails, assume system is active
+        setSystemActive(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkSystemStatus();
+  }, []);
+
+  if (loading) {
+    return <div style={{ background: '#667eea', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ color: 'white', fontSize: '18px' }}>Loading...</div>
+    </div>;
+  }
+
+  return systemActive ? children : <MaintenanceMode />;
+};
+
 const AppContent = () => {
   const location = useLocation();
   const isLoginPage = location.pathname === ROUTES.LOGIN;
-  
+  const isAdminPage = location.pathname.startsWith('/admin');
+
   return (
     <PageDataContextProvider>
       {!isLoginPage && <FloatingChatBot />}
       <RouteTracker />
-      <Routes>
-        <Route path={ROUTES.LOGIN} element={<Login />} />
-        <Route path={ROUTES.HOME} element={<ProtectedRoute><Home /></ProtectedRoute>} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/learning" element={<ProtectedRoute><DeltaLearningShell /></ProtectedRoute>} />
-        <Route path={`${ROUTES.CONTROLLER}/:activeSessionID?`} element={<ProtectedRoute><Controller /></ProtectedRoute>} />
-        <Route path="/flashcard" element={<ProtectedRoute><FlashCardTopics /></ProtectedRoute>} />
-        <Route path="/flashcard/system-characteristics" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />
-        <Route path="/education" element={<ProtectedRoute><EducationCourses /></ProtectedRoute>} />
-        <Route path="/education/course/:slug" element={<ProtectedRoute><CourseMenu /></ProtectedRoute>} />
-        <Route path="/education/course/:slug/question-bank" element={<ProtectedRoute><QuestionBank /></ProtectedRoute>} />
-        <Route path="/education/course/:slug/notes" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
-        <Route path="/education/course/:slug/quiz" element={<ProtectedRoute><Quiz /></ProtectedRoute>} />
-        <Route path="/education/course/:slug/video" element={<ProtectedRoute><Video /></ProtectedRoute>} />
-        <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
-        <Route path="/education/course/:slug/comprehensive" element={<ProtectedRoute><Comprehensive /></ProtectedRoute>} />
-        {/* <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} /> */}
-      </Routes>
+      <SystemStatusChecker>
+        <Routes>
+          <Route path={ROUTES.LOGIN} element={<Login />} />
+          <Route path={ROUTES.HOME} element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/learning" element={<ProtectedRoute><DeltaLearningShell /></ProtectedRoute>} />
+          <Route path={`${ROUTES.CONTROLLER}/:activeSessionID?`} element={<ProtectedRoute><Controller /></ProtectedRoute>} />
+          <Route path="/flashcard" element={<ProtectedRoute><FlashCardTopics /></ProtectedRoute>} />
+          <Route path="/flashcard/system-characteristics" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />
+          <Route path="/education" element={<ProtectedRoute><EducationCourses /></ProtectedRoute>} />
+          <Route path="/education/course/:slug" element={<ProtectedRoute><CourseMenu /></ProtectedRoute>} />
+          <Route path="/education/course/:slug/question-bank" element={<ProtectedRoute><QuestionBank /></ProtectedRoute>} />
+          <Route path="/education/course/:slug/notes" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
+          <Route path="/education/course/:slug/quiz" element={<ProtectedRoute><Quiz /></ProtectedRoute>} />
+          <Route path="/education/course/:slug/video" element={<ProtectedRoute><Video /></ProtectedRoute>} />
+          <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
+          <Route path="/education/course/:slug/comprehensive" element={<ProtectedRoute><Comprehensive /></ProtectedRoute>} />
+          {/* <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} /> */}
+        </Routes>
+      </SystemStatusChecker>
     </PageDataContextProvider>
   );
 };

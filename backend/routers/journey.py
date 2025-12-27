@@ -14,7 +14,7 @@ router = APIRouter()
 @router.post("/check")
 def check_journey_popup(
     db: Session = Depends(get_db),
-    current_user: str = Depends(auth.get_current_user)
+    current_user: str = Depends(auth.get_current_active_user)
 ):
     """
     Decide if we should show the guided journey popup for this user today.
@@ -44,7 +44,7 @@ def check_journey_popup(
 
 @router.get("/progress")
 def get_journey_progress(
-    current_user: str = Depends(auth.get_current_user),
+    current_user: str = Depends(auth.get_current_active_user),
     db: Session = Depends(get_db)
 ):
     """Get user's journey progress (locked lessons and quiz scores)"""
@@ -67,7 +67,7 @@ def get_journey_progress(
 @router.put("/progress")
 def update_journey_progress(
     progress: Dict[str, Any],
-    current_user: str = Depends(auth.get_current_user),
+    current_user: str = Depends(auth.get_current_active_user),
     db: Session = Depends(get_db)
 ):
     """Update user's journey progress (locked lessons and quiz scores)"""

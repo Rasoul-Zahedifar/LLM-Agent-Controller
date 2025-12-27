@@ -9,7 +9,7 @@ import db.sessions as db
 import os
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from common.utils.auth import get_current_user
+from common.utils.auth import get_current_active_user
 from common.utils.database import get_db
 import models.schemas as schemas
 import models.models as models
@@ -26,7 +26,7 @@ openAIClient = AsyncOpenAI(api_key=cfg.api_key)
 
 @router.get("/sidebar")
 async def sidebar_data(
-    username: str = Depends(get_current_user),
+    username: str = Depends(get_current_active_user),
     db_session: Session = Depends(get_db)
 ):
     sessions = db.load_user_sessions(username)
@@ -70,7 +70,7 @@ async def sidebar_data(
     }
     
 @router.get("/sessions/{session_id}")
-async def get_session(session_id, username: str = Depends(get_current_user)):
+async def get_session(session_id, username: str = Depends(get_current_active_user)):
     session = db.get_session(username, session_id)
 
     if session:
@@ -86,7 +86,7 @@ class MessageBase(BaseModel):
 @router.put("/sessions/messages")
 async def handle_user_message(
     data: MessageBase, 
-    username: str = Depends(get_current_user),
+    username: str = Depends(get_current_active_user),
     db_session: Session = Depends(get_db)
 ):
     preferences = db_session.query(models.UserPreference).filter(
@@ -137,7 +137,7 @@ async def handle_user_message(
 
 @router.get("/preferences")
 async def get_preferences(
-    username: str = Depends(get_current_user),
+    username: str = Depends(get_current_active_user),
     db_session: Session = Depends(get_db)
 ):
     """Get user preferences"""
@@ -166,7 +166,7 @@ async def get_preferences(
 @router.put("/preferences")
 async def update_preferences(
     preference_update: schemas.UserPreferenceUpdate,
-    username: str = Depends(get_current_user),
+    username: str = Depends(get_current_active_user),
     db_session: Session = Depends(get_db)
 ):
     """Update user preferences"""
@@ -199,7 +199,7 @@ async def update_preferences(
 @router.delete("/sessions/{session_id}")
 async def delete_session(
     session_id, 
-    username: str = Depends(get_current_user),
+    username: str = Depends(get_current_active_user),
     db_session: Session = Depends(get_db)
 ):
     sessions = db.delete_session(username, session_id)
@@ -229,7 +229,7 @@ async def delete_session(
 
 @router.post("/sessions")
 async def add_session(
-    username: str = Depends(get_current_user),
+    username: str = Depends(get_current_active_user),
     db_session: Session = Depends(get_db)
 ):
     sessions = db.add_session(username)
@@ -258,7 +258,7 @@ async def add_session(
     }
 
 @router.get("/sessions/{session_id}/uploaded_files")
-async def get_uploadedFiles(session_id, username: str = Depends(get_current_user)):
+async def get_uploadedFiles(session_id, username: str = Depends(get_current_active_user)):
     return {
         "files": format_uploadedFiles(db.get_uploaded_files(username, session_id))
     }
@@ -267,7 +267,7 @@ async def get_uploadedFiles(session_id, username: str = Depends(get_current_user
 async def upload_files(
     session_id: str,
     files: List[UploadFile] = File(...),
-    username: str = Depends(get_current_user)
+    username: str = Depends(get_current_active_user)
 ):
     # Allowed file extensions
     allowed_extensions = {".pdf", ".jpg", ".jpeg", ".png"}
@@ -332,7 +332,7 @@ class FileBase(BaseModel):
     file_id: str
 
 @router.post("/sessions/{session_id}/delete_file")
-async def delete_file(session_id, data: FileBase, username: str = Depends(get_current_user)
+async def delete_file(session_id, data: FileBase, username: str = Depends(get_current_active_user)
 ):
     file_record = db.get_uploaded_files(username, session_id)
 
@@ -368,7 +368,7 @@ async def delete_file(session_id, data: FileBase, username: str = Depends(get_cu
 async def process_paint_image(
     session_id: str,
     image: UploadFile = File(...),
-    username: str = Depends(get_current_user)
+    username: str = Depends(get_current_active_user)
 ):
     """Process an image using OCR/vision to extract text."""
     try:

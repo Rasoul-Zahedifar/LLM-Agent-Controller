@@ -15,7 +15,7 @@ router = APIRouter()
 @router.post("/grade/save-answers")
 async def save_grade_answers(
     answers_batch: schemas.GradeAnswersBatch,
-    current_user: str = Depends(auth.get_current_user),
+    current_user: str = Depends(auth.get_current_active_user),
     db: Session = Depends(get_db)
 ):
     """
@@ -71,7 +71,7 @@ async def save_grade_answers(
 
 @router.get("/grade/user-score")
 async def get_user_score(
-    current_user: str = Depends(auth.get_current_user),
+    current_user: str = Depends(auth.get_current_active_user),
     db: Session = Depends(get_db)
 ):
     """

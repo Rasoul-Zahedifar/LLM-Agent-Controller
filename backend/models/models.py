@@ -10,6 +10,7 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, unique=True, index=True)
     hashed_password = Column(String)
+    is_active = Column(Boolean, default=True)
     grade_level = Column(JSON, nullable=True)
     courses = Column(JSON, nullable=True)
     interests = Column(JSON, nullable=True)
@@ -122,3 +123,4 @@ class Notification(Base):
 
     # Relationship to User
     user = relationship("User")
+
