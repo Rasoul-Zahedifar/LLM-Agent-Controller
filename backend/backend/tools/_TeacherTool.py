@@ -1,7 +1,7 @@
 from langchain.tools import ToolRuntime, tool
 from models.plan import TeachingPlan
 from common.prompts.prompt import PLAN_CURRICULUM_PROMPT
-from common.utils.make_llm import get_llm_from_context, get_llm
+from common.utils.make_llm import llm
 from models.schemas import GraphContext
 import db.sessions as db
 import uuid
@@ -23,7 +23,7 @@ def createPlan(user_query: str, runtime: ToolRuntime[GraphContext]):
     """
 
     context = runtime.context
-    llm_instance = get_llm_from_context(context) if context else get_llm()
+    llm_instance = runtime.context.get("llm_instance", llm)
     username = context.get("username")
     sid = context.get("session_id")
 
