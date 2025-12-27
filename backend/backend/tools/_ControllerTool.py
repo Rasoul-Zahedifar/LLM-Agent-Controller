@@ -324,12 +324,13 @@ class Tools:
 ct = Tools()
 
 ct_functions = [
-    ct.ode2sys,
-    ct.step_response, ct.impulse_response, ct.initial_response,
-    ct.nyquist, ct.margin, ct.frequency_response,
-    ct.poles, ct.zeros, ct.pzmap, ct.damp, ct.root_locus,
-    ct.lqr, ct.dlqr, ct.acker, ct.place, ct.place_varga, ct.lqe, ct.dlqe, ct.h2syn, ct.hinfsyn,
-    ct.dcgain, ct.evalfr, ct.ctrb, ct.obsv, ct.lyap, ct.dlyap,
+    # ct.ode2sys,
+    ct.step_response, 
+    # ct.impulse_response, ct.initial_response,
+    # ct.nyquist, ct.margin, ct.frequency_response,
+    # ct.poles, ct.zeros, ct.pzmap, ct.damp, ct.root_locus,
+    # ct.lqr, ct.dlqr, ct.acker, ct.place, ct.place_varga, ct.lqe, ct.dlqe, ct.h2syn, ct.hinfsyn,
+    # ct.dcgain, ct.evalfr, ct.ctrb, ct.obsv, ct.lyap, ct.dlyap,
 ]
 
 class ControlTool(BaseTool):

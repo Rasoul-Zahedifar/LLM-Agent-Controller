@@ -132,15 +132,6 @@ async def handle_user_message(
                               llm_provider=provider)
     return session
     
-    # plan = db.get_plan(username, data.id)
-
-    # if plan is None:
-    #     session = handle_user_without_plan(username, data.id, user_text, memory)
-    #     return session
-    # else:
-    #     session = handle_user_with_plan(username, data.id, user_text, plan, memory)
-    #     return session
-    
 @router.get("/preferences")
 async def get_preferences(
     username: str = Depends(get_current_user),
