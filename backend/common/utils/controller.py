@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from common.prompts.prompt import TITLE_PROMPT_TEMPLATE
 from services.openai_client import parse_llm_response
 from backend.parser._DeltaJourneyParser import get_delta_journey_context
+from common.utils.make_llm import get_llm_cache_key, get_llm, get_llm_from_context
 from common.utils.print_history import print_message_history
 
 # Constants
@@ -89,18 +90,19 @@ def run_graph(username, sid, mode, messages, llm_model=None, llm_temperature=Non
     """Run appropriate graph (supervisor/teacher) and extract user-facing response."""
     graph = supervisor_graph if mode == "RESULT-ONLY" else teacher_graph
     
-    # Build context with LLM config if provided
     context = {"session_id": sid, "username": username, "mode": mode}
-    if llm_model and llm_temperature is not None and llm_provider:
-        context.update({
-            "llm_model": llm_model,
-            "llm_temperature": llm_temperature,
-            "llm_provider": llm_provider
-        })
+    llm_instance = get_llm_from_context({
+        "llm_model": llm_model,
+        "llm_temperature": llm_temperature,
+        "llm_provider": llm_provider
+    })
+
+    context.update({
+        "llm_instance": llm_instance
+    })
     
     try:
-        # Take the last 4 messages (most recent), not the first 4
-        recent_messages = messages[-4:] if len(messages) > 4 else messages
+        recent_messages = messages[-14:] if len(messages) > 14 else messages
         
         if var.should_print_history:
             print_message_history(recent_messages, title=f"Input Messages (Session: {sid[:8]}, Mode: {mode})")

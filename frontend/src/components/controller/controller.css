@@ -310,6 +310,17 @@
   border-bottom-left-radius: 4px;
 }
 
+.controller-message .image-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.controller-message .image-container img {
+  max-width: 85%;
+  height: auto;
+}
+
 .controller-app table {
   width: 100%;
   border-collapse: collapse;
