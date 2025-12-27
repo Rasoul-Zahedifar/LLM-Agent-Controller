@@ -129,7 +129,9 @@ const useMessages = ({
             const payload = {
                 id: sessionID,
                 message: value,
-                page_data: pageData, // Include PageDataContext for Delta Journey and other contexts
+                // Only include page_data when in drawer mode (Delta Journey context)
+                // Don't include it on main controller page
+                page_data: drawerMode ? pageData : {},
             };
             const data = await fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", payload);
             setMessages(data)
@@ -141,7 +143,7 @@ const useMessages = ({
             loadSidebarData()
             setActiveSessionID(sessionID)
         }
-    }, [loadSidebarData, setActiveSessionID, pageData]);
+    }, [loadSidebarData, setActiveSessionID, pageData, drawerMode]);
 
     const sendUserInput = useCallback(() => {
         if(!isLoading && userInput){
