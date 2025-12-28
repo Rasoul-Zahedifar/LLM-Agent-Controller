@@ -1,0 +1,119 @@
+/* frontend/src/components/avatar/avatar.css */
+
+/* box including avatar */
+.avatar-container {
+  position: fixed;
+  width: 200px; /* */
+  height: 200px; /* */
+  z-index: 9999;
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Position variants, depending on the desired position of avatar relative to page edges */
+.avatar-position-bottom-right {
+  bottom: 20px !important;
+  right: 20px !important;
+}
+
+.avatar-position-bottom-left {
+  bottom: 20px !important;
+  left: 360px !important;
+}
+
+.avatar-position-top-right {
+  top: 20px !important;
+  right: 20px !important;
+}
+
+.avatar-position-top-left {
+  top: 20px !important;
+  left: 20px !important;
+}
+
+/* Canvas */
+.avatar-canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px; /* 16 */
+  background: linear-gradient(
+    135deg, 
+    rgba(102, 126, 234, 0.08) 0%, 
+    rgba(118, 75, 162, 0.08) 100%
+  );
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.5s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+.avatar-canvas canvas {
+  display: block; /* Removing inline spacing */
+  border-radius: 16px;
+}
+
+/* Loading state */
+.avatar-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  z-index: 10;
+}
+
+/* for when avatar is not loaded, short time show */
+.avatar-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(102, 126, 234, 0.2);
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive - Mobile */
+@media (max-width: 768px) {
+  .avatar-container {
+    width: 100px; /* */
+    height: 100px; /* */
+  }
+
+  .avatar-position-bottom-right {
+    bottom: 10px !important;
+    right: 10px !important;
+  }
+
+  .avatar-position-bottom-left {
+    bottom: 10px !important;
+    left: 180px !important; /* */
+  }
+
+  .avatar-position-top-right {
+    top: 80px !important; /* Below header on mobile */
+    right: 10px !important;
+  }
+
+  .avatar-position-top-left {
+    top: 80px !important;
+    left: 10px !important;
+  }
+}
+
+@media print {
+  .avatar-container {
+    display: none !important;
+  }
+}

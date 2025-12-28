@@ -1,0 +1,306 @@
+// frontend/src/components/avatar/avatar.jsx
+
+// imports
+import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import './avatar.css';
+
+export default function Avatar({
+  isVisible = true,
+  position = 'bottom-left', //
+  animationName = 'Standing Idle_1', //
+  modelPath = '/models/male_avatar.glb' //
+}) {
+  const mountRef = useRef(null);
+  const sceneRef = useRef(null);
+  const rendererRef = useRef(null);
+  const cameraRef = useRef(null);
+  const mixerRef = useRef(null);
+  const actionsRef = useRef({});
+  const clockRef = useRef(new THREE.Clock());
+  const [isLoading, setIsLoading] = useState(true);
+  const animationFrameRef = useRef(null);
+  const modelRef = useRef(null);
+
+  // reporting avatar presence
+  useEffect(() => {
+    console.log('🎬 Avatar mounted:', { isVisible, position, animationName });
+    
+    if (!isVisible || !mountRef.current) {
+      console.warn('⚠️ Not visible or no mount ref');
+      return;
+    }
+
+    // Scene setup
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(null); //
+    sceneRef.current = scene;
+    console.log('✅ Scene created');
+
+    // Camera setup - FIXED for better framing
+    const aspect = 200 / 200; //
+    const camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000); //
+    
+    // Position camera to capture upper body (portrait view)
+    camera.position.set(-0.1, 3.2, 1.5); //
+    camera.lookAt(-0.1, 3.2, 0); //
+    cameraRef.current = camera;
+    console.log('✅ Camera positioned:', camera.position);
+
+    // Renderer setup
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true
+    });
+    renderer.setSize(200, 200);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Limit for performance
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    
+    if (mountRef.current) {
+      mountRef.current.innerHTML = ''; // Clear any existing content
+      mountRef.current.appendChild(renderer.domElement);
+      console.log('✅ Renderer attached');
+    }
+    rendererRef.current = renderer;
+
+    // Enhanced Lighting for better visibility
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(2, 3, 3);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 1024;
+    keyLight.shadow.mapSize.height = 1024;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    fillLight.position.set(-2, 1, -1);
+    scene.add(fillLight);
+
+    const backLight = new THREE.DirectionalLight(0xffffff, 0.5);
+    backLight.position.set(0, 2, -2);
+    scene.add(backLight);
+    console.log('✅ Lights added');
+
+    // Load avatar GLB model
+    const loader = new GLTFLoader();
+    console.log('📦 Loading model from:', modelPath);
+    
+    loader.load(
+      modelPath,
+      (gltf) => {
+        console.log('✅ Model loaded!');
+        console.log('📊 Animations found:', gltf.animations.map(a => a.name));
+        
+        const model = gltf.scene;
+        modelRef.current = model;
+
+        // Calculate bounding box to properly center and scale the model
+        const box = new THREE.Box3().setFromObject(model);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        
+        console.log('📏 Model dimensions:', {
+          size: { x: size.x.toFixed(2), y: size.y.toFixed(2), z: size.z.toFixed(2) },
+          center: { x: center.x.toFixed(2), y: center.y.toFixed(2), z: center.z.toFixed(2) }
+        });
+
+        // Center the model at origin
+        model.position.x = -center.x;
+        model.position.y = -center.y;
+        model.position.z = -center.z;
+
+        // Scale model to fit nicely in viewport
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const targetSize = 1; //
+        const scale = targetSize / maxDim;
+        model.scale.setScalar(scale);
+        console.log('🔧 Applied scale:', scale.toFixed(3));
+
+        // Adjust final position for portrait view (show upper body)
+        model.position.y = -0.3; // Lower slightly to show head & shoulders //
+
+        // Enable shadows
+        model.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+            
+            // Ensure materials are visible
+            if (child.material) {
+              child.material.needsUpdate = true;
+            }
+          }
+        });
+
+        // reporting if avatar initialization is ready
+        scene.add(model);
+        console.log('✅ Model added to scene');
+
+        // Animation setup
+        if (gltf.animations && gltf.animations.length > 0) {
+          const mixer = new THREE.AnimationMixer(model);
+          mixerRef.current = mixer;
+
+          gltf.animations.forEach((clip) => {
+            const action = mixer.clipAction(clip);
+            actionsRef.current[clip.name] = action;
+            console.log('🎬 Animation available:', clip.name);
+          });
+
+          // Play initial animation
+          let animationPlayed = false;
+          
+          // Try exact match first
+          if (actionsRef.current[animationName]) {
+            actionsRef.current[animationName].play();
+            console.log('▶️ Playing:', animationName);
+            animationPlayed = true;
+          } 
+          // Try partial match (case-insensitive)
+          else {
+            const lowerAnimName = animationName.toLowerCase();
+            const matchedKey = Object.keys(actionsRef.current).find(key => 
+              key.toLowerCase().includes(lowerAnimName) || lowerAnimName.includes(key.toLowerCase())
+            );
+            
+            if (matchedKey) {
+              actionsRef.current[matchedKey].play();
+              console.log('▶️ Playing matched animation:', matchedKey);
+              animationPlayed = true;
+            }
+          }
+          
+          // Fallback to first animation if not found
+          if (!animationPlayed && Object.keys(actionsRef.current).length > 0) {
+            const firstKey = Object.keys(actionsRef.current)[0];
+            actionsRef.current[firstKey].play();
+            console.log('▶️ Playing fallback animation:', firstKey);
+          }
+        } else {
+          console.warn('⚠️ No animations found in model');
+        }
+
+        setIsLoading(false);
+      },
+      (progress) => {
+        // show loading progress
+        const percent = (progress.loaded / progress.total * 100).toFixed(0);
+        console.log(`📥 Loading: ${percent}%`);
+      },
+      (error) => {
+        // when no model can be loaded
+        console.error('❌ Error loading model:', error);
+        setIsLoading(false);
+      }
+    );
+
+    // Animation loop, updating every step
+    const animate = () => {
+      animationFrameRef.current = requestAnimationFrame(animate);
+
+      const delta = clockRef.current.getDelta();
+      if (mixerRef.current) {
+        mixerRef.current.update(delta);
+      }
+
+      renderer.render(scene, camera);
+    };
+    animate();
+    console.log('🎬 Animation loop started');
+
+    // Cleanup
+    return () => {
+      console.log('🧹 Cleaning up');
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      if (mountRef.current && renderer.domElement && mountRef.current.contains(renderer.domElement)) {
+        mountRef.current.removeChild(renderer.domElement);
+      }
+      
+      // Dispose of Three.js resources, removing model
+      renderer.dispose();
+      if (modelRef.current) {
+        scene.remove(modelRef.current);
+      }
+    };
+  }, [isVisible, modelPath]);
+
+  // Handle animation changes
+  useEffect(() => {
+    // when animation change is not availible
+    if (!mixerRef.current || !actionsRef.current) {
+      console.log('⚠️ Mixer not ready for animation change');
+      return;
+    }
+
+    console.log('🔄 Changing animation to:', animationName);
+
+    // Stop all current animations
+    Object.values(actionsRef.current).forEach(action => {
+      action.stop();
+    });
+
+    // Play new animation
+    let played = false;
+    
+    // Try exact match
+    if (actionsRef.current[animationName]) {
+      actionsRef.current[animationName].reset().fadeIn(0.3).play();
+      console.log('▶️ Playing:', animationName);
+      played = true;
+    } 
+    // Try partial match
+    else {
+      const lowerAnimName = animationName.toLowerCase();
+      const matchedKey = Object.keys(actionsRef.current).find(key => 
+        key.toLowerCase().includes(lowerAnimName) || lowerAnimName.includes(key.toLowerCase())
+      );
+      
+      if (matchedKey) {
+        actionsRef.current[matchedKey].reset().fadeIn(0.3).play();
+        console.log('▶️ Playing matched:', matchedKey);
+        played = true;
+      }
+    }
+
+    if (!played) {
+      console.warn(`⚠️ Animation "${animationName}" not found. Available:`, Object.keys(actionsRef.current));
+    }
+  }, [animationName]);
+
+  if (!isVisible) return null;
+
+  const positionClass = `avatar-position-${position}`;
+
+  // avatar full output
+  return (
+    <div className={`avatar-container ${positionClass}`}>
+      {isLoading && (
+        <div className="avatar-loading">
+          <div className="avatar-spinner"></div>
+          <div style={{ 
+            color: '#667eea', 
+            fontSize: '12px', 
+            marginTop: '8px',
+            fontWeight: '500'
+          }}>
+            Loading Avatar...
+          </div>
+        </div>
+      )}
+      <div
+        ref={mountRef}
+        className="avatar-canvas"
+        style={{ 
+          opacity: isLoading ? 0.3 : 1,
+          transition: 'opacity 0.5s ease'
+        }}
+      />
+    </div>
+  );
+}
