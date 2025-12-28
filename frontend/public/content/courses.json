@@ -63,7 +63,7 @@
     "title": "Nyquist Plot & Stability Criterion",
     "description": "Assess closed-loop stability via the encirclement of −1 and visualize loop dynamics.",
     "slug": "nyquist",
-    "active": false
+    "active": true
   },
   {
     "title": "Root Locus Design",

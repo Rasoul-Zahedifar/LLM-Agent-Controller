@@ -7,6 +7,7 @@ import ackermannVideo from "../../assets/static/ackermann.mp4";
 import polePlacementVideo from "../../assets/static/polePlacement.mp4";
 import stepResponseVideo from "../../assets/static/stepResponse.mp4";
 import bodePlotVideo from "../../assets/static/bodePlot.mp4";
+import nyquistVideo from "../../assets/static/nyquist.mp4";
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -24,15 +25,18 @@ const video_urls = {
     },
     "bode-plot": { 
         "videoURL": bodePlotVideo
+    }, 
+    "nyquist": { 
+        "videoURL": nyquistVideo
     }
-
 };
 
 const titles = {
     'ackermann': "Ackermann's Formulas Notes",
     'step-response': 'Step Response Notes',
     'pole-placement': 'Pole Placement',
-    'bode-plot': 'Bode Plots and Frequency Response'
+    'bode-plot': 'Bode Plots and Frequency Response',
+    'nyquist': 'Nyquist Plot & Stability Criterion'
 };
 
 const suggestedVideos = {
@@ -55,7 +59,13 @@ const suggestedVideos = {
         { title: "Control System Lectures - Bode Plots, Introduction", videoId: "_eh1conN6YM" },
         { title: "Bode Plot Explained: Basics, Procedure, Parameters, Stability, and Advantages", videoId: "h4tOpurJbyg" },
         { title: "Bode Plot Example", videoId: "WQzu2rnHG9A" }
+    ],
+    'nyquist': [ 
+        { title: "The Nyquist Stability Criterion", videoId: "XRDqbEVO2w0" },
+        { title: "Nyquist Stability Criterion, Part 1", videoId: "sof3meN96MA" },
+        { title: "Nyquist Plot: Steps, Drawing Procedure, and Solved Example 1", videoId: "cS9EtUbLHBc" }
     ]
+    
 };
 
 const SuggestedVideos = ({ videos }) => {
