@@ -36,7 +36,7 @@ def memory_node(state: State):
       result = memory_agent.invoke(input)
       goto = llm.with_structured_output(Router).invoke(result["input"]+"\n"+result["output"])["next"]
 
-    verbose = verbose_writer(result)
+    verbose = verbose_writer(result, agent_name="Memory")
     return Command(
         update={
             "messages": [

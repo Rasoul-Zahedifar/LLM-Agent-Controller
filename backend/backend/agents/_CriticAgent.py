@@ -11,4 +11,4 @@ critic_prefix = agents_config['critic']['prefix']
 critic_suffix = agents_config['critic']['suffix']
 
 
-critic_agent = initialize_agent(llm=llm, tools=[*critic_tools], agent_kwargs={'prefix':critic_prefix}, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
+critic_agent = initialize_agent(llm=llm, tools=[*critic_tools], agent_kwargs={'prefix':critic_prefix}, verbose=False, handle_parsing_errors=True, return_intermediate_steps=True)

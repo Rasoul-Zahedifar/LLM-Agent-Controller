@@ -3,7 +3,8 @@
 import torch
 import os
 from langgraph.graph import MessagesState
-
+from common.utils.print_history import print_agent_result
+import common.config.variables as var
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -15,15 +16,20 @@ class State(MessagesState):
 
 
 
-def verbose_writer(result):
-  verbose = ""
-  for i, step in enumerate(result["intermediate_steps"]):
-    agent_action = step[0]
-    if i != 0:
-        verbose += 'Thought: '
-    verbose += f"{agent_action.log}\n"
-    verbose += f"Observation: {step[1]}\n"
-  return verbose
+def verbose_writer(result, agent_name="Agent"):
+    if var.should_print_history:
+        try:
+            print_agent_result(result, agent_name=agent_name)
+        except Exception:
+            pass
+    verbose = ""
+    for i, step in enumerate(result["intermediate_steps"]):
+        agent_action = step[0]
+        if i != 0:
+            verbose += 'Thought: '
+        verbose += f"{agent_action.log}\n"
+        verbose += f"Observation: {step[1]}\n"
+    return verbose
 
 
 # LLM config manager

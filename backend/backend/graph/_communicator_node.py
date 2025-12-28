@@ -13,7 +13,7 @@ def communicator_node(state: State):
     input = COMMUNICATOR_NODE_INPUT.format(input_query=state['messages'][0].content, answer=(msg.content[0] for msg in state['messages'][1:] if isinstance(msg, HumanMessage)))
     result = communicator_agent.invoke(input)
     goto = END
-    verbose = verbose_writer(result)
+    verbose = verbose_writer(result, agent_name="Communicator")
     return Command(
         update={
             "messages": [

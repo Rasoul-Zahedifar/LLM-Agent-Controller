@@ -16,7 +16,7 @@ def debugger_node(state: State):
     result = debugger_agent.invoke(input)
     successful_debugging = True
     goto = "controller"
-    verbose = verbose_writer(result)
+    verbose = verbose_writer(result, agent_name="Debugger")
     return Command(
         update={
             "messages": [

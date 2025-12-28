@@ -55,5 +55,5 @@ def get_orchestrator_agent(llm_instance):
         model=llm_instance,
         system_prompt=orchestrator_prompt,
         middleware=[dynamic_model_selection, orchestrator_postprocess],
-        debug=True)
+        debug=False)
     return agent

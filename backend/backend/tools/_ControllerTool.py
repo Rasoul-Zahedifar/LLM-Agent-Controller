@@ -4,6 +4,7 @@ import control
 from langchain.tools import BaseTool, ToolRuntime
 from models.schemas import GraphContext
 import yaml
+import json
 import common.config.variables as var
 from typing import Callable, Any
 import matplotlib.pyplot as plt
@@ -16,7 +17,6 @@ import re
 from pathlib import Path
 
 matplotlib.use("agg")  # Use a non-interactive backend
-import matplotlib.pyplot as plt
 
 current_dir = os.path.dirname(__file__)    
 project_root = os.path.abspath(os.path.join(current_dir, "../.."))
@@ -348,8 +348,6 @@ class ControlTool(BaseTool):
                 )
         
         data['sid'] = runtime.context.get("session_id", "fallback123")
-        # Debug print
-        print(data)
 
         try:
             result = self.func(data=data)

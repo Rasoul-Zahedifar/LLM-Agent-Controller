@@ -12,7 +12,7 @@ def reasoner_node(state: State):
     input = REASONER_NODE_INPUT.format(input_query=state['messages'][0].content)
     result = reasoner_agent.invoke(input)
     goto = "planner"
-    verbose = verbose_writer(result)
+    verbose = verbose_writer(result, agent_name="Reasoner")
     return Command(
         update={
             "messages": [
