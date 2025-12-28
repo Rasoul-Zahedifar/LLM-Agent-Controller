@@ -1,13 +1,11 @@
 # backend/backend/agents/_DebuggerAgent.py
 
-import yaml
+from common.config.agents import get_agents_config
 from backend.tools._DebuggerTool import debugger_tools
 from langchain_classic.agents import initialize_agent
 from common.utils.make_llm import llm
 
-with open('common/config/agents.yaml', 'r') as f:
-    agents_config = yaml.safe_load(f)['agents']
-
+agents_config = get_agents_config()
 
 debugger_prefix = agents_config['debugger']['prefix']
 debugger_suffix = agents_config['debugger']['suffix']

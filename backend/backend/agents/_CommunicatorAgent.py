@@ -1,13 +1,11 @@
 # backend/backend/agents/_CommunicatorAgent.py
 
-import yaml
+from common.config.agents import get_agents_config
 from backend.tools._CommunicatorTool import communicator_tools
 from langchain_classic.agents import initialize_agent
 from common.utils.make_llm import llm
 
-with open('common/config/agents.yaml', 'r') as f:
-    agents_config = yaml.safe_load(f)['agents']
-
+agents_config = get_agents_config()
 
 communicator_prefix = agents_config['communicator']['prefix']
 communicator_suffix = agents_config['communicator']['suffix']
