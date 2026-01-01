@@ -1,4 +1,5 @@
 /* frontend/src/components/avatar/avatar.css */
+/* lines with a /* at the end are components that can be changed based on style */
 
 /* box including avatar */
 .avatar-container {
@@ -20,7 +21,7 @@
 
 .avatar-position-bottom-left {
   bottom: 20px !important;
-  left: 360px !important;
+  left: 360px !important; /* */
 }
 
 .avatar-position-top-right {
@@ -37,7 +38,7 @@
 .avatar-canvas {
   width: 100%;
   height: 100%;
-  border-radius: 20px; /* 16 */
+  border-radius: 20px; /* */
   background: linear-gradient(
     135deg, 
     rgba(102, 126, 234, 0.08) 0%, 

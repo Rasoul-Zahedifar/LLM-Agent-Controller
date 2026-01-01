@@ -1,4 +1,5 @@
 // frontend/src/components/avatar/avatar.jsx
+// lines with a // at the end are components that can be changed based on style
 
 // imports
 import React, { useEffect, useRef, useState } from 'react';
@@ -43,8 +44,8 @@ export default function Avatar({
     const camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000); //
     
     // Position camera to capture upper body (portrait view)
-    camera.position.set(-0.1, 3.2, 1.5); //
-    camera.lookAt(-0.1, 3.2, 0); //
+    camera.position.set(0, 1.2, 0.7); //
+    camera.lookAt(0, 1.2, 0); //
     cameraRef.current = camera;
     console.log('✅ Camera positioned:', camera.position);
 
@@ -53,7 +54,7 @@ export default function Avatar({
       antialias: true,
       alpha: true
     });
-    renderer.setSize(200, 200);
+    renderer.setSize(200, 200); //
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Limit for performance
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -115,13 +116,13 @@ export default function Avatar({
 
         // Scale model to fit nicely in viewport
         const maxDim = Math.max(size.x, size.y, size.z);
-        const targetSize = 1; //
+        const targetSize = 1.8; //
         const scale = targetSize / maxDim;
         model.scale.setScalar(scale);
         console.log('🔧 Applied scale:', scale.toFixed(3));
 
         // Adjust final position for portrait view (show upper body)
-        model.position.y = -0.3; // Lower slightly to show head & shoulders //
+        model.position.y = -0.3; //
 
         // Enable shadows
         model.traverse((child) => {

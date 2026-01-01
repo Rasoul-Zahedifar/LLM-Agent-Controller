@@ -27,6 +27,7 @@ export default function VideoSection({ videoURL, onVideoTimeUpdate, shouldPause 
   const { isMobile } = useResponsive();
   const videoPlayerRef = useRef(null);
   // presenting the initial animation which is standing still
+  // all animations are: Standing Idle_1, Talking_2, Pointing_4, Clapping_5
   const [currentAnimation, setCurrentAnimation] = useState('Standing Idle_1'); //
 
   // Force re-render when mobile state changes
