@@ -14,14 +14,22 @@ const getFormatedTime = (timeInSeconds) => {
 export default function VideoPlayer({
     videoURL,
     setCurrentTime=undefined,
+    shouldPause=false,
 }) {
-    const { register, videoState } = useVideoController();
+    const { register, videoState, controller } = useVideoController();
 
     useEffect(()=>{
         if(setCurrentTime){
             setCurrentTime(videoState.currentTime)
         }
     }, [videoState.currentTime, setCurrentTime])
+
+    // Pause video when shouldPause is true
+    useEffect(() => {
+        if (shouldPause && videoState.isPlaying) {
+            controller.pause();
+        }
+    }, [shouldPause, videoState.isPlaying, controller])
 
     if(!videoURL){
         return(

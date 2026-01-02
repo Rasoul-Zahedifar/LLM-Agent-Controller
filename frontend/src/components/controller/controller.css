@@ -144,15 +144,18 @@
   position: relative;
   flex: 1;
   display: flex;
+  flex-direction: column;
   justify-content: center;
+  align-items: center;
   background-color: #fff;
   overflow: hidden;
   height: 100%;
 }
 
 .controller-main .messages_container {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
 }
@@ -305,4 +308,40 @@
   width: 100%;
   max-width: 100%;
   border-bottom-left-radius: 4px;
+}
+
+.controller-message .image-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.controller-message .image-container img {
+  max-width: 85%;
+  height: auto;
+}
+
+.controller-app table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+}
+
+.controller-app th {
+  border: 1px solid #d1d5db;
+  padding: 0.5rem 0.75rem;
+  background-color: #f3f4f6;
+  text-align: left;
+  font-weight: 600;
+}
+
+.controller-app td {
+  border: 1px solid #d1d5db;
+  padding: 0.5rem 0.75rem;
+  vertical-align: top;
+}
+
+.controller-app td, .controller-app th {
+  text-align: center;
 }

@@ -4,6 +4,7 @@ import control
 from langchain.tools import BaseTool, ToolRuntime
 from models.schemas import GraphContext
 import yaml
+import json
 import common.config.variables as var
 from typing import Callable, Any
 import matplotlib.pyplot as plt
@@ -13,9 +14,9 @@ import db.sessions as db
 import os
 import sympy as sp
 import re
+from pathlib import Path
 
 matplotlib.use("agg")  # Use a non-interactive backend
-import matplotlib.pyplot as plt
 
 current_dir = os.path.dirname(__file__)    
 project_root = os.path.abspath(os.path.join(current_dir, "../.."))
@@ -36,7 +37,7 @@ def save_figure_to_file(plt, sid):
             image_path = os.path.join(image_dir, image_filename)
             plt.savefig(image_path)
                         
-            return os.path.join(BACKEND_URL, image_path)
+            return f"{BACKEND_URL}/{Path(image_path).as_posix()}"
     return None
 
 class Tools:
@@ -324,12 +325,13 @@ class Tools:
 ct = Tools()
 
 ct_functions = [
-    ct.ode2sys,
-    ct.step_response, ct.impulse_response, ct.initial_response,
-    ct.nyquist, ct.margin, ct.frequency_response,
-    ct.poles, ct.zeros, ct.pzmap, ct.damp, ct.root_locus,
-    ct.lqr, ct.dlqr, ct.acker, ct.place, ct.place_varga, ct.lqe, ct.dlqe, ct.h2syn, ct.hinfsyn,
-    ct.dcgain, ct.evalfr, ct.ctrb, ct.obsv, ct.lyap, ct.dlyap,
+    # ct.ode2sys,
+    ct.step_response, 
+    # ct.impulse_response, ct.initial_response,
+    # ct.nyquist, ct.margin, ct.frequency_response,
+    # ct.poles, ct.zeros, ct.pzmap, ct.damp, ct.root_locus,
+    # ct.lqr, ct.dlqr, ct.acker, ct.place, ct.place_varga, ct.lqe, ct.dlqe, ct.h2syn, ct.hinfsyn,
+    # ct.dcgain, ct.evalfr, ct.ctrb, ct.obsv, ct.lyap, ct.dlyap,
 ]
 
 class ControlTool(BaseTool):
@@ -346,8 +348,6 @@ class ControlTool(BaseTool):
                 )
         
         data['sid'] = runtime.context.get("session_id", "fallback123")
-        # Debug print
-        print(data)
 
         try:
             result = self.func(data=data)

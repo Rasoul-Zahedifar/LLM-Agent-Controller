@@ -12,7 +12,7 @@ def researcher_node(state: State):
     input = RESEARCHER_NODE_INPUT.format(input_query=state['messages'][0].content)
     result = researcher_agent.invoke(input)
     goto = "planner"
-    verbose = verbose_writer(result)
+    verbose = verbose_writer(result, agent_name="Researcher")
     return Command(
         update={
             "messages": [

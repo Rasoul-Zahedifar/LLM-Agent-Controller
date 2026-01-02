@@ -28,6 +28,8 @@ export default function SectionRenderer({
   quizResetKeys,
   onQuizComplete,
   onQuizReset,
+  onVideoTimeUpdate,
+  shouldPauseVideo,
 }) {
   return (
     <div
@@ -39,7 +41,11 @@ export default function SectionRenderer({
     >
       {/* Video – فقط برای درس فعلی */}
       <div style={paneStyle(section === "video")}>
-        <VideoSection videoURL={videoURL} />
+        <VideoSection 
+          videoURL={videoURL} 
+          onVideoTimeUpdate={onVideoTimeUpdate}
+          shouldPause={shouldPauseVideo}
+        />
       </div>
 
       {/* Notes – برای هر درس یک NotesSection جدا */}

@@ -13,4 +13,4 @@ reasoner_prefix = agents_config['reasoner']['prefix']
 reasoner_suffix = agents_config['reasoner']['suffix']
 
 
-reasoner_agent = initialize_agent(llm=llm, tools=[*reasoner_tools], agent_kwargs={'prefix':reasoner_prefix}, verbose=True, handle_parsing_errors=True, return_intermediate_steps=True)
+reasoner_agent = initialize_agent(llm=llm, tools=[*reasoner_tools], agent_kwargs={'prefix':reasoner_prefix}, verbose=False, handle_parsing_errors=True, return_intermediate_steps=True)

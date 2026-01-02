@@ -1,5 +1,6 @@
 # backend/models/schemas.py
 
+from langchain_openai import ChatOpenAI
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from typing_extensions import TypedDict
@@ -52,9 +53,7 @@ class Token(BaseModel):
 class GraphContext(TypedDict):
     username: str
     session_id: str
-    llm_model: str | None
-    llm_temperature: float | None
-    llm_provider: str | None
+    llm_instance: ChatOpenAI
 
 class UserPreferenceBase(BaseModel):
     llm_type: Optional[str] = "gpt-4o"

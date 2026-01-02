@@ -11,11 +11,15 @@ import UploadPopup from "../upload/UploadPopup";
 interface IProps {
     loadSidebarData: () => void;
     drawerMode?: boolean;
+    drawerActiveSessionID?: string;
+    setDrawerActiveSessionID?: (id: string) => void;
 }
 
 const Messages = ({
     loadSidebarData,
-    drawerMode = false
+    drawerMode = false,
+    drawerActiveSessionID,
+    setDrawerActiveSessionID
 }: IProps) => {
     const {
         messages,
@@ -32,12 +36,17 @@ const Messages = ({
         setShowPaintCanvas,
         handlePaintSave,
         openUploadPopup,
-        setOpenUploadPopup} = useMessages({loadSidebarData, drawerMode})
+        setOpenUploadPopup} = useMessages({
+            loadSidebarData, 
+            drawerMode,
+            drawerActiveSessionID,
+            setDrawerActiveSessionID
+        })
     const chatEndRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
         if (chatEndRef.current) {
-            chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+            chatEndRef.current.scrollIntoView({ behavior: 'smooth', block: "nearest" });
         }
     }, [messages?.message_list.length, chatEndRef]);
 
