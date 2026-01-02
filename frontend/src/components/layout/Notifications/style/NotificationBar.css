@@ -8,6 +8,10 @@
   right: 15px;
   z-index: 10000;
   font-family: 'JetBrains Mono', monospace;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
 }
 
 /* Main Toggle Button */
@@ -46,6 +50,64 @@
 .notification-toggle:hover .notification-icon-main {
   transform: scale(1.1);
 }
+
+/* Daily Question Button */
+.daily-question-toggle {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  border: 2px solid rgba(99, 102, 241, 0.4);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.8), rgba(139, 92, 246, 0.8));
+  backdrop-filter: blur(20px);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  position: relative;
+  font-size: 18px;
+}
+
+.daily-question-toggle:hover {
+  transform: scale(1.05);
+  border-color: rgba(99, 102, 241, 0.8);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+}
+
+.daily-question-icon {
+  transition: transform 0.2s ease;
+}
+
+.daily-question-icon {
+  transition: transform 0.2s ease;
+}
+
+.daily-question-toggle:hover .daily-question-icon {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.daily-question-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+  z-index: 1;
+}
+
+
 
 .notification-badge {
   position: absolute;

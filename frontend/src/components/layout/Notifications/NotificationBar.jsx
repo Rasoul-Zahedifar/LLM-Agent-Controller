@@ -7,18 +7,73 @@ import DailyStreakPopup from './DailyStreakPopup';
 import NotificationSettings from './NotificationSettings';
 import './style/NotificationBar.css';
 
-const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
+const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestionOpen, username }) => {
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [activeTab, setActiveTab] = useState('reminders');
   const [showSettings, setShowSettings] = useState(false);
   const [dailyStreakPopup, setDailyStreakPopup] = useState({ isOpen: false, data: null, username: '' });
+  const [unansweredCount, setUnansweredCount] = useState(0);
+
+  // Get unanswered questions count (daily questions remaining)
+  const getUnansweredCount = () => {
+    try {
+      if (!username || username === 'Player') {
+        setUnansweredCount(0);
+        return;
+      }
+
+      // Get today's daily questions
+      const today = new Date().toDateString();
+      const dailyQuestions = localStorage.getItem(`daily_questions_${username}_${today}`);
+      if (!dailyQuestions) {
+        setUnansweredCount(0);
+        return;
+      }
+
+      const questions = JSON.parse(dailyQuestions);
+      const answered = localStorage.getItem(`answered_questions_${username}`);
+      const answeredIds = answered ? JSON.parse(answered) : [];
+
+      // Count remaining unanswered daily questions
+      const remaining = questions.filter(q => !answeredIds.includes(q.id)).length;
+      setUnansweredCount(remaining);
+    } catch (error) {
+      console.error('Failed to get unanswered count:', error);
+      setUnansweredCount(0);
+    }
+  };
 
   // Fetch notifications from API
   useEffect(() => {
     fetchNotifications();
-  }, []);
+    if (username && username !== 'Player') {
+      getUnansweredCount();
+    }
+    
+    // Refresh unanswered count periodically
+    const interval = username && username !== 'Player' ? setInterval(getUnansweredCount, 3000) : null;
+    
+    // Listen for daily question close event
+    const handleDailyQuestionClose = () => {
+      setTimeout(getUnansweredCount, 500);
+    };
+
+    // Listen for daily question answered event
+    const handleDailyQuestionAnswered = () => {
+      setTimeout(getUnansweredCount, 500);
+    };
+    
+    window.addEventListener('dailyQuestionClosed', handleDailyQuestionClose);
+    window.addEventListener('dailyQuestionAnswered', handleDailyQuestionAnswered);
+    
+    return () => {
+      if (interval) clearInterval(interval);
+      window.removeEventListener('dailyQuestionClosed', handleDailyQuestionClose);
+      window.removeEventListener('dailyQuestionAnswered', handleDailyQuestionAnswered);
+    };
+  }, [username]);
 
   const fetchNotifications = async () => {
     try {
@@ -204,6 +259,23 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
           <span className="notification-badge">{unreadCount}</span>
         )}
         <span className="notification-tooltip">Reminders & Notifications</span>
+      </button>
+
+      {/* Daily Question Button - always shown */}
+      <button
+        className="daily-question-toggle"
+        onClick={() => {
+          if (onDailyQuestionOpen) onDailyQuestionOpen();
+          // Refresh unanswered count when opening
+          setTimeout(() => {
+            getUnansweredCount();
+          }, 500);
+        }}
+      >
+        <span className="daily-question-icon">❓</span>
+        {unansweredCount > 0 && (
+          <span className="daily-question-badge">{unansweredCount}</span>
+        )}
       </button>
 
       {/* Expanded Panel */}
