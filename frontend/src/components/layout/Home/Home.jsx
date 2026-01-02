@@ -12,6 +12,7 @@ import useSearch from "./hooks/useSearch";
 import useHelpTour from "./hooks/useHelpTour";
 import fetchInstance from "../../../api/fetchInstance";
 import UserRankDisplay from "../../common/UserRankDisplay";
+import LeaderboardTable from "../../common/LeaderboardTable";
 import NotificationBar from "../Notifications/NotificationBar";
 import DailyQuestion from "../DailyQuestion/DailyQuestion";
 import logoutIcon from "../../../assets/static/logout.png";
@@ -84,6 +85,9 @@ const Home = () => {
     <div className={`home-container ${help.active ? 'help-active' : ''}`}>
       {/* User Rank Display - Upper Left Corner */}
       <UserRankDisplay score={userScore} loading={scoreLoading} username={username} />
+
+      {/* Leaderboard Table - Below User Rank Display */}
+      <LeaderboardTable currentUsername={username} loading={scoreLoading} />
 
       {/* Notification Bar - Upper Right Corner */}
       <NotificationBar

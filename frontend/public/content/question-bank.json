@@ -59,6 +59,21 @@
       "category": "ackermann",
       "created_at": "2026-01-02T19:32:41.262395",
       "updated_at": "2026-01-02T19:32:41.262974"
+    },
+    {
+      "id": 5,
+      "question": "BBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "options": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "correct_answer": 1,
+      "score": 10,
+      "category": "ackermann",
+      "created_at": "2026-01-02T20:54:53.350118",
+      "updated_at": "2026-01-02T20:54:53.350118"
     }
   ]
 }
