@@ -1,240 +1,112 @@
-from langchain.tools import ToolRuntime, tool
-from models.plan import TeachingPlan
-from common.prompts.prompt import PLAN_CURRICULUM_PROMPT
-from common.utils.make_llm import llm
-from models.schemas import GraphContext
-import db.sessions as db
-import uuid
+from common.prompts import teacher as tPrompt 
+from models.teacher import Learning, CourseMaterial, Node
 
-@tool 
-def createPlan(user_query: str, runtime: ToolRuntime[GraphContext]):
-    """
-    Generate a full teaching plan based on the user's topic query.
+def validate_learning_path(learning: Learning) -> bool:
+    node_ids = {node["id"] for node in learning["nodes"]}
 
-    Parameters:
-    - user_query (str)
-    
-    Returns:
-    - The first step (dict) in created plan if plan generated successfully, otherwise None:
-        - current_step_number (int, 1-based)
-        - total_steps (int)
-        - step (dict)
-        - plan_id (str) 
-    """
+    if len(node_ids) != len(learning["nodes"]):
+        return False
 
-    context = runtime.context
-    llm_instance = runtime.context.get("llm_instance", llm)
-    username = context.get("username")
-    sid = context.get("session_id")
+    for edge in learning["edges"]:
+        if edge["source"] not in node_ids or edge["target"] not in node_ids:
+            return False
 
-    if not username or not sid:
-        return {}
-    if not user_query:
-        return "Error: Missing user_query"
+    for node in learning["nodes"]:
+        for prereq in node["prerequisites"]:
+            if prereq not in node_ids:
+                return False
 
-    system_prompt = PLAN_CURRICULUM_PROMPT.format(user_question=user_query)
+    graph = {nid: [] for nid in node_ids}
+    for edge in learning["edges"]:
+        graph[edge["source"]].append(edge["target"])
 
-    plan = llm_instance.with_structured_output(TeachingPlan).invoke(system_prompt)
-    plan.id = str(uuid.uuid4())
-    plan.current_step_index = 0
-    plan_dict = plan.model_dump()
+    visited, stack = set(), set()
 
-    db.add_plan(username, sid, plan_dict)
+    def has_cycle(n):
+        if n in stack:
+            return True
+        if n in visited:
+            return False
+        visited.add(n)
+        stack.add(n)
+        for nxt in graph[n]:
+            if has_cycle(nxt):
+                return True
+        stack.remove(n)
+        return False
 
-    steps = plan_dict.get("steps", [])
+    return not any(has_cycle(n) for n in node_ids)
 
-    if not steps:
-        return None
+def create_learning_path(
+    llm_instance,
+    user_query: str,
+    max_retries: int = 3
+) -> Learning:
+    structured_llm = llm_instance.with_structured_output(Learning)
 
-    return {
-        "current_step_number": 1,
-        "total_steps": len(steps),
-        "step": steps[0],
-        "plan_id": plan.id,
-    }
+    prompt = tPrompt.LEARNING_PATH + "\n\n" + f"Create a learning path for the this user query: {user_query}"
 
-@tool
-def getPlansTopicList(runtime: ToolRuntime[GraphContext]):
-    """
-    Return a list of teaching plan IDs and titles.
-    """
+    last_error = None
 
-    context = runtime.context
-    username = context.get("username", None)
-    sid = context.get("session_id", None)
-    if(not username or not sid):
-        return []
-    
-    plans = db.get_plans(username, sid)
-    if not plans:
-        return []
-    
-    return [
-        {
-            "id": plan.get("id"),
-            "topic": plan.get("plan")
-        }
-        for plan in plans
-    ]
+    for _ in range(max_retries):
+        try:
+            result: Learning = structured_llm.invoke(prompt)
+            if validate_learning_path(result):
+                return result
 
-@tool
-def getTeachingPlanByID(plan_id: str, runtime: ToolRuntime[GraphContext]):
-    """
-    Retrieve a full teaching plan by its ID.
+            last_error = "Validation failed (invalid DAG or references)."
 
-    Parameters:
-    - plan_id (str): Unique identifier of the teaching plan to retrieve.
+        except Exception as e:
+            last_error = str(e)
 
-    Returns:
-    - The full teaching plan for the given ID if it exists in the current user session, otherwise None.
-    """
-
-    context = runtime.context
-    username = context.get("username")
-    sid = context.get("session_id")
-
-    if not username or not sid:
-        return None
-
-    plans = db.get_plans(username, sid)
-    if not plans:
-        return None
-
-    for plan in plans:
-        if plan.get("id", None) == plan_id:
-            return plan
-
-    return None
-
-@tool
-def updatePlanCurrentStep(
-    plan_id: str,
-    current_step_index: int,
-    runtime: ToolRuntime[GraphContext],
-):
-    """
-    Update the current step index of a teaching plan.
-
-    Parameters:
-    - plan_id (str): Unique identifier of the teaching plan to update.
-    - current_step_index (int): New index of the current step (0-based). Must be within the range of the plan's steps.
-    
-    Returns:
-    - Success message with updated step index, or an error if the plan is not found or the index is out of range.
-    """
-
-    context = runtime.context
-    username = context.get("username")
-    sid = context.get("session_id")
-
-    if not username or not sid:
-        return None
-
-    plans = db.get_plans(username, sid)
-    if not plans:
-        return None
+    raise RuntimeError(
+        f"Failed to generate a valid learning path after {max_retries} attempts. "
+        f"Last error: {last_error}"
+    )
 
 
-    res = db.update_plan_progress(username, sid, plan_id, current_step_index)
-    if(res.get("error", None) == None):
-        return {
-            "message": "Plan progress updated",
-            "plan_id": plan_id,
-            "current_step_index": current_step_index
-        }
-    else:
-        return res
-    
-@tool
-def goToNextPlanStep(
-    plan_id: str,
-    runtime: ToolRuntime[GraphContext],
-):
-    """
-    Advance the current step index of a teaching plan to the next step and returns the next step.
+def validate_course_material(material: CourseMaterial) -> bool:
+    quizzes = material.get("quizzes", [])
+    for quiz in quizzes:
+        options = quiz.get("options")
+        if not options or len(options) != 4:
+            return False
+        answerIndex = float(quiz.get("answer_idx", -1))
+        if answerIndex > 3 or answerIndex < 0:
+            return False
 
-    Parameters:
-    - plan_id (str): Unique identifier of the teaching plan to update.
+    return True
 
-    Returns:
-    - Success message with the new step, or an error if the plan is not found or already at the last step.
-    """
+def get_course_material(
+    llm_instance,
+    node: Node,
+    max_retries: int = 3
+) -> CourseMaterial:
+    structured_llm = llm_instance.with_structured_output(CourseMaterial)
 
-    context = runtime.context
-    username = context.get("username")
-    sid = context.get("session_id")
+    prompt = (tPrompt.COURSE_GENERATION +
+              "\n\n" +
+              f"""
+              Node information:
+                Title: {node['title']}
+                Description: {node['description']}
+                """)
 
-    if not username or not sid:
-        return None
+    last_error = None
+    for _ in range(max_retries):
+        try:
+            result: CourseMaterial = structured_llm.invoke(prompt)
+            if validate_course_material(result):
+                result["node_id"] = node["id"]
+                result["title"] = node["title"]
+                return result
 
-    plans = db.get_plans(username, sid)
-    if not plans:
-        return {"error": "No plans found"}
+            last_error = "Validation failed (missing depth, example, or quiz)."
 
-    plan = next((p for p in plans if p["id"] == plan_id), None)
-    if not plan:
-        return {"error": "Plan not found"}
+        except Exception as e:
+            last_error = str(e)
 
-    steps = plan.get("steps", [])
-    current_index = plan.get("current_step_index", 0)
-
-    if current_index + 1 >= len(steps):
-        return {"error": "Already at the last step"}
-
-    next_index = current_index + 1
-
-    res = db.update_plan_progress(username, sid, plan_id, next_index)
-    if res.get("error") is None:
-        return {
-            "message": "Advanced to next step",
-            "plan_id": plan_id,
-            "current_step_number": next_index+1,
-            "total_steps": len(steps),
-            "step": steps[next_index],
-        }
-    else:
-        return res
-
-    
-@tool
-def getCurrentStep(plan_id: str, runtime: ToolRuntime[GraphContext]):
-    """
-    Retrieve only the current step of a teaching plan based on its current_step_index.
-
-    Parameters:
-    - plan_id (str): Unique identifier of the teaching plan.
-
-    Returns:
-    - The current step (dict) if found, otherwise None:
-        - current_step_number (int, 1-based)
-        - total_steps (int)
-        - step (dict)
-    """
-
-    context = runtime.context
-    username = context.get("username")
-    sid = context.get("session_id")
-
-    if not username or not sid:
-        return None
-
-    plan = getTeachingPlanByID.func(plan_id, runtime)
-    if not plan:
-        return None
-
-    steps = plan.get("steps", [])
-    current_index = plan.get("current_step_index", 0)
-
-    if current_index < 0 or current_index >= len(steps):
-        return None
-    
-    output = {
-        "current_step_number": current_index + 1,
-        "total_steps": len(steps),
-        "step": steps[current_index],
-    }
-
-    return output
-
-    
-teacher_tools = [createPlan, getPlansTopicList, getCurrentStep, goToNextPlanStep]
+    raise RuntimeError(
+        f"Failed to generate valid course material after {max_retries} attempts. "
+        f"Last error: {last_error}"
+    )
