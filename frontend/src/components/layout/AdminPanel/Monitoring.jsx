@@ -260,7 +260,7 @@ const Monitoring = () => {
                   return (
                   <div key={lesson.course_slug} className="course-analytics">
                     <div
-                      className="course-header"
+                      className="monitoring-course-header"
                       onClick={() => toggleCourseExpansion(lesson.course_slug)}
                       style={{
                         cursor: 'pointer',

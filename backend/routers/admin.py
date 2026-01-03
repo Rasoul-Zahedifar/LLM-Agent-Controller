@@ -468,8 +468,21 @@ def get_quiz_statistics(
 ):
     """Get quiz statistics for all questions"""
     try:
-        # Get all quiz questions from the quiz file
-        courses_info = get_course_info()
+        # Load quiz data from JSON file to get correct answers
+        import os
+        quiz_file_path = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend', 'public', 'content', 'quiz.json')
+        with open(quiz_file_path, 'r', encoding='utf-8') as f:
+            quiz_data = json.load(f)
+
+        # Create a mapping of course_slug -> question_id -> correct_option
+        correct_answers_map = {}
+        for section in quiz_data['sections']:
+            course_slug = section['course']
+            if course_slug not in correct_answers_map:
+                correct_answers_map[course_slug] = {}
+            for problem in section['problems']:
+                question_id = problem['id']
+                correct_answers_map[course_slug][question_id] = problem['correct_option']
 
         # Get all quiz answers
         quiz_answers = db.query(models.QuizAnswer).all()
@@ -503,12 +516,17 @@ def get_quiz_statistics(
         stats = []
 
         for course_slug in journey_course_slugs:
-            course_info = courses_info.get(course_slug)
+            course_info = base_courses.get(course_slug)
             if not course_info:
                 continue
 
             for question_id in range(1, course_info["total_questions"] + 1):
                 question_key = f"{course_slug}_{question_id}"
+
+                # Get correct option from quiz.json
+                correct_option = None
+                if course_slug in correct_answers_map and question_id in correct_answers_map[course_slug]:
+                    correct_option = str(correct_answers_map[course_slug][question_id])
 
                 # Get all answers for this question
                 question_answers = all_answers.get(question_key, [])
@@ -527,29 +545,26 @@ def get_quiz_statistics(
                 total_all_answers = len(question_answers)
                 correct_all_answers = 0
 
-                for answer in question_answers:
-                    option_key = str(answer.user_answer)
-                    if option_key in all_time_option_counts:
-                        all_time_option_counts[option_key] += 1
-                    if answer.user_answer == answer.correct_answer:
-                        correct_all_answers += 1
+                if correct_option is not None:
+                    for answer in question_answers:
+                        option_key = str(answer.user_answer)
+                        if option_key in all_time_option_counts:
+                            all_time_option_counts[option_key] += 1
+                        if str(answer.user_answer) == correct_option:
+                            correct_all_answers += 1
 
                 # Calculate first-time statistics
                 first_time_option_counts = {opt: 0 for opt in all_options}
                 total_first_answers = len(first_time_question_answers)
                 correct_first_answers = 0
 
-                for answer in first_time_question_answers:
-                    option_key = str(answer.user_answer)
-                    if option_key in first_time_option_counts:
-                        first_time_option_counts[option_key] += 1
-                    if answer.user_answer == answer.correct_answer:
-                        correct_first_answers += 1
-
-                # Calculate percentages
-                correct_option = None
-                if question_answers:
-                    correct_option = str(question_answers[0].correct_answer)
+                if correct_option is not None:
+                    for answer in first_time_question_answers:
+                        option_key = str(answer.user_answer)
+                        if option_key in first_time_option_counts:
+                            first_time_option_counts[option_key] += 1
+                        if str(answer.user_answer) == correct_option:
+                            correct_first_answers += 1
 
                 stat = {
                     "course": course_slug,
@@ -1108,3 +1123,245 @@ def get_user_details(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error getting user details: {str(e)}")
+
+
+# Forum Management Endpoints
+
+@router.get("/forums/pending")
+def get_pending_forums(
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Get all pending forum posts for admin approval"""
+    try:
+        pending_forums = db.query(models.Forum).filter(
+            models.Forum.status == "pending"
+        ).order_by(models.Forum.created_at.desc()).all()
+
+        return [
+            {
+                "id": forum.id,
+                "title": forum.title,
+                "content": forum.content,
+                "author": forum.author,
+                "status": forum.status,
+                "created_at": forum.created_at,
+                "updated_at": forum.updated_at
+            }
+            for forum in pending_forums
+        ]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error getting pending forums: {str(e)}")
+
+
+@router.get("/forums/approved")
+def get_approved_forums(
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Get all approved forum posts"""
+    try:
+        approved_forums = db.query(models.Forum).filter(
+            models.Forum.status == "approved"
+        ).order_by(models.Forum.created_at.desc()).all()
+
+        return [
+            {
+                "id": forum.id,
+                "title": forum.title,
+                "content": forum.content,
+                "author": forum.author,
+                "status": forum.status,
+                "created_at": forum.created_at,
+                "updated_at": forum.updated_at
+            }
+            for forum in approved_forums
+        ]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error getting approved forums: {str(e)}")
+
+
+@router.get("/forums/rejected")
+def get_rejected_forums(
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Get all rejected forum posts"""
+    try:
+        rejected_forums = db.query(models.Forum).filter(
+            models.Forum.status == "rejected"
+        ).order_by(models.Forum.created_at.desc()).all()
+
+        return [
+            {
+                "id": forum.id,
+                "title": forum.title,
+                "content": forum.content,
+                "author": forum.author,
+                "status": forum.status,
+                "created_at": forum.created_at,
+                "updated_at": forum.updated_at
+            }
+            for forum in rejected_forums
+        ]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error getting rejected forums: {str(e)}")
+
+
+@router.post("/forums/{forum_id}/approve")
+def approve_forum(
+    forum_id: str,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Approve a pending forum post"""
+    try:
+        from datetime import datetime
+        import uuid
+
+        # Find the forum
+        forum = db.query(models.Forum).filter(models.Forum.id == forum_id).first()
+        if not forum:
+            raise HTTPException(status_code=404, detail="Forum not found")
+
+        if forum.status != "pending":
+            raise HTTPException(status_code=400, detail="Forum is not pending approval")
+
+        # Update forum status
+        forum.status = "approved"
+        forum.updated_at = datetime.utcnow()
+
+        # Create notification for all users about new forum
+        users = db.query(models.User).all()
+        for user in users:
+            notification = models.Notification(
+                id=str(uuid.uuid4()),
+                username=user.username,
+                type="forum",
+                title=f"New Forum: {forum.title}",
+                message=f"A new forum discussion has been created: '{forum.title}' by {forum.author}",
+                time_ago="Just now",
+                unread=True,
+                icon="💬",
+                course_slug="forum"
+            )
+            db.add(notification)
+
+        db.commit()
+
+        return {"message": "Forum approved successfully", "users_notified": len(users)}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error approving forum: {str(e)}")
+
+
+@router.post("/forums/{forum_id}/reject")
+def reject_forum(
+    forum_id: str,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Reject a pending forum post"""
+    try:
+        from datetime import datetime
+
+        # Find the forum
+        forum = db.query(models.Forum).filter(models.Forum.id == forum_id).first()
+        if not forum:
+            raise HTTPException(status_code=404, detail="Forum not found")
+
+        if forum.status != "pending":
+            raise HTTPException(status_code=400, detail="Forum is not pending approval")
+
+        # Update forum status
+        forum.status = "rejected"
+        forum.updated_at = datetime.utcnow()
+
+        db.commit()
+
+        return {"message": "Forum rejected successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error rejecting forum: {str(e)}")
+
+
+@router.post("/forums/{forum_id}/restore")
+def restore_forum_to_pending(
+    forum_id: str,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Restore a rejected forum post back to pending status"""
+    try:
+        from datetime import datetime
+
+        # Find the forum
+        forum = db.query(models.Forum).filter(models.Forum.id == forum_id).first()
+        if not forum:
+            raise HTTPException(status_code=404, detail="Forum not found")
+
+        if forum.status != "rejected":
+            raise HTTPException(status_code=400, detail="Forum is not rejected")
+
+        # Update forum status back to pending
+        forum.status = "pending"
+        forum.updated_at = datetime.utcnow()
+
+        db.commit()
+
+        return {"message": "Forum restored to pending successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error restoring forum: {str(e)}")
+
+
+@router.delete("/forums/{forum_id}")
+def delete_forum(
+    forum_id: str,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Delete a forum post"""
+    try:
+        # Find and delete the forum
+        forum = db.query(models.Forum).filter(models.Forum.id == forum_id).delete()
+
+        if forum == 0:
+            raise HTTPException(status_code=404, detail="Forum not found")
+
+        db.commit()
+
+        return {"message": "Forum deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error deleting forum: {str(e)}")
+
+
+@router.get("/forums/stats")
+def get_forum_stats(
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Get forum statistics"""
+    try:
+        total_forums = db.query(models.Forum).count()
+        pending_forums = db.query(models.Forum).filter(models.Forum.status == "pending").count()
+        approved_forums = db.query(models.Forum).filter(models.Forum.status == "approved").count()
+        rejected_forums = db.query(models.Forum).filter(models.Forum.status == "rejected").count()
+
+        return {
+            "total_forums": total_forums,
+            "pending_forums": pending_forums,
+            "approved_forums": approved_forums,
+            "rejected_forums": rejected_forums
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error getting forum stats: {str(e)}")

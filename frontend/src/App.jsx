@@ -21,6 +21,7 @@ import MaintenanceMode from './components/layout/Maintenance/MaintenanceMode';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
+import ForumDiscussion from './components/layout/Notifications/ForumDiscussion';
 import { STORAGE_KEYS, ROUTES, API_BASE_URL } from './constants/constants';
 
 // Simple ProtectedRoute component to check for auth token
@@ -91,6 +92,7 @@ const AppContent = () => {
           <Route path="/education/course/:slug/video" element={<ProtectedRoute><Video /></ProtectedRoute>} />
           <Route path="/feedback" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
           <Route path="/education/course/:slug/comprehensive" element={<ProtectedRoute><Comprehensive /></ProtectedRoute>} />
+          <Route path="/forum/:forumId" element={<ProtectedRoute><ForumDiscussion /></ProtectedRoute>} />
           {/* <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} /> */}
         </Routes>
       </SystemStatusChecker>

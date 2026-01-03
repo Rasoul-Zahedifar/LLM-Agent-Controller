@@ -156,3 +156,25 @@ class Notification(NotificationBase):
 
     class Config:
         orm_mode = True
+
+class ForumBase(BaseModel):
+    title: str
+    content: str
+    status: Optional[str] = "pending"
+
+class ForumCreate(ForumBase):
+    pass
+
+class ForumUpdate(BaseModel):
+    title: Optional[str] = None
+    content: Optional[str] = None
+    status: Optional[str] = None
+
+class Forum(ForumBase):
+    id: str
+    author: str
+    created_at: Any
+    updated_at: Any
+
+    class Config:
+        orm_mode = True

@@ -38,22 +38,22 @@
 }
 
 /* Course Header Styles */
-.course-header {
+.monitoring-course-header {
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.course-header:hover {
+.monitoring-course-header:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(59, 130, 246, 0.25);
   border-color: rgba(59, 130, 246, 0.4);
 }
 
 /* Course title styling */
-.course-header h4 {
+.monitoring-course-header h4 {
   transition: all 0.3s ease;
 }
 
-.course-header p {
+.monitoring-course-header p {
   transition: all 0.3s ease;
 }
 
@@ -67,23 +67,23 @@
 
 /* Mobile responsive */
 @media (max-width: 768px) {
-  .course-header {
+  .monitoring-course-header {
     padding: 16px 20px;
     flex-wrap: wrap;
     gap: 12px;
   }
 
-  .course-header > div:first-child {
+  .monitoring-course-header > div:first-child {
     flex: 1;
     min-width: 200px;
   }
 
-  .course-header > div:last-child {
+  .monitoring-course-header > div:last-child {
     margin-left: auto;
   }
 }
 
-.course-header::before {
+.monitoring-course-header::before {
   content: '';
   position: absolute;
   top: 0;
@@ -94,7 +94,7 @@
   transition: left 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.course-header:hover::before {
+.monitoring-course-header:hover::before {
   left: 100%;
 }
 

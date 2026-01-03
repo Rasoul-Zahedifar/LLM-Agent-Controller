@@ -124,3 +124,17 @@ class Notification(Base):
     # Relationship to User
     user = relationship("User")
 
+class Forum(Base):
+    __tablename__ = "forums"
+
+    id = Column(String, primary_key=True, index=True)  # UUID or unique ID
+    title = Column(String, nullable=False)
+    content = Column(Text, nullable=False)
+    author = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    status = Column(String, nullable=False, default="pending")  # 'pending', 'approved', 'rejected'
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relationship to User
+    user = relationship("User")
+

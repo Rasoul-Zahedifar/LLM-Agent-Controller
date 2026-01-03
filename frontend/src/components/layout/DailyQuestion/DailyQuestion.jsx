@@ -23,62 +23,62 @@ const DailyQuestion = ({ isOpen, onClose, username, onScoreUpdate }) => {
 
   // Get answered question IDs from localStorage
   const getAnsweredQuestionIds = () => {
-    const username = localStorage.getItem('username');
-    if (!username) return [];
-    const answered = localStorage.getItem(`answered_questions_${username}`);
+    const storedUsername = localStorage.getItem('username');
+    if (!storedUsername) return [];
+    const answered = localStorage.getItem(`answered_questions_${storedUsername}`);
     return answered ? JSON.parse(answered) : [];
   };
 
   // Get seen question IDs from localStorage (questions user has seen but not answered)
   const getSeenQuestionIds = () => {
-    const username = localStorage.getItem('username');
-    if (!username) return [];
-    const seen = localStorage.getItem(`seen_questions_${username}`);
+    const storedUsername = localStorage.getItem('username');
+    if (!storedUsername) return [];
+    const seen = localStorage.getItem(`seen_questions_${storedUsername}`);
     return seen ? JSON.parse(seen) : [];
   };
 
   // Mark question as answered
   const markQuestionAsAnswered = (questionId) => {
-    const username = localStorage.getItem('username');
-    if (!username) return;
+    const storedUsername = localStorage.getItem('username');
+    if (!storedUsername) return;
     const answered = getAnsweredQuestionIds();
     if (!answered.includes(questionId)) {
       answered.push(questionId);
-      localStorage.setItem(`answered_questions_${username}`, JSON.stringify(answered));
+      localStorage.setItem(`answered_questions_${storedUsername}`, JSON.stringify(answered));
     }
     // Also remove from seen questions if it was there
     const seen = getSeenQuestionIds();
     const updatedSeen = seen.filter(id => id !== questionId);
     if (updatedSeen.length !== seen.length) {
-      localStorage.setItem(`seen_questions_${username}`, JSON.stringify(updatedSeen));
+      localStorage.setItem(`seen_questions_${storedUsername}`, JSON.stringify(updatedSeen));
     }
   };
 
   // Get daily questions from localStorage
   const getDailyQuestions = () => {
-    const username = localStorage.getItem('username');
-    if (!username) return [];
+    const storedUsername = localStorage.getItem('username');
+    if (!storedUsername) return [];
     const today = new Date().toDateString();
-    const dailyQuestions = localStorage.getItem(`daily_questions_${username}_${today}`);
+    const dailyQuestions = localStorage.getItem(`daily_questions_${storedUsername}_${today}`);
     return dailyQuestions ? JSON.parse(dailyQuestions) : [];
   };
 
   // Set daily questions in localStorage
   const setDailyQuestions = (questions) => {
-    const username = localStorage.getItem('username');
-    if (!username) return;
+    const storedUsername = localStorage.getItem('username');
+    if (!storedUsername) return;
     const today = new Date().toDateString();
-    localStorage.setItem(`daily_questions_${username}_${today}`, JSON.stringify(questions));
+    localStorage.setItem(`daily_questions_${storedUsername}_${today}`, JSON.stringify(questions));
   };
 
   // Mark question as seen (but not answered)
   const markQuestionAsSeen = (questionId) => {
-    const username = localStorage.getItem('username');
-    if (!username) return;
+    const storedUsername = localStorage.getItem('username');
+    if (!storedUsername) return;
     const seen = getSeenQuestionIds();
     if (!seen.includes(questionId)) {
       seen.push(questionId);
-      localStorage.setItem(`seen_questions_${username}`, JSON.stringify(seen));
+      localStorage.setItem(`seen_questions_${storedUsername}`, JSON.stringify(seen));
     }
   };
 
@@ -144,16 +144,16 @@ const DailyQuestion = ({ isOpen, onClose, username, onScoreUpdate }) => {
       setInitialQuestionCount(0);
 
       // Clear seen questions and daily questions if it's a new day
-      const username = localStorage.getItem('username');
-      if (username) {
+      const storedUsername = localStorage.getItem('username');
+      if (storedUsername) {
         const today = new Date().toDateString();
-        const lastSeenDate = localStorage.getItem(`last_seen_date_${username}`);
+        const lastSeenDate = localStorage.getItem(`last_seen_date_${storedUsername}`);
         if (lastSeenDate !== today) {
-          localStorage.removeItem(`seen_questions_${username}`);
+          localStorage.removeItem(`seen_questions_${storedUsername}`);
           // Remove old daily questions
           const yesterday = new Date(Date.now() - 86400000).toDateString();
-          localStorage.removeItem(`daily_questions_${username}_${yesterday}`);
-          localStorage.setItem(`last_seen_date_${username}`, today);
+          localStorage.removeItem(`daily_questions_${storedUsername}_${yesterday}`);
+          localStorage.setItem(`last_seen_date_${storedUsername}`, today);
         }
       }
 
