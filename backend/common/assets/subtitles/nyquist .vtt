@@ -1,0 +1,661 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:02.140
+(Transcribed by TurboScribe.ai. Go Unlimited to remove this message.) Welcome to the Explainer!
+
+00:00:02.480 --> 00:00:04.740
+Today, we're going to demystify one of the
+
+00:00:04.740 --> 00:00:07.580
+most powerful, and maybe a little intimidating, tools
+
+00:00:07.580 --> 00:00:10.160
+in all of control engineering – the Nyquist
+
+00:00:10.160 --> 00:00:10.560
+plot.
+
+00:00:11.020 --> 00:00:12.440
+By the end of this, you'll see how
+
+00:00:12.440 --> 00:00:15.020
+this one single graph can tell you everything
+
+00:00:15.020 --> 00:00:17.180
+you need to know about your system's stability.
+
+00:00:17.760 --> 00:00:20.100
+So here's the fundamental question, right?
+
+00:00:20.340 --> 00:00:22.000
+You've got your controller, you've got your system,
+
+00:00:22.240 --> 00:00:23.540
+and you're about to connect them in a
+
+00:00:23.540 --> 00:00:24.120
+feedback loop.
+
+00:00:24.400 --> 00:00:26.520
+The big question is, will it be stable?
+
+00:00:26.520 --> 00:00:29.260
+Because an unstable system isn't just something that
+
+00:00:29.260 --> 00:00:31.840
+doesn't work, it can be destructive, it can
+
+00:00:31.840 --> 00:00:32.580
+be dangerous.
+
+00:00:32.920 --> 00:00:34.860
+So you absolutely have to know the answer
+
+00:00:34.860 --> 00:00:36.120
+before you flip that switch.
+
+00:00:36.640 --> 00:00:38.180
+Alright, so here's our game plan.
+
+00:00:38.560 --> 00:00:39.920
+We're going to start by setting up this
+
+00:00:39.920 --> 00:00:40.640
+stability puzzle.
+
+00:00:41.160 --> 00:00:42.840
+Then we'll get into the language of frequency
+
+00:00:42.840 --> 00:00:45.020
+response, which is totally essential for this.
+
+00:00:45.620 --> 00:00:47.200
+After that, we'll get our hands dirty and
+
+00:00:47.200 --> 00:00:49.000
+walk through sketching the plot, step by step.
+
+00:00:49.340 --> 00:00:51.960
+Then we'll unveil the magic formula, the Nyquist
+
+00:00:51.960 --> 00:00:52.280
+criterion.
+
+00:00:52.620 --> 00:00:54.280
+And finally, we'll put it all together with
+
+00:00:54.280 --> 00:00:55.120
+a solid example.
+
+00:00:55.120 --> 00:00:56.660
+Okay, let's dive in.
+
+00:00:56.960 --> 00:00:58.240
+The real challenge is this.
+
+00:00:58.680 --> 00:01:01.000
+We know how our individual parts behave, right?
+
+00:01:01.080 --> 00:01:02.680
+We know our controller, we know our plant.
+
+00:01:03.040 --> 00:01:04.319
+But what we need to figure out is
+
+00:01:04.319 --> 00:01:06.520
+whether the whole thing will be stable after
+
+00:01:06.520 --> 00:01:07.180
+we connect them.
+
+00:01:07.560 --> 00:01:08.880
+And we need to know that using only
+
+00:01:08.880 --> 00:01:10.640
+the information we have about the parts before
+
+00:01:10.640 --> 00:01:11.280
+we build it.
+
+00:01:11.740 --> 00:01:14.260
+And this is exactly where the Nyquist criterion
+
+00:01:14.260 --> 00:01:14.860
+comes in.
+
+00:01:15.060 --> 00:01:16.000
+It's like a bridge.
+
+00:01:16.160 --> 00:01:17.780
+It's the tool that lets us take what
+
+00:01:17.780 --> 00:01:19.840
+we know about the open loop system, the
+
+00:01:19.840 --> 00:01:22.060
+individual parts, and use it to predict the
+
+00:01:22.060 --> 00:01:24.220
+stability of the final, closed loop system.
+
+00:01:24.220 --> 00:01:26.640
+It's an incredible shortcut that saves us from
+
+00:01:26.640 --> 00:01:29.020
+building systems that are just doomed to fail.
+
+00:01:29.760 --> 00:01:31.300
+Now to really wrap our heads around the
+
+00:01:31.300 --> 00:01:33.080
+Nyquist plot, we've got to learn to speak
+
+00:01:33.080 --> 00:01:33.680
+its language.
+
+00:01:34.020 --> 00:01:37.020
+And that language, fundamentally, is frequency response.
+
+00:01:37.380 --> 00:01:39.200
+It's all about how a system reacts when
+
+00:01:39.200 --> 00:01:40.600
+you poke it with different frequencies.
+
+00:01:41.060 --> 00:01:42.740
+So what does that actually mean?
+
+00:01:43.140 --> 00:01:45.360
+Well, just imagine you're feeding a pure sine
+
+00:01:45.360 --> 00:01:46.360
+wave into your system.
+
+00:01:46.740 --> 00:01:47.780
+What comes out the other end?
+
+00:01:48.100 --> 00:01:50.180
+The frequency response tells us two things.
+
+00:01:50.460 --> 00:01:52.860
+First, how much did the system amplify or
+
+00:01:52.860 --> 00:01:53.640
+shrink that wave?
+
+00:01:53.640 --> 00:01:54.500
+That's the gain.
+
+00:01:55.000 --> 00:01:56.980
+And second, how much did it delay or
+
+00:01:56.980 --> 00:01:57.880
+shift it in time?
+
+00:01:58.160 --> 00:01:59.100
+That's the phase shift.
+
+00:01:59.440 --> 00:02:01.160
+We just do this over and over for
+
+00:02:01.160 --> 00:02:03.020
+a whole bunch of different frequencies to get
+
+00:02:03.020 --> 00:02:03.620
+a complete picture.
+
+00:02:04.220 --> 00:02:07.419
+So the polar plot is our first major building block.
+
+00:02:07.419 --> 00:02:08.039
+It's a really clever way to see the
+
+00:02:08.340 --> 00:02:10.300
+frequency response.
+
+00:02:10.300 --> 00:02:11.220
+For every single frequency we test, we draw
+
+00:02:11.620 --> 00:02:13.680
+one point on a graph.
+
+00:02:13.680 --> 00:02:14.800
+The distance from the center tells you the
+
+00:02:15.140 --> 00:02:16.800
+gain, and the angle tells you the phase
+
+00:02:16.800 --> 00:02:18.760
+shift.
+
+00:02:18.760 --> 00:02:19.020
+You all those dots as the frequency changes,
+
+00:02:19.340 --> 00:02:21.580
+and voila, you've got yourself a polar plot.
+
+00:02:24.760 --> 00:02:27.020
+Alright, now we're ready to build the whole shebang.
+
+00:02:27.020 --> 00:02:27.360
+Because a Nyquist plot is way more than
+
+00:02:27.680 --> 00:02:29.660
+just a polar plot.
+
+00:02:29.660 --> 00:02:30.480
+It's a complete map that we create through
+
+00:02:30.700 --> 00:02:33.020
+a very systematic process.
+
+00:02:33.020 --> 00:02:34.580
+Now this is the absolute key idea.
+
+00:02:35.000 --> 00:02:37.720
+We define a special path, called the Nyquist
+
+00:02:38.100 --> 00:02:40.500
+contour, that completely encloses the entire right half
+
+00:02:40.500 --> 00:02:43.780
+of the s-plane, you know, the danger
+
+00:02:43.780 --> 00:02:45.340
+zone for stability.
+
+00:02:46.640 --> 00:02:48.720
+The Nyquist plot is the shape that path
+
+00:02:48.720 --> 00:02:50.900
+transforms into after we run it through our
+
+00:02:50.900 --> 00:02:52.040
+system's transfer function.
+
+00:02:52.420 --> 00:02:54.440
+So the contour is our input, and the
+
+00:02:54.440 --> 00:02:55.320
+plot is our output.
+
+00:02:55.980 --> 00:02:58.040
+And to create this full map, we just
+
+00:02:58.040 --> 00:02:59.700
+follow four distinct steps.
+
+00:03:00.180 --> 00:03:02.960
+First, we map that positive imaginary axis.
+
+00:03:03.580 --> 00:03:05.940
+Then we deal with a giant semicircle at
+
+00:03:05.940 --> 00:03:06.300
+infinity.
+
+00:03:07.020 --> 00:03:09.640
+Third, we map the negative imaginary axis.
+
+00:03:10.120 --> 00:03:12.560
+And finally, if we have any poles sitting
+
+00:03:12.560 --> 00:03:14.760
+right at the origin, we trace a tiny
+
+00:03:14.760 --> 00:03:16.700
+little semicircle to sneak around them.
+
+00:03:17.380 --> 00:03:18.420
+So path 1.
+
+00:03:18.780 --> 00:03:19.660
+Hey, this looks familiar.
+
+00:03:20.040 --> 00:03:21.680
+It's just our good old friend the polar
+
+00:03:21.680 --> 00:03:21.980
+plot.
+
+00:03:22.380 --> 00:03:23.640
+This is where you'll do most of the
+
+00:03:23.640 --> 00:03:25.780
+math, figuring out the gain in phase at
+
+00:03:25.780 --> 00:03:27.840
+the start when omega is zero, and at
+
+00:03:27.840 --> 00:03:29.980
+the end when omega goes to infinity, and
+
+00:03:29.980 --> 00:03:31.880
+of course, seeing where it crosses the axes.
+
+00:03:32.560 --> 00:03:34.500
+And here is the best part.
+
+00:03:35.040 --> 00:03:37.240
+Path 3, which is for all the negative
+
+00:03:37.240 --> 00:03:40.400
+frequencies, is just a perfect mirror image of
+
+00:03:40.400 --> 00:03:42.840
+path 1 right across the real axis.
+
+00:03:43.320 --> 00:03:44.940
+So once you've done all the hard work
+
+00:03:44.940 --> 00:03:46.820
+for the polar plot, you get this part
+
+00:03:46.820 --> 00:03:48.040
+completely free.
+
+00:03:48.580 --> 00:03:50.720
+The last two paths are what close our
+
+00:03:50.720 --> 00:03:51.160
+contour.
+
+00:03:51.560 --> 00:03:53.620
+That giant semicircle at infinity?
+
+00:03:54.220 --> 00:03:56.380
+For most systems you'll see, it just shrinks
+
+00:03:56.380 --> 00:03:57.980
+down to a single point at the origin.
+
+00:03:58.620 --> 00:04:00.480
+And that little semicircle we might have to
+
+00:04:00.480 --> 00:04:01.320
+draw around the origin?
+
+00:04:01.860 --> 00:04:04.780
+Well, that creates these huge, sweeping arcs that
+
+00:04:04.780 --> 00:04:06.080
+finally complete our picture.
+
+00:04:06.760 --> 00:04:07.720
+Okay, fantastic.
+
+00:04:08.020 --> 00:04:08.880
+We've drawn our map.
+
+00:04:09.000 --> 00:04:10.720
+It might look a little crazy, but hidden
+
+00:04:10.720 --> 00:04:12.460
+inside that shape is the answer to our
+
+00:04:12.460 --> 00:04:13.500
+big stability question.
+
+00:04:13.880 --> 00:04:15.240
+So how do we actually read it?
+
+00:04:15.899 --> 00:04:18.519
+We use the Nyquist stability criterion.
+
+00:04:18.959 --> 00:04:21.760
+It's this incredibly powerful formula that's based on
+
+00:04:21.760 --> 00:04:24.400
+a really deep mathematical idea called the argument
+
+00:04:24.400 --> 00:04:24.940
+principle.
+
+00:04:25.480 --> 00:04:27.540
+It's what directly connects the shape of our
+
+00:04:27.540 --> 00:04:30.060
+plot to the stability of our final system.
+
+00:04:30.520 --> 00:04:31.580
+It's kind of like magic.
+
+00:04:32.180 --> 00:04:34.480
+And the formula itself is actually pretty simple.
+
+00:04:34.860 --> 00:04:36.580
+n equals p minus z.
+
+00:04:37.080 --> 00:04:38.780
+n is the number of times our plot
+
+00:04:38.780 --> 00:04:40.720
+circles around the critical point minus 1.
+
+00:04:40.920 --> 00:04:42.160
+We just count that from our drawing.
+
+00:04:42.820 --> 00:04:44.720
+p is the number of unstable poles our
+
+00:04:44.720 --> 00:04:46.940
+open-loop system already has, which we can
+
+00:04:46.940 --> 00:04:48.200
+find just by looking at the equation.
+
+00:04:48.880 --> 00:04:49.440
+And z?
+
+00:04:49.800 --> 00:04:51.180
+Well, z is the price.
+
+00:04:51.400 --> 00:04:52.460
+That's what we're solving for.
+
+00:04:52.740 --> 00:04:54.740
+It tells us how many unstable poles our
+
+00:04:54.740 --> 00:04:56.080
+closed-loop system will have.
+
+00:04:56.380 --> 00:04:58.400
+If z is anything greater than zero, we've
+
+00:04:58.400 --> 00:04:59.280
+got an unstable system.
+
+00:04:59.280 --> 00:05:01.640
+Alright, theory is great, but let's make this
+
+00:05:01.640 --> 00:05:01.840
+real.
+
+00:05:02.180 --> 00:05:03.300
+The best way to get it is to
+
+00:05:03.300 --> 00:05:04.100
+see it in action.
+
+00:05:04.300 --> 00:05:06.260
+So let's walk through a concrete example from
+
+00:05:06.260 --> 00:05:06.940
+start to finish.
+
+00:05:07.520 --> 00:05:08.740
+Let's check out this system.
+
+00:05:09.080 --> 00:05:11.500
+It's a type 2 system, which can sometimes
+
+00:05:11.500 --> 00
+
+
+:05:12.120
+be a bit tricky.
+
+00:05:12.580 --> 00:05:14.400
+Now, we've already done the heavy lifting of
+
+00:05:14.400 --> 00:05:16.800
+sketching all four paths of the Nyquist contour,
+
+00:05:17.160 --> 00:05:18.640
+and this is the final plot we get.
+
+00:05:19.180 --> 00:05:21.300
+Okay, first, let's find n.
+
+00:05:21.640 --> 00:05:23.720
+We need to find that all-important critical
+
+00:05:23.720 --> 00:05:25.740
+point, which is negative 1 on the real
+
+00:05:25.740 --> 00:05:26.140
+axis.
+
+00:05:26.700 --> 00:05:28.360
+Now, if you follow the arrows on the
+
+00:05:28.360 --> 00:05:30.240
+plot, you can see that it goes around
+
+00:05:30.240 --> 00:05:31.700
+that point twice.
+
+00:05:32.220 --> 00:05:33.720
+And it's going in a clockwise direction.
+
+00:05:34.260 --> 00:05:37.040
+The convention is that clockwise encirclements are negative,
+
+00:05:37.520 --> 00:05:39.460
+so n equals negative 2.
+
+00:05:39.880 --> 00:05:40.900
+Next up, p.
+
+00:05:41.400 --> 00:05:43.360
+For this, we look back at our original
+
+00:05:43.360 --> 00:05:44.560
+open-loop transfer function.
+
+00:05:45.040 --> 00:05:47.200
+The poles are at s equals 0, s
+
+00:05:47.200 --> 00:05:49.400
+equals minus 1, and s equals minus 1
+
+00:05:49.400 --> 00:05:49.700
+half.
+
+00:05:50.120 --> 00:05:51.780
+Are any of those in the positive right
+
+00:05:51.780 --> 00:05:52.520
+half of the s-plane?
+
+00:05:52.980 --> 00:05:54.620
+Nope, not a single one.
+
+00:05:55.000 --> 00:05:56.700
+So that means p is just 0.
+
+00:05:57.300 --> 00:05:59.200
+And now, we just plug our numbers into
+
+00:05:59.200 --> 00:06:02.120
+the criterion, n equals p minus z.
+
+00:06:02.580 --> 00:06:05.380
+So we get negative 2 equals 0 minus
+
+00:06:05.380 --> 00:06:05.660
+z.
+
+00:06:06.120 --> 00:06:07.900
+A tiny bit of algebra later, and we
+
+00:06:07.900 --> 00:06:09.660
+find that z has to equal 2.
+
+00:06:10.060 --> 00:06:12.460
+And there's our answer, z equals 2.
+
+00:06:12.980 --> 00:06:15.460
+That means our final closed-loop system is
+
+00:06:15.460 --> 00:06:17.440
+going to have two unstable poles in the
+
+00:06:17.440 --> 00:06:18.060
+right-half plane.
+
+00:06:18.380 --> 00:06:19.440
+So the verdict is in.
+
+00:06:19.660 --> 00:06:21.820
+This system is definitively unstable.
+
+00:06:22.420 --> 00:06:23.240
+And think about that.
+
+00:06:23.380 --> 00:06:25.240
+We proved this without ever having to calculate
+
+00:06:25.240 --> 00:06:27.060
+the messy closed-loop transfer function.
+
+00:06:27.400 --> 00:06:28.800
+That's the power of this method.
+
+00:06:29.180 --> 00:06:31.380
+But wait, the story doesn't end there.
+
+00:06:31.840 --> 00:06:33.900
+The real beauty of the Nyquist plot goes
+
+00:06:33.900 --> 00:06:36.080
+way beyond just a simple yes or no
+
+00:06:36.080 --> 00:06:37.100
+answer on stability.
+
+00:06:37.680 --> 00:06:39.380
+You see, the plot doesn't just tell you
+
+00:06:39.380 --> 00:06:42.180
+if you're stable, it shows you how stable
+
+00:06:42.180 --> 00:06:42.620
+you are.
+
+00:06:43.040 --> 00:06:44.600
+The distance from your plot to that critical
+
+00:06:44.600 --> 00:06:47.040
+minus one point, that's your margin of safety.
+
+00:06:47.480 --> 00:06:49.680
+It tells you about the system's robustness, how
+
+00:06:49.680 --> 00:06:51.280
+close you are to the edge of disaster.
+
+00:06:51.820 --> 00:06:53.520
+And this idea opens the door to crucial
+
+00:06:53.520 --> 00:06:55.740
+design concepts like gain and phase margins.
+
+00:06:56.200 --> 00:06:58.040
+This is where the Nyquist plot really transforms
+
+00:06:58.040 --> 00:07:00.540
+from just a stability test into an incredible
+
+00:07:00.540 --> 00:07:03.280
+tool for designing robust, high-performing control systems.

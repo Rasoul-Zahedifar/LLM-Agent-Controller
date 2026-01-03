@@ -18,7 +18,8 @@ export const COURSE_FILES = {
   'ackermann': '/content/ackermann.json',
   'step-response': '/content/step-response.json',
   'pole-placement': '/content/pole-placement.json',
-  'bode-plot':'/content/bode-plot.json'
+  'bode-plot':'/content/bode-plot.json',
+  'nyquist':'/content/nyquist.json'
 };
 
 export const TITLES = {
@@ -26,6 +27,7 @@ export const TITLES = {
   'step-response': 'Step Response Notes',
   'pole-placement': 'Pole Placement',
   'bode-plot': 'Bode Plot',
+  'nyquist': 'Nyquist',
 };
 
 // DeltaLearningPath Config Constants
@@ -33,12 +35,15 @@ import ackermannVideo from "../assets/static/ackermann.mp4";
 import polePlacementVideo from "../assets/static/polePlacement.mp4";
 import stepResponseVideo from "../assets/static/stepResponse.mp4";
 import bodePlotVideo from "../assets/static/bodePlot.mp4"
+import nyquistVideo from "../assets/static/nyquist.mp4"
+
 
 export const VIDEO_URLS = {
   ackermann: { videoURL: ackermannVideo },
   "pole-placement": { videoURL: polePlacementVideo },
   "step-response": { videoURL: stepResponseVideo },
   "bode-plot": { videoURL: bodePlotVideo },
+  "nyquist":{videoURL: nyquistVideo}
 
 };
 
