@@ -249,11 +249,11 @@ def format_time_ago(created_at):
 
 @router.get("/notifications")
 async def get_notifications(
-    current_user: str = Depends(auth.get_current_user),
+    current_user: str = Depends(auth.get_current_active_user),
     db: Session = Depends(get_db)
 ):
     try:
-        username = current_user  # get_current_user returns username string
+        username = current_user  # get_current_active_user returns username string
 
         # Update streak on login (this will create notifications if streak earned)
         update_user_streak(db, username)
@@ -302,7 +302,7 @@ async def get_notifications(
 @router.post("/notifications/{notification_id}/mark-read")
 async def mark_notification_read(
     notification_id: str,
-    current_user: str = Depends(auth.get_current_user),
+    current_user: str = Depends(auth.get_current_active_user),
     db: Session = Depends(get_db)
 ):
     try:
@@ -334,7 +334,7 @@ async def mark_notification_read(
 
 @router.post("/notifications/mark-all-read")
 async def mark_all_notifications_read(
-    current_user: str = Depends(auth.get_current_user),
+    current_user: str = Depends(auth.get_current_active_user),
     db: Session = Depends(get_db)
 ):
     try:

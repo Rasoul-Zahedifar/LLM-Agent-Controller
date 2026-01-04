@@ -5,20 +5,87 @@ import { useNavigate } from 'react-router-dom';
 import fetchInstance from '../../../api/fetchInstance';
 import DailyStreakPopup from './DailyStreakPopup';
 import NotificationSettings from './NotificationSettings';
+import ForumCreation from './ForumCreation';
 import './style/NotificationBar.css';
 
-const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
+const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestionOpen, username }) => {
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [activeTab, setActiveTab] = useState('reminders');
   const [showSettings, setShowSettings] = useState(false);
+  const [showForumCreation, setShowForumCreation] = useState(false);
   const [dailyStreakPopup, setDailyStreakPopup] = useState({ isOpen: false, data: null, username: '' });
+  const [unansweredCount, setUnansweredCount] = useState(0);
+  const [forums, setForums] = useState([]);
+  const [pendingForums, setPendingForums] = useState([]);
+
+  // Get unanswered questions count (daily questions remaining)
+  const getUnansweredCount = () => {
+    try {
+      if (!username || username === 'Player') {
+        setUnansweredCount(0);
+        return;
+      }
+
+      // Get today's daily questions
+      const today = new Date().toDateString();
+      const dailyQuestions = localStorage.getItem(`daily_questions_${username}_${today}`);
+      if (!dailyQuestions) {
+        setUnansweredCount(0);
+        return;
+      }
+
+      const questions = JSON.parse(dailyQuestions);
+      const answered = localStorage.getItem(`answered_questions_${username}`);
+      const answeredIds = answered ? JSON.parse(answered) : [];
+
+      // Count remaining unanswered daily questions
+      const remaining = questions.filter(q => !answeredIds.includes(q.id)).length;
+      setUnansweredCount(remaining);
+    } catch (error) {
+      console.error('Failed to get unanswered count:', error);
+      setUnansweredCount(0);
+    }
+  };
 
   // Fetch notifications from API
   useEffect(() => {
     fetchNotifications();
-  }, []);
+    if (username && username !== 'Player') {
+      getUnansweredCount();
+    }
+    
+    // Refresh unanswered count periodically
+    const interval = username && username !== 'Player' ? setInterval(getUnansweredCount, 3000) : null;
+    
+    // Listen for daily question close event
+    const handleDailyQuestionClose = () => {
+      setTimeout(getUnansweredCount, 500);
+    };
+
+    // Listen for daily question answered event
+    const handleDailyQuestionAnswered = () => {
+      setTimeout(getUnansweredCount, 500);
+    };
+    
+    window.addEventListener('dailyQuestionClosed', handleDailyQuestionClose);
+    window.addEventListener('dailyQuestionAnswered', handleDailyQuestionAnswered);
+    
+    return () => {
+      if (interval) clearInterval(interval);
+      window.removeEventListener('dailyQuestionClosed', handleDailyQuestionClose);
+      window.removeEventListener('dailyQuestionAnswered', handleDailyQuestionAnswered);
+    };
+  }, [username]);
+
+  // Fetch forums when forum tab is active
+  useEffect(() => {
+    if (activeTab === 'forum') {
+      fetchForums();
+      fetchPendingForums();
+    }
+  }, [activeTab]);
 
   const fetchNotifications = async () => {
     try {
@@ -83,6 +150,26 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
     }
   };
 
+  const fetchForums = async () => {
+    try {
+      const response = await fetchInstance('/api/forums');
+      setForums(response || []);
+    } catch (error) {
+      console.error('Failed to fetch forums:', error);
+      setForums([]);
+    }
+  };
+
+  const fetchPendingForums = async () => {
+    try {
+      const response = await fetchInstance('/api/forums/user/pending');
+      setPendingForums(response || []);
+    } catch (error) {
+      console.error('Failed to fetch pending forums:', error);
+      setPendingForums([]);
+    }
+  };
+
   const unreadCount = notifications.filter(n => n.unread).length;
 
   const getFilteredNotifications = () => {
@@ -98,7 +185,8 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
       case 'updates':
         return notifications.filter(n => n.type === 'update' || n.type === 'achievement');
       case 'forum':
-        return notifications.filter(n => n.type === 'forum');
+        // For forum tab, we'll show actual forums, not notifications
+        return [];
       default:
         return notifications;
     }
@@ -206,6 +294,23 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
         <span className="notification-tooltip">Reminders & Notifications</span>
       </button>
 
+      {/* Daily Question Button - always shown */}
+      <button
+        className="daily-question-toggle"
+        onClick={() => {
+          if (onDailyQuestionOpen) onDailyQuestionOpen();
+          // Refresh unanswered count when opening
+          setTimeout(() => {
+            getUnansweredCount();
+          }, 500);
+        }}
+      >
+        <span className="daily-question-icon">❓</span>
+        {unansweredCount > 0 && (
+          <span className="daily-question-badge">{unansweredCount}</span>
+        )}
+      </button>
+
       {/* Expanded Panel */}
       {isExpanded && (
         <div className="notification-panel">
@@ -268,18 +373,117 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
             </button>
           </div>
 
-          {/* Notifications List */}
-          <div className="notifications-list">
-            {getFilteredNotifications().length > 0 ? (
-              getFilteredNotifications().map(notification => (
-                <NotificationItem key={notification.id} notification={notification} />
-              ))
-            ) : (
-              <div className="no-notifications">
-                <span>No notifications available</span>
+          {/* Forum Tab Actions */}
+          {activeTab === 'forum' && (
+            <div className="forum-actions">
+              <button
+                className="create-forum-button"
+                onClick={() => setShowForumCreation(true)}
+              >
+                ➕ Create Discussion
+              </button>
+            </div>
+          )}
+
+          {/* Content based on active tab */}
+          {activeTab === 'forum' ? (
+            <div className="forum-main-container">
+              <div className="forum-scroll-wrapper">
+                <div className="forum-sections-container">
+                  {/* Pending Forums Section */}
+                  {pendingForums.length > 0 && (
+                    <div className="forum-section-pending">
+                      <div className="forum-section-header">
+                        <span className="forum-section-icon">⏳</span>
+                        <span className="forum-section-label">Your Pending Discussions</span>
+                        <span className="forum-section-count">({pendingForums.length})</span>
+                      </div>
+                      <div className="forum-items-list">
+                        {pendingForums.map(forum => (
+                          <div key={forum.id} className="forum-list-item forum-pending-item">
+                            <div className="forum-item-content">
+                              <div className="forum-item-title">{forum.title}</div>
+                              <div className="forum-item-preview">
+                                {forum.content.length > 80
+                                  ? `${forum.content.substring(0, 80)}...`
+                                  : forum.content
+                                }
+                              </div>
+                              <div className="forum-item-footer">
+                                <span className="forum-item-date">
+                                  {new Date(forum.created_at).toLocaleDateString()}
+                                </span>
+                                <span className="forum-item-status">Pending</span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Approved Forums Section */}
+                  <div className="forum-section-approved">
+                    <div className="forum-section-header">
+                      <span className="forum-section-icon">💬</span>
+                      <span className="forum-section-label">Community Discussions</span>
+                      <span className="forum-section-count">({forums.length})</span>
+                    </div>
+                    <div className="forum-items-list">
+                      {forums.length > 0 ? (
+                        forums.map(forum => (
+                          <div key={forum.id} className="forum-list-item forum-approved-item">
+                            <div className="forum-item-content">
+                              <div className="forum-item-title">{forum.title}</div>
+                              <div className="forum-item-preview">
+                                {forum.content.length > 120
+                                  ? `${forum.content.substring(0, 120)}...`
+                                  : forum.content
+                                }
+                              </div>
+                              <div className="forum-item-footer">
+                                <span className="forum-item-author">By {forum.author}</span>
+                                <span className="forum-item-date">
+                                  {new Date(forum.created_at).toLocaleDateString()}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="forum-item-actions-new">
+                              <button
+                                className="forum-view-btn"
+                                onClick={() => navigate(`/forum/${forum.id}`)}
+                              >
+                                View Discussion
+                              </button>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="forum-empty-state">
+                          <div className="empty-icon">💬</div>
+                          <div className="empty-text">No discussions available yet</div>
+                          <div className="empty-subtext">Be the first to start a conversation!</div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            /* Notifications List */
+            <div className="notifications-list">
+              {getFilteredNotifications().length > 0 ? (
+                getFilteredNotifications().map(notification => (
+                  <NotificationItem key={notification.id} notification={notification} />
+                ))
+              ) : (
+                <div className="no-notifications">
+                  <span>No notifications available</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -298,6 +502,17 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
       <NotificationSettings
         isOpen={showSettings}
         onClose={() => setShowSettings(false)}
+      />
+
+      {/* Forum Creation Modal */}
+      <ForumCreation
+        isOpen={showForumCreation}
+        onClose={() => setShowForumCreation(false)}
+        onForumCreated={(forum) => {
+          // Refresh notifications and pending forums
+          fetchNotifications();
+          fetchPendingForums();
+        }}
       />
     </div>
   );

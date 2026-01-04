@@ -49,7 +49,7 @@ def get_page_data(pagedata: dict) -> str:
         return str(data) if data is not None else ""
 
 @router.post("/chat")
-async def chat(query: ChatQuery, current_user: str = Depends(auth.get_current_user), db: Session = Depends(get_db)):
+async def chat(query: ChatQuery, current_user: str = Depends(auth.get_current_active_user), db: Session = Depends(get_db)):
     try:
         # Load user profile if available
         db_user = db.query(models.User).filter(models.User.username == current_user).first()

@@ -54,7 +54,7 @@ const EducationCourses = () => {
           ← Back to Home
         </Link>
       </div>
-      <header className="course-header">
+      <header className="education-course-header">
         <h1>Our Control Systems Courses</h1>
         <p>Explore concise modules with hands-on intuition and clear examples.</p>
       </header>
