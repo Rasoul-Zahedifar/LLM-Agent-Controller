@@ -27,6 +27,7 @@
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
     "tailwindcss": "^4.1.14",
+    "three": "^0.182.0",
     "uuid": "^13.0.0"
   },
   "devDependencies": {
