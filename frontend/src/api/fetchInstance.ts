@@ -33,6 +33,12 @@ export default async <T>(
       return Promise.reject("Unauthorized");
     }
 
+    if (res.status === 403) {
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      window.location.href = ROUTES.LOGIN;
+      return Promise.reject("Account deactivated");
+    }
+
     if (!res.ok) {
       throw {
         status: res.status,

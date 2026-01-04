@@ -12,7 +12,9 @@ import useSearch from "./hooks/useSearch";
 import useHelpTour from "./hooks/useHelpTour";
 import fetchInstance from "../../../api/fetchInstance";
 import UserRankDisplay from "../../common/UserRankDisplay";
+import LeaderboardTable from "../../common/LeaderboardTable";
 import NotificationBar from "../Notifications/NotificationBar";
+import DailyQuestion from "../DailyQuestion/DailyQuestion";
 import logoutIcon from "../../../assets/static/logout.png";
 import "./style/Home.css";
 import "./style/CardsContainer.css";
@@ -35,9 +37,11 @@ const Home = () => {
   // User score state
   const [userScore, setUserScore] = useState(0);
   const [scoreLoading, setScoreLoading] = useState(true);
-  const [username, setUsername] = useState('Player');
+  const [username, setUsername] = useState(localStorage.getItem('username') || 'Player');
   // Track if streak popup is currently open to sequence popups
   const [isStreakPopupOpen, setIsStreakPopupOpen] = useState(false);
+  // Daily question popup state
+  const [isDailyQuestionOpen, setIsDailyQuestionOpen] = useState(false);
 
   // Fetch user score and username on component mount
   useEffect(() => {
@@ -45,11 +49,16 @@ const Home = () => {
       try {
         const response = await fetchInstance('/api/grade/user-score');
         setUserScore(response.total_score || 0);
-        setUsername(response.username || localStorage.getItem('username') || 'Player');
+        const fetchedUsername = response.username || localStorage.getItem('username') || 'Player';
+        setUsername(fetchedUsername);
+        localStorage.setItem('username', fetchedUsername);
+
+        // Daily question will be shown after streak popup closes (if it exists)
       } catch (error) {
         console.error('Failed to fetch user score:', error);
         setUserScore(0);
-        setUsername(localStorage.getItem('username') || 'Player');
+        const fallbackUsername = localStorage.getItem('username') || 'Player';
+        setUsername(fallbackUsername);
       } finally {
         setScoreLoading(false);
       }
@@ -57,6 +66,8 @@ const Home = () => {
 
     fetchUserScore();
   }, []);
+
+  // Daily question is now shown immediately after fetching user data
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -75,19 +86,51 @@ const Home = () => {
       {/* User Rank Display - Upper Left Corner */}
       <UserRankDisplay score={userScore} loading={scoreLoading} username={username} />
 
+      {/* Leaderboard Table - Below User Rank Display */}
+      <LeaderboardTable currentUsername={username} loading={scoreLoading} />
+
       {/* Notification Bar - Upper Right Corner */}
       <NotificationBar
         onStreakPopupOpen={() => setIsStreakPopupOpen(true)}
-        onStreakPopupClose={() => setIsStreakPopupOpen(false)}
+        onStreakPopupClose={() => {
+          setIsStreakPopupOpen(false);
+          // Show daily question after streak popup closes if needed
+          const today = new Date().toDateString();
+          const lastShownDate = localStorage.getItem(`daily_question_shown_${username}`);
+
+          if (lastShownDate !== today) {
+            setIsDailyQuestionOpen(true);
+            localStorage.setItem(`daily_question_shown_${username}`, today);
+          }
+        }}
+        onDailyQuestionOpen={() => setIsDailyQuestionOpen(true)}
+        username={username}
       />
+
+
+      {/* Guided Journey intro popup (shown after streak popup if both exist) */}
+      {journey.showModal && !isStreakPopupOpen && !isDailyQuestionOpen && (
+        <JourneyModal onSkip={journey.skipJourney} onStart={handleBeginJourney} />
+      )}
 
       {/* Floating Guided Journey key (side button) */}
       {journey.showKey && <JourneyKey onStart={handleBeginJourney} />}
 
-      {/* Guided Journey intro popup (shown after streak popup if both exist) */}
-      {journey.showModal && !isStreakPopupOpen && (
-        <JourneyModal onSkip={journey.skipJourney} onStart={handleBeginJourney} />
-      )}
+      {/* Daily Question popup (shown after streak popup for returning users) */}
+      <DailyQuestion
+        isOpen={isDailyQuestionOpen}
+        onClose={() => setIsDailyQuestionOpen(false)}
+        username={username}
+        onScoreUpdate={async () => {
+          // Refresh user score after answering question
+          try {
+            const response = await fetchInstance('/api/grade/user-score');
+            setUserScore(response.total_score || 0);
+          } catch (error) {
+            console.error('Failed to refresh user score:', error);
+          }
+        }}
+      />
 
       {/* Main cards (Flash Card / LLM-Agent-Controller / Education) */}
       <CardGrid

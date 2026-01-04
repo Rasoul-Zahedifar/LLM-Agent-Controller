@@ -275,7 +275,7 @@
 .messages_container .messages-list {
   box-sizing: border-box;
   max-width: 840px;
-  padding-top: 64px;
+  padding-top: 32px;
   padding-bottom: 72px;
   margin: 0 auto;
 }

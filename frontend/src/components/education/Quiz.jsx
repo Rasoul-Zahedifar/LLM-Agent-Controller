@@ -88,6 +88,7 @@ const Quiz = ({ justShowContents = false , course_slug=""}) => {
     e.preventDefault();
     if (submitted) return;
 
+
     let newScore = 0;
     const answersToSave = [];
 
@@ -99,7 +100,7 @@ const Quiz = ({ justShowContents = false , course_slug=""}) => {
       answersToSave.push({
         course_slug: slug,
         question_id: q.id,
-        user_answer: answers[q.id] || -1, // -1 if not answered
+        user_answer: answers[q.id] !== undefined ? answers[q.id] : -1, // -1 if not answered
         correct_answer: q.correct_option,
         score: isCorrect ? 5 : 0
       });

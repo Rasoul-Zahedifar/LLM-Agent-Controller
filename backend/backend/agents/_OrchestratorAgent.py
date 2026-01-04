@@ -1,12 +1,11 @@
 # backend/backend/agents/_OrchestratorAgent.py
 
-import yaml
+from common.config.agents import get_agents_config
 from langchain.agents.middleware import wrap_model_call, ModelRequest, ModelResponse
 from typing import Literal, TypedDict
 from langchain.agents import create_agent
 
-with open('common/config/agents.yaml', 'r') as f:
-    agents_config = yaml.safe_load(f)['agents']
+agents_config = get_agents_config()
 
 orchestrator_prompt: str = agents_config['orchestrator']['prompt']
 

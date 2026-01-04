@@ -18,19 +18,19 @@
     justify-content: flex-start;
   }
   
-  .course-header {
+  .education-course-header {
     text-align: center;
     margin-bottom: 60px;
     width: 100%;
   }
   
-  .course-header h1 {
+  .education-course-header h1 {
     margin: 0 0 12px;
     font-size: clamp(30px, 3.5vw, 40px);
     color: var(--text);
   }
-  
-  .course-header p {
+
+  .education-course-header p {
     margin: 0;
     font-size: clamp(18px, 2vw, 20px);
     color: var(--muted-text);

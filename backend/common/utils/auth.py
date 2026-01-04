@@ -35,18 +35,48 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
-def get_current_user(token: str = Depends(oauth2_scheme)):
-    credentials_exception = HTTPException(
+def get_current_active_user(token: str = Depends(oauth2_scheme)):
+    from common.utils.database import SessionLocal
+    from models.models import User
+
+    # Invalid token exception
+    invalid_token_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
+        detail="Invalid authentication token",
         headers={"WWW-Authenticate": "Bearer"},
     )
+
+    # User not found exception
+    user_not_found_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="User not found",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+    # Account deactivated exception
+    deactivated_exception = HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Account is deactivated. Please contact administrator.",
+    )
+
+    # Decode token
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         username: str = payload.get("sub")
         if username is None:
-            raise credentials_exception
-        return username
+            raise invalid_token_exception
     except jwt.PyJWTError:
-        raise credentials_exception
+        raise invalid_token_exception
+
+    # Check if user exists and is active
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.username == username).first()
+        if not user:
+            raise user_not_found_exception
+        if not user.is_active:
+            raise deactivated_exception
+        return username
+    finally:
+        db.close()
         

@@ -107,7 +107,8 @@ const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
     } else if (currentStep === 2) {
       setCurrentStep(3);
     } else {
-      onSkip();
+      // In the final step, skip should save data like complete
+      handleSubmit();
     }
   };
 

@@ -21,27 +21,21 @@ export interface IPreferences {
 }
 
 export interface IControllerMessage {
-    "message_list": {
-        "role": "user" | "assistant";
-        "content": string;
-    }[]
-    "results": {
-        "message": string,
-        "images": {
-            "url": string,
-        }[],
-        "pdf": string,
-    }[]
-    "step_side": {
-        "role": string,
-        "state": string,
-        "step_idx": number,
-        "total_steps": number,
-        "title": string,
-        "explainer_md": string,
-        "question": string,
-        "assessment": string,
-        "feedback_md": string,
-        "hint_md": string
+    learning_graph?: {
+        nodes: {
+            id: string
+            title: string
+            description: string
+            why_required_for_next: string
+            prerequisites: string[]
+        }[];
+        edges: {
+            source: string
+            target: string
+        }[]
+    }
+    message_list: {
+        role: "user" | "assistant";
+        content: string;
     }[]
 }

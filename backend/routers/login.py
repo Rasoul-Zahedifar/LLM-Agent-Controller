@@ -49,12 +49,28 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
 def login(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db_user = db.query(models.User).filter(models.User.username == user.username).first()
 
-    if not db_user or not auth.verify_password(user.password, db_user.hashed_password):
+    if not db_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    # Check if user is active BEFORE checking password
+    if not db_user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account is deactivated. Please contact administrator.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if not auth.verify_password(user.password, db_user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
 
     access_token_expires = timedelta(minutes=auth.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = auth.create_access_token(
@@ -66,7 +82,7 @@ def login(user: schemas.UserCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/user/profile")
-def get_user_profile(db: Session = Depends(get_db), current_user: str = Depends(auth.get_current_user)):
+def get_user_profile(db: Session = Depends(get_db), current_user: str = Depends(auth.get_current_active_user)):
     db_user = db.query(models.User).filter(models.User.username == current_user).first()
     if not db_user:
         raise HTTPException(status_code=404, detail="User not found")
@@ -95,7 +111,7 @@ def get_user_profile(db: Session = Depends(get_db), current_user: str = Depends(
 def update_user_profile(
     profile_update: schemas.UserProfileUpdate,
     db: Session = Depends(get_db),
-    current_user: str = Depends(auth.get_current_user)
+    current_user: str = Depends(auth.get_current_active_user)
 ):
     db_user = db.query(models.User).filter(models.User.username == current_user).first()
     if not db_user:

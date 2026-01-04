@@ -78,7 +78,7 @@ def send_feedback_email(name: str, email: str, message: str, image: UploadFile =
         raise HTTPException(status_code=500, detail="Failed to send email")
 
 @router.post("/feedback")
-async def feedback(request: Request, name: str = Form(...), email: EmailStr = Form(...), message: str = Form(...), image: UploadFile = File(None), current_user: Optional[str] = Depends(auth.get_current_user), db: Session = Depends(get_db)):
+async def feedback(request: Request, name: str = Form(...), email: EmailStr = Form(...), message: str = Form(...), image: UploadFile = File(None), current_user: Optional[str] = Depends(auth.get_current_active_user), db: Session = Depends(get_db)):
     try:
         db_user = db.query(models.User).filter(models.User.username == current_user).first()
         if not db_user:
@@ -101,7 +101,7 @@ async def feedback(request: Request, name: str = Form(...), email: EmailStr = Fo
         raise HTTPException(status_code=500, detail="An error occurred while sending feedback")
 
 @router.post("/rating")
-async def submit_rating(rating_data: RatingData, current_user: str = Depends(auth.get_current_user), db: Session = Depends(get_db)):
+async def submit_rating(rating_data: RatingData, current_user: str = Depends(auth.get_current_active_user), db: Session = Depends(get_db)):
     """
     Endpoint to handle controller rating submissions.
     Stores ratings in a JSON file for later analysis.
