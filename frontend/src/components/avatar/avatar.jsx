@@ -38,7 +38,7 @@ export default function Avatar({
 
     // Scene setup
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(null); //
+    scene.background = null;
     sceneRef.current = scene;
     console.log('✅ Scene created');
 
