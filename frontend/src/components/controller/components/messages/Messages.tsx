@@ -3,10 +3,10 @@ import Message from "./Message";
 import {FiPaperclip, FiEdit2, FiMic, FiSend} from "react-icons/fi";
 import { GoDotFill } from "react-icons/go";
 import {FaSpinner} from "react-icons/fa";
-import { useMathJax } from "../../../../hooks/useMathJax";
 import useMessages from "./useMessages";
 import PaintCanvas from "./PaintCanvas";
 import UploadPopup from "../upload/UploadPopup";
+import LearningGraph from "./LearningGraph";
 
 interface IProps {
     loadSidebarData: () => void;
@@ -36,7 +36,8 @@ const Messages = ({
         setShowPaintCanvas,
         handlePaintSave,
         openUploadPopup,
-        setOpenUploadPopup} = useMessages({
+        setOpenUploadPopup,
+        handleGraphClick} = useMessages({
             loadSidebarData, 
             drawerMode,
             drawerActiveSessionID,
@@ -54,6 +55,8 @@ const Messages = ({
 
     return (
         <div className="messages_container">
+            {messages?.learning_graph && <LearningGraph graph={messages.learning_graph} onNodeClick={handleGraphClick}/>}
+
             {messages && !isEmpty && (
                 <div className="messages-list">
                     {messages.message_list.map((msg, idx) => {

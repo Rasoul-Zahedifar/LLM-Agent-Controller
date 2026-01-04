@@ -3,6 +3,7 @@
 from fastapi import APIRouter, HTTPException, Depends, UploadFile, File
 from openai import AsyncOpenAI
 from typing import List
+from common.utils.make_llm import get_llm_from_context
 import common.config.variables as var
 import uuid
 import db.sessions as db
@@ -13,6 +14,7 @@ from common.utils.auth import get_current_user
 from common.utils.database import get_db
 import models.schemas as schemas
 import models.models as models
+from backend.tools._TeacherTool import get_course_material
 from common.utils.controller import (
     getSessionsTitle,
     handle_user_test,
@@ -437,3 +439,61 @@ async def process_paint_image(
             status_code=500,
             detail=f"Error processing image: {str(e)}"
         )
+
+@router.get("/sessions/{session_id}/graph/{node_id}")
+async def process_paint_image(
+    session_id: str,
+    node_id:  str,
+    username: str = Depends(get_current_user),
+):
+    graph = db.get_learning_graph(username, session_id)
+    if not graph:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No learning graph found"
+        )
+    
+    node = next(
+            (n for n in graph.get("nodes", []) if n.get("id") == node_id),
+            None,
+        )
+
+    if not node:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Node '{node_id}' not found in learning graph",
+        )
+    
+    cached_material = db.load_node_material(
+        username=username,
+        session_id=session_id,
+        node_title=node["title"],
+    )
+
+    if cached_material:
+        content = "### " + node["title"] + "\n\n" + cached_material
+    else:
+        try:
+            llm_instance = get_llm_from_context()
+            material = get_course_material(llm_instance, node)
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Failed to generate course material: {str(e)}",
+            )
+        db.save_node_material(username=username,
+                              session_id=session_id,
+                              node_title=node["title"],
+                              material=material["text"])
+        content = "### " + node["title"] + "\n\n" + material["text"]
+        
+    session = db.add_message(
+        username,
+        session_id,
+        {
+            "role": "assistant",
+            "content": content,
+        },
+    )
+
+    return session

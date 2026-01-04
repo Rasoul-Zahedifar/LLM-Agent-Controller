@@ -50,9 +50,8 @@ def add_session(username):
     sessions[sid_new] = {
         "title": "Untitled",
         "message_list": [],
-        "step_side": [],
-        "results": [],
-        "plan": {}
+        "learning_graph": None,
+        "node_materials": {}
     }
     save_user_sessions(username, sessions)
 
@@ -64,6 +63,51 @@ def get_session(username, id):
 
     return session
 
+def set_learning_graph(username: str, session_id: str, learning_graph: dict):
+    sessions = load_user_sessions(username)
+    if session_id in sessions:
+        sessions[session_id]["learning_graph"] = learning_graph
+        save_user_sessions(username, sessions)
+
+def get_learning_graph(username: str, session_id: str) -> dict:
+    sessions = load_user_sessions(username)
+    session = sessions.get(session_id)
+    if session:
+        return session.get("learning_graph", None)
+    return None
+
+def save_node_material(
+    username: str,
+    session_id: str,
+    node_title: str,
+    material: str,
+):
+    sessions = load_user_sessions(username)
+
+    if session_id in sessions:
+        session = sessions[session_id]
+
+        if "node_materials" not in session:
+            session["node_materials"] = {}
+
+        session["node_materials"][node_title] = material
+        save_user_sessions(username, sessions)
+
+def load_node_material(
+    username: str,
+    session_id: str,
+    node_title: str,
+) -> dict:
+    sessions = load_user_sessions(username)
+    session = sessions.get(session_id)
+
+    if not session:
+        return None
+
+    return session.get("node_materials", {}).get(node_title, None)
+
+
+
 def add_message(username, id, message):
     sessions = load_user_sessions(username)
     if(sessions.get(id, {}).get("message_list", None) == None):
@@ -71,16 +115,7 @@ def add_message(username, id, message):
     sessions[id]["message_list"].append(message)
     save_user_sessions(username, sessions)
 
-    return sessions
-
-def add_step_message(username, id, message):
-    sessions = load_user_sessions(username)
-    if(sessions[id].get("step_side", None) == None):
-        sessions[id]["step_side"] = []
-    sessions[id]["step_side"].append(message)
-    save_user_sessions(username, sessions)
-
-    return sessions
+    return sessions[id]
 
 def get_memmory(username: str, id: str, mode: Literal["teaching", "result-only"], llm_type: str = None, llm_temperature: float = None) -> ConversationBufferMemory:
     """
@@ -103,50 +138,6 @@ def get_memmory(username: str, id: str, mode: Literal["teaching", "result-only"]
         llm_temperature=llm_temperature
     )
     return ConversationBufferMemory(return_messages=True, chat_memory=history)
-
-def get_plans(username, id) -> TeachingPlan:
-    sessions = load_user_sessions(username)
-    plans = sessions.get(id, None).get("plans", [])
-
-    return plans
-
-def add_plan(username, sid, plan: TeachingPlan):
-    sessions = load_user_sessions(username)
-    if(sessions.get(sid, {}).get("plans", None) == None):
-        sessions[sid]["plans"] = []
-    sessions[sid]["plans"].append(plan)
-    save_user_sessions(username, sessions)
-
-    return sessions
-
-def update_plan_progress(username, sid, plan_id, current_step_index):
-    sessions = load_user_sessions(username)
-    plans = sessions[sid].get("plans", [])
-
-    for plan in plans:
-        if(plan.get("id", None) == plan_id):
-            if current_step_index < 0 or current_step_index >= len(plan.get("steps", [])):
-                return {
-                    "error": "current_step_index out of range",
-                    "max_index": len(plan.get("steps", [])) - 1
-                }
-            plan["current_step_index"] = current_step_index
-            break
-    
-    if(plan):
-        sessions[sid]["plan"] = plans
-        save_user_sessions(username, sessions)
-    
-    return sessions
-
-def add_result(username, id, result):
-    sessions = load_user_sessions(username)
-    if(sessions.get(id, {}).get("results", None) == None):
-        sessions[id]["results"] = []
-    sessions[id]["results"].append(result)
-    save_user_sessions(username, sessions)
-
-    return sessions
 
 def get_imageFiles(sid):
     target_dir = os.path.join(var.USER_IMAGE_PATH, sid)
