@@ -1,13 +1,11 @@
 # backend/backend/agents/_MemoryAgent.py
 
-import yaml
+from common.config.agents import get_agents_config
 from backend.tools._MemoryTool import memory_tools
 from langchain_classic.agents import initialize_agent
 from common.utils.make_llm import llm
 
-with open('common/config/agents.yaml', 'r') as f:
-    agents_config = yaml.safe_load(f)['agents']
-
+agents_config = get_agents_config()
 
 memory_prefix = agents_config['memory']['prefix']
 memory_suffix = agents_config['memory']['suffix']

@@ -48,7 +48,7 @@ const useMessages = ({
                     }
                 })
         } else {
-            setMessages({"message_list":[], "results": [], "step_side": []})
+            setMessages({"message_list":[], learning_graph: undefined})
         }
     }, [activeSessionID, setActiveSessionID])
     
@@ -106,8 +106,6 @@ const useMessages = ({
             if (!prev) { 
                 return {
                     message_list: [{ content: value, role: "user" }],
-                    results: [],
-                    step_side: []
                 }
             }
             
@@ -189,7 +187,7 @@ const useMessages = ({
         } finally {
             setIsProcessingPaint(false);
         }
-        }, [activeSessionID, isLoading])
+    }, [activeSessionID, isLoading])
 
     const handleVoiceToggle = useCallback(() => {
         if (!recognitionRef.current || isLoading || isProcessingVoice) return;
@@ -222,7 +220,12 @@ const useMessages = ({
                 console.error('Error starting speech recognition:', error);
                 alert('Could not start voice recording. Please check your microphone permissions.');
             }
-        }}, [isRecording, isLoading, isProcessingVoice])
+    }}, [isRecording, isLoading, isProcessingVoice])
+
+    const handleGraphClick = useCallback((nodeID: string) => {
+        fetchInstance<IControllerMessage>(`/api/controller/sessions/${activeSessionID}/graph/${nodeID}`, "GET")
+            .then((data)=>setMessages(data))
+    }, [activeSessionID])
 
     return {
         messages,
@@ -239,7 +242,8 @@ const useMessages = ({
         handlePaintSave,
         openUploadPopup,
         setOpenUploadPopup,
-        handleVoiceToggle
+        handleVoiceToggle,
+        handleGraphClick
     }
 }
 
