@@ -10,8 +10,9 @@ import './avatar.css';
 export default function Avatar({
   isVisible = true,
   position = 'bottom-left', //
-  animationName = 'Standing Idle_1', //
-  modelPath = '/models/male_avatar.glb' //
+  bodyAnimation = 'Idle', //
+  faceAnimation = null, //
+  modelPath = '/models/male_avatar_num1.glb' //
 }) {
   const mountRef = useRef(null);
   const sceneRef = useRef(null);
@@ -19,6 +20,8 @@ export default function Avatar({
   const cameraRef = useRef(null);
   const mixerRef = useRef(null);
   const actionsRef = useRef({});
+  const currentBodyActionRef = useRef(null); 
+  const currentFaceActionRef = useRef(null);
   const clockRef = useRef(new THREE.Clock());
   const [isLoading, setIsLoading] = useState(true);
   const animationFrameRef = useRef(null);
@@ -26,7 +29,7 @@ export default function Avatar({
 
   // reporting avatar presence
   useEffect(() => {
-    console.log('🎬 Avatar mounted:', { isVisible, position, animationName });
+    console.log('🎬 Avatar mounted:', { isVisible, position, bodyAnimation, faceAnimation });
     
     if (!isVisible || !mountRef.current) {
       console.warn('⚠️ Not visible or no mount ref');
@@ -44,8 +47,8 @@ export default function Avatar({
     const camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000); //
     
     // Position camera to capture upper body (portrait view)
-    camera.position.set(0, 1.2, 0.7); //
-    camera.lookAt(0, 1.2, 0); //
+    camera.position.set(0.05, 1.2, 0.9); //
+    camera.lookAt(0.05, 1.2, 0); //
     cameraRef.current = camera;
     console.log('✅ Camera positioned:', camera.position);
 
@@ -141,7 +144,7 @@ export default function Avatar({
         scene.add(model);
         console.log('✅ Model added to scene');
 
-        // Animation setup
+        // Animation Setup
         if (gltf.animations && gltf.animations.length > 0) {
           const mixer = new THREE.AnimationMixer(model);
           mixerRef.current = mixer;
@@ -152,34 +155,10 @@ export default function Avatar({
             console.log('🎬 Animation available:', clip.name);
           });
 
-          // Play initial animation
-          let animationPlayed = false;
-          
-          // Try exact match first
-          if (actionsRef.current[animationName]) {
-            actionsRef.current[animationName].play();
-            console.log('▶️ Playing:', animationName);
-            animationPlayed = true;
-          } 
-          // Try partial match (case-insensitive)
-          else {
-            const lowerAnimName = animationName.toLowerCase();
-            const matchedKey = Object.keys(actionsRef.current).find(key => 
-              key.toLowerCase().includes(lowerAnimName) || lowerAnimName.includes(key.toLowerCase())
-            );
-            
-            if (matchedKey) {
-              actionsRef.current[matchedKey].play();
-              console.log('▶️ Playing matched animation:', matchedKey);
-              animationPlayed = true;
-            }
-          }
-          
-          // Fallback to first animation if not found
-          if (!animationPlayed && Object.keys(actionsRef.current).length > 0) {
-            const firstKey = Object.keys(actionsRef.current)[0];
-            actionsRef.current[firstKey].play();
-            console.log('▶️ Playing fallback animation:', firstKey);
+          // Play initial animations
+          playBodyAnimation(bodyAnimation);
+          if (faceAnimation) {
+            playFaceAnimation(faceAnimation);
           }
         } else {
           console.warn('⚠️ No animations found in model');
@@ -231,48 +210,88 @@ export default function Avatar({
     };
   }, [isVisible, modelPath]);
 
-  // Handle animation changes
-  useEffect(() => {
-    // when animation change is not availible
-    if (!mixerRef.current || !actionsRef.current) {
-      console.log('⚠️ Mixer not ready for animation change');
-      return;
+  // 🎯 Function: Play Body Animation (Armature)
+  const playBodyAnimation = (animName) => {
+    if (!mixerRef.current || !actionsRef.current) return;
+
+    console.log('🏃 Playing body animation:', animName);
+
+    // Stop previous body animation
+    if (currentBodyActionRef.current) {
+      currentBodyActionRef.current.fadeOut(0.3);
     }
 
-    console.log('🔄 Changing animation to:', animationName);
+    // Find and play new body animation
+    const action = findAction(animName);
+    if (action) {
+      action.reset().fadeIn(0.3).play();
+      currentBodyActionRef.current = action;
+      console.log('✅ Body animation started:', animName);
+    } else {
+      console.warn(`⚠️ Body animation "${animName}" not found`);
+    }
+  };
 
-    // Stop all current animations
-    Object.values(actionsRef.current).forEach(action => {
-      action.stop();
-    });
+  // Function: Play Face Animation
+  const playFaceAnimation = (animName) => {
+    if (!mixerRef.current || !actionsRef.current) return;
 
-    // Play new animation
-    let played = false;
-    
-    // Try exact match
-    if (actionsRef.current[animationName]) {
-      actionsRef.current[animationName].reset().fadeIn(0.3).play();
-      console.log('▶️ Playing:', animationName);
-      played = true;
-    } 
-    // Try partial match
-    else {
-      const lowerAnimName = animationName.toLowerCase();
-      const matchedKey = Object.keys(actionsRef.current).find(key => 
-        key.toLowerCase().includes(lowerAnimName) || lowerAnimName.includes(key.toLowerCase())
-      );
-      
-      if (matchedKey) {
-        actionsRef.current[matchedKey].reset().fadeIn(0.3).play();
-        console.log('▶️ Playing matched:', matchedKey);
-        played = true;
+    console.log('😊 Playing face animation:', animName);
+
+    // Stop previous face animation
+    if (currentFaceActionRef.current) {
+      currentFaceActionRef.current.fadeOut(0.3);
+    }
+
+    // Find and play new face animation
+    const action = findAction(animName);
+    if (action) {
+      action.reset().fadeIn(0.3).play();
+      currentFaceActionRef.current = action;
+      console.log('✅ Face animation started:', animName);
+    } else {
+      console.warn(`⚠️ Face animation "${animName}" not found`);
+    }
+  };
+
+  // Helper: Find action by name (fuzzy match)
+  const findAction = (name) => {
+    if (!name) return null;
+
+    // Exact match
+    if (actionsRef.current[name]) {
+      return actionsRef.current[name];
+    }
+
+    // Partial match (case-insensitive)
+    const lowerName = name.toLowerCase();
+    const matchedKey = Object.keys(actionsRef.current).find(key =>
+      key.toLowerCase().includes(lowerName) || lowerName.includes(key.toLowerCase())
+    );
+
+    return matchedKey ? actionsRef.current[matchedKey] : null;
+  };
+
+  // Handle Body Animation Changes
+  useEffect(() => {
+    if (mixerRef.current && actionsRef.current) {
+      playBodyAnimation(bodyAnimation);
+    }
+  }, [bodyAnimation]);
+
+  // Handle Face Animation Changes
+  useEffect(() => {
+    if (mixerRef.current && actionsRef.current) {
+      if (faceAnimation) {
+        playFaceAnimation(faceAnimation);
+      } else if (currentFaceActionRef.current) {
+        // Stop face animation if null
+        currentFaceActionRef.current.fadeOut(0.3);
+        currentFaceActionRef.current = null;
+        console.log('⏹️ Face animation stopped');
       }
     }
-
-    if (!played) {
-      console.warn(`⚠️ Animation "${animationName}" not found. Available:`, Object.keys(actionsRef.current));
-    }
-  }, [animationName]);
+  }, [faceAnimation]);
 
   if (!isVisible) return null;
 

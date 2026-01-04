@@ -26,15 +26,45 @@ const useResponsive = () => {
 export default function VideoSection({ videoURL, onVideoTimeUpdate, shouldPause }) {
   const { isMobile } = useResponsive();
   const videoPlayerRef = useRef(null);
-  // presenting the initial animation which is standing still
-  // all animations are: Standing Idle_1, Talking_2, Pointing_4, Clapping_5
-  const [currentAnimation, setCurrentAnimation] = useState('Standing Idle_1'); //
+  // presenting the initial animation which is saying hello by shaking hand
+  // all animations are: Idle, hello, teaching, like, clapping, speaking
+  const [bodyAnimation, setBodyAnimation] = useState('hello'); //
+  const [faceAnimation, setFaceAnimation] = useState(null); //
 
   // Force re-render when mobile state changes
   const [, forceUpdate] = useState(0);
   useEffect(() => {
     forceUpdate(prev => prev + 1);
   }, [isMobile]);
+
+  // making a sequence of animations for output test
+  const handleVideoTimeUpdate = (time) => {
+    if (time == 0) {
+      setBodyAnimation('hello');
+      setFaceAnimation(null);
+    }
+    else if (time > 0 && time < 15) {
+      setBodyAnimation('teaching');
+      setFaceAnimation('speaking');
+    } 
+    else if (time >= 15 && time < 18.5) {
+      setBodyAnimation('clapping');
+      setFaceAnimation(null);
+    }
+    else if (time >= 18.5 && time < 22) {
+      setBodyAnimation('like');
+      setFaceAnimation(null);
+    }
+    else if (time >= 22) {
+      setBodyAnimation('Idle');
+      setFaceAnimation(null);
+    }
+
+
+    if (onVideoTimeUpdate) {
+      onVideoTimeUpdate(time);
+    }
+  };
 
   // adding avatar to the video page and replacing video box to the top-right
   return (
@@ -58,7 +88,7 @@ export default function VideoSection({ videoURL, onVideoTimeUpdate, shouldPause 
         >
           <VideoPlayer 
             videoURL={videoURL} 
-            setCurrentTime={onVideoTimeUpdate}
+            setCurrentTime={handleVideoTimeUpdate}
             shouldPause={shouldPause}
             ref={videoPlayerRef}
           />
@@ -68,8 +98,9 @@ export default function VideoSection({ videoURL, onVideoTimeUpdate, shouldPause 
       <Avatar
         isVisible={true}
         position="bottom-left" //
-        animationName={currentAnimation}
-        modelPath="/models/male_avatar.glb" //
+        bodyAnimation={bodyAnimation} //
+        faceAnimation={faceAnimation} //
+        modelPath="/models/male_avatar_num1.glb" //
       />
     </>
   );
