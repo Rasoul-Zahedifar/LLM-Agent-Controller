@@ -12,7 +12,13 @@ export default async <T>(
 
   const isFormData = body instanceof FormData;
 
-  const token = localStorage.getItem(STORAGE_KEYS.TOKEN)
+  // Check if admin token exists and use it if user token doesn't exist
+  const userToken = localStorage.getItem(STORAGE_KEYS.TOKEN);
+  const adminToken = localStorage.getItem('admin_token');
+  const token = userToken || adminToken;
+  
+  // Don't redirect to login if using admin token
+  const isAdminRequest = !userToken && adminToken;
   
   try {
     const res = await fetch(`${API_BASE_URL}${url}`, {
@@ -28,14 +34,18 @@ export default async <T>(
     });
 
     if (res.status === 401) {
-      localStorage.removeItem(STORAGE_KEYS.TOKEN);
-      window.location.href = ROUTES.LOGIN;
+      if (!isAdminRequest) {
+        localStorage.removeItem(STORAGE_KEYS.TOKEN);
+        window.location.href = ROUTES.LOGIN;
+      }
       return Promise.reject("Unauthorized");
     }
 
     if (res.status === 403) {
-      localStorage.removeItem(STORAGE_KEYS.TOKEN);
-      window.location.href = ROUTES.LOGIN;
+      if (!isAdminRequest) {
+        localStorage.removeItem(STORAGE_KEYS.TOKEN);
+        window.location.href = ROUTES.LOGIN;
+      }
       return Promise.reject("Account deactivated");
     }
 
