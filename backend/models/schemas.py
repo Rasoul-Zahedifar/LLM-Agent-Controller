@@ -30,6 +30,7 @@ class User(UserBase):
     enable_course_reminders: Optional[bool] = True
     course_reminder_frequency: Optional[int] = 3
     enable_community_notifications: Optional[bool] = True
+    pinned_forums: Optional[List[str]] = None
 
     class Config:
         orm_mode = True
@@ -45,6 +46,7 @@ class UserProfileUpdate(BaseModel):
     enable_community_notifications: Optional[bool] = None
     locked_lessons: Optional[Dict[str, bool]] = None
     quiz_scores: Optional[Dict[str, Any]] = None
+    pinned_forums: Optional[List[str]] = None
 
 class Token(BaseModel):
     access_token: str
@@ -160,7 +162,7 @@ class Notification(NotificationBase):
 class ForumBase(BaseModel):
     title: str
     content: str
-    status: Optional[str] = "pending"
+    status: Optional[str] = "pending"  # 'pending', 'approved', 'rejected', 'closed'
 
 class ForumCreate(ForumBase):
     pass
@@ -173,6 +175,27 @@ class ForumUpdate(BaseModel):
 class Forum(ForumBase):
     id: str
     author: str
+    created_at: Any
+    updated_at: Any
+
+    class Config:
+        orm_mode = True
+
+class ForumMessageBase(BaseModel):
+    content: str
+
+class ForumMessageCreate(ForumMessageBase):
+    forum_id: str
+
+class ForumMessageUpdate(BaseModel):
+    content: Optional[str] = None
+
+class ForumMessage(ForumMessageBase):
+    id: str
+    forum_id: str
+    author: str
+    edited: bool = False
+    edited_at: Optional[Any] = None
     created_at: Any
     updated_at: Any
 

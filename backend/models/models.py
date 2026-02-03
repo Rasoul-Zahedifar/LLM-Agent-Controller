@@ -23,6 +23,7 @@ class User(Base):
     score = Column(Integer, default=0)
     locked_lessons = Column(JSON, nullable=True)
     quiz_scores = Column(JSON, nullable=True)
+    pinned_forums = Column(String, nullable=True, default='[]')  # JSON string of pinned forum IDs
     created_at = Column(DateTime, default=func.now(), nullable=False)
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
     preferences = relationship("UserPreference", back_populates="user", uselist=False)
@@ -131,10 +132,29 @@ class Forum(Base):
     title = Column(String, nullable=False)
     content = Column(Text, nullable=False)
     author = Column(String, ForeignKey("users.username"), nullable=False, index=True)
-    status = Column(String, nullable=False, default="pending")  # 'pending', 'approved', 'rejected'
+    status = Column(String, nullable=False, default="pending")  # 'pending', 'approved', 'rejected', 'closed'
     created_at = Column(DateTime, default=func.now(), nullable=False)
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationship to User
     user = relationship("User")
+
+    # Relationship to Forum Messages
+    messages = relationship("ForumMessage", back_populates="forum", cascade="all, delete-orphan")
+
+class ForumMessage(Base):
+    __tablename__ = "forum_messages"
+
+    id = Column(String, primary_key=True, index=True)  # UUID or unique ID
+    forum_id = Column(String, ForeignKey("forums.id"), nullable=False, index=True)
+    author = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    content = Column(Text, nullable=False)
+    edited = Column(Boolean, default=False)
+    edited_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relationships
+    user = relationship("User")
+    forum = relationship("Forum", back_populates="messages")
 

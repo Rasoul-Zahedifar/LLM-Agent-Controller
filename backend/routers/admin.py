@@ -1159,10 +1159,10 @@ def get_approved_forums(
     db: Session = Depends(get_db),
     admin_token: str = Depends(get_current_admin)
 ):
-    """Get all approved forum posts"""
+    """Get all approved and closed forum posts"""
     try:
         approved_forums = db.query(models.Forum).filter(
-            models.Forum.status == "approved"
+            models.Forum.status.in_(["approved", "closed"])
         ).order_by(models.Forum.created_at.desc()).all()
 
         return [
@@ -1231,25 +1231,39 @@ def approve_forum(
         forum.status = "approved"
         forum.updated_at = datetime.utcnow()
 
-        # Create notification for all users about new forum
+        # Create notification for users who have community notifications enabled
         users = db.query(models.User).all()
+        users_notified = 0
         for user in users:
-            notification = models.Notification(
-                id=str(uuid.uuid4()),
-                username=user.username,
-                type="forum",
-                title=f"New Forum: {forum.title}",
-                message=f"A new forum discussion has been created: '{forum.title}' by {forum.author}",
-                time_ago="Just now",
-                unread=True,
-                icon="💬",
-                course_slug="forum"
-            )
-            db.add(notification)
+            # Check user preferences for community notifications
+            user_prefs = db.query(models.UserPreference).filter(
+                models.UserPreference.username == user.username
+            ).first()
+
+            # Default to True if no preferences exist
+            enable_community = True
+            if user_prefs:
+                enable_community = user_prefs.enable_community_notifications
+
+            # Only create notification if user has community notifications enabled
+            if enable_community:
+                notification = models.Notification(
+                    id=str(uuid.uuid4()),
+                    username=user.username,
+                    type="forum",
+                    title=f"New Forum: {forum.title}",
+                    message=f"A new forum discussion has been created: '{forum.title}' by {forum.author}",
+                    time_ago="Just now",
+                    unread=True,
+                    icon="💬",
+                    course_slug=forum.id  # Store forum_id in course_slug for navigation
+                )
+                db.add(notification)
+                users_notified += 1
 
         db.commit()
 
-        return {"message": "Forum approved successfully", "users_notified": len(users)}
+        return {"message": "Forum approved successfully", "users_notified": users_notified}
     except HTTPException:
         raise
     except Exception as e:
@@ -1344,6 +1358,100 @@ def delete_forum(
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Error deleting forum: {str(e)}")
 
+@router.put("/forums/{forum_id}/close")
+def admin_close_forum(
+    forum_id: str,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Close a forum (admin only)"""
+    try:
+        from datetime import datetime
+
+        # Find the forum
+        forum = db.query(models.Forum).filter(models.Forum.id == forum_id).first()
+        if not forum:
+            raise HTTPException(status_code=404, detail="Forum not found")
+
+        # Only allow closing approved forums
+        if forum.status != "approved":
+            raise HTTPException(status_code=400, detail="Only approved forums can be closed")
+
+        # Close the forum
+        forum.status = "closed"
+        forum.updated_at = datetime.utcnow()
+        db.commit()
+
+        return {"message": "Forum closed successfully", "forum": {
+            "id": forum.id,
+            "title": forum.title,
+            "status": forum.status
+        }}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error closing forum: {str(e)}")
+
+@router.put("/forums/{forum_id}/open")
+def admin_open_forum(
+    forum_id: str,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Open a closed forum (admin only)"""
+    try:
+        from datetime import datetime
+
+        # Find the forum
+        forum = db.query(models.Forum).filter(models.Forum.id == forum_id).first()
+        if not forum:
+            raise HTTPException(status_code=404, detail="Forum not found")
+
+        # Only allow opening closed forums
+        if forum.status != "closed":
+            raise HTTPException(status_code=400, detail="Only closed forums can be opened")
+
+        # Open the forum
+        forum.status = "approved"
+        forum.updated_at = datetime.utcnow()
+        db.commit()
+
+        return {"message": "Forum opened successfully", "forum": {
+            "id": forum.id,
+            "title": forum.title,
+            "status": forum.status
+        }}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error opening forum: {str(e)}")
+
+@router.delete("/forums/messages/{message_id}")
+def admin_delete_forum_message(
+    message_id: str,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Delete a forum message (admin only)"""
+    try:
+        # Find the message
+        message = db.query(models.ForumMessage).filter(models.ForumMessage.id == message_id).first()
+        if not message:
+            raise HTTPException(status_code=404, detail="Message not found")
+
+        # Delete the message
+        db.delete(message)
+        db.commit()
+
+        return {"message": "Message deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error deleting message: {str(e)}")
+
 
 @router.get("/forums/stats")
 def get_forum_stats(
@@ -1355,12 +1463,14 @@ def get_forum_stats(
         total_forums = db.query(models.Forum).count()
         pending_forums = db.query(models.Forum).filter(models.Forum.status == "pending").count()
         approved_forums = db.query(models.Forum).filter(models.Forum.status == "approved").count()
+        closed_forums = db.query(models.Forum).filter(models.Forum.status == "closed").count()
         rejected_forums = db.query(models.Forum).filter(models.Forum.status == "rejected").count()
 
         return {
             "total_forums": total_forums,
             "pending_forums": pending_forums,
             "approved_forums": approved_forums,
+            "closed_forums": closed_forums,
             "rejected_forums": rejected_forums
         }
     except Exception as e:

@@ -32,6 +32,8 @@ export default function useFloatingChatBot() {
 
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [hasBeenDragged, setHasBeenDragged] = useState(false);
+  const previousPathname = useRef(null);
 
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
@@ -56,16 +58,35 @@ export default function useFloatingChatBot() {
   const location = useLocation();
   const pageDataContext = useContext(PageDataContext);
 
-  // Initial position (bottom-right)
+  // Initial position (bottom-right or bottom-left for forum pages)
   useEffect(() => {
     const width = window.innerWidth;
     const height = window.innerHeight;
     setDimensions({ width, height });
-    setPosition({
-      x: width - ICON_SIZE - MARGIN,
-      y: height - ICON_SIZE - MARGIN,
-    });
-  }, []);
+    
+    // Reset position when route changes (each page has its own initial position)
+    const isRouteChanged = previousPathname.current !== null && 
+                          previousPathname.current !== location.pathname;
+    
+    if (isRouteChanged) {
+      // Reset drag state when route changes
+      setHasBeenDragged(false);
+    }
+    
+    // Set initial position based on current route
+    if (!hasBeenDragged || isRouteChanged) {
+      // Check if we're on a forum page
+      const isForumPage = location.pathname.startsWith('/forum');
+      
+      setPosition({
+        x: isForumPage ? MARGIN : width - ICON_SIZE - MARGIN,
+        y: height - ICON_SIZE - MARGIN,
+      });
+    }
+    
+    // Update previous pathname
+    previousPathname.current = location.pathname;
+  }, [location.pathname, hasBeenDragged]);
 
   // Load MathJax script once
   useEffect(() => {
@@ -212,6 +233,7 @@ export default function useFloatingChatBot() {
       }
 
       if (hasMoved) {
+        setHasBeenDragged(true);
         const newX = e.clientX - dragOffset.x;
         const newY = e.clientY - dragOffset.y;
         const maxX = window.innerWidth - ICON_SIZE - MARGIN;

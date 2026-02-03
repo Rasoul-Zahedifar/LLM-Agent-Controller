@@ -2,8 +2,8 @@
 
 const FeedbackImageUpload = ({ preview, onFileChange, onRemove }) => {
     return (
-      <div className="form-group">
-        <label htmlFor="image" className="form-label">
+      <div className="feedback-form-group">
+        <label htmlFor="image" className="feedback-form-label">
           Attach Image (Optional, PNG/JPEG/GIF, max 5MB)
         </label>
   

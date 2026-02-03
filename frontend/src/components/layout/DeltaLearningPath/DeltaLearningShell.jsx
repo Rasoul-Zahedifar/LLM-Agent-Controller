@@ -198,16 +198,33 @@ export default function DeltaLearningShell({ backTo = "/" }) {
 
   // Handle navigation to last unlocked lesson from notification
   useEffect(() => {
-    if (searchParams.get("goto") === "last") {
+    if (searchParams.get("goto") === "last" && lockedLessonsLoaded) {
       const lastUnlocked = getLastUnlockedLesson();
       if (lastUnlocked) {
-        setActiveLesson(lastUnlocked.id);
-        setSection("video");
-        // Clean up URL
-        navigate("/learning", { replace: true });
+        // Make sure the lesson is not locked before navigating to it
+        if (!lockedLessons[lastUnlocked.id]) {
+          setActiveLesson(lastUnlocked.id);
+          setSection("video");
+          // Clean up URL
+          navigate("/learning", { replace: true });
+        } else {
+          // If last unlocked is somehow locked, go to first lesson
+          if (LESSONS.length > 0 && !lockedLessons[LESSONS[0].id]) {
+            setActiveLesson(LESSONS[0].id);
+            setSection("video");
+            navigate("/learning", { replace: true });
+          }
+        }
+      } else {
+        // No unlocked lessons found, go to first lesson if available
+        if (LESSONS.length > 0 && !lockedLessons[LESSONS[0].id]) {
+          setActiveLesson(LESSONS[0].id);
+          setSection("video");
+          navigate("/learning", { replace: true });
+        }
       }
     }
-  }, [searchParams, lockedLessons]);
+  }, [searchParams, lockedLessons, lockedLessonsLoaded]);
 
   const handleQuizComplete = useCallback((lessonId, score, total) => {
     const percentage = total > 0 ? (score / total) * 100 : 0;

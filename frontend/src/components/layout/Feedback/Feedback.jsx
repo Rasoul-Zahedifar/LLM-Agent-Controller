@@ -22,8 +22,8 @@ const Feedback = () => {
 
   return (
     <div className="feedback-page">
-      <header className="section-header">
-        <Link to="/" className="section-back-link">
+      <header className="feedback-section-header">
+        <Link to="/" className="feedback-section-back-link">
           ← Back to Home
         </Link>
       </header>
@@ -31,15 +31,15 @@ const Feedback = () => {
       <FeedbackStatusMessage status={status} />
 
       <form className="feedback-form" onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="name" className="form-label">
+        <div className="feedback-form-group">
+          <label htmlFor="name" className="feedback-form-label">
             Name *
           </label>
           <input
             id="name"
             name="name"
             type="text"
-            className="form-input"
+            className="feedback-form-input"
             placeholder="Your Name"
             required
             autoComplete="name"
@@ -47,29 +47,29 @@ const Feedback = () => {
           />
         </div>
 
-        <div className="form-group">
-          <label htmlFor="email" className="form-label">
+        <div className="feedback-form-group">
+          <label htmlFor="email" className="feedback-form-label">
             Email *
           </label>
           <input
             id="email"
             name="email"
             type="email"
-            className="form-input"
+            className="feedback-form-input"
             placeholder="Your Email"
             required
             autoComplete="email"
           />
         </div>
 
-        <div className="form-group">
-          <label htmlFor="message" className="form-label">
+        <div className="feedback-form-group">
+          <label htmlFor="message" className="feedback-form-label">
             Message *
           </label>
           <textarea
             id="message"
             name="message"
-            className="form-textarea"
+            className="feedback-form-textarea"
             placeholder="Your Message"
             rows={5}
             required
@@ -83,10 +83,10 @@ const Feedback = () => {
           onRemove={handleRemoveImage}
         />
 
-        <div className="form-actions">
+        <div className="feedback-form-actions">
           <button
             type="submit"
-            className="btn btn-primary"
+            className="feedback-btn feedback-btn-primary"
             disabled={isSubmitting}
           >
             {isSubmitting ? "Sending..." : "Send Message"}

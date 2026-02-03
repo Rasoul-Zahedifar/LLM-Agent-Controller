@@ -1,10 +1,13 @@
 // Forums Admin Panel - Clean & Optimized Implementation
 
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../../constants/constants';
 import './style/Forums.css';
 
 const Forums = () => {
+  const navigate = useNavigate();
+  
   // Clean state management
   const [forums, setForums] = useState({
     pending: [],
@@ -16,12 +19,14 @@ const Forums = () => {
     total: 0,
     pending: 0,
     approved: 0,
+    closed: 0,
     rejected: 0
   });
 
   const [activeTab, setActiveTab] = useState('pending');
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
   // Load all data on mount
   useEffect(() => {
@@ -60,6 +65,7 @@ const Forums = () => {
         total_forums: 0,
         pending_forums: 0,
         approved_forums: 0,
+        closed_forums: 0,
         rejected_forums: 0
       };
 
@@ -73,6 +79,7 @@ const Forums = () => {
         total: statsData.total_forums || 0,
         pending: statsData.pending_forums || 0,
         approved: statsData.approved_forums || 0,
+        closed: statsData.closed_forums || 0,
         rejected: statsData.rejected_forums || 0
       });
 
@@ -168,8 +175,14 @@ const Forums = () => {
     }
   };
 
-  const handleReply = () => {
-    alert('Reply functionality will be implemented soon!');
+  const handleReply = (forumId) => {
+    // Navigate to admin forum discussion page
+    navigate(`/admin/forum/${forumId}`);
+  };
+
+  const handleViewAllForums = () => {
+    // Navigate to admin forums list view
+    navigate('/admin/forums');
   };
 
   const handleDelete = async (forumId) => {
@@ -190,9 +203,53 @@ const Forums = () => {
           approved: prev.approved.filter(f => f.id !== forumId),
           rejected: prev.rejected.filter(f => f.id !== forumId)
         }));
+        // Reload data to update stats
+        await loadAllData();
       }
     } catch (error) {
       console.error('Failed to delete forum:', error);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleCloseForum = async (forumId) => {
+    setActionLoading(forumId);
+    try {
+      const token = localStorage.getItem('admin_token');
+      const response = await fetch(`${API_BASE_URL}/api/admin/forums/${forumId}/close`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (response.ok) {
+        // Reload data to update stats and forum list
+        await loadAllData();
+      }
+    } catch (error) {
+      console.error('Failed to close forum:', error);
+      alert(error.message || 'Failed to close forum');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleOpenForum = async (forumId) => {
+    setActionLoading(forumId);
+    try {
+      const token = localStorage.getItem('admin_token');
+      const response = await fetch(`${API_BASE_URL}/api/admin/forums/${forumId}/open`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (response.ok) {
+        // Reload data to update stats and forum list
+        await loadAllData();
+      }
+    } catch (error) {
+      console.error('Failed to open forum:', error);
+      alert(error.message || 'Failed to open forum');
     } finally {
       setActionLoading(null);
     }
@@ -245,6 +302,10 @@ const Forums = () => {
             <span className="stat-value stat-approved">{stats.approved}</span>
           </div>
           <div className="stat-item">
+            <span className="stat-label">Closed</span>
+            <span className="stat-value stat-closed">{stats.closed}</span>
+          </div>
+          <div className="stat-item">
             <span className="stat-label">Rejected</span>
             <span className="stat-value stat-rejected">{stats.rejected}</span>
           </div>
@@ -277,6 +338,18 @@ const Forums = () => {
 
         {/* Tab Content */}
         <div className="forums-list">
+          {/* Search Bar */}
+          <div className="admin-forums-search-container">
+            <input
+              type="text"
+              placeholder="Search forums by title, content, or author..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="admin-forums-search-input"
+            />
+          </div>
+
+          <div className="forums-list-content">
           {activeTab === 'pending' && (
             <div className="tab-content">
               {forums.pending.length === 0 ? (
@@ -284,7 +357,13 @@ const Forums = () => {
                   <span>No pending forums to review</span>
                 </div>
               ) : (
-                forums.pending.map(forum => (
+                forums.pending
+                  .filter(f => 
+                    f.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    f.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    f.author.toLowerCase().includes(searchTerm.toLowerCase())
+                  )
+                  .map(forum => (
                   <ForumItem
                     key={forum.id}
                     forum={forum}
@@ -306,16 +385,26 @@ const Forums = () => {
                   <span>No approved forums</span>
                 </div>
               ) : (
-                forums.approved.map(forum => (
-                  <ForumItem
-                    key={forum.id}
-                    forum={forum}
-                    actions={['reply', 'delete']}
-                    onReply={handleReply}
-                    onDelete={handleDelete}
-                    actionLoading={actionLoading}
-                  />
-                ))
+                forums.approved
+                  .filter(f => 
+                    f.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    f.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    f.author.toLowerCase().includes(searchTerm.toLowerCase())
+                  )
+                  .map(forum => (
+                    <ForumItem
+                      key={forum.id}
+                      forum={forum}
+                      actions={forum.status === 'closed' 
+                        ? ['open', 'delete'] 
+                        : ['close', 'reply', 'delete']}
+                      onClose={handleCloseForum}
+                      onOpen={handleOpenForum}
+                      onReply={handleReply}
+                      onDelete={handleDelete}
+                      actionLoading={actionLoading}
+                    />
+                  ))
               )}
             </div>
           )}
@@ -327,19 +416,26 @@ const Forums = () => {
                   <span>No rejected forums</span>
                 </div>
               ) : (
-                forums.rejected.map(forum => (
-                  <ForumItem
-                    key={forum.id}
-                    forum={forum}
-                    actions={['restore', 'delete']}
-                    onRestore={handleRestoreToPending}
-                    onDelete={handleDelete}
-                    actionLoading={actionLoading}
-                  />
-                ))
+                forums.rejected
+                  .filter(f => 
+                    f.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    f.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    f.author.toLowerCase().includes(searchTerm.toLowerCase())
+                  )
+                  .map(forum => (
+                    <ForumItem
+                      key={forum.id}
+                      forum={forum}
+                      actions={['restore', 'delete']}
+                      onRestore={handleRestoreToPending}
+                      onDelete={handleDelete}
+                      actionLoading={actionLoading}
+                    />
+                  ))
               )}
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>
@@ -354,6 +450,8 @@ const ForumItem = ({
   onReject,
   onRestore,
   onReply,
+  onClose,
+  onOpen,
   onDelete,
   actionLoading
 }) => (
@@ -409,6 +507,28 @@ const ForumItem = ({
           >
             <span>
               {actionLoading === forum.id ? '⏳' : '↩️'} {actionLoading === forum.id ? 'Restoring...' : 'Restore'}
+            </span>
+          </button>
+        )}
+        {actions.includes('close') && (
+          <button
+            className="action-btn close-btn"
+            onClick={() => onClose(forum.id)}
+            disabled={actionLoading === forum.id}
+          >
+            <span>
+              {actionLoading === forum.id ? '⏳' : '🔒'} {actionLoading === forum.id ? 'Closing...' : 'Close'}
+            </span>
+          </button>
+        )}
+        {actions.includes('open') && (
+          <button
+            className="action-btn open-btn"
+            onClick={() => onOpen(forum.id)}
+            disabled={actionLoading === forum.id}
+          >
+            <span>
+              {actionLoading === forum.id ? '⏳' : '🔓'} {actionLoading === forum.id ? 'Opening...' : 'Open'}
             </span>
           </button>
         )}
