@@ -1,8 +1,12 @@
 /* frontend/src/components/flashcards/style/FlashCardTopics.css */
 
+:root {
+  --topics-gap: 60px;
+}
+
 .wrapper {
   width: min(1100px, 100%);
-  padding: 0 10px;
+  padding: 0 10px var(--topics-gap);
 }
 
 header {
@@ -26,7 +30,7 @@ header p {
   display: grid;
   grid-template-columns: repeat(4, minmax(180px, 200px));
   grid-template-rows: repeat(2, 1fr);
-  gap: 60px;
+  gap: var(--topics-gap);
   justify-content: center;
 }
 
@@ -115,13 +119,12 @@ header p {
 
 /* ریسپانسیو شبکه موضوعات – بدون بهم‌ریختگی روی موبایل/تبلت */
 @media (max-width: 900px) {
-  .wrapper {
-    padding: 0 16px;
+  :root {
+    --topics-gap: 40px;
   }
 
   .topics {
     grid-template-columns: repeat(2, minmax(160px, 1fr));
-    gap: 40px;
   }
 
   header h1 {
@@ -134,13 +137,12 @@ header p {
 }
 
 @media (max-width: 600px) {
-  .wrapper {
-    padding: 0 14px;
+  :root {
+    --topics-gap: 32px;
   }
 
   .topics {
     grid-template-columns: repeat(2, minmax(140px, 1fr));
-    gap: 32px;
   }
 
   header {
