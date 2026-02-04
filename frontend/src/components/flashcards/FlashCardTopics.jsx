@@ -6,13 +6,44 @@ import "./style/FlashCardTopics.css";
 const FlashCardTopics = () => {
   const topics = [
     { name: 'System Characteristics', path: '/flashcard/system-characteristics', active: true },
-    { name: 'Steady-State Error', path: '#', active: false },
-    { name: 'Time Response', path: '#', active: false },
-    { name: 'Stability Analysis', path: '#', active: false },
-    { name: 'Bode Plot', path: '#', active: false },
-    { name: 'Root Locus', path: '#', active: false },
-    { name: 'PID Controller', path: '#', active: false },
-    { name: 'Optimal Control', path: '#', active: false },
+    { name: 'Open-Loop vs Closed-Loop', path: '#', active: false },
+    { name: 'Feedback: Pros & Cons', path: '#', active: false },
+    { name: 'Disturbance Rejection', path: '#', active: false },
+    { name: 'Sensitivity to Parameter Variations', path: '#', active: false },
+    
+    { name: 'Physical Meaning of Poles', path: '#', active: false },
+    { name: 'Pole Location & Stability', path: '#', active: false },
+    { name: 'Effect of Zeros on Transient Response', path: '#', active: false },
+    { name: 'Dominant Poles', path: '#', active: false },
+    
+    { name: 'Rise Time, Settling Time & Overshoot', path: '#', active: false },
+    { name: 'Damping Ratio Interpretation', path: '#', active: false },
+    { name: 'Natural Frequency', path: '#', active: false },
+    { name: 'First vs Second-Order Systems', path: '#', active: false },
+    
+    { name: 'Stability Definition', path: '#', active: false },
+    { name: 'Absolute vs Relative Stability', path: '#', active: false },
+    { name: 'Stability–Performance Trade-off', path: '#', active: false },
+    { name: 'Conditional Stability', path: '#', active: false },
+
+    { name: 'System Type (0, 1, 2)', path: '#', active: false },
+    { name: 'Static Error Constants (Kp, Kv, Ka)', path: '#', active: false },
+    { name: 'Input Type vs Steady-State Error', path: '#', active: false },
+
+    { name: 'Purpose of Root Locus', path: '#', active: false },
+    { name: 'Effect of Gain on Pole Locations', path: '#', active: false },
+    { name: 'Why Adding Zeros Speeds Up Response', path: '#', active: false },
+    { name: 'Root Locus Design Trade-offs', path: '#', active: false },
+
+    { name: 'Meaning of Frequency Response', path: '#', active: false },
+    { name: 'Gain Margin & Phase Margin', path: '#', active: false },
+    { name: 'Bandwidth Interpretation', path: '#', active: false },
+    { name: 'Resonance', path: '#', active: false },
+
+    { name: 'Proportional (P) Control', path: '#', active: false },
+    { name: 'Integral (I) Control', path: '#', active: false },
+    { name: 'Derivative (D) Control', path: '#', active: false },
+    { name: 'PID Controller Effects', path: '#', active: false },
   ];
 
   return (
