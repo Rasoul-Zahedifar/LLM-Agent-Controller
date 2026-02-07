@@ -33,7 +33,7 @@ class User(UserBase):
     pinned_forums: Optional[List[str]] = None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class UserProfileUpdate(BaseModel):
     grade_level: Optional[Dict[str, Any]] = None
@@ -85,7 +85,7 @@ class UserPreference(UserPreferenceBase):
     username: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class UISettingsBase(BaseModel):
     theme_mode: Optional[str] = "light"
@@ -117,7 +117,7 @@ class UISettings(UISettingsBase):
     username: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class GradeAnswerData(BaseModel):
     course_slug: str
@@ -157,7 +157,7 @@ class Notification(NotificationBase):
     updated_at: Any
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class ForumBase(BaseModel):
     title: str
@@ -179,7 +179,7 @@ class Forum(ForumBase):
     updated_at: Any
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class ForumMessageBase(BaseModel):
     content: str
@@ -200,4 +200,4 @@ class ForumMessage(ForumMessageBase):
     updated_at: Any
 
     class Config:
-        orm_mode = True
+        from_attributes = True

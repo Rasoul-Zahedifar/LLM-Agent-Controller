@@ -322,6 +322,30 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestio
         )}
       </button>
 
+      {/* Content Creation Button (no hover tooltip) */}
+      <button
+        className="content-creation-toggle"
+        aria-label="Content creation"
+        onClick={() => {
+          setIsExpanded(false);
+          navigate('/content-creation');
+        }}
+      >
+        <span className="content-creation-icon">📝</span>
+      </button>
+
+      {/* Teacher-Student Communication Button (no hover tooltip) */}
+      <button
+        className="teacher-student-toggle"
+        aria-label="Teacher-student communication"
+        onClick={() => {
+          setIsExpanded(false);
+          navigate('/teacher-student');
+        }}
+      >
+        <span className="teacher-student-icon">👨‍🏫</span>
+      </button>
+
       {/* Expanded Panel */}
       {isExpanded && (
         <div className="notification-panel">
