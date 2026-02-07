@@ -186,6 +186,45 @@
             "solution": "<p>Time-domain analysis and state variables</p>",
             "correct_option": 3
         }
+    ]},
+    {"course": "open-vs-closed-loop",
+    "problems": [
+        {
+            "id": 1,
+            "question": "<p>Which of the following defines an open-loop control system?</p>",
+            "options": [
+                "A system where the output is compared against a reference input",
+                "A system in which the output has no effect on the control action",
+                "A system that automatically corrects for internal parameter changes",
+                "A system that requires a sensor to measure the controlled variable"
+            ],
+            "solution": "<p>In an open-loop system, the output is neither measured nor fed back for comparison with the input.</p>",
+            "correct_option": 1
+        },
+        {
+            "id": 2,
+            "question": "<p>What is the primary advantage of using feedback in a closed-loop system?</p>",
+            "options": [
+                "It makes the system construction simpler and cheaper",
+                "It eliminates the need for any system power",
+                "It makes the system response relatively insensitive to external disturbances",
+                "It ensures that the system is always inherently stable"
+            ],
+            "solution": "<p>Feedback makes the system response relatively insensitive to external disturbances and internal variations in system parameters.</p>",
+            "correct_option": 2
+        },
+        {
+            "id": 3,
+            "question": "<p>According to the sources, why might an engineer choose an open-loop system over a closed-loop one?</p>",
+            "options": [
+                "When unpredictable disturbances are constantly present",
+                "When the relationship between input and output is unknown",
+                "When the output is hard to measure or precise measurement is not economically feasible",
+                "When high accuracy is the only priority regardless of cost"
+            ],
+            "solution": "<p>Open-loop systems are convenient when the output is hard to measure or when measuring it precisely is not economically feasible.</p>",
+            "correct_option": 2
+        }
     ]}
 
 

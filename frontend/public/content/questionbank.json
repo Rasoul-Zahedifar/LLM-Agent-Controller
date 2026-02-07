@@ -92,6 +92,27 @@
             "question": "<p>In the context of control terminology, distinguish between a 'plant' and a 'process'.</p>",
             "solution": "<p>A plant is a physical object or piece of equipment to be controlled, such as a mechanical device or a heating furnace. A process is any operation to be controlled, characterized by a series of progressively continuing actions or gradual changes, such as chemical or economic operations.</p>"
         }
+    ]},
+    {"course": "open-vs-closed-loop",
+    "problems": [
+        {
+            "id": 1,
+            "title": "Question 1 — Open-Loop vs Closed-Loop Control",
+            "question": "<p>What is the fundamental difference between open-loop and closed-loop control systems?</p>",
+            "solution": "<p>In a closed-loop system, the output is measured and fed back for comparison with the reference input to reduce system error. In an open-loop system, the output is neither measured nor fed back, and therefore has no effect on the control action.</p>"
+        },
+        {
+            "id": 2,
+            "title": "Question 2 — Stability of Open-Loop Systems",
+            "question": "<p>Why are open-loop systems considered easier to build regarding stability?</p>",
+            "solution": "<p>Open-loop systems do not face the risk of overcorrecting errors, which can lead to oscillations. In contrast, stability is a major concern in closed-loop systems because feedback can cause the system to oscillate with constant or changing amplitude</p>"
+        },
+        {
+            "id": 3,
+            "title": "Question 3 — Practical Example of an Open-Loop System",
+            "question": "<p>Can you provide a practical example of an open-loop system from the text?</p>",
+            "solution": "<p>A washing machine is an open-loop system because it operates based on a pre-set time sequence for soaking, washing, and rinsing. It does not measure the actual cleanliness of the clothes (the output) to adjust the washing cycle</p>"
+        }
     ]}
     ]
 }

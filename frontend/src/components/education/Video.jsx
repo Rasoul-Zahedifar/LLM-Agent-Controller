@@ -6,7 +6,8 @@ import polePlacementVideo from "../../assets/static/polePlacement.mp4"
 import stepResponseVideo from "../../assets/static/stepResponse.mp4"
 import bodePlotVideo from "../../assets/static/bodePlot.mp4"
 import nyquistVideo from "../../assets/static/nyquist.mp4"
-import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4"
+import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4";
+import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -29,6 +30,9 @@ const video_urls = {
     },
     "what-is-a-control-system": {
         "videoURL": whatIsAControlSystemVideo
+    },
+    "open-vs-closed-loop": {
+        "videoURL": openVsClosedLoopVideo
     }
 }
 

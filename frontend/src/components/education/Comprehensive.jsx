@@ -9,6 +9,7 @@ import stepResponseVideo from "../../assets/static/stepResponse.mp4";
 import bodePlotVideo from "../../assets/static/bodePlot.mp4";
 import nyquistVideo from "../../assets/static/nyquist.mp4";
 import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4";
+import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -32,6 +33,9 @@ const video_urls = {
     },
     "what-is-a-control-system": {
         "videoURL": whatIsAControlSystemVideo
+    },
+    "open-vs-closed-loop": {
+        "videoURL": openVsClosedLoopVideo
     }
 };
 
@@ -72,6 +76,10 @@ const suggestedVideos = {
     'what-is-a-control-system': [
         { title: "Introduction to Control Engineering, Syllabus and Applications of Control Engineering", videoId: "u7u49FE5H-c" },
         { title: "How Centrifugal Governors Work", videoId: "ASIl3HWTT4U" },
+    ],
+    'open-vs-closed-loop': [
+        { title: "Control Systems Lectures - Closed Loop Control", videoId: "O-OqgFE9SD4" },
+        { title: "Open vs Closed Loop Systems in Control Systems: A Detailed Comparison", videoId: "0hRcdNbbE30" }
     ]
     
 };

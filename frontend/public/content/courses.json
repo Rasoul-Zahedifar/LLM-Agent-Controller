@@ -9,7 +9,7 @@
     "title": "Open-loop vs Closed-loop Systems",
     "description": "Compare open-loop and closed-loop configurations, highlighting feedback effects.",
     "slug": "open-vs-closed-loop",
-    "active": false
+    "active": true
   },
   {
     "title": "Feedback: Benefits and Drawbacks",
