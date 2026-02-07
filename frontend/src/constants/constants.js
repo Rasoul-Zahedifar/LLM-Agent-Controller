@@ -19,7 +19,8 @@ export const COURSE_FILES = {
   'step-response': '/content/step-response.json',
   'pole-placement': '/content/pole-placement.json',
   'bode-plot':'/content/bode-plot.json',
-  'nyquist':'/content/nyquist.json'
+  'nyquist':'/content/nyquist.json',
+  'what-is-a-control-system': '/content/what-is-a-control-system.json'
 };
 
 export const TITLES = {
@@ -28,6 +29,7 @@ export const TITLES = {
   'pole-placement': 'Pole Placement',
   'bode-plot': 'Bode Plot',
   'nyquist': 'Nyquist',
+  'what-is-a-control-system': 'what-is-a-control-system'
 };
 
 // DeltaLearningPath Config Constants
@@ -36,6 +38,7 @@ import polePlacementVideo from "../assets/static/polePlacement.mp4";
 import stepResponseVideo from "../assets/static/stepResponse.mp4";
 import bodePlotVideo from "../assets/static/bodePlot.mp4"
 import nyquistVideo from "../assets/static/nyquist.mp4"
+import whatIsAControlSystemVideo from "../assets/static/whatIsAControlSystem.mp4"
 
 
 export const VIDEO_URLS = {
@@ -43,7 +46,8 @@ export const VIDEO_URLS = {
   "pole-placement": { videoURL: polePlacementVideo },
   "step-response": { videoURL: stepResponseVideo },
   "bode-plot": { videoURL: bodePlotVideo },
-  "nyquist":{videoURL: nyquistVideo}
+  "nyquist":{videoURL: nyquistVideo},
+  "what-is-a-control-system":{videoURL: whatIsAControlSystemVideo}
 
 };
 

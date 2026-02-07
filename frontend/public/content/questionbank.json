@@ -77,6 +77,21 @@
         }
         
                
+    ]},
+    {"course":"what-is-a-control-system",
+    "problems": [
+        {
+            "id": 1,
+            "title": "Question 1 — What is a Control System?",
+            "question": "<p>What are the primary differences between Classical and Modern control theories?</p>",
+            "solution": "<p>Classical control theory focuses on single-input, single-output (SISO) systems using frequency-domain methods like root-locus and frequency-response. Modern control theory, developed around 1960, uses time-domain analysis and state variables to manage complex multiple-input, multiple-output (MIMO) systems.</p>"
+        },
+        {
+            "id": 2,
+            "title": "Question 2 — Control Terminology",
+            "question": "<p>In the context of control terminology, distinguish between a 'plant' and a 'process'.</p>",
+            "solution": "<p>A plant is a physical object or piece of equipment to be controlled, such as a mechanical device or a heating furnace. A process is any operation to be controlled, characterized by a series of progressively continuing actions or gradual changes, such as chemical or economic operations.</p>"
+        }
     ]}
     ]
 }

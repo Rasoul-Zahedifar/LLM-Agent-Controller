@@ -8,6 +8,7 @@ import polePlacementVideo from "../../assets/static/polePlacement.mp4";
 import stepResponseVideo from "../../assets/static/stepResponse.mp4";
 import bodePlotVideo from "../../assets/static/bodePlot.mp4";
 import nyquistVideo from "../../assets/static/nyquist.mp4";
+import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4";
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -28,6 +29,9 @@ const video_urls = {
     }, 
     "nyquist": { 
         "videoURL": nyquistVideo
+    },
+    "what-is-a-control-system": {
+        "videoURL": whatIsAControlSystemVideo
     }
 };
 
@@ -64,6 +68,10 @@ const suggestedVideos = {
         { title: "The Nyquist Stability Criterion", videoId: "XRDqbEVO2w0" },
         { title: "Nyquist Stability Criterion, Part 1", videoId: "sof3meN96MA" },
         { title: "Nyquist Plot: Steps, Drawing Procedure, and Solved Example 1", videoId: "cS9EtUbLHBc" }
+    ],
+    'what-is-a-control-system': [
+        { title: "Introduction to Control Engineering, Syllabus and Applications of Control Engineering", videoId: "u7u49FE5H-c" },
+        { title: "How Centrifugal Governors Work", videoId: "ASIl3HWTT4U" },
     ]
     
 };

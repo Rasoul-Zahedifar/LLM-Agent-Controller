@@ -2,8 +2,8 @@
   {
     "title": "What is a Control System?",
     "description": "Introduce the concept of control systems, their objectives, and examples in engineering.",
-    "slug": "what-is-control-system",
-    "active": false
+    "slug": "what-is-a-control-system",
+    "active": true
   },
   {
     "title": "Open-loop vs Closed-loop Systems",

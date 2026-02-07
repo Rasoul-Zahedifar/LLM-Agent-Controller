@@ -158,7 +158,39 @@
           
           
         
+    ]},
+
+    {"course": "what-is-a-control-system",
+    "problems": [
+        {
+            "id": 1,
+            "question": "<p> Which term refers to a physical object or equipment to be controlled, such as a heating furnace or a chemical reactor?</p>",
+            "options": [
+                "Prosess",
+                "Plant",
+                "Disturbance",
+                "Manupulated Variable"
+            ],
+            "solution": "<p>Palnt</p>",
+            "correct_option": 1
+        },
+        {
+            "id": 2,
+            "question": "<p>A primary difference between Classical and Modern control theory is that Modern theory is based on:</p>",
+            "options": [
+                "Frequency-response methods",
+                "Single-input, single-output (SISO) systems",
+                "Root-locus methods",
+                "Time-domain analysis and state variables"
+            ],
+            "solution": "<p>Time-domain analysis and state variables</p>",
+            "correct_option": 3
+        }
     ]}
+
+
+
+
 
     ]
 }
