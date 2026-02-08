@@ -113,6 +113,22 @@
             "question": "<p>Can you provide a practical example of an open-loop system from the text?</p>",
             "solution": "<p>A washing machine is an open-loop system because it operates based on a pre-set time sequence for soaking, washing, and rinsing. It does not measure the actual cleanliness of the clothes (the output) to adjust the washing cycle</p>"
         }
+    ]},
+    {"course":"differential-to-transfer",
+    "problems": [
+        {
+            "id": 1,
+            "title": "Question 1 — Differential Equation to Transfer Function Conversion",
+            "question": "<p>Given the following differential equation, solve for <i>y(t)</i> if all initial conditions are zero. Use the Laplace transform. \\[\\frac{d^2 y}{dt^2} + 12\\frac{dy}{dt} + 32y = 32u(t) \\]</p>",
+            "solution": "<strong><p>Laplace Transform</p></strong><p>Substitute the corresponding <i>F(s)</i> for each term using standard Laplace transform tables and the initial conditions \\(y(0^-) = 0\\) and \\(\\dot{y}(0^-) = 0\\).</p><p>The Laplace transform is:</p><p>\\[s^2 Y(s) + 12sY(s) + 32Y(s) = \\frac{32}{s} \\]</p><strong><p>Solving for \\(Y(s)\\)</strong></p><p>Solving for the response yields:</p><p>\\[Y(s) = \\frac{32}{s(s^2 + 12s + 32)} = \\frac{32}{s(s+4)(s+8)} \\]</p><strong><p>Partial-Fraction Expansion</strong></p><p>Since the above equation does not match standard Laplace pairs directly, the right-hand side is expanded using partial fractions:</p><p>\\[Y(s) = \\frac{K_1}{s} + \\frac{K_2}{s+4} + \\frac{K_3}{s+8} \\]</p><strong><p>Coefficient Evaluation</strong></p><p>The constants are evaluated as follows:</p><p>\\[K_1 = \\left.\\frac{32}{(s+4)(s+8)}\\right|_{s=0} = 1 \\]</p><p>\\[K_2 = \\left.\\frac{32}{s(s+8)}\\right|_{s=-4} = -2 \\]</p><p>\\[K_3 = \\left.\\frac{32}{s(s+4)}\\right|_{s=-8} = 1 \\]</p><strong><p>Final Expression for \\(Y(s)\\)</strong></p><p>Substituting the coefficients gives:</p><p>\\[Y(s) = \\frac{1}{s} - \\frac{2}{s+4} + \\frac{1}{s+8} \\]</p><strong><p>Inverse Laplace Transform</strong></p><p>Since each term corresponds to a known inverse Laplace transform, the time-domain solution is:</p><p>\\[y(t) = (1 - 2e^{-4t} + e^{-8t})u(t) \\]</p></p>"
+        },
+        {
+            "id": 2,
+            "title": "Question 2 — Transfer Function, One Equation of Motion",
+            "question": "<p>Given the mass–spring–damper system shown in figure below, find the transfer function<i>X(s)/F(s)</i>, assuming zero initial conditions. Use Newton’s law and the Laplace transform.</p><img src=\"/assets/static/mass-spring-damper.png\" alt=\"Mass–spring–damper system block diagram\" width=\"500\"/>",
+            "solution": "<p>The equation of motion is given by: \\[ M \\frac{d^2 x(t)}{dt^2} + f_v \\frac{dx(t)}{dt} + Kx(t) = f(t) \\]</p><p><strong>Step 1:</strong> Take the Laplace transform of the differential equation (assuming zero initial conditions):</p><p> \\[ \\mathcal{L}\\left\\{ M \\frac{d^2 x}{dt^2} + f_v \\frac{dx}{dt} + Kx \\right\\} = \\mathcal{L}\\{ f(t) \\} \\] \\[ M s^2 X(s) + f_v s X(s) + K X(s) = F(s) \\]</p><p><strong>Step 2:</strong> Factor out \\( X(s) \\):</p><p> \\[ (M s^2 + f_v s + K) X(s) = F(s) \\]</p><p><strong>Step 3:</strong> Solve for the transfer function \\( \\frac{X(s)}{F(s)} \\):</p><p> \\[ \\frac{X(s)}{F(s)} = \\frac{1}{M s^2 + f_v s + K} \\]</p> <p><strong>Final Answer:</strong> The transfer function for the system is:</p><p>\\[G(s) = \\frac{X(s)}{F(s)} = \\frac{1}{M s^2 + f_v s + K}  \\]</p>"
+        }
     ]}
+    
     ]
 }

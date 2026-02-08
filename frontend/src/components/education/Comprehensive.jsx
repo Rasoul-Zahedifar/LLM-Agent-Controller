@@ -10,6 +10,7 @@ import bodePlotVideo from "../../assets/static/bodePlot.mp4";
 import nyquistVideo from "../../assets/static/nyquist.mp4";
 import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4";
 import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
+import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -36,6 +37,9 @@ const video_urls = {
     },
     "open-vs-closed-loop": {
         "videoURL": openVsClosedLoopVideo
+    },
+    "differential-to-transfer": {
+        "videoURL": differentialToTransferFunction
     }
 };
 
@@ -80,6 +84,10 @@ const suggestedVideos = {
     'open-vs-closed-loop': [
         { title: "Control Systems Lectures - Closed Loop Control", videoId: "O-OqgFE9SD4" },
         { title: "Open vs Closed Loop Systems in Control Systems: A Detailed Comparison", videoId: "0hRcdNbbE30" }
+    ],
+    'differential-to-transfer': [
+        {title: "Control Systems Lectures - Transfer Functions", videoId: "RJleGwXorUk"},
+        {title: "Transfer Function Explained: Basics, Types, Properties, Pros & Cons", videoId: "_VPHICiPWOI"}
     ]
     
 };

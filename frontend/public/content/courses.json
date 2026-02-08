@@ -21,7 +21,7 @@
     "title": "Differential Equation to Transfer Function Conversion",
     "description": "Convert system differential equations into transfer function form for analysis.",
     "slug": "differential-to-transfer",
-    "active": false
+    "active": true
   },
   {
     "title": "Block Diagram Representation",

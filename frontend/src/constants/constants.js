@@ -22,6 +22,7 @@ export const COURSE_FILES = {
   'nyquist':'/content/nyquist.json',
   'what-is-a-control-system': '/content/what-is-a-control-system.json',
   'open-vs-closed-loop': '/content/open-vs-closed-loop.json',
+  'differential-to-transfer': '/content/differential-to-transfer-function.json',
 };
 
 export const TITLES = {
@@ -32,6 +33,7 @@ export const TITLES = {
   'nyquist': 'Nyquist',
   'what-is-a-control-system': 'what-is-a-control-system',
   'open-vs-closed-loop': 'Open-loop vs Closed-loop Systems',
+  'differential-to-transfer': 'Differential Equation to Transfer Function Conversion',
 };
 
 // DeltaLearningPath Config Constants
@@ -42,6 +44,7 @@ import bodePlotVideo from "../assets/static/bodePlot.mp4"
 import nyquistVideo from "../assets/static/nyquist.mp4"
 import whatIsAControlSystemVideo from "../assets/static/whatIsAControlSystem.mp4";
 import openVsClosedLoopVideo from "../assets/static/openVsClosedLoop.mp4";
+import differentialToTransferFunction from "../assets/static/differentialToTransferFunction.mp4"
 
 
 export const VIDEO_URLS = {
@@ -51,7 +54,8 @@ export const VIDEO_URLS = {
   "bode-plot": { videoURL: bodePlotVideo },
   "nyquist":{videoURL: nyquistVideo},
   "what-is-a-control-system":{videoURL: whatIsAControlSystemVideo},
-  "open-vs-closed-loop":{videoURL: openVsClosedLoopVideo}
+  "open-vs-closed-loop":{videoURL: openVsClosedLoopVideo},
+  "differential-to-transfer":{videoURL: differentialToTransferFunction}
 
 };
 
