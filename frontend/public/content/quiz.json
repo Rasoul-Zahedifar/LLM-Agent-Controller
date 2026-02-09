@@ -236,6 +236,35 @@
       "solution": "\n<section>\n  <div class=\"solution grid\">\n\n    <h2>Step 1: Define the Coordinates</h2>\n <p>We define the position of the cart as \\(x\\) and the angle of the pendulum from the vertical as \\(\\theta\\). Since the rod is massless, the entire mass of the pendulum \\(m\\) is concentrated at the tip.</p><h2>Step 2: Linearized Equations of Motion</h2>\n <p>For small angles (\\(\\theta \\approx 0\\)), we linearize the system's dynamics. The two governing equations for the cart and the pendulum are:</p><p>1. \\((M + m)\\ddot{x} + ml\\ddot{\\theta} = u\\)</p><p>2. \\(ml\\ddot{x} + ml^2\\ddot{\\theta} = mgl\\theta\\)</p><h2>Step 3: Apply the Laplace Transform</h2>\n  <p>Assuming zero initial conditions to find the transfer function, we transform the equations into the \\(s\\)-domain:</p><p>\\[(M + m)s^2 X(s) + mls^2 \\Theta(s) = U(s)\\]</p><p>\\[ls^2 X(s) + l^2s^2 \\Theta(s) = gl\\Theta(s)\\]</p><h2>Step 4: Solve for the Transfer Function</h2>\n <p>From the second equation, we isolate \\(s^2 X(s)\\):</p><p>\\[s^2 X(s) = (g - ls^2) \\Theta(s)\\]</p><p>Substitute this into the first equation:</p><p>\\[(M + m)(g - ls^2) \\Theta(s) + mls^2 \\Theta(s) = U(s)\\]</p><p>Simplifying the terms:</p><p>\\[( (M + m)g - Mls^2 ) \\Theta(s) = U(s)\\]</p><p>\\[\\frac{\\Theta(s)}{U(s)} = \\frac{1}{(M + m)g - Mls^2}\\]</p><h2>Step 5: Calculate the Poles</h2>\n <p>The poles are the roots of the denominator:</p><p>\\[(M + m)g - Mls^2 = 0 \\implies s^2 = \\frac{(M + m)g}{Ml}\\]</p><p>Plugging in the given values (\\(M = 20, m = 5, g = 10, l = 1.25\\)):</p><p>\\[s^2 = \\frac{(20 + 5) \\times 10}{20 \\times 1.25} = \\frac{250}{25} = 10\\]</p><p>\\[s = \\pm \\sqrt{10}\\]</p>  <div class=\"answer\">\n      ✅ <strong>Final Answer</strong>\n       <p>One of the poles is \\(\\sqrt{10}\\), which corresponds to Option 2.</p>      </div>\n\n  </div>\n</section>\n",
       "correct_option": 1
     }
+    ]},
+
+    {"course": "block-diagram",
+    "problems": [
+      {
+        "id": 1,
+        "question": "<p>In a block diagram, what is the specific term used to describe the property that signals can only pass in the direction of the arrows, indicating a clear cause-and-effect relationship?</p>",
+        "options": [
+          "Bilateral property",
+          "Unilateral property",
+          "Feedback property",
+          "Linearity property"
+
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Explanation:</h2><p> A block diagram explicitly shows a <strong>unilateral property</strong>. This means that the signal can pass only in the direction of the arrows, representing a functional operation that is one-way.</p> \n  <p><strong>Correct option: B</strong></p>    </div>\n\n  </div>\n</section>\n",
+        "correct_option": 1
+      },
+      {
+        "id": 2,
+        "question": "<p>What is the primary mathematical constraint for signals entering a 'Summing Point' in a block diagram?</p>",
+        "options": [
+          "They must be in the time domain.",
+          "They must have the same magnitude.",
+          "They must have identical dimensions and units.",
+          "They must be positive."
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Explanation:</h2><p>It is important that the quantities being added or subtracted at a summing point have the <strong>same dimensions and the same units</strong>. For example, you cannot directly subtract a temperature value from a voltage value without conversion. \n  <p><strong>Correct option: C</strong></p> </p>   </div>\n\n  </div>\n</section>\n",
+        "correct_option": 2
+      }
     ]}
 
 

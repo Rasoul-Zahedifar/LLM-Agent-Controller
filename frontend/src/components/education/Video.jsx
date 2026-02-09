@@ -9,6 +9,7 @@ import nyquistVideo from "../../assets/static/nyquist.mp4"
 import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4";
 import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
 import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction.mp4"
+import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -37,6 +38,9 @@ const video_urls = {
     },
     "differential-to-transfer": {
       "videoURL": differentialToTransferFunction
+    },
+    "block-diagram": {
+      "videoURL": blockDiagramRepresentation
     }
 }
 

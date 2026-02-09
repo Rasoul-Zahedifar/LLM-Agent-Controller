@@ -27,7 +27,7 @@
     "title": "Block Diagram Representation",
     "description": "Represent systems using block diagrams to visualize signal flow.",
     "slug": "block-diagram",
-    "active": false
+    "active": true
   },
   {
     "title": "Block Diagram Reduction",

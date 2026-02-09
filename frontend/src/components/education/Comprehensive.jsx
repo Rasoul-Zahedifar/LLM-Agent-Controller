@@ -11,6 +11,7 @@ import nyquistVideo from "../../assets/static/nyquist.mp4";
 import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4";
 import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
 import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction.mp4"
+import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -40,7 +41,11 @@ const video_urls = {
     },
     "differential-to-transfer": {
         "videoURL": differentialToTransferFunction
+    },
+    "block-diagram": {
+        "videoURL": blockDiagramRepresentation
     }
+
 };
 
 const titles = {
@@ -88,6 +93,9 @@ const suggestedVideos = {
     'differential-to-transfer': [
         {title: "Control Systems Lectures - Transfer Functions", videoId: "RJleGwXorUk"},
         {title: "Transfer Function Explained: Basics, Types, Properties, Pros & Cons", videoId: "_VPHICiPWOI"}
+    ],
+    'block-diagram': [
+        {titles: "Introduction to Block Diagrams", videoId: "IqxJpaKuQGo"},
     ]
     
 };
