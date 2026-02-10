@@ -128,6 +128,21 @@
             "question": "<p>Given the mass–spring–damper system shown in figure below, find the transfer function<i>X(s)/F(s)</i>, assuming zero initial conditions. Use Newton’s law and the Laplace transform.</p><img src=\"/assets/static/mass-spring-damper.png\" alt=\"Mass–spring–damper system block diagram\" width=\"500\"/>",
             "solution": "<p>The equation of motion is given by: \\[ M \\frac{d^2 x(t)}{dt^2} + f_v \\frac{dx(t)}{dt} + Kx(t) = f(t) \\]</p><p><strong>Step 1:</strong> Take the Laplace transform of the differential equation (assuming zero initial conditions):</p><p> \\[ \\mathcal{L}\\left\\{ M \\frac{d^2 x}{dt^2} + f_v \\frac{dx}{dt} + Kx \\right\\} = \\mathcal{L}\\{ f(t) \\} \\] \\[ M s^2 X(s) + f_v s X(s) + K X(s) = F(s) \\]</p><p><strong>Step 2:</strong> Factor out \\( X(s) \\):</p><p> \\[ (M s^2 + f_v s + K) X(s) = F(s) \\]</p><p><strong>Step 3:</strong> Solve for the transfer function \\( \\frac{X(s)}{F(s)} \\):</p><p> \\[ \\frac{X(s)}{F(s)} = \\frac{1}{M s^2 + f_v s + K} \\]</p> <p><strong>Final Answer:</strong> The transfer function for the system is:</p><p>\\[G(s) = \\frac{X(s)}{F(s)} = \\frac{1}{M s^2 + f_v s + K}  \\]</p>"
         }
+    ]},
+    {"course": "block-diagram",
+    "problems": [
+        {
+            "id": 1,
+            "title": "",
+            "question": "<p>Construct the block diagram of field controlled dc motor.</p><p>The differential equations governing the field controlled dc motor are:</p><p>\\[v_f = R_f i_f + L_f \\frac{di_f}{dt} \\tag{1}\\]</p><p>\\[T = K_{tf} i_f \\tag{2}\\]</p><p>\\[T = J \\frac{d^2\\theta}{dt^2} + B \\frac{d\\theta}{dt} \\tag{3}\\]</p>",
+            "solution": "<p><strong>Laplace Transform Steps</strong></p><ul><li><strong>Equation (1) to (4):</strong><p>On taking Laplace transform of equation (1) we get,</p><p>\\[V_f(s) = R_f I_f(s) + L_f s I_f(s) \\tag{4}\\]</p><p>In equation (4), \\( V_f(s) \\) is the input and \\( I_f(s) \\) is the output. Hence the equation (4) is rearranged.</p><p>\\[V_f(s) = I_f(s) [R_f + sL_f]\\]</p><p>\\[\\therefore I_f(s) = \\frac{1}{R_f + sL_f} V_f(s)\\]</p></li><li><strong>Equation (2) to (5):</strong><p>On taking Laplace transform of equation (2) we get,</p><p>\\[T(s) = K_{tf} I_f(s) \\tag{5}\\]</p><p>In equation (5), \\( I_f(s) \\) is the input and \\( T(s) \\) is the output.</p></li></ul><p><strong>Further Laplace Transform Steps</strong></p><ul><li><strong>Equation (3) to (6):</strong><p>On taking Laplace transform of equation (3) we get,</p><p>\\[T(s) = J s^2 \\theta(s) + B s \\theta(s) \\tag{6}\\]</p><p>In equation (6), \\( T(s) \\) is input and \\( \\theta(s) \\) is the output. Hence equation (6) is rearranged.</p><p>\\[T(s) = (J s^2 + Bs) \\theta(s)\\]</p><p>\\[\\therefore \\theta(s) = \\frac{1}{Js^2 + Bs} T(s)\\]</p></li></ul><p><strong>Overall Block Diagram</strong></p><p>The overall block diagram of field controlled dc motor is obtained by connecting the various sections. The overall block diagram is shown in figure below</p><img src=\"/assets/static/field-motor.png\" alt=\"Field motor\" width=\"600\" style=\"display: block; margin: auto;\"/>"
+        },
+        {
+            "id": 2,
+            "title": "",
+            "question": "<p>If a functional block has an input signal with the dimension of 'Voltage' and an output signal with the dimension of 'Force', what must be the dimension of the Transfer Function within the block?</p>",
+            "solution": "<p>The dimension of the output signal from a block is the dimension of the input signal multiplied by the dimension of the transfer function in the block. To get 'Force' from 'Voltage', the transfer function must be <strong>Force/Voltage</strong></p>"
+        }
     ]}
     
     ]
