@@ -6,6 +6,10 @@ import polePlacementVideo from "../../assets/static/polePlacement.mp4"
 import stepResponseVideo from "../../assets/static/stepResponse.mp4"
 import bodePlotVideo from "../../assets/static/bodePlot.mp4"
 import nyquistVideo from "../../assets/static/nyquist.mp4"
+import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4";
+import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
+import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction.mp4"
+import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -25,6 +29,18 @@ const video_urls = {
     },
     "nyquist": {
         "videoURL": nyquistVideo
+    },
+    "what-is-a-control-system": {
+        "videoURL": whatIsAControlSystemVideo
+    },
+    "open-vs-closed-loop": {
+        "videoURL": openVsClosedLoopVideo
+    },
+    "differential-to-transfer": {
+      "videoURL": differentialToTransferFunction
+    },
+    "block-diagram": {
+      "videoURL": blockDiagramRepresentation
     }
 }
 

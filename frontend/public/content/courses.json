@@ -2,14 +2,14 @@
   {
     "title": "What is a Control System?",
     "description": "Introduce the concept of control systems, their objectives, and examples in engineering.",
-    "slug": "what-is-control-system",
-    "active": false
+    "slug": "what-is-a-control-system",
+    "active": true
   },
   {
     "title": "Open-loop vs Closed-loop Systems",
     "description": "Compare open-loop and closed-loop configurations, highlighting feedback effects.",
     "slug": "open-vs-closed-loop",
-    "active": false
+    "active": true
   },
   {
     "title": "Feedback: Benefits and Drawbacks",
@@ -21,13 +21,13 @@
     "title": "Differential Equation to Transfer Function Conversion",
     "description": "Convert system differential equations into transfer function form for analysis.",
     "slug": "differential-to-transfer",
-    "active": false
+    "active": true
   },
   {
     "title": "Block Diagram Representation",
     "description": "Represent systems using block diagrams to visualize signal flow.",
     "slug": "block-diagram",
-    "active": false
+    "active": true
   },
   {
     "title": "Block Diagram Reduction",

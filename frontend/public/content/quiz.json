@@ -139,26 +139,137 @@
             ],
             "solution":"<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Poles</h2><p>From the block diagram (plant + controller), the open-loop system has poles in the left-half plane and one pole at the origin. There are no right-half-plane poles.</p>\\[P = 0\\]<h2>Step 2: Nyquist Plot Observation</h2><p>From the Nyquist diagram, the plot for <strong>K = 1</strong> intersects the real axis at:</p>\\[\\operatorname{Re}[L(j\\omega)] = -0.720\\]<p>This point lies to the right of \\(-1\\), therefore there are no encirclements of the critical point \\((-1,0)\\):</p>\\[N = 0\\]<h2>Nyquist Diagram (for reference)</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><img src=\"../../../src/assets/static/nyquistQuiz2.2.jpg\" alt=\"Nyquist diagram\" style=\"max-width:80%;\" /></div><h2>Step 3: Critical Gain Determination</h2><p>The Nyquist plot scales radially with gain <strong>K</strong>. The critical gain occurs when the plot passes through \\((-1,0)\\):</p>\\[K \\times 0.720 = 1 \\Rightarrow K = \\frac{1}{0.720} \\approx 1.39\\]<h2>Step 4: Nyquist Stability Criterion</h2><p>The Nyquist relation is:</p>\\[Z = N + P\\]<ul><li>For \\(K < 1.39\\): \\(N = 0\\), \\(P = 0\\) ⇒ \\(Z = 0\\) → stable</li><li>For \\(K > 1.39\\): the plot encircles \\(-1\\) twice clockwise ⇒ \\(N = 2\\)</li></ul>\\[Z = 2 + 0 = 2\\]<p>This gives two right-half-plane closed-loop poles → unstable.</p><h2>Step 5: Stability Range</h2><p>The closed-loop system is stable only for:</p>\\[\\boxed{0 < K < 1.39}\\]<div class=\"answer\">✅ Correct option: <strong>3</strong> — <em>0 &lt; K &lt; 1</em></div></div></section>",
             "correct_option":2
-          }
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-           
-          
-          
-          
-        
+          }   
+    ]},
+
+    {"course": "what-is-a-control-system",
+    "problems": [
+        {
+            "id": 1,
+            "question": "<p> Which term refers to a physical object or equipment to be controlled, such as a heating furnace or a chemical reactor?</p>",
+            "options": [
+                "Prosess",
+                "Plant",
+                "Disturbance",
+                "Manupulated Variable"
+            ],
+            "solution": "<p>Palnt</p>",
+            "correct_option": 1
+        },
+        {
+            "id": 2,
+            "question": "<p>A primary difference between Classical and Modern control theory is that Modern theory is based on:</p>",
+            "options": [
+                "Frequency-response methods",
+                "Single-input, single-output (SISO) systems",
+                "Root-locus methods",
+                "Time-domain analysis and state variables"
+            ],
+            "solution": "<p>Time-domain analysis and state variables</p>",
+            "correct_option": 3
+        }
+    ]},
+    {"course": "open-vs-closed-loop",
+    "problems": [
+        {
+            "id": 1,
+            "question": "<p>Which of the following defines an open-loop control system?</p>",
+            "options": [
+                "A system where the output is compared against a reference input",
+                "A system in which the output has no effect on the control action",
+                "A system that automatically corrects for internal parameter changes",
+                "A system that requires a sensor to measure the controlled variable"
+            ],
+            "solution": "<p>In an open-loop system, the output is neither measured nor fed back for comparison with the input.</p>",
+            "correct_option": 1
+        },
+        {
+            "id": 2,
+            "question": "<p>What is the primary advantage of using feedback in a closed-loop system?</p>",
+            "options": [
+                "It makes the system construction simpler and cheaper",
+                "It eliminates the need for any system power",
+                "It makes the system response relatively insensitive to external disturbances",
+                "It ensures that the system is always inherently stable"
+            ],
+            "solution": "<p>Feedback makes the system response relatively insensitive to external disturbances and internal variations in system parameters.</p>",
+            "correct_option": 2
+        },
+        {
+            "id": 3,
+            "question": "<p>According to the sources, why might an engineer choose an open-loop system over a closed-loop one?</p>",
+            "options": [
+                "When unpredictable disturbances are constantly present",
+                "When the relationship between input and output is unknown",
+                "When the output is hard to measure or precise measurement is not economically feasible",
+                "When high accuracy is the only priority regardless of cost"
+            ],
+            "solution": "<p>Open-loop systems are convenient when the output is hard to measure or when measuring it precisely is not economically feasible.</p>",
+            "correct_option": 2
+        }
+    ]},
+
+    {"course": "differential-to-transfer",
+    "problems": [
+      {
+        "id": 1,
+        "question": "<p>Find the differential equation corresponding to the transfer function:</p><p>\\[G(s) = \\frac{2s + 1}{s^2 + 6s + 2}\\]</p>",
+        "options": [
+            " \\( \\frac{d^2 y(t)}{dt^2} + 6\\frac{dy(t)}{dt} + 2y(t) = 2\\frac{dx(t)}{dt} + x(t) \\)",
+            " \\( \\frac{d^2 y(t)}{dt^2} + 6\\frac{dy(t)}{dt} + 2y(t) = 2x(t) + \\frac{dx(t)}{dt} \\)",
+            " \\( \\frac{d^2 y(t)}{dt^2} + 6y(t) + 2\\frac{dy(t)}{dt} = 2\\frac{dx(t)}{dt} + x(t) \\)",
+            " \\( \\frac{dy(t)}{dt} + 6y(t) + 2 = 2\\frac{dx(t)}{dt} + x(t) \\)"
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n    <h2>Step 1 — Start from the transfer function definition</h2>\n    <p>\n      The transfer function is defined as the ratio of the Laplace transform of the output to the input under zero initial conditions:\n    </p>\n    \\[\n      G(s) = \\frac{Y(s)}{X(s)}\n    \\]\n    <p>\n      Given:\n    </p>\n    \\[\n      G(s) = \\frac{2s + 1}{s^2 + 6s + 2}\n    \\]\n\n    <h2>Step 2 — Express the input–output relationship in the s-domain</h2>\n    <p>\n      Using the definition of the transfer function:\n    </p>\n    \\[\n      \\frac{Y(s)}{X(s)} = \\frac{2s + 1}{s^2 + 6s + 2}\n    \\]\n    <p>\n      Multiplying both sides by the denominator gives:\n    </p>\n    \\[\n      (s^2 + 6s + 2)Y(s) = (2s + 1)X(s)\n    \\]\n\n    <h2>Step 3 — Expand both sides algebraically</h2>\n    \\[\n      s^2Y(s) + 6sY(s) + 2Y(s) = 2sX(s) + X(s)\n    \\]\n\n    <h2>Step 4 — Apply the inverse Laplace transform</h2>\n    <p>\n      Using standard inverse Laplace properties and assuming zero initial conditions:\n    </p>\n    \\[\n      s^2Y(s) \\leftrightarrow \\frac{d^2 y(t)}{dt^2}, \\quad\n      sY(s) \\leftrightarrow \\frac{dy(t)}{dt}, \\quad\n      Y(s) \\leftrightarrow y(t)\n    \\]\n    \\[\n      sX(s) \\leftrightarrow \\frac{dx(t)}{dt}, \\quad\n      X(s) \\leftrightarrow x(t)\n    \\]\n\n    <h2>Step 5 — Obtain the differential equation</h2>\n    \\[\n      \\frac{d^2 y(t)}{dt^2} + 6\\frac{dy(t)}{dt} + 2y(t)\n      = 2\\frac{dx(t)}{dt} + x(t)\n    \\]\n\n    <div class=\"answer\">\n      ✅ <strong>Final Answer</strong>\n      \\[\n        \\frac{d^2 y(t)}{dt^2} + 6\\frac{dy(t)}{dt} + 2y(t)\n        = 2\\frac{dx(t)}{dt} + x(t)\n      \\]\n    </div>\n\n  </div>\n</section>\n",
+        "correct_option": 0
+    },
+    {
+      "id": 2,
+      "question": "<p>In the inverted pendulum problem, if the rod of length \\(l = 1.25 \\text{ m}\\) is massless (light), \\(M = 20 \\text{ kg}\\), and \\(m = 5 \\text{ kg}\\), what is one of the poles of the transfer function \\(\\frac{\\theta(s)}{u(s)}\\)? (where \\(u\\) is the input force and \\(g = 10 \\frac{\\text{m}}{\\text{s}^2}\\))</p><img src=\"/assets/static/inverted-pendelum.png\" alt=\"inverted pendelum\" width=\"200\"/>",
+      "options": [
+        "\\(\\sqrt{5}\\)",
+        "\\(\\sqrt{10}\\)",
+        "\\(j\\sqrt{5}\\)",
+        "\\(j\\sqrt{10}\\)"
+
+      ],
+      "solution": "\n<section>\n  <div class=\"solution grid\">\n\n    <h2>Step 1: Define the Coordinates</h2>\n <p>We define the position of the cart as \\(x\\) and the angle of the pendulum from the vertical as \\(\\theta\\). Since the rod is massless, the entire mass of the pendulum \\(m\\) is concentrated at the tip.</p><h2>Step 2: Linearized Equations of Motion</h2>\n <p>For small angles (\\(\\theta \\approx 0\\)), we linearize the system's dynamics. The two governing equations for the cart and the pendulum are:</p><p>1. \\((M + m)\\ddot{x} + ml\\ddot{\\theta} = u\\)</p><p>2. \\(ml\\ddot{x} + ml^2\\ddot{\\theta} = mgl\\theta\\)</p><h2>Step 3: Apply the Laplace Transform</h2>\n  <p>Assuming zero initial conditions to find the transfer function, we transform the equations into the \\(s\\)-domain:</p><p>\\[(M + m)s^2 X(s) + mls^2 \\Theta(s) = U(s)\\]</p><p>\\[ls^2 X(s) + l^2s^2 \\Theta(s) = gl\\Theta(s)\\]</p><h2>Step 4: Solve for the Transfer Function</h2>\n <p>From the second equation, we isolate \\(s^2 X(s)\\):</p><p>\\[s^2 X(s) = (g - ls^2) \\Theta(s)\\]</p><p>Substitute this into the first equation:</p><p>\\[(M + m)(g - ls^2) \\Theta(s) + mls^2 \\Theta(s) = U(s)\\]</p><p>Simplifying the terms:</p><p>\\[( (M + m)g - Mls^2 ) \\Theta(s) = U(s)\\]</p><p>\\[\\frac{\\Theta(s)}{U(s)} = \\frac{1}{(M + m)g - Mls^2}\\]</p><h2>Step 5: Calculate the Poles</h2>\n <p>The poles are the roots of the denominator:</p><p>\\[(M + m)g - Mls^2 = 0 \\implies s^2 = \\frac{(M + m)g}{Ml}\\]</p><p>Plugging in the given values (\\(M = 20, m = 5, g = 10, l = 1.25\\)):</p><p>\\[s^2 = \\frac{(20 + 5) \\times 10}{20 \\times 1.25} = \\frac{250}{25} = 10\\]</p><p>\\[s = \\pm \\sqrt{10}\\]</p>  <div class=\"answer\">\n      ✅ <strong>Final Answer</strong>\n       <p>One of the poles is \\(\\sqrt{10}\\), which corresponds to Option 2.</p>      </div>\n\n  </div>\n</section>\n",
+      "correct_option": 1
+    }
+    ]},
+
+    {"course": "block-diagram",
+    "problems": [
+      {
+        "id": 1,
+        "question": "<p>In a block diagram, what is the specific term used to describe the property that signals can only pass in the direction of the arrows, indicating a clear cause-and-effect relationship?</p>",
+        "options": [
+          "Bilateral property",
+          "Unilateral property",
+          "Feedback property",
+          "Linearity property"
+
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Explanation:</h2><p> A block diagram explicitly shows a <strong>unilateral property</strong>. This means that the signal can pass only in the direction of the arrows, representing a functional operation that is one-way.</p> \n  <p><strong>Correct option: B</strong></p>    </div>\n\n  </div>\n</section>\n",
+        "correct_option": 1
+      },
+      {
+        "id": 2,
+        "question": "<p>What is the primary mathematical constraint for signals entering a 'Summing Point' in a block diagram?</p>",
+        "options": [
+          "They must be in the time domain.",
+          "They must have the same magnitude.",
+          "They must have identical dimensions and units.",
+          "They must be positive."
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Explanation:</h2><p>It is important that the quantities being added or subtracted at a summing point have the <strong>same dimensions and the same units</strong>. For example, you cannot directly subtract a temperature value from a voltage value without conversion. \n  <p><strong>Correct option: C</strong></p> </p>   </div>\n\n  </div>\n</section>\n",
+        "correct_option": 2
+      }
     ]}
+
+
+
+
 
     ]
 }
