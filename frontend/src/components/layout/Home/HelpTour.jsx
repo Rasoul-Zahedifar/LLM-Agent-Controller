@@ -193,22 +193,18 @@ const HelpTour = ({ active, step, steps, next, prev, skip }) => {
     };
   }, [active, step, steps]);
 
-  // Handle outside click to close help tour
+  // Global body class so elements outside Home (like floating chatbot) can react to help tour state
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (overlayRef.current && !overlayRef.current.contains(event.target)) {
-        skip();
-      }
-    };
-
     if (active) {
-      document.addEventListener("mousedown", handleClickOutside);
+      document.body.classList.add("help-active-global");
+    } else {
+      document.body.classList.remove("help-active-global");
     }
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.body.classList.remove("help-active-global");
     };
-  }, [active, skip]);
+  }, [active]);
 
   if (!active) return null;
 
