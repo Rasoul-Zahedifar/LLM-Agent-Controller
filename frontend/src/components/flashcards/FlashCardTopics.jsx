@@ -49,7 +49,7 @@ const FlashCardTopics = () => {
   return (
     <div className="wrapper" aria-label="Control Topics">
       <header>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+        <div style={{ marginTop: '40px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
           <Link
             to="/"
             style={{
