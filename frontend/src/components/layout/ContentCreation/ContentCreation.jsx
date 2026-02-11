@@ -40,6 +40,7 @@ const ContentCreation = () => {
   const [contentOwnership, setContentOwnership] = useState({});
   const [hoveredRating, setHoveredRating] = useState(0);
   const [uploadProgress, setUploadProgress] = useState({});
+  const [ccxMobilePanelOpen, setCcxMobilePanelOpen] = useState(null);
 
   // Helper function to format file size
   const formatFileSize = (bytes) => {
@@ -88,6 +89,16 @@ const ContentCreation = () => {
   useEffect(() => {
     fetchContents();
     fetchUserContents();
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 700) {
+        setCcxMobilePanelOpen(null);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   // Keep modal open on browser back: push state when modal opens, re-push on popstate
@@ -200,6 +211,13 @@ const ContentCreation = () => {
     await fetchUserRating(content.id);
     // Check ownership
     await checkContentOwnership(content.id);
+  };
+
+  const handleMobileContentSelect = async (content) => {
+    await handleContentSelect(content);
+    if (window.innerWidth <= 700) {
+      setCcxMobilePanelOpen(null);
+    }
   };
 
   const fetchComments = async (contentId) => {
@@ -849,10 +867,25 @@ const ContentCreation = () => {
         </button>
       </div>
 
+      <div className="ccx-mobile-toolbar">
+        <button
+          className="ccx-mobile-toolbar-btn ccx-mobile-toolbar-btn-left"
+          onClick={() => setCcxMobilePanelOpen('left')}
+        >
+          All Contents ({filteredContents.length})
+        </button>
+        <button
+          className="ccx-mobile-toolbar-btn ccx-mobile-toolbar-btn-right"
+          onClick={() => setCcxMobilePanelOpen('right')}
+        >
+          My Contents ({filteredUserContents.length})
+        </button>
+      </div>
+
       {/* Main Layout */}
       <div className="cc-content-layout">
         {/* Left Sidebar - Content List */}
-        <div className="cc-left-sidebar">
+        <div className={`cc-left-sidebar ${ccxMobilePanelOpen === 'left' ? 'ccx-mobile-open-left' : ''}`}>
           <div className="cc-sidebar-header">
             <h3>All Contents</h3>
             <span className="cc-content-count">{filteredContents.length}</span>
@@ -871,7 +904,7 @@ const ContentCreation = () => {
                 <div
                   key={content.id}
                   className={`cc-content-item ${selectedContent?.id === content.id ? 'selected' : ''}`}
-                  onClick={() => handleContentSelect(content)}
+                  onClick={() => handleMobileContentSelect(content)}
                 >
                   <div className="cc-content-item-header">
                     <div className="cc-content-item-meta">
@@ -1059,7 +1092,7 @@ const ContentCreation = () => {
         </div>
 
         {/* Right Sidebar - User Contents */}
-        <div className="cc-right-sidebar">
+        <div className={`cc-right-sidebar ${ccxMobilePanelOpen === 'right' ? 'ccx-mobile-open-right' : ''}`}>
           <div className="cc-sidebar-header">
             <h3>My Contents</h3>
             <span className="cc-content-count">{filteredUserContents.length}</span>
@@ -1077,7 +1110,7 @@ const ContentCreation = () => {
                   <div
                     key={content.id}
                     className={`cc-content-item ${selectedContent?.id === content.id ? 'selected' : ''}`}
-                    onClick={() => handleContentSelect(content)}
+                    onClick={() => handleMobileContentSelect(content)}
                   >
                     <div className="cc-content-item-header">
                       <div className="cc-content-item-meta">
@@ -1120,6 +1153,13 @@ const ContentCreation = () => {
           </div>
         </div>
       </div>
+      {ccxMobilePanelOpen && (
+        <button
+          className="ccx-mobile-overlay"
+          aria-label="Close mobile side panel"
+          onClick={() => setCcxMobilePanelOpen(null)}
+        />
+      )}
 
       {/* User Contents Modal */}
       {showUserContentsModal && (

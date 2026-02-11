@@ -19,6 +19,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
   const [newMessage, setNewMessage] = useState('');
   const [editingMessage, setEditingMessage] = useState(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [pinnedForums, setPinnedForums] = useState([]);
   const [username, setUsername] = useState(
@@ -30,6 +31,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
 
   useEffect(() => {
     setIsForumListView(!forumId);
+    setMobileSidebarOpen(false);
     // Set admin status and username first
     if (isAdminMode) {
       setIsAdmin(true);
@@ -72,6 +74,16 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
       scrollToBottom();
     }
   }, [messages]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 700) {
+        setMobileSidebarOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Helper function to make API calls with appropriate token
   const adminFetch = async (url, method = 'GET', body = null) => {
@@ -319,6 +331,11 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
     setNewMessage('');
   };
 
+  const navigateFromSidebar = (path) => {
+    setMobileSidebarOpen(false);
+    navigate(path);
+  };
+
   const handleDeleteMessage = async (messageId) => {
     if (!window.confirm('Are you sure you want to delete this message?')) {
       return;
@@ -456,12 +473,18 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
   return (
     <div className="fd-wrapper">
       {/* Sidebar */}
-      <div className={`fd-sidebar ${sidebarCollapsed ? 'fd-collapsed' : ''}`}>
+      <div className={`fd-sidebar ${sidebarCollapsed ? 'fd-collapsed' : ''} ${mobileSidebarOpen ? 'fd-mobile-open' : ''}`}>
         <div className="fd-sidebar-header">
           <h3>Discussions</h3>
           <button
             className="fd-sidebar-toggle"
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            onClick={() => {
+              if (window.innerWidth <= 700) {
+                setMobileSidebarOpen(false);
+              } else {
+                setSidebarCollapsed(!sidebarCollapsed);
+              }
+            }}
             title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {sidebarCollapsed ? '→' : '←'}
@@ -495,7 +518,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                       <div
                         key={f.id}
                         className={`fd-forum-item fd-pinned ${f.id === forumId ? 'fd-active' : ''} ${f.status === 'closed' ? 'fd-closed-forum' : ''}`}
-                        onClick={() => navigate(`/forum/${f.id}`)}
+                        onClick={() => navigateFromSidebar(`/forum/${f.id}`)}
                       >
                         <div className="fd-forum-item-content">
                         <div className="fd-forum-item-title">
@@ -539,7 +562,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                 <div
                       key={f.id}
                       className={`fd-forum-item ${f.id === forumId ? 'fd-active' : ''} ${f.status === 'closed' ? 'fd-closed-forum' : ''}`}
-                      onClick={() => navigate(isAdminMode ? `/admin/forum/${f.id}` : `/forum/${f.id}`)}
+                      onClick={() => navigateFromSidebar(isAdminMode ? `/admin/forum/${f.id}` : `/forum/${f.id}`)}
                 >
                       <div className="fd-forum-item-content">
                         <div className="fd-forum-item-title">
@@ -573,12 +596,27 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                 </div>
           )}
         </div>
+      {mobileSidebarOpen && (
+        <button
+          className="fd-mobile-drawer-overlay"
+          aria-label="Close sidebar overlay"
+          onClick={() => setMobileSidebarOpen(false)}
+        />
+      )}
 
       {/* Main Chat Area */}
       <div className="fd-chat-area">
         {/* Header */}
         <div className="fd-chat-header">
           <div className="fd-header-left">
+            <button
+              className="fd-mobile-drawer-trigger"
+              onClick={() => setMobileSidebarOpen(true)}
+              title="Open discussions sidebar"
+              aria-label="Open discussions sidebar"
+            >
+              ☰
+            </button>
             <button
               className="fd-back-btn"
               onClick={() => navigate(isAdminMode ? '/admin/forums' : '/forum')}
