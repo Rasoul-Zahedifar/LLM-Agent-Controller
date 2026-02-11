@@ -113,9 +113,8 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.user-avatar {
-  font-size: 20px;
-  opacity: 0.8;
+.admin-user-avatar {
+  flex-shrink: 0;
 }
 
 .user-name {

@@ -30,10 +30,10 @@ class User(UserBase):
     enable_course_reminders: Optional[bool] = True
     course_reminder_frequency: Optional[int] = 3
     enable_community_notifications: Optional[bool] = True
-    pinned_forums: Optional[List[str]] = None
+    pinned_forums: Optional[str] = None
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
 class UserProfileUpdate(BaseModel):
     grade_level: Optional[Dict[str, Any]] = None
@@ -85,7 +85,7 @@ class UserPreference(UserPreferenceBase):
     username: str
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
 class UISettingsBase(BaseModel):
     theme_mode: Optional[str] = "light"
@@ -117,7 +117,7 @@ class UISettings(UISettingsBase):
     username: str
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
 class GradeAnswerData(BaseModel):
     course_slug: str
@@ -157,7 +157,7 @@ class Notification(NotificationBase):
     updated_at: Any
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
 class ForumBase(BaseModel):
     title: str
@@ -179,7 +179,7 @@ class Forum(ForumBase):
     updated_at: Any
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
 class ForumMessageBase(BaseModel):
     content: str
@@ -200,4 +200,4 @@ class ForumMessage(ForumMessageBase):
     updated_at: Any
 
     class Config:
-        from_attributes = True
+        orm_mode = True

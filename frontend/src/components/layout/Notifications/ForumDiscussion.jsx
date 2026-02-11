@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import fetchInstance from '../../../api/fetchInstance';
 import { API_BASE_URL } from '../../../constants/constants';
+import UserAvatarCircle from '../../common/UserAvatarCircle';
 import './style/ForumDiscussion.css';
 
 const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
@@ -438,7 +439,8 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                 </div>
                 <div className="fd-forum-list-item-footer">
                   <span className="fd-forum-list-item-author">
-                    👤 {f.author === username ? 'You' : f.author}
+                    <UserAvatarCircle username={f.author} size={22} />
+                    <span>{f.author === username ? 'You' : f.author}</span>
                   </span>
                   <span className="fd-forum-list-item-date">
                     📅 {new Date(f.created_at).toLocaleDateString()}
@@ -496,14 +498,17 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                         onClick={() => navigate(`/forum/${f.id}`)}
                       >
                         <div className="fd-forum-item-content">
-                          <div className="fd-forum-item-title">
-                            {f.title}
-                            {f.status === 'closed' && <span className="fd-forum-closed-badge">🔒</span>}
-                          </div>
-                          <div className="fd-forum-item-meta">
+                        <div className="fd-forum-item-title">
+                          {f.title}
+                          {f.status === 'closed' && <span className="fd-forum-closed-badge">🔒</span>}
+                        </div>
+                        <div className="fd-forum-item-meta">
+                          <UserAvatarCircle username={f.author} size={20} />
+                          <span>
                             by {f.author} • {new Date(f.created_at).toLocaleDateString()}
                             {f.status === 'closed' && <span className="fd-forum-status"> • Closed</span>}
-                          </div>
+                          </span>
+                        </div>
                         </div>
               <button
                           className="fd-unpin-btn"
@@ -542,9 +547,12 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                           {f.status === 'closed' && <span className="fd-forum-closed-badge">🔒</span>}
                         </div>
                         <div className="fd-forum-item-meta">
-                          by {f.author} • {new Date(f.created_at).toLocaleDateString()}
-                          {f.status === 'closed' && <span className="fd-forum-status"> • Closed</span>}
-                    </div>
+                          <UserAvatarCircle username={f.author} size={20} />
+                          <span>
+                            by {f.author} • {new Date(f.created_at).toLocaleDateString()}
+                            {f.status === 'closed' && <span className="fd-forum-status"> • Closed</span>}
+                          </span>
+                        </div>
                   </div>
                     {!isAdminMode && (
                       <button
@@ -606,9 +614,11 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
         {/* Original Question */}
         <div className="fd-original-question">
           <div className="fd-question-header">
-            <div className="fd-question-avatar">
-              {forum.author.charAt(0).toUpperCase()}
-            </div>
+            <UserAvatarCircle
+              username={forum.author}
+              size={36}
+              className="fd-question-avatar"
+            />
             <div className="fd-question-info">
               <div className="fd-question-author">{forum.author}</div>
               <div className="fd-question-time">{formatTime(forum.created_at)}</div>
@@ -626,16 +636,21 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
             const isOwnMessage = isAdminMode 
               ? (message && message.author === 'Admin')
               : (message && message.author === username);
+            const displayName = isOwnMessage
+              ? (isAdminMode ? 'Admin' : 'You')
+              : (message.author || 'Unknown');
             return (
               <div key={message.id} className={`fd-message-row ${isOwnMessage ? 'fd-own-row' : ''}`}>
                 <div
                   className={`fd-message ${isOwnMessage ? 'fd-own-message' : 'fd-other-message'}`}
                 >
                   <div className="fd-message-header">
+                    <UserAvatarCircle
+                      username={message.author || displayName}
+                      size={30}
+                    />
                     <div className="fd-message-author">
-                      {isOwnMessage
-                        ? (isAdminMode ? 'Admin' : 'You')
-                        : (message.author || 'Unknown')}
+                      {displayName}
                     </div>
                     <div className="fd-message-time">
                       {message.created_at ? formatTime(message.created_at) : 'Unknown time'}
