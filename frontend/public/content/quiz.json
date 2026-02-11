@@ -265,6 +265,35 @@
         "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Explanation:</h2><p>It is important that the quantities being added or subtracted at a summing point have the <strong>same dimensions and the same units</strong>. For example, you cannot directly subtract a temperature value from a voltage value without conversion. \n  <p><strong>Correct option: C</strong></p> </p>   </div>\n\n  </div>\n</section>\n",
         "correct_option": 2
       }
+    ]},
+
+    {"course": "block-diagram-reduction",
+    "problems": [
+      {
+        "id": 1,
+        "question": "<p>The block diagram of a closed loop system is shown in figure below. Using the block diagram reduction technique determine the closed loop transfer function C(s)/R(s).</p> <img src=\"/assets/static/block-reduction-quiz1-1.png\" alt=\"Block-reduction-quiz1-1\" width=\"600\" style=\"display: block; margin: auto;\"/>",
+        "options": [
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)+1)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)G_1(s)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)-1)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)+1)}{1 + G_2(s)H_2(s) - G_1(s)G_2(s)H_1(s)} \\)"
+
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Solution:</h2> <h3>Step 1: Splitting the summing point</h3> <img src=\"/assets/static/block-reduction-quiz1-2.png\" alt=\"Block-reduction-quiz1-2\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step2: Eliminating the feedback path</h3> <img src=\"/assets/static/block-reduction-quiz1-3.png\" alt=\"Block-reduction-quiz1-3\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 3: Moving the summing point after the block</h3> <img src=\"/assets/static/block-reduction-quiz1-4.png\" alt=\"Block-reduction-quiz1-4\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 4: Interchanging the summing points and combining the blocks in cascade</h3> <img src=\"/assets/static/block-reduction-quiz1-5.png\" alt=\"Block-reduction-quiz1-5\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 5: Eliminating the feedback path and feed forward path</h3> <img src=\"/assets/static/block-reduction-quiz1-6.png\" alt=\"Block-reduction-quiz1-6\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 6: Combining the blocks in cascade</h3> <img src=\"/assets/static/block-reduction-quiz1-7.png\" alt=\"Block-reduction-quiz1-7\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Result:</h3> <p>The transfer function of the system is: \\[ \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)+1)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\] </p>   </div>\n\n  </div>\n</section>\n",
+        "correct_option": 0
+      },
+      {
+        "id": 2,
+        "question": "<p>Using block diagram reduction technique find the transfer function for the system shown below.</p><img src=\"/assets/static/block-reduction-quiz2-1.png\" alt=\"Block-reduction-quiz2-1\" width=\"600\" style=\"display: block; margin: auto;\"/> ",
+        "options": [
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 - H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) - G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) + G_2G_3G_4H_3} \\)"
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n   <h2>Solution: </h2>  <h3>Step 1: Rearranging the branch points: </h3> <img src=\"/assets/static/block-reduction-quiz2-2.png\" alt=\"Block-reduction-quiz2-2\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 2: Combining the blocks in cascade and eliminating the feedback path.</h3>  <img src=\"/assets/static/block-reduction-quiz2-3.png\" alt=\"Block-reduction-quiz2-3\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 3: Moving the branch point after the block</h3> <img src=\"/assets/static/block-reduction-quiz2-4.png\" alt=\"Block-reduction-quiz2-4\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 4: Moving the branch point and combining the blocks in cascade.</h3>  <img src=\"/assets/static/block-reduction-quiz2-5.png\" alt=\"Block-reduction-quiz2-5\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 5: Combining the blocks in cascade.</h3>  <img src=\"/assets/static/block-reduction-quiz2-6.png\" alt=\"Block-reduction-quiz2-6\" width=\"600\" style=\"display: block; margin: auto;\"/>  <h3>Step 6: Eliminating the feedback path and interchanging the summing points.</h3> <img src=\"/assets/static/block-reduction-quiz2-7.png\" alt=\"Block-reduction-quiz2-7\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 7: Combining the blocks in cascade and eliminating the feedback path.</h3> <img src=\"/assets/static/block-reduction-quiz2-8.png\" alt=\"Block-reduction-quiz2-8\" width=\"600\" style=\"display: block; margin: auto;\"/>     <h3>Result:</h3> <p>The transfer function of the system is: \\[ \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\] </p>                </div>\n\n  </div>\n</section>\n",
+        "correct_option": 2
+      }
     ]}
 
 
