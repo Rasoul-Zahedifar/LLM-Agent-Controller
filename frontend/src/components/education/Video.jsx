@@ -10,6 +10,7 @@ import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.
 import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
 import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction.mp4"
 import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation.mp4"
+import blockDiagramReduction from "../../assets/static/blockDiagramReduction.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -41,6 +42,9 @@ const video_urls = {
     },
     "block-diagram": {
       "videoURL": blockDiagramRepresentation
+    },
+    "block-diagram-reduction": {
+      "videoURL": blockDiagramReduction
     }
 }
 

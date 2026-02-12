@@ -143,6 +143,23 @@
             "question": "<p>If a functional block has an input signal with the dimension of 'Voltage' and an output signal with the dimension of 'Force', what must be the dimension of the Transfer Function within the block?</p>",
             "solution": "<p>The dimension of the output signal from a block is the dimension of the input signal multiplied by the dimension of the transfer function in the block. To get 'Force' from 'Voltage', the transfer function must be <strong>Force/Voltage</strong></p>"
         }
+    ]},
+
+    {"course": "block-diagram-reduction",
+    "problems": [
+        {
+            "id": 1,
+            "title": "",
+            "question": "<p>Reduce the block diagram shown in figure below and find C/R.</p><img src=\"/assets/static/block-reduction-question1-1.png\" alt=\"Block-reduction-question1-1\" width=\"600\" style=\"display: block; margin: auto;\"/>",
+            "solution": "<h4>Step 1: Splitting the summing point and rearranging the branch points</h4> <img src=\"/assets/static/block-reduction-question1-2.png\" alt=\"Block-reduction-question1-2\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 2: Eliminating the feedback path</h4> <img src=\"/assets/static/block-reduction-question1-3.png\" alt=\"Block-reduction-question1-3\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 3: Shifting the branch point after the block.</h4> <img src=\"/assets/static/block-reduction-question1-4.png\" alt=\"Block-reduction-question1-4\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 4: Combining the blocks in cascade and eliminating feedback path</h4> <img src=\"/assets/static/block-reduction-question1-5.png\" alt=\"Block-reduction-question1-5\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 5: Combining the blocks in cascade and eliminating feedback path</h4> <img src=\"/assets/static/block-reduction-question1-6.png\" alt=\"Block-reduction-question1-6\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 6: Eliminating forward path</h4> <img src=\"/assets/static/block-reduction-question1-7.png\" alt=\"Block-reduction-question1-7\" width=\"600\" style=\"display: block; margin: auto;\"/>  <h3>RESULT</h3><p>The transfer function of the system is \\[ \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3}{1 + G_2H_1 + G_2G_3H_2 - G_1G_2H_1} + G_4 \\]</p>"
+        },
+        {
+            "id": 2,
+            "title": "",
+            "question": "<p>Using block diagram reduction technique find closed loop transfer function of the system whose block diagram is shown in figure below.</p><img src=\"/assets/static/block-reduction-question2-1.png\" alt=\"Block-reduction-question2-1\" width=\"600\" style=\"display: block; margin: auto;\"/>",
+            "solution": "<h4>Step 1: Moving the branch point before the block.</h4> <img src=\"/assets/static/block-reduction-question2-2.png\" alt=\"Block-reduction-question2-2\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h4>Step 2: Combining the blocks in cascade and eliminating parallel blocks. </h4> <img src=\"/assets/static/block-reduction-question2-3.png\" alt=\"Block-reduction-question2-3\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 3: Moving the summing point before the block.</h4> <img src=\"/assets/static/block-reduction-question2-4.png\" alt=\"Block-reduction-question2-4\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 4: Interchanging summing points and modifying branch points.</h4> <img src=\"/assets/static/block-reduction-question2-5.png\" alt=\"Block-reduction-question2-5\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 5: Eliminating the feedback path and combining blocks in cascade.</h4> <img src=\"/assets/static/block-reduction-question2-6.png\" alt=\"Block-reduction-question2-6\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 6: Eliminating the feedback path.</h4> <img src=\"/assets/static/block-reduction-question2-7.png\" alt=\"Block-reduction-question2-7\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 7: Eliminating the feedback path.</h4> <img src=\"/assets/static/block-reduction-question2-8.png\" alt=\"Block-reduction-question2-8\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Result: </h4> <p>The overall transfer function is given by: \\[ \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3 + G_1G_4}{1 + G_1G_2H_1 + G_2G_3H_2 + G_4H_2 + G_1G_2G_3 + G_1G_4} \\]</p> "
+        }
+
     ]}
     
     ]
