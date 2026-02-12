@@ -12,6 +12,7 @@ import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.
 import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
 import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction.mp4"
 import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation.mp4"
+import blockDiagramReduction from "../../assets/static/blockDiagramReduction.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -44,6 +45,9 @@ const video_urls = {
     },
     "block-diagram": {
         "videoURL": blockDiagramRepresentation
+    },
+    "block-diagram-reduction": {
+        "videoURL": blockDiagramReduction
     }
 
 };
@@ -95,7 +99,12 @@ const suggestedVideos = {
         {title: "Transfer Function Explained: Basics, Types, Properties, Pros & Cons", videoId: "_VPHICiPWOI"}
     ],
     'block-diagram': [
-        {titles: "Introduction to Block Diagrams", videoId: "IqxJpaKuQGo"},
+        {title: "Introduction to Block Diagrams", videoId: "IqxJpaKuQGo"},
+    ],
+    'block-diagram-reduction': [
+        {title: "Block Diagram Reduction Rules - Part 1", videoId: "t_k7oRICmWo"},
+        {title: "Block Diagram Reduction Rules - Part 2", videoId: "iLSb89PK_ec"},
+        {title: "Block Diagram Reduction", videoId: "NUUGOgkOd1A"}
     ]
     
 };

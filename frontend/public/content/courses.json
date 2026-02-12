@@ -33,7 +33,7 @@
     "title": "Block Diagram Reduction",
     "description": "Simplify complex block diagrams using standard reduction techniques.",
     "slug": "block-diagram-reduction",
-    "active": false
+    "active": true
   },
   {
     "title": "Step Response",

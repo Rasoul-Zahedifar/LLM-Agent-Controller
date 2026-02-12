@@ -23,7 +23,8 @@ export const COURSE_FILES = {
   'what-is-a-control-system': '/content/what-is-a-control-system.json',
   'open-vs-closed-loop': '/content/open-vs-closed-loop.json',
   'differential-to-transfer': '/content/differential-to-transfer-function.json',
-  'block-diagram': '/content/block-diagram.json'
+  'block-diagram': '/content/block-diagram.json',
+  'block-diagram-reduction': '/content/block-diagram-reduction.json'
 };
 
 export const TITLES = {
@@ -35,7 +36,8 @@ export const TITLES = {
   'what-is-a-control-system': 'what-is-a-control-system',
   'open-vs-closed-loop': 'Open-loop vs Closed-loop Systems',
   'differential-to-transfer': 'Differential Equation to Transfer Function Conversion',
-  'block-diagram': 'Block Diagram Representation'
+  'block-diagram': 'Block Diagram Representation',
+  'block-diagram-reduction': 'Block Diagram Reduction'
 };
 
 // DeltaLearningPath Config Constants
