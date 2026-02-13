@@ -48,34 +48,34 @@ const FlashCardTopics = () => {
 
   return (
     <div className="wrapper" aria-label="Control Topics">
-      <header>
-        <div style={{ marginTop: '40px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-          <Link
-            to="/"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              padding: '10px 20px',
-              background: 'linear-gradient(145deg, #2a9d8f, #2cbd8d)',
-              color: 'white',
-              textDecoration: 'none',
-              borderRadius: '25px',
-              fontWeight: 600,
-              transition: 'transform 0.2s, box-shadow 0.2s',
-              boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
-            }}
-            onMouseOver={(e) => {
-              e.target.style.transform = 'translateY(-2px)';
-              e.target.style.boxShadow = '0 6px 20px rgba(0,0,0,0.3)';
-            }}
-            onMouseOut={(e) => {
-              e.target.style.transform = 'translateY(0)';
-              e.target.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
-            }}
-          >
-            ← Back to Home
-          </Link>
-        </div>
+      <div className="back-button">
+        <Link
+          to="/"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            padding: '10px 20px',
+            background: 'linear-gradient(145deg, #2a9d8f, #2cbd8d)',
+            color: 'white',
+            textDecoration: 'none',
+            borderRadius: '25px',
+            fontWeight: 600,
+            transition: 'transform 0.2s, box-shadow 0.2s',
+            boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
+          }}
+          onMouseOver={(e) => {
+            e.target.style.transform = 'translateY(-2px)';
+            e.target.style.boxShadow = '0 6px 20px rgba(0,0,0,0.3)';
+          }}
+          onMouseOut={(e) => {
+            e.target.style.transform = 'translateY(0)';
+            e.target.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
+          }}
+        >
+          ← Back to Home
+        </Link>
+      </div>
+      <header className="flashcards-header">
         <h1>Flashcard</h1>
         <p>Choose the topic you want to explore:</p>
       </header>

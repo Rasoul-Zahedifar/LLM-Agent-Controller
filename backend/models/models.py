@@ -23,10 +23,11 @@ class User(Base):
     score = Column(Integer, default=0)
     locked_lessons = Column(JSON, nullable=True)
     quiz_scores = Column(JSON, nullable=True)
-    pinned_forums = Column(String, nullable=True, default='[]')  # JSON string of pinned forum IDs
+    pinned_forums = Column(JSON, nullable=True, default=list)
     avatar_image = Column(LargeBinary, nullable=True)
     avatar_mime_type = Column(String, nullable=True)
     avatar_crop = Column(JSON, nullable=True)
+    pinned_forums = Column(JSON, nullable=True, default=list)
     created_at = Column(DateTime, default=func.now(), nullable=False)
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
     preferences = relationship("UserPreference", back_populates="user", uselist=False)
