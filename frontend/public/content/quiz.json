@@ -139,25 +139,25 @@
             ],
             "solution":"<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Poles</h2><p>From the block diagram (plant + controller), the open-loop system has poles in the left-half plane and one pole at the origin. There are no right-half-plane poles.</p>\\[P = 0\\]<h2>Step 2: Nyquist Plot Observation</h2><p>From the Nyquist diagram, the plot for <strong>K = 1</strong> intersects the real axis at:</p>\\[\\operatorname{Re}[L(j\\omega)] = -0.720\\]<p>This point lies to the right of \\(-1\\), therefore there are no encirclements of the critical point \\((-1,0)\\):</p>\\[N = 0\\]<h2>Nyquist Diagram (for reference)</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><img src=\"../../../src/assets/static/nyquistQuiz2.2.jpg\" alt=\"Nyquist diagram\" style=\"max-width:80%;\" /></div><h2>Step 3: Critical Gain Determination</h2><p>The Nyquist plot scales radially with gain <strong>K</strong>. The critical gain occurs when the plot passes through \\((-1,0)\\):</p>\\[K \\times 0.720 = 1 \\Rightarrow K = \\frac{1}{0.720} \\approx 1.39\\]<h2>Step 4: Nyquist Stability Criterion</h2><p>The Nyquist relation is:</p>\\[Z = N + P\\]<ul><li>For \\(K < 1.39\\): \\(N = 0\\), \\(P = 0\\) ⇒ \\(Z = 0\\) → stable</li><li>For \\(K > 1.39\\): the plot encircles \\(-1\\) twice clockwise ⇒ \\(N = 2\\)</li></ul>\\[Z = 2 + 0 = 2\\]<p>This gives two right-half-plane closed-loop poles → unstable.</p><h2>Step 5: Stability Range</h2><p>The closed-loop system is stable only for:</p>\\[\\boxed{0 < K < 1.39}\\]<div class=\"answer\">✅ Correct option: <strong>3</strong> — <em>0 &lt; K &lt; 1</em></div></div></section>",
             "correct_option":2
-          }
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-          
-           
-          
-          
-          
-        
+          }   
+    ]},
+    {"course": "relative-stability",
+    "problems": [
+      {
+        "id": 10,
+        "question": "<div class=\"q-title\"><h2><strong>Problem 10:</strong> Nyquist Stability and Margins</h2></div><div class=\"box\"><p>Determine whether the closed-loop system shown in <strong>Figure 9.70</strong> is stable or not, given the loop transfer function</p>\\[L(s)=\\frac{s+1}{s^2(4s+1)}\\]<p>If the closed-loop system is stable, compute the <strong>gain margin</strong> and <strong>phase margin</strong>.</p><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><p><strong>Block Diagram:</strong></p><img src=\"../../../src/assets/static/nyquistQuiz1.1.jpg\" alt=\"Block diagram\" style=\"max-width:80%;\" /></div></div>",
+        "options": [
+          "Stable, G.M. = 24 dB, P.M. = 2.5°",
+          "Stable, G.M. = 3 dB, P.M. = 24°",
+          "Stable, G.M. = ∞ dB, P.M. = 60°",
+          "Unstable"
+        ],
+        "solution": "<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Poles</h2><p>The open-loop transfer function is:</p>\\[L(s)=\\frac{s+1}{s^2(4s+1)}\\]<p>The poles are:</p><ul><li>\\(s=0\\) (double pole)</li><li>\\(s=-\\tfrac{1}{4}\\)</li></ul><p>There are no right-half-plane poles.</p>\\[P=0\\]<p>Because poles lie on the imaginary axis, a modified Nyquist contour is used.</p><h2>Step 2: Nyquist Plot Characteristics</h2><p>Substitute \\(s=j\\omega\\):</p>\\[L(j\\omega)=\\frac{j\\omega+1}{(j\\omega)^2(4j\\omega+1)}\\]<p>As \\(\\omega\\to0\\), the magnitude tends to infinity due to the double pole at the origin.</p><p>As \\(\\omega\\to\\infty\\), the magnitude approaches zero and the phase approaches \\(-270^\\circ\\).</p><h2>Step 3: Gain Crossover and Phase Margin</h2><p>From the Nyquist (or Bode) plot, the gain crossover frequency occurs where:</p>\\[|L(j\\omega)|=1\\]<p>The phase at this frequency is approximately:</p>\\[\\angle L(j\\omega)\\approx -177.5^\\circ\\]<p>Thus, the phase margin is:</p>\\[\\text{P.M.}=180^\\circ-177.5^\\circ=2.5^\\circ\\]<h2>Step 4: Gain Margin</h2><p>The phase crossover occurs near \\(-180^\\circ\\). The corresponding gain is approximately:</p>\\[|L(j\\omega)|\\approx 0.063\\]<p>Therefore, the gain margin is:</p>\\[\\text{G.M.}=20\\log_{10}\\left(\\frac{1}{0.063}\\right)\\approx 24\\,\\text{dB}\\]<h2>Step 5: Nyquist Stability Test</h2><p>The Nyquist plot does not encircle the point \\(-1,0\\):</p>\\[N=0\\]<p>Using the Nyquist criterion:</p>\\[Z=N+P=0+0=0\\]<p>The closed-loop system is stable.</p><h2>Final Answer</h2><div class=\"answer\">✅ <strong>Correct option:</strong> <strong>a</strong> — Stable, G.M. = 24 dB, P.M. = 2.5°</div></div></section>",
+        "correct_option": 0
+      }
+      
+      
+      
     ]}
 
     ]

@@ -64,6 +64,11 @@ const suggestedVideos = {
         { title: "The Nyquist Stability Criterion", videoId: "XRDqbEVO2w0" },
         { title: "Nyquist Stability Criterion, Part 1", videoId: "sof3meN96MA" },
         { title: "Nyquist Plot: Steps, Drawing Procedure, and Solved Example 1", videoId: "cS9EtUbLHBc" }
+    ],
+    'relative-stability': [
+        { title: "Gain and Phase Margins Explained!", videoId: "ThoA4amCAX4" },
+        { title: "LCS 45 - Phase margin, gain margin and relative stability with polar plots and bode diagrams", videoId: "lULJiaSbqLI" },
+        { title: "Polar Plot Parameters: Gain Margin, Phase Margin, Gain & Phase Cross Over Frequency", videoId: "8XERPLmVzOk" }
     ]
     
 };

@@ -24,12 +24,6 @@
     "active": false
   },
   {
-    "title": "Gain & Phase Margins",
-    "description": "Quantify robustness to modeling errors using crossover frequencies and stability margins.",
-    "slug": "gain-phase-margins",
-    "active": false
-  },
-  {
     "title": "System Poles & Natural Modes",
     "description": "Identify eigenvalues that determine stability and transient speed in time-domain behavior.",
     "slug": "system-poles-modes",
@@ -63,6 +57,12 @@
     "title": "Nyquist Plot & Stability Criterion",
     "description": "Assess closed-loop stability via the encirclement of −1 and visualize loop dynamics.",
     "slug": "nyquist",
+    "active": true
+  },
+  {
+    "title": "Relative Stability",
+    "description": "Quantify robustness to modeling errors using crossover frequencies and stability margins.",
+    "slug": "relative-stability",
     "active": true
   },
   {
