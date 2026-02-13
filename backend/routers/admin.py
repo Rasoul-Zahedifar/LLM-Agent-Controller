@@ -1159,10 +1159,10 @@ def get_approved_forums(
     db: Session = Depends(get_db),
     admin_token: str = Depends(get_current_admin)
 ):
-    """Get all approved forum posts"""
+    """Get all approved and closed forum posts"""
     try:
         approved_forums = db.query(models.Forum).filter(
-            models.Forum.status == "approved"
+            models.Forum.status.in_(["approved", "closed"])
         ).order_by(models.Forum.created_at.desc()).all()
 
         return [
@@ -1231,25 +1231,39 @@ def approve_forum(
         forum.status = "approved"
         forum.updated_at = datetime.utcnow()
 
-        # Create notification for all users about new forum
+        # Create notification for users who have community notifications enabled
         users = db.query(models.User).all()
+        users_notified = 0
         for user in users:
-            notification = models.Notification(
-                id=str(uuid.uuid4()),
-                username=user.username,
-                type="forum",
-                title=f"New Forum: {forum.title}",
-                message=f"A new forum discussion has been created: '{forum.title}' by {forum.author}",
-                time_ago="Just now",
-                unread=True,
-                icon="💬",
-                course_slug="forum"
-            )
-            db.add(notification)
+            # Check user preferences for community notifications
+            user_prefs = db.query(models.UserPreference).filter(
+                models.UserPreference.username == user.username
+            ).first()
+
+            # Default to True if no preferences exist
+            enable_community = True
+            if user_prefs:
+                enable_community = user_prefs.enable_community_notifications
+
+            # Only create notification if user has community notifications enabled
+            if enable_community:
+                notification = models.Notification(
+                    id=str(uuid.uuid4()),
+                    username=user.username,
+                    type="forum",
+                    title=f"New Forum: {forum.title}",
+                    message=f"A new forum discussion has been created: '{forum.title}' by {forum.author}",
+                    time_ago="Just now",
+                    unread=True,
+                    icon="💬",
+                    course_slug=forum.id  # Store forum_id in course_slug for navigation
+                )
+                db.add(notification)
+                users_notified += 1
 
         db.commit()
 
-        return {"message": "Forum approved successfully", "users_notified": len(users)}
+        return {"message": "Forum approved successfully", "users_notified": users_notified}
     except HTTPException:
         raise
     except Exception as e:
@@ -1344,6 +1358,100 @@ def delete_forum(
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Error deleting forum: {str(e)}")
 
+@router.put("/forums/{forum_id}/close")
+def admin_close_forum(
+    forum_id: str,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Close a forum (admin only)"""
+    try:
+        from datetime import datetime
+
+        # Find the forum
+        forum = db.query(models.Forum).filter(models.Forum.id == forum_id).first()
+        if not forum:
+            raise HTTPException(status_code=404, detail="Forum not found")
+
+        # Only allow closing approved forums
+        if forum.status != "approved":
+            raise HTTPException(status_code=400, detail="Only approved forums can be closed")
+
+        # Close the forum
+        forum.status = "closed"
+        forum.updated_at = datetime.utcnow()
+        db.commit()
+
+        return {"message": "Forum closed successfully", "forum": {
+            "id": forum.id,
+            "title": forum.title,
+            "status": forum.status
+        }}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error closing forum: {str(e)}")
+
+@router.put("/forums/{forum_id}/open")
+def admin_open_forum(
+    forum_id: str,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Open a closed forum (admin only)"""
+    try:
+        from datetime import datetime
+
+        # Find the forum
+        forum = db.query(models.Forum).filter(models.Forum.id == forum_id).first()
+        if not forum:
+            raise HTTPException(status_code=404, detail="Forum not found")
+
+        # Only allow opening closed forums
+        if forum.status != "closed":
+            raise HTTPException(status_code=400, detail="Only closed forums can be opened")
+
+        # Open the forum
+        forum.status = "approved"
+        forum.updated_at = datetime.utcnow()
+        db.commit()
+
+        return {"message": "Forum opened successfully", "forum": {
+            "id": forum.id,
+            "title": forum.title,
+            "status": forum.status
+        }}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error opening forum: {str(e)}")
+
+@router.delete("/forums/messages/{message_id}")
+def admin_delete_forum_message(
+    message_id: str,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Delete a forum message (admin only)"""
+    try:
+        # Find the message
+        message = db.query(models.ForumMessage).filter(models.ForumMessage.id == message_id).first()
+        if not message:
+            raise HTTPException(status_code=404, detail="Message not found")
+
+        # Delete the message
+        db.delete(message)
+        db.commit()
+
+        return {"message": "Message deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error deleting message: {str(e)}")
+
 
 @router.get("/forums/stats")
 def get_forum_stats(
@@ -1355,13 +1463,384 @@ def get_forum_stats(
         total_forums = db.query(models.Forum).count()
         pending_forums = db.query(models.Forum).filter(models.Forum.status == "pending").count()
         approved_forums = db.query(models.Forum).filter(models.Forum.status == "approved").count()
+        closed_forums = db.query(models.Forum).filter(models.Forum.status == "closed").count()
         rejected_forums = db.query(models.Forum).filter(models.Forum.status == "rejected").count()
 
         return {
             "total_forums": total_forums,
             "pending_forums": pending_forums,
             "approved_forums": approved_forums,
+            "closed_forums": closed_forums,
             "rejected_forums": rejected_forums
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error getting forum stats: {str(e)}")
+
+
+# Content Management Endpoints
+
+@router.get("/contents/pending")
+def get_pending_contents(
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Get all pending content posts for admin approval"""
+    try:
+        pending_contents = db.query(models.Content).filter(
+            models.Content.status == "pending"
+        ).order_by(models.Content.created_at.desc()).all()
+
+        return [
+            {
+                "id": content.id,
+                "title": content.title,
+                "content": content.content,
+                "type": content.type,
+                "author": content.author,
+                "status": content.status,
+                "content_blocks": content.content_blocks,
+                "created_at": content.created_at,
+                "updated_at": content.updated_at,
+                "files": [
+                    {
+                        "id": file.id,
+                        "filename": file.filename,
+                        "file_type": file.file_type,
+                        "file_size": file.file_size,
+                        "mime_type": file.mime_type,
+                        "created_at": file.created_at
+                    }
+                    for file in content.files
+                ]
+            }
+            for content in pending_contents
+        ]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error getting pending contents: {str(e)}")
+
+
+@router.get("/contents/approved")
+def get_approved_contents(
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Get all approved content posts"""
+    try:
+        approved_contents = db.query(models.Content).filter(
+            models.Content.status == "approved"
+        ).order_by(models.Content.created_at.desc()).all()
+
+        return [
+            {
+                "id": content.id,
+                "title": content.title,
+                "content": content.content,
+                "type": content.type,
+                "author": content.author,
+                "status": content.status,
+                "content_blocks": content.content_blocks,
+                "created_at": content.created_at,
+                "updated_at": content.updated_at,
+                "files": [
+                    {
+                        "id": file.id,
+                        "filename": file.filename,
+                        "file_type": file.file_type,
+                        "file_size": file.file_size,
+                        "mime_type": file.mime_type,
+                        "created_at": file.created_at
+                    }
+                    for file in content.files
+                ]
+            }
+            for content in approved_contents
+        ]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error getting approved contents: {str(e)}")
+
+
+@router.get("/contents/rejected")
+def get_rejected_contents(
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Get all rejected content posts"""
+    try:
+        rejected_contents = db.query(models.Content).filter(
+            models.Content.status == "rejected"
+        ).order_by(models.Content.created_at.desc()).all()
+
+        return [
+            {
+                "id": content.id,
+                "title": content.title,
+                "content": content.content,
+                "type": content.type,
+                "author": content.author,
+                "status": content.status,
+                "content_blocks": content.content_blocks,
+                "created_at": content.created_at,
+                "updated_at": content.updated_at,
+                "files": [
+                    {
+                        "id": file.id,
+                        "filename": file.filename,
+                        "file_type": file.file_type,
+                        "file_size": file.file_size,
+                        "mime_type": file.mime_type,
+                        "created_at": file.created_at
+                    }
+                    for file in content.files
+                ]
+            }
+            for content in rejected_contents
+        ]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error getting rejected contents: {str(e)}")
+
+
+@router.post("/contents/{content_id}/approve")
+def approve_content(
+    content_id: int,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Approve a pending content post"""
+    try:
+        from datetime import datetime
+
+        # Find the content
+        content = db.query(models.Content).filter(models.Content.id == content_id).first()
+        if not content:
+            raise HTTPException(status_code=404, detail="Content not found")
+
+        if content.status != "pending":
+            raise HTTPException(status_code=400, detail="Content is not pending approval")
+
+        # Update content status
+        content.status = "approved"
+        content.updated_at = datetime.utcnow()
+
+        db.commit()
+
+        return {"message": "Content approved successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error approving content: {str(e)}")
+
+
+@router.post("/contents/{content_id}/reject")
+def reject_content(
+    content_id: int,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Reject a pending content post"""
+    try:
+        from datetime import datetime
+
+        # Find the content
+        content = db.query(models.Content).filter(models.Content.id == content_id).first()
+        if not content:
+            raise HTTPException(status_code=404, detail="Content not found")
+
+        if content.status != "pending":
+            raise HTTPException(status_code=400, detail="Content is not pending approval")
+
+        # Update content status
+        content.status = "rejected"
+        content.updated_at = datetime.utcnow()
+
+        db.commit()
+
+        return {"message": "Content rejected successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error rejecting content: {str(e)}")
+
+
+@router.post("/contents/{content_id}/restore")
+def restore_content_to_pending(
+    content_id: int,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Restore a rejected content post back to pending status"""
+    try:
+        from datetime import datetime
+
+        # Find the content
+        content = db.query(models.Content).filter(models.Content.id == content_id).first()
+        if not content:
+            raise HTTPException(status_code=404, detail="Content not found")
+
+        if content.status != "rejected":
+            raise HTTPException(status_code=400, detail="Content is not rejected")
+
+        # Update content status back to pending
+        content.status = "pending"
+        content.updated_at = datetime.utcnow()
+
+        db.commit()
+
+        return {"message": "Content restored to pending successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error restoring content: {str(e)}")
+
+
+@router.delete("/contents/{content_id}")
+def delete_content(
+    content_id: int,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Delete a content post"""
+    try:
+        # Find and delete the content
+        content = db.query(models.Content).filter(models.Content.id == content_id).delete()
+
+        if content == 0:
+            raise HTTPException(status_code=404, detail="Content not found")
+
+        db.commit()
+
+        return {"message": "Content deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error deleting content: {str(e)}")
+
+
+@router.get("/contents/stats")
+def get_content_stats(
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Get content statistics"""
+    try:
+        total_contents = db.query(models.Content).count()
+        pending_contents = db.query(models.Content).filter(models.Content.status == "pending").count()
+        approved_contents = db.query(models.Content).filter(models.Content.status == "approved").count()
+        rejected_contents = db.query(models.Content).filter(models.Content.status == "rejected").count()
+
+        return {
+            "total_contents": total_contents,
+            "pending_contents": pending_contents,
+            "approved_contents": approved_contents,
+            "rejected_contents": rejected_contents
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error getting content stats: {str(e)}")
+
+
+@router.get("/contents/{content_id}/comments")
+def get_content_comments(
+    content_id: int,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Get all comments for a specific content item"""
+    try:
+        # Verify content exists
+        content = db.query(models.Content).filter(models.Content.id == content_id).first()
+        if not content:
+            raise HTTPException(status_code=404, detail="Content not found")
+
+        # Get comments
+        comments = db.query(models.ContentComment).filter(
+            models.ContentComment.content_id == content_id
+        ).order_by(models.ContentComment.created_at.desc()).all()
+
+        return [
+            {
+                "id": comment.id,
+                "content_id": comment.content_id,
+                "user_id": comment.user_id,
+                "comment": comment.comment,
+                "created_at": comment.created_at,
+                "updated_at": comment.updated_at
+            }
+            for comment in comments
+        ]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error getting content comments: {str(e)}")
+
+
+@router.delete("/contents/comments/{comment_id}")
+def delete_content_comment(
+    comment_id: int,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Delete a content comment"""
+    try:
+        # Find and delete the comment
+        comment = db.query(models.ContentComment).filter(models.ContentComment.id == comment_id).delete()
+
+        if comment == 0:
+            raise HTTPException(status_code=404, detail="Comment not found")
+
+        db.commit()
+
+        return {"message": "Comment deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error deleting comment: {str(e)}")
+
+
+@router.post("/contents/{content_id}/add-comment")
+def admin_add_content_comment(
+    content_id: int,
+    comment_data: dict,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Add a comment to content as admin"""
+    try:
+        # Verify content exists
+        content = db.query(models.Content).filter(models.Content.id == content_id).first()
+        if not content:
+            raise HTTPException(status_code=404, detail="Content not found")
+
+        # Validate comment
+        comment_text = comment_data.get('comment', '').strip()
+        if not comment_text:
+            raise HTTPException(status_code=400, detail="Comment text is required")
+
+        # Create comment (using admin as author - we'll use a special admin username)
+        admin_comment = models.ContentComment(
+            content_id=content_id,
+            user_id="admin",  # Special admin identifier
+            comment=comment_text
+        )
+
+        db.add(admin_comment)
+        db.commit()
+        db.refresh(admin_comment)
+
+        return {
+            "message": "Comment added successfully",
+            "comment": {
+                "id": admin_comment.id,
+                "content_id": admin_comment.content_id,
+                "user_id": admin_comment.user_id,
+                "comment": admin_comment.comment,
+                "created_at": admin_comment.created_at,
+                "updated_at": admin_comment.updated_at
+            }
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error adding comment: {str(e)}")

@@ -78,6 +78,7 @@
         
                
     ]},
+<<<<<<< HEAD
     {"course": "relative-stability",
     "problems": [
       {
@@ -94,6 +95,91 @@
       }
       
       
+=======
+    {"course":"what-is-a-control-system",
+    "problems": [
+        {
+            "id": 1,
+            "title": "Question 1 — What is a Control System?",
+            "question": "<p>What are the primary differences between Classical and Modern control theories?</p>",
+            "solution": "<p>Classical control theory focuses on single-input, single-output (SISO) systems using frequency-domain methods like root-locus and frequency-response. Modern control theory, developed around 1960, uses time-domain analysis and state variables to manage complex multiple-input, multiple-output (MIMO) systems.</p>"
+        },
+        {
+            "id": 2,
+            "title": "Question 2 — Control Terminology",
+            "question": "<p>In the context of control terminology, distinguish between a 'plant' and a 'process'.</p>",
+            "solution": "<p>A plant is a physical object or piece of equipment to be controlled, such as a mechanical device or a heating furnace. A process is any operation to be controlled, characterized by a series of progressively continuing actions or gradual changes, such as chemical or economic operations.</p>"
+        }
+    ]},
+    {"course": "open-vs-closed-loop",
+    "problems": [
+        {
+            "id": 1,
+            "title": "Question 1 — Open-Loop vs Closed-Loop Control",
+            "question": "<p>What is the fundamental difference between open-loop and closed-loop control systems?</p>",
+            "solution": "<p>In a closed-loop system, the output is measured and fed back for comparison with the reference input to reduce system error. In an open-loop system, the output is neither measured nor fed back, and therefore has no effect on the control action.</p>"
+        },
+        {
+            "id": 2,
+            "title": "Question 2 — Stability of Open-Loop Systems",
+            "question": "<p>Why are open-loop systems considered easier to build regarding stability?</p>",
+            "solution": "<p>Open-loop systems do not face the risk of overcorrecting errors, which can lead to oscillations. In contrast, stability is a major concern in closed-loop systems because feedback can cause the system to oscillate with constant or changing amplitude</p>"
+        },
+        {
+            "id": 3,
+            "title": "Question 3 — Practical Example of an Open-Loop System",
+            "question": "<p>Can you provide a practical example of an open-loop system from the text?</p>",
+            "solution": "<p>A washing machine is an open-loop system because it operates based on a pre-set time sequence for soaking, washing, and rinsing. It does not measure the actual cleanliness of the clothes (the output) to adjust the washing cycle</p>"
+        }
+    ]},
+    {"course":"differential-to-transfer",
+    "problems": [
+        {
+            "id": 1,
+            "title": "Question 1 — Differential Equation to Transfer Function Conversion",
+            "question": "<p>Given the following differential equation, solve for <i>y(t)</i> if all initial conditions are zero. Use the Laplace transform. \\[\\frac{d^2 y}{dt^2} + 12\\frac{dy}{dt} + 32y = 32u(t) \\]</p>",
+            "solution": "<strong><p>Laplace Transform</p></strong><p>Substitute the corresponding <i>F(s)</i> for each term using standard Laplace transform tables and the initial conditions \\(y(0^-) = 0\\) and \\(\\dot{y}(0^-) = 0\\).</p><p>The Laplace transform is:</p><p>\\[s^2 Y(s) + 12sY(s) + 32Y(s) = \\frac{32}{s} \\]</p><strong><p>Solving for \\(Y(s)\\)</strong></p><p>Solving for the response yields:</p><p>\\[Y(s) = \\frac{32}{s(s^2 + 12s + 32)} = \\frac{32}{s(s+4)(s+8)} \\]</p><strong><p>Partial-Fraction Expansion</strong></p><p>Since the above equation does not match standard Laplace pairs directly, the right-hand side is expanded using partial fractions:</p><p>\\[Y(s) = \\frac{K_1}{s} + \\frac{K_2}{s+4} + \\frac{K_3}{s+8} \\]</p><strong><p>Coefficient Evaluation</strong></p><p>The constants are evaluated as follows:</p><p>\\[K_1 = \\left.\\frac{32}{(s+4)(s+8)}\\right|_{s=0} = 1 \\]</p><p>\\[K_2 = \\left.\\frac{32}{s(s+8)}\\right|_{s=-4} = -2 \\]</p><p>\\[K_3 = \\left.\\frac{32}{s(s+4)}\\right|_{s=-8} = 1 \\]</p><strong><p>Final Expression for \\(Y(s)\\)</strong></p><p>Substituting the coefficients gives:</p><p>\\[Y(s) = \\frac{1}{s} - \\frac{2}{s+4} + \\frac{1}{s+8} \\]</p><strong><p>Inverse Laplace Transform</strong></p><p>Since each term corresponds to a known inverse Laplace transform, the time-domain solution is:</p><p>\\[y(t) = (1 - 2e^{-4t} + e^{-8t})u(t) \\]</p></p>"
+        },
+        {
+            "id": 2,
+            "title": "Question 2 — Transfer Function, One Equation of Motion",
+            "question": "<p>Given the mass–spring–damper system shown in figure below, find the transfer function<i>X(s)/F(s)</i>, assuming zero initial conditions. Use Newton’s law and the Laplace transform.</p><img src=\"/assets/static/mass-spring-damper.png\" alt=\"Mass–spring–damper system block diagram\" width=\"500\"/>",
+            "solution": "<p>The equation of motion is given by: \\[ M \\frac{d^2 x(t)}{dt^2} + f_v \\frac{dx(t)}{dt} + Kx(t) = f(t) \\]</p><p><strong>Step 1:</strong> Take the Laplace transform of the differential equation (assuming zero initial conditions):</p><p> \\[ \\mathcal{L}\\left\\{ M \\frac{d^2 x}{dt^2} + f_v \\frac{dx}{dt} + Kx \\right\\} = \\mathcal{L}\\{ f(t) \\} \\] \\[ M s^2 X(s) + f_v s X(s) + K X(s) = F(s) \\]</p><p><strong>Step 2:</strong> Factor out \\( X(s) \\):</p><p> \\[ (M s^2 + f_v s + K) X(s) = F(s) \\]</p><p><strong>Step 3:</strong> Solve for the transfer function \\( \\frac{X(s)}{F(s)} \\):</p><p> \\[ \\frac{X(s)}{F(s)} = \\frac{1}{M s^2 + f_v s + K} \\]</p> <p><strong>Final Answer:</strong> The transfer function for the system is:</p><p>\\[G(s) = \\frac{X(s)}{F(s)} = \\frac{1}{M s^2 + f_v s + K}  \\]</p>"
+        }
+    ]},
+    {"course": "block-diagram",
+    "problems": [
+        {
+            "id": 1,
+            "title": "",
+            "question": "<p>Construct the block diagram of field controlled dc motor.</p><p>The differential equations governing the field controlled dc motor are:</p><p>\\[v_f = R_f i_f + L_f \\frac{di_f}{dt} \\tag{1}\\]</p><p>\\[T = K_{tf} i_f \\tag{2}\\]</p><p>\\[T = J \\frac{d^2\\theta}{dt^2} + B \\frac{d\\theta}{dt} \\tag{3}\\]</p>",
+            "solution": "<p><strong>Laplace Transform Steps</strong></p><ul><li><strong>Equation (1) to (4):</strong><p>On taking Laplace transform of equation (1) we get,</p><p>\\[V_f(s) = R_f I_f(s) + L_f s I_f(s) \\tag{4}\\]</p><p>In equation (4), \\( V_f(s) \\) is the input and \\( I_f(s) \\) is the output. Hence the equation (4) is rearranged.</p><p>\\[V_f(s) = I_f(s) [R_f + sL_f]\\]</p><p>\\[\\therefore I_f(s) = \\frac{1}{R_f + sL_f} V_f(s)\\]</p></li><li><strong>Equation (2) to (5):</strong><p>On taking Laplace transform of equation (2) we get,</p><p>\\[T(s) = K_{tf} I_f(s) \\tag{5}\\]</p><p>In equation (5), \\( I_f(s) \\) is the input and \\( T(s) \\) is the output.</p></li></ul><p><strong>Further Laplace Transform Steps</strong></p><ul><li><strong>Equation (3) to (6):</strong><p>On taking Laplace transform of equation (3) we get,</p><p>\\[T(s) = J s^2 \\theta(s) + B s \\theta(s) \\tag{6}\\]</p><p>In equation (6), \\( T(s) \\) is input and \\( \\theta(s) \\) is the output. Hence equation (6) is rearranged.</p><p>\\[T(s) = (J s^2 + Bs) \\theta(s)\\]</p><p>\\[\\therefore \\theta(s) = \\frac{1}{Js^2 + Bs} T(s)\\]</p></li></ul><p><strong>Overall Block Diagram</strong></p><p>The overall block diagram of field controlled dc motor is obtained by connecting the various sections. The overall block diagram is shown in figure below</p><img src=\"/assets/static/field-motor.png\" alt=\"Field motor\" width=\"600\" style=\"display: block; margin: auto;\"/>"
+        },
+        {
+            "id": 2,
+            "title": "",
+            "question": "<p>If a functional block has an input signal with the dimension of 'Voltage' and an output signal with the dimension of 'Force', what must be the dimension of the Transfer Function within the block?</p>",
+            "solution": "<p>The dimension of the output signal from a block is the dimension of the input signal multiplied by the dimension of the transfer function in the block. To get 'Force' from 'Voltage', the transfer function must be <strong>Force/Voltage</strong></p>"
+        }
+    ]},
+
+    {"course": "block-diagram-reduction",
+    "problems": [
+        {
+            "id": 1,
+            "title": "",
+            "question": "<p>Reduce the block diagram shown in figure below and find C/R.</p><img src=\"/assets/static/block-reduction-question1-1.png\" alt=\"Block-reduction-question1-1\" width=\"600\" style=\"display: block; margin: auto;\"/>",
+            "solution": "<h4>Step 1: Splitting the summing point and rearranging the branch points</h4> <img src=\"/assets/static/block-reduction-question1-2.png\" alt=\"Block-reduction-question1-2\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 2: Eliminating the feedback path</h4> <img src=\"/assets/static/block-reduction-question1-3.png\" alt=\"Block-reduction-question1-3\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 3: Shifting the branch point after the block.</h4> <img src=\"/assets/static/block-reduction-question1-4.png\" alt=\"Block-reduction-question1-4\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 4: Combining the blocks in cascade and eliminating feedback path</h4> <img src=\"/assets/static/block-reduction-question1-5.png\" alt=\"Block-reduction-question1-5\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 5: Combining the blocks in cascade and eliminating feedback path</h4> <img src=\"/assets/static/block-reduction-question1-6.png\" alt=\"Block-reduction-question1-6\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 6: Eliminating forward path</h4> <img src=\"/assets/static/block-reduction-question1-7.png\" alt=\"Block-reduction-question1-7\" width=\"600\" style=\"display: block; margin: auto;\"/>  <h3>RESULT</h3><p>The transfer function of the system is \\[ \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3}{1 + G_2H_1 + G_2G_3H_2 - G_1G_2H_1} + G_4 \\]</p>"
+        },
+        {
+            "id": 2,
+            "title": "",
+            "question": "<p>Using block diagram reduction technique find closed loop transfer function of the system whose block diagram is shown in figure below.</p><img src=\"/assets/static/block-reduction-question2-1.png\" alt=\"Block-reduction-question2-1\" width=\"600\" style=\"display: block; margin: auto;\"/>",
+            "solution": "<h4>Step 1: Moving the branch point before the block.</h4> <img src=\"/assets/static/block-reduction-question2-2.png\" alt=\"Block-reduction-question2-2\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h4>Step 2: Combining the blocks in cascade and eliminating parallel blocks. </h4> <img src=\"/assets/static/block-reduction-question2-3.png\" alt=\"Block-reduction-question2-3\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 3: Moving the summing point before the block.</h4> <img src=\"/assets/static/block-reduction-question2-4.png\" alt=\"Block-reduction-question2-4\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 4: Interchanging summing points and modifying branch points.</h4> <img src=\"/assets/static/block-reduction-question2-5.png\" alt=\"Block-reduction-question2-5\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 5: Eliminating the feedback path and combining blocks in cascade.</h4> <img src=\"/assets/static/block-reduction-question2-6.png\" alt=\"Block-reduction-question2-6\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 6: Eliminating the feedback path.</h4> <img src=\"/assets/static/block-reduction-question2-7.png\" alt=\"Block-reduction-question2-7\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 7: Eliminating the feedback path.</h4> <img src=\"/assets/static/block-reduction-question2-8.png\" alt=\"Block-reduction-question2-8\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Result: </h4> <p>The overall transfer function is given by: \\[ \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3 + G_1G_4}{1 + G_1G_2H_1 + G_2G_3H_2 + G_4H_2 + G_1G_2G_3 + G_1G_4} \\]</p> "
+        }
+
+>>>>>>> 5999f54120c1b848fdcd1c7c0474eb401b2c6e62
     ]}
+    
     ]
 }

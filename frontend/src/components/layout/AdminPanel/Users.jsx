@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE_URL, LESSONS, ALL_INTERESTS, ONBOARDING_COURSES } from '../../../constants/constants';
+import UserAvatarCircle from '../../common/UserAvatarCircle';
 import './style/Users.css';
 
 const Users = ({ users }) => {
@@ -291,7 +292,11 @@ const Users = ({ users }) => {
                   <div className="user-content">
                     <div className="user-info">
                       <div className="user-main">
-                        <span className="user-avatar">👤</span>
+                        <UserAvatarCircle
+                          username={user.username}
+                          size={30}
+                          className="admin-user-avatar"
+                        />
                         <h4 className="user-name">{user.username}</h4>
                       </div>
 

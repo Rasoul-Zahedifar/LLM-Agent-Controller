@@ -6,45 +6,76 @@ import "./style/FlashCardTopics.css";
 const FlashCardTopics = () => {
   const topics = [
     { name: 'System Characteristics', path: '/flashcard/system-characteristics', active: true },
-    { name: 'Steady-State Error', path: '#', active: false },
-    { name: 'Time Response', path: '#', active: false },
-    { name: 'Stability Analysis', path: '#', active: false },
-    { name: 'Bode Plot', path: '#', active: false },
-    { name: 'Root Locus', path: '#', active: false },
-    { name: 'PID Controller', path: '#', active: false },
-    { name: 'Optimal Control', path: '#', active: false },
+    { name: 'Open-Loop vs Closed-Loop', path: '#', active: false },
+    { name: 'Feedback: Pros & Cons', path: '#', active: false },
+    { name: 'Disturbance Rejection', path: '#', active: false },
+    { name: 'Sensitivity to Parameter Variations', path: '#', active: false },
+    
+    { name: 'Physical Meaning of Poles', path: '#', active: false },
+    { name: 'Pole Location & Stability', path: '#', active: false },
+    { name: 'Effect of Zeros on Transient Response', path: '#', active: false },
+    { name: 'Dominant Poles', path: '#', active: false },
+    
+    { name: 'Rise Time, Settling Time & Overshoot', path: '#', active: false },
+    { name: 'Damping Ratio Interpretation', path: '#', active: false },
+    { name: 'Natural Frequency', path: '#', active: false },
+    { name: 'First vs Second-Order Systems', path: '#', active: false },
+    
+    { name: 'Stability Definition', path: '#', active: false },
+    { name: 'Absolute vs Relative Stability', path: '#', active: false },
+    { name: 'Stability–Performance Trade-off', path: '#', active: false },
+    { name: 'Conditional Stability', path: '#', active: false },
+
+    { name: 'System Type (0, 1, 2)', path: '#', active: false },
+    { name: 'Static Error Constants (Kp, Kv, Ka)', path: '#', active: false },
+    { name: 'Input Type vs Steady-State Error', path: '#', active: false },
+
+    { name: 'Purpose of Root Locus', path: '#', active: false },
+    { name: 'Effect of Gain on Pole Locations', path: '#', active: false },
+    { name: 'Why Adding Zeros Speeds Up Response', path: '#', active: false },
+    { name: 'Root Locus Design Trade-offs', path: '#', active: false },
+
+    { name: 'Meaning of Frequency Response', path: '#', active: false },
+    { name: 'Gain Margin & Phase Margin', path: '#', active: false },
+    { name: 'Bandwidth Interpretation', path: '#', active: false },
+    { name: 'Resonance', path: '#', active: false },
+
+    { name: 'Proportional (P) Control', path: '#', active: false },
+    { name: 'Integral (I) Control', path: '#', active: false },
+    { name: 'Derivative (D) Control', path: '#', active: false },
+    { name: 'PID Controller Effects', path: '#', active: false },
   ];
 
   return (
     <div className="wrapper" aria-label="Control Topics">
-      <header>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-          <Link
-            to="/"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              padding: '10px 20px',
-              background: 'linear-gradient(145deg, #2a9d8f, #2cbd8d)',
-              color: 'white',
-              textDecoration: 'none',
-              borderRadius: '25px',
-              fontWeight: 600,
-              transition: 'transform 0.2s, box-shadow 0.2s',
-              boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
-            }}
-            onMouseOver={(e) => {
-              e.target.style.transform = 'translateY(-2px)';
-              e.target.style.boxShadow = '0 6px 20px rgba(0,0,0,0.3)';
-            }}
-            onMouseOut={(e) => {
-              e.target.style.transform = 'translateY(0)';
-              e.target.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
-            }}
-          >
-            ← Back to Home
-          </Link>
-        </div>
+      <div className="back-button">
+        <Link
+          to="/"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            padding: '10px 20px',
+            background: 'linear-gradient(145deg, #2a9d8f, #2cbd8d)',
+            color: 'white',
+            textDecoration: 'none',
+            borderRadius: '25px',
+            fontWeight: 600,
+            transition: 'transform 0.2s, box-shadow 0.2s',
+            boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
+          }}
+          onMouseOver={(e) => {
+            e.target.style.transform = 'translateY(-2px)';
+            e.target.style.boxShadow = '0 6px 20px rgba(0,0,0,0.3)';
+          }}
+          onMouseOut={(e) => {
+            e.target.style.transform = 'translateY(0)';
+            e.target.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
+          }}
+        >
+          ← Back to Home
+        </Link>
+      </div>
+      <header className="flashcards-header">
         <h1>Flashcard</h1>
         <p>Choose the topic you want to explore:</p>
       </header>

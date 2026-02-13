@@ -1,6 +1,6 @@
 # backend/routers/login.py
 
-from fastapi import APIRouter, HTTPException, Depends, HTTPException, status 
+from fastapi import APIRouter, HTTPException, Depends, status, UploadFile, File, Response, Form 
 from sqlalchemy.orm import Session 
 from common.utils.database import engine, get_db, Base 
 import models.schemas as schemas 
@@ -163,5 +163,120 @@ def update_user_profile(
     }
 
     return user_data
+    
+
+MAX_AVATAR_SIZE = 5 * 1024 * 1024  # 5MB
+ALLOWED_AVATAR_TYPES = {"image/png", "image/jpeg", "image/gif"}
 
 
+@router.post("/user/avatar")
+async def upload_user_avatar(
+    file: UploadFile = File(...),
+    scale: float = Form(1.0),
+    offset_x: float = Form(0),
+    offset_y: float = Form(0),
+    db: Session = Depends(get_db),
+    current_user: str = Depends(auth.get_current_active_user),
+):
+    if file.content_type not in ALLOWED_AVATAR_TYPES:
+        raise HTTPException(status_code=400, detail="Unsupported image type")
+
+    content = await file.read()
+    if len(content) > MAX_AVATAR_SIZE:
+        raise HTTPException(status_code=400, detail="Image too large")
+
+    db_user = db.query(models.User).filter(models.User.username == current_user).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    db_user.avatar_image = content
+    db_user.avatar_mime_type = file.content_type
+    db_user.avatar_crop = {
+        "scale": float(scale),
+        "offsetX": float(offset_x),
+        "offsetY": float(offset_y),
+    }
+    db.commit()
+
+    return {"success": True}
+
+
+@router.get("/user/avatar")
+def get_user_avatar(
+    db: Session = Depends(get_db),
+    current_user: str = Depends(auth.get_current_active_user),
+):
+    db_user = db.query(models.User).filter(models.User.username == current_user).first()
+    if not db_user or not db_user.avatar_image:
+        # No avatar yet - return empty 204 to avoid noisy 404 logs
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    media_type = db_user.avatar_mime_type or "image/png"
+    headers: dict[str, str] = {}
+    if db_user.avatar_crop:
+        try:
+            crop = db_user.avatar_crop or {}
+            headers["X-Avatar-Scale"] = str(crop.get("scale", 1.0))
+            headers["X-Avatar-Offset-X"] = str(crop.get("offsetX", 0.0))
+            headers["X-Avatar-Offset-Y"] = str(crop.get("offsetY", 0.0))
+        except Exception:
+            pass
+
+    # Expose custom headers so frontend (different origin) can read them
+    expose_headers = [
+        "X-Avatar-Scale",
+        "X-Avatar-Offset-X",
+        "X-Avatar-Offset-Y",
+    ]
+    headers["Access-Control-Expose-Headers"] = ", ".join(expose_headers)
+
+    return Response(content=db_user.avatar_image, media_type=media_type, headers=headers)
+
+
+@router.delete("/user/avatar")
+def delete_user_avatar(
+    db: Session = Depends(get_db),
+    current_user: str = Depends(auth.get_current_active_user),
+):
+    db_user = db.query(models.User).filter(models.User.username == current_user).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    db_user.avatar_image = None
+    db_user.avatar_mime_type = None
+    db_user.avatar_crop = None
+    db.commit()
+
+    return {"success": True}
+
+
+@router.get("/users/{username}/avatar")
+def get_public_user_avatar(
+    username: str,
+    db: Session = Depends(get_db),
+    _current_user: str = Depends(auth.get_current_active_user),
+):
+    db_user = db.query(models.User).filter(models.User.username == username).first()
+    if not db_user or not db_user.avatar_image:
+        # No avatar yet - return empty 204 to avoid noisy 404 logs
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    media_type = db_user.avatar_mime_type or "image/png"
+    headers: dict[str, str] = {}
+    if db_user.avatar_crop:
+        try:
+            crop = db_user.avatar_crop or {}
+            headers["X-Avatar-Scale"] = str(crop.get("scale", 1.0))
+            headers["X-Avatar-Offset-X"] = str(crop.get("offsetX", 0.0))
+            headers["X-Avatar-Offset-Y"] = str(crop.get("offsetY", 0.0))
+        except Exception:
+            pass
+
+    expose_headers = [
+        "X-Avatar-Scale",
+        "X-Avatar-Offset-X",
+        "X-Avatar-Offset-Y",
+    ]
+    headers["Access-Control-Expose-Headers"] = ", ".join(expose_headers)
+
+    return Response(content=db_user.avatar_image, media_type=media_type, headers=headers)

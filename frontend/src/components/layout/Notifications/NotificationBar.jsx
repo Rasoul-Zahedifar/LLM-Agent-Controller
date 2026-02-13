@@ -8,6 +8,7 @@ import NotificationSettings from './NotificationSettings';
 import ForumCreation from './ForumCreation';
 import './style/NotificationBar.css';
 
+
 const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestionOpen, username }) => {
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -183,7 +184,7 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestio
           n.type === 'journey_reminder'
         );
       case 'updates':
-        return notifications.filter(n => n.type === 'update' || n.type === 'achievement');
+        return notifications.filter(n => n.type === 'update' || n.type === 'achievement' || n.type === 'forum');
       case 'forum':
         // For forum tab, we'll show actual forums, not notifications
         return [];
@@ -233,7 +234,17 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestio
     }
 
     // Navigate based on notification type and course_slug
-    if (notification.course_slug) {
+    if (notification.type === "forum" && notification.course_slug) {
+      // For forum notifications, course_slug contains the forum_id
+      if (notification.course_slug === "forum") {
+        // Old notification format - navigate to forum list
+        navigate("/forum");
+      } else {
+        // New format with forum_id - navigate to specific forum
+        navigate(`/forum/${notification.course_slug}`);
+      }
+      setIsExpanded(false); // Close notification panel
+    } else if (notification.course_slug) {
       if (notification.course_slug === "journey") {
         // Navigate to learning path (journey) - will auto-select last unlocked lesson
         navigate("/learning?goto=last");
@@ -311,6 +322,30 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestio
         )}
       </button>
 
+      {/* Content Creation Button (no hover tooltip) */}
+      <button
+        className="content-creation-toggle"
+        aria-label="Content creation"
+        onClick={() => {
+          setIsExpanded(false);
+          navigate('/content-creation');
+        }}
+      >
+        <span className="content-creation-icon">📝</span>
+      </button>
+
+      {/* Teacher-Student Communication Button (no hover tooltip) */}
+      <button
+        className="teacher-student-toggle"
+        aria-label="Teacher-student communication"
+        onClick={() => {
+          setIsExpanded(false);
+          navigate('/teacher-student');
+        }}
+      >
+        <span className="teacher-student-icon">👨‍🏫</span>
+      </button>
+
       {/* Expanded Panel */}
       {isExpanded && (
         <div className="notification-panel">
@@ -382,6 +417,12 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestio
               >
                 ➕ Create Discussion
               </button>
+              <button
+                className="browse-forums-button"
+                onClick={() => navigate('/forum')}
+              >
+                🌐 Browse All Discussions
+              </button>
             </div>
           )}
 
@@ -426,15 +467,18 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestio
                   <div className="forum-section-approved">
                     <div className="forum-section-header">
                       <span className="forum-section-icon">💬</span>
-                      <span className="forum-section-label">Community Discussions</span>
-                      <span className="forum-section-count">({forums.length})</span>
+                      <span className="forum-section-label">My Discussions</span>
+                      <span className="forum-section-count">({forums.filter(f => f.author === username).length})</span>
                     </div>
                     <div className="forum-items-list">
-                      {forums.length > 0 ? (
-                        forums.map(forum => (
-                          <div key={forum.id} className="forum-list-item forum-approved-item">
+                      {forums.filter(f => f.author === username).length > 0 ? (
+                        forums.filter(f => f.author === username).map(forum => (
+                          <div key={forum.id} className={`forum-list-item forum-approved-item ${forum.status === 'closed' ? 'forum-closed-item' : ''}`}>
                             <div className="forum-item-content">
-                              <div className="forum-item-title">{forum.title}</div>
+                              <div className="forum-item-title">
+                                {forum.title}
+                                {forum.status === 'closed' && <span className="forum-closed-badge">🔒</span>}
+                              </div>
                               <div className="forum-item-preview">
                                 {forum.content.length > 120
                                   ? `${forum.content.substring(0, 120)}...`
@@ -446,6 +490,7 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestio
                                 <span className="forum-item-date">
                                   {new Date(forum.created_at).toLocaleDateString()}
                                 </span>
+                                {forum.status === 'closed' && <span className="forum-status-closed">Closed</span>}
                               </div>
                             </div>
                             <div className="forum-item-actions-new">
@@ -461,8 +506,8 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestio
                       ) : (
                         <div className="forum-empty-state">
                           <div className="empty-icon">💬</div>
-                          <div className="empty-text">No discussions available yet</div>
-                          <div className="empty-subtext">Be the first to start a conversation!</div>
+                          <div className="empty-text">No discussions yet</div>
+                          <div className="empty-subtext">Create your first discussion to get started!</div>
                         </div>
                       )}
                     </div>
@@ -514,6 +559,7 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestio
           fetchPendingForums();
         }}
       />
+
     </div>
   );
 };

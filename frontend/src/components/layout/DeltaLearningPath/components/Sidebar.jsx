@@ -102,7 +102,7 @@ const Sidebar = memo(function Sidebar({
                   : "transparent",
                 border: isActive
                   ? "1px solid rgba(102, 126, 234, 0.4)"
-                  : "1px solid transparent",
+                  : "1px solid rgba(33, 37, 41, 0.1)",
                 color: isLocked ? "#adb5bd" : "#6c757d",
                 cursor: "pointer", // locked هم clickable هست ولی parent هندل می‌کند
                 transition: "all 0.2s ease",

@@ -7,6 +7,7 @@ import Dashboard from './Dashboard';
 import Users from './Users';
 import Monitoring from './Monitoring';
 import Forums from './Forums';
+import Content from './Content';
 import Settings from './Settings';
 import MaintenanceMode from '../Maintenance/MaintenanceMode';
 import fetchInstance from '../../../api/fetchInstance';
@@ -159,6 +160,7 @@ const Admin = () => {
     { id: 'users', label: ' Users', icon: '👥' },
     { id: 'monitoring', label: ' Monitoring', icon: '📈' },
     { id: 'forums', label: ' Forums', icon: '💬' },
+    { id: 'content', label: ' Content', icon: '📝' },
     { id: 'settings', label: ' Settings', icon: '⚙️' }
   ];
 
@@ -174,6 +176,8 @@ const Admin = () => {
         return <Monitoring />;
       case 'forums':
         return <Forums />;
+      case 'content':
+        return <Content />;
       case 'settings':
         return <Settings />;
       default:

@@ -77,8 +77,8 @@ const Home = () => {
   const handleBeginJourney = () => {
     // let the hook update internal state (hide modal, etc.)
     journey.beginJourney();
-    // navigate to the guided learning path
-    navigate("/learning", { replace: true });
+    // navigate to the guided learning path - go to last unlocked lesson
+    navigate("/learning?goto=last", { replace: true });
   };
 
   return (
