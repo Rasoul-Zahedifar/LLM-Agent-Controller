@@ -23,6 +23,8 @@ import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
 import ForumDiscussion from './components/layout/Notifications/ForumDiscussion';
+import ContentCreation from './components/layout/ContentCreation/ContentCreation';
+import TeacherStudentCommunication from './components/layout/TeacherStudent/TeacherStudentCommunication';
 import { STORAGE_KEYS, ROUTES, API_BASE_URL } from './constants/constants';
 
 // Simple ProtectedRoute component to check for auth token
@@ -77,10 +79,11 @@ const AppContent = () => {
   const location = useLocation();
   const isLoginPage = location.pathname === ROUTES.LOGIN;
   const isAdminPage = location.pathname.startsWith('/admin');
+  const isContentCreationPage = location.pathname === '/content-creation';
 
   return (
     <PageDataContextProvider>
-      {!isLoginPage && <FloatingChatBot />}
+      {!isLoginPage && !isContentCreationPage && <FloatingChatBot />}
       <RouteTracker />
       <SystemStatusChecker>
         <Routes>
@@ -105,6 +108,8 @@ const AppContent = () => {
           <Route path="/admin/forum/:forumId" element={<AdminProtectedRoute><ForumDiscussion isAdminMode={true} /></AdminProtectedRoute>} />
           <Route path="/admin/forum" element={<AdminProtectedRoute><ForumDiscussion isAdminMode={true} /></AdminProtectedRoute>} />
           <Route path="/admin/forums" element={<AdminProtectedRoute><ForumDiscussion isAdminMode={true} /></AdminProtectedRoute>} />
+          <Route path="/content-creation" element={<ProtectedRoute><ContentCreation /></ProtectedRoute>} />
+          <Route path="/teacher-student" element={<ProtectedRoute><TeacherStudentCommunication /></ProtectedRoute>} />
           {/* <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} /> */}
         </Routes>
       </SystemStatusChecker>

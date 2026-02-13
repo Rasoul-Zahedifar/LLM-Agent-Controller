@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import fetchInstance from '../../api/fetchInstance';
+import UserAvatarCircle from './UserAvatarCircle';
 import './LeaderboardTable.css';
 
 const LeaderboardTable = ({ currentUsername, loading = false }) => {
@@ -106,7 +107,6 @@ const LeaderboardTable = ({ currentUsername, loading = false }) => {
               {displayRows.map((user, index) => {
                 const isCurrentUser = user.username === currentUsername;
                 const isTopThree = user.rank <= 3;
-                const rankColor = getRankColor(user.rank);
 
                 // Add separator after top 3 if user is not in top 3
                 const shouldShowSeparator = !isUserInTopThree && index === 2;
@@ -118,21 +118,28 @@ const LeaderboardTable = ({ currentUsername, loading = false }) => {
                     >
                       <div className="rank-section">
                         <div
-                          className="rank-badge"
-                          style={{ backgroundColor: rankColor }}
+                          className={`rank-number-badge-small ${isTopThree ? 'rank-number-badge-top' : ''}`}
                         >
-                          {user.rank <= 3 ? (
-                            <span className="rank-icon">{getRankIcon(user.rank)}</span>
-                          ) : (
-                            <span className="rank-number">#{user.rank}</span>
-                          )}
+                          #{user.rank}
                         </div>
                       </div>
 
                       <div className="user-section">
-                        <div className="username">
-                          {user.username}
-                          {isCurrentUser && <span className="you-badge">YOU</span>}
+                        <div className="leaderboard-user-with-avatar">
+                          <UserAvatarCircle
+                            username={user.username}
+                            size={24}
+                            onPreviewClose={() => setIsExpanded(false)}
+                          />
+                          <div className="username">
+                            {isTopThree && (
+                              <span className="leaderboard-medal">
+                                {user.rank === 1 ? '🥇' : user.rank === 2 ? '🥈' : '🥉'}
+                              </span>
+                            )}
+                            <span>{user.username}</span>
+                            {isCurrentUser && <span className="you-badge">YOU</span>}
+                          </div>
                         </div>
                       </div>
 
@@ -143,7 +150,7 @@ const LeaderboardTable = ({ currentUsername, loading = false }) => {
                       </div>
 
                       {/* Animated sparkles for top ranks */}
-                      {user.rank <= 3 && (
+                      {isTopThree && (
                         <>
                           <div className="rank-sparkle sparkle-1"></div>
                           <div className="rank-sparkle sparkle-2"></div>

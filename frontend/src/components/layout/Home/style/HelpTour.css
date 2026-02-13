@@ -5,19 +5,40 @@
 }
 
 /* Help tour blur / highlight */
-.help-active .card:not(.highlighted) {
-    filter: blur(5px);
-    transition: filter 0.5s ease-in-out;
-  }
-  
-  .card.highlighted,
-  .chatbot-floating-icon.highlighted,
-  .bottom-icon-feedback.highlighted,
-  .bottom-icon-search.highlighted {
-    z-index: 9998;
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
-    animation: highlightPulse 1.5s infinite;
-  }
+.help-active .card:not(.highlighted),
+.help-active .user-rank-display:not(.highlighted),
+.help-active .leaderboard-table:not(.highlighted),
+.help-active .notification-toggle:not(.highlighted),
+.help-active .daily-question-toggle:not(.highlighted),
+.help-active .content-creation-toggle:not(.highlighted),
+.help-active .teacher-student-toggle:not(.highlighted),
+.help-active .journey-floating-key:not(.highlighted),
+.help-active .bottom-icon-feedback:not(.highlighted),
+.help-active .bottom-icon-search:not(.highlighted),
+.help-active .bottom-icon-logout:not(.highlighted),
+/* Global version so elements outside Home (like chatbot) are also dimmed */
+.help-active-global .chatbot-floating-icon:not(.highlighted) {
+  filter: blur(4px) brightness(0.7);
+  transition: filter 0.4s ease-in-out;
+}
+
+.card.highlighted,
+.user-rank-display.highlighted,
+.leaderboard-table.highlighted,
+.notification-toggle.highlighted,
+.daily-question-toggle.highlighted,
+.content-creation-toggle.highlighted,
+.teacher-student-toggle.highlighted,
+.journey-floating-key.highlighted,
+.bottom-icon-feedback.highlighted,
+.bottom-icon-search.highlighted,
+.bottom-icon-logout.highlighted,
+/* Global version for floating chatbot highlight */
+.help-active-global .chatbot-floating-icon.highlighted {
+  z-index: 9998;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.85);
+  animation: highlightPulse 1.5s infinite;
+}
   
   /* Help overlay/tooltip */
   .help-overlay {
@@ -242,11 +263,9 @@
 @keyframes highlightPulse {
   0%, 100% {
     box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
-    transform: scale(1);
   }
   50% {
     box-shadow: 0 0 30px rgba(59, 130, 246, 0.8);
-    transform: scale(1.02);
   }
 }
 

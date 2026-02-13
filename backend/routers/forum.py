@@ -100,9 +100,8 @@ def migrate_forum_messages_table():
 # Run migration on startup
 migrate_forum_messages_table()
 
-# Migrate users table to add pinned_forums column
 def migrate_users_table():
-    """Add pinned_forums column to users table if it doesn't exist"""
+    """Ensure users table has pinned_forums and avatar columns"""
     try:
         with engine.connect() as conn:
             # Check if table exists
@@ -114,11 +113,23 @@ def migrate_users_table():
                 result = conn.execute(text("PRAGMA table_info(users)"))
                 columns = [row[1] for row in result.fetchall()]
 
-                # Add missing column
+                # Add missing columns
                 if 'pinned_forums' not in columns:
                     conn.execute(text("ALTER TABLE users ADD COLUMN pinned_forums TEXT DEFAULT '[]'"))
                     conn.commit()
                     print("✅ Added 'pinned_forums' column to users")
+                if 'avatar_image' not in columns:
+                    conn.execute(text("ALTER TABLE users ADD COLUMN avatar_image BLOB"))
+                    conn.commit()
+                    print("✅ Added 'avatar_image' column to users")
+                if 'avatar_mime_type' not in columns:
+                    conn.execute(text("ALTER TABLE users ADD COLUMN avatar_mime_type VARCHAR(255)"))
+                    conn.commit()
+                    print("✅ Added 'avatar_mime_type' column to users")
+                if 'avatar_crop' not in columns:
+                    conn.execute(text("ALTER TABLE users ADD COLUMN avatar_crop TEXT"))
+                    conn.commit()
+                    print("✅ Added 'avatar_crop' column to users")
     except Exception as e:
         print(f"Users table migration check completed (may already be up to date): {e}")
 
