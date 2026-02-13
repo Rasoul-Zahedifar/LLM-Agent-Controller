@@ -348,13 +348,13 @@ async def pin_forum(
         if not forum:
             raise HTTPException(status_code=404, detail="Forum not found")
 
-        # Get current pinned forums
-        pinned_forums = json.loads(user.pinned_forums) if user.pinned_forums else []
+        # Get current pinned forums (stored as JSON → Python list)
+        pinned_forums = user.pinned_forums or []
 
         # Add forum to pinned list if not already pinned
         if forum_id not in pinned_forums:
             pinned_forums.append(forum_id)
-            user.pinned_forums = json.dumps(pinned_forums)
+            user.pinned_forums = pinned_forums
             db.commit()
 
         return {"message": "Forum pinned successfully", "pinned_forums": pinned_forums}
@@ -378,13 +378,13 @@ async def unpin_forum(
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
 
-        # Get current pinned forums
-        pinned_forums = json.loads(user.pinned_forums) if user.pinned_forums else []
+        # Get current pinned forums (stored as list)
+        pinned_forums = user.pinned_forums or []
 
         # Remove forum from pinned list if it exists
         if forum_id in pinned_forums:
             pinned_forums.remove(forum_id)
-            user.pinned_forums = json.dumps(pinned_forums)
+            user.pinned_forums = pinned_forums
             db.commit()
 
         return {"message": "Forum unpinned successfully", "pinned_forums": pinned_forums}
@@ -407,7 +407,7 @@ async def get_pinned_forums(
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
 
-        pinned_forum_ids = json.loads(user.pinned_forums) if user.pinned_forums else []
+        pinned_forum_ids = user.pinned_forums or []
 
         # Get pinned forums details
         pinned_forums = []
