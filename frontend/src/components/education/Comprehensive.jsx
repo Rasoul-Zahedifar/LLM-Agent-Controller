@@ -13,6 +13,7 @@ import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop/openVsCl
 import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction/differentialToTransferFunction.mp4"
 import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
 import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
+import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -48,6 +49,9 @@ const video_urls = {
     },
     "block-diagram-reduction": {
         "videoURL": blockDiagramReduction
+    },
+    "impulse-response": {
+        "videoURL": impulseResponse
     }
 
 };
@@ -105,6 +109,9 @@ const suggestedVideos = {
         {title: "Block Diagram Reduction Rules - Part 1", videoId: "t_k7oRICmWo"},
         {title: "Block Diagram Reduction Rules - Part 2", videoId: "iLSb89PK_ec"},
         {title: "Block Diagram Reduction", videoId: "NUUGOgkOd1A"}
+    ],
+    'impulse-response': [
+        {title: "Impulse Response and Convolution", videoId: "-oNqg6JH0eI"}
     ]
     
 };

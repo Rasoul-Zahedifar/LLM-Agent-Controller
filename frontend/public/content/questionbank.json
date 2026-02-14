@@ -160,7 +160,30 @@
             "solution": "<h4>Step 1: Moving the branch point before the block.</h4> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-question2-2.png\" alt=\"Block-reduction-question2-2\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h4>Step 2: Combining the blocks in cascade and eliminating parallel blocks. </h4> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-question2-3.png\" alt=\"Block-reduction-question2-3\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 3: Moving the summing point before the block.</h4> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-question2-4.png\" alt=\"Block-reduction-question2-4\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 4: Interchanging summing points and modifying branch points.</h4> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-question2-5.png\" alt=\"Block-reduction-question2-5\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 5: Eliminating the feedback path and combining blocks in cascade.</h4> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-question2-6.png\" alt=\"Block-reduction-question2-6\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 6: Eliminating the feedback path.</h4> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-question2-7.png\" alt=\"Block-reduction-question2-7\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Step 7: Eliminating the feedback path.</h4> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-question2-8.png\" alt=\"Block-reduction-question2-8\" width=\"600\" style=\"display: block; margin: auto;\"/> <h4>Result: </h4> <p>The overall transfer function is given by: \\[ \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3 + G_1G_4}{1 + G_1G_2H_1 + G_2G_3H_2 + G_4H_2 + G_1G_2G_3 + G_1G_4} \\]</p> "
         }
 
-    ]}
+    ]},
+    {
+        "course": "impulse-response",
+        "problems": [
+            {
+                "id": 1,
+                "title": "Reverse Engineering the Transfer Function",
+                "question": "<p>An engineer performs an impulse test on a mechanical vibration isolation mount. The resulting output \\(c(t)\\) is measured as:</p><p>\\[c(t) = 10 e^{-2t} \\sin(4t) \\quad \\text{for } t \\geq 0\\]</p><p><strong>Task:</strong></p><ol><li>Find the Transfer Function \\(G(s) = \\frac{C(s)}{R(s)}\\) of the system.</li><li>Determine the undamped natural frequency \\((\\omega_n)\\) and the damping ratio \\((\\zeta)\\).</li><li>Identify the damping type.</li></ol>",
+                "solution": "<p><strong>1. Find the Transfer Function \\(G(s)\\)</strong></p><p>Using the Laplace transform pair \\(\\mathcal{L}[e^{-at}\\sin(bt)] = \\frac{b}{(s+a)^2 + b^2}\\), where \\(a = 2\\) and \\(b = 4\\):</p><p>\\[C(s) = 10 \\cdot \\frac{4}{(s+2)^2 + 4^2} = \\frac{40}{s^2 + 4s + 4 + 16} = \\frac{40}{s^2 + 4s + 20}\\]</p><p>Since the input is a unit impulse, \\(R(s) = 1\\). Therefore:</p><p>\\[G(s) = \\frac{C(s)}{R(s)} = \\frac{40}{s^2 + 4s + 20}\\]</p><p><strong>2. Determine \\(\\omega_n\\) and \\(\\zeta\\)</strong></p><p>Compare the denominator with the standard second-order form \\(s^2 + 2\\zeta\\omega_n s + \\omega_n^2\\):</p><ul><li>\\(\\omega_n^2 = 20 \\implies \\omega_n = \\sqrt{20} \\approx 4.47 \\, \\text{rad/s}\\)</li><li>\\(2\\zeta\\omega_n = 4 \\implies \\zeta = \\frac{4}{2\\sqrt{20}} = \\frac{1}{\\sqrt{5}} \\approx 0.447\\)</li></ul><p><strong>3. Damping Type</strong></p><p>Since \\(0 < \\zeta < 1\\), the system is <strong>underdamped</strong>.</p>"
+            },
+            {
+                "id": 2,
+                "title": "Relationship between Impulse and Step Response",
+                "question": "<p>A system has a unit step response given by:</p><p>\\[s(t) = 1 - e^{-5t}(1 + 5t)\\]</p><p><strong>Task:</strong></p><ol><li>Determine the impulse response \\(g(t)\\) by differentiating the step response.</li><li>Find the Transfer Function \\(G(s)\\).</li><li>Evaluate stability based on the impulse response behavior.</li></ol>",
+                "solution": "<p><strong>1. Determine Impulse Response \\(g(t)\\)</strong></p><p>The impulse response is the derivative of the step response: \\(g(t) = \\frac{d}{dt}s(t)\\).</p><p>\\[g(t) = \\frac{d}{dt} [1 - e^{-5t} - 5te^{-5t}]\\]</p><p>\\[g(t) = 0 - (-5e^{-5t}) - [5e^{-5t} + 5t(-5e^{-5t})]\\]</p><p>\\[g(t) = 5e^{-5t} - 5e^{-5t} + 25te^{-5t} = 25te^{-5t}\\]</p><p><strong>2. Find Transfer Function \\(G(s)\\)</strong></p><p>Using the property \\(\\mathcal{L}[t e^{-at}] = \\frac{1}{(s+a)^2}\\):</p><p>\\[G(s) = \\frac{25}{(s+5)^2}\\]</p><p><strong>3. Stability Analysis</strong></p><p>As \\(t \\to \\infty\\), \\(g(t) \\to 0\\). Since the impulse response is absolutely integrable and the poles (\\(s = -5\\)) are in the Left-Half Plane, the system is <strong>BIBO stable</strong>.</p>"
+            },
+            {
+                "id": 3,
+                "title": "Impulse Response of Cascaded Systems",
+                "question": "<p>Consider two sub-systems connected in series:</p><ul><li>System 1 (Filter): \\(G_1(s) = \\frac{1}{s+3}\\)</li><li>System 2 (Integrator): \\(G_2(s) = \\frac{1}{s}\\)</li></ul><p>Find the analytical expression for the total impulse response \\(g_{total}(t)\\) and provide a physical interpretation of the steady-state value.</p>",
+                "solution": "<p><strong>1. Total Transfer Function</strong></p><p>\\[G_{total}(s) = G_1(s)G_2(s) = \\frac{1}{s(s+3)}\\]</p><p><strong>2. Derive Impulse Response via Partial Fraction Expansion</strong></p><p>\\[G_{total}(s) = \\frac{A}{s} + \\frac{B}{s+3}\\]</p><p>Solving for constants: \\(A = 1/3\\), \\(B = -1/3\\).</p><p>\\[G_{total}(s) = \\frac{1/3}{s} - \\frac{1/3}{s+3}\\]</p><p>Taking the inverse Laplace transform:</p><p>\\[g_{total}(t) = \\frac{1}{3}(1 - e^{-3t}) \\, u(t)\\]</p><p><strong>3. Physical Interpretation</strong></p><p>The impulse response settles at a non-zero constant (\\(1/3\\)) because of the integrator (\\(1/s\\)). The energy from the impulse is integrated, leading to a permanent change in the output state (e.g., a permanent change in position for a motor shaft).</p>"
+            }
+        ]
+    }
     
     ]
 }

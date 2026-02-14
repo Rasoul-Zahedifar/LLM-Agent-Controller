@@ -45,7 +45,7 @@
     "title": "Impulse Response",
     "description": "Examine the output to a brief impulse to reveal intrinsic dynamics and stability characteristics.",
     "slug": "impulse-response",
-    "active": false
+    "active": true
   },
   {
     "title": "Second-order System Response",

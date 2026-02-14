@@ -11,6 +11,7 @@ import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop/openVsCl
 import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction/differentialToTransferFunction.mp4"
 import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
 import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
+import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -45,7 +46,10 @@ const video_urls = {
     },
     "block-diagram-reduction": {
       "videoURL": blockDiagramReduction
-    }
+    },
+    "impulse-response": {
+      "videoURL": impulseResponse
+  }
 }
 
 

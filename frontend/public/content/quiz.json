@@ -294,7 +294,48 @@
         "solution": "\n<section>\n  <div class=\"solution grid\">\n\n   <h2>Solution: </h2>  <h3>Step 1: Rearranging the branch points: </h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-2.png\" alt=\"Block-reduction-quiz2-2\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 2: Combining the blocks in cascade and eliminating the feedback path.</h3>  <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-3.png\" alt=\"Block-reduction-quiz2-3\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 3: Moving the branch point after the block</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-4.png\" alt=\"Block-reduction-quiz2-4\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 4: Moving the branch point and combining the blocks in cascade.</h3>  <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-5.png\" alt=\"Block-reduction-quiz2-5\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 5: Combining the blocks in cascade.</h3>  <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-6.png\" alt=\"Block-reduction-quiz2-6\" width=\"600\" style=\"display: block; margin: auto;\"/>  <h3>Step 6: Eliminating the feedback path and interchanging the summing points.</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-7.png\" alt=\"Block-reduction-quiz2-7\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 7: Combining the blocks in cascade and eliminating the feedback path.</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-8.png\" alt=\"Block-reduction-quiz2-8\" width=\"600\" style=\"display: block; margin: auto;\"/>     <h3>Result:</h3> <p>The transfer function of the system is: \\[ \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\] </p>                </div>\n\n  </div>\n</section>\n",
         "correct_option": 2
       }
-    ]}
+    ]},
+    {
+      "course": "impulse-response",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>Based on the relationship between the impulse response \\(g(t)\\) and the transfer function \\(G(s)\\), what is the output of a system when the input in the Laplace domain is \\(R(s) = 1\\)?</p>",
+          "options": [
+            "The step response",
+            "The Transfer Function \\(G(s)\\)",
+            "The derivative of the transfer function",
+            "Zero"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>In the Laplace domain, the output is defined as \\(Y(s) = G(s)R(s)\\). Since the Laplace transform of a unit impulse \\(\\delta(t)\\) is <strong>1</strong>, substituting \\(R(s) = 1\\) results in \\(Y(s) = G(s)\\). Therefore, the impulse response in the frequency domain is identical to the system's <strong>Transfer Function</strong>.</p>\n    <p><strong>Correct option: B</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 1
+        },
+        {
+          "id": 2,
+          "question": "<p>If an impulse response \\(g(t)\\) of a second-order system oscillates with a decaying exponential envelope, what can be concluded about the damping ratio \\(\\zeta\\)?</p>",
+          "options": [
+            "\\(\\zeta = 0\\) (Undamped)",
+            "\\(\\zeta = 1\\) (Critically Damped)",
+            "\\(0 < \\zeta < 1\\) (Underdamped)",
+            "\\(\\zeta > 1\\) (Overdamped)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>For a second-order system, an <strong>underdamped</strong> response (where \\(0 < \\zeta < 1\\)) is characterized by complex conjugate poles. These poles generate a sinusoidal oscillation in the time domain, while the real part of the poles creates the decaying exponential envelope \\(e^{-\\zeta\\omega_n t}\\).</p>\n    \n    <p><strong>Correct option: C</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        },
+        {
+          "id": 3,
+          "question": "<p>A second-order system has a natural frequency \\(\\omega_n = 2\\) rad/s and is critically damped (\\(\\zeta = 1\\)). What is the correct expression for its impulse response \\(g(t)\\)?</p>",
+          "options": [
+            "\\(g(t) = 4e^{-2t}\\)",
+            "\\(g(t) = 4te^{-2t}\\)",
+            "\\(g(t) = 2te^{-2t}\\)",
+            "\\(g(t) = e^{-2t}\\sin(2t)\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>For a critically damped second-order system (\\(\\zeta = 1\\)), the transfer function is given by:</p>\n    <p>\\[G(s) = \\frac{\\omega_n^2}{(s + \\omega_n)^2}\\]</p>\n    <p>Substituting \\(\\omega_n = 2\\):</p>\n    <p>\\[G(s) = \\frac{4}{(s + 2)^2}\\]</p>\n    <p>Taking the inverse Laplace transform using the property \\(\\mathcal{L}^{-1}[\\frac{1}{(s+a)^2}] = te^{-at}\\):</p>\n    <p>\\[g(t) = 4te^{-2t}\\]</p>\n    \n    <p><strong>Correct option: B</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 1
+        }
+      ]
+    }
 
 
 
