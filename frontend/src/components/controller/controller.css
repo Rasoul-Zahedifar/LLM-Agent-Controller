@@ -11,22 +11,18 @@
   overflow: hidden;
 }
 
-.controller-sidebar {
-  background-color: #1a1a1a;
-  color: #fff;
-  overflow: hidden;
-}
 /* SIDEBAR */
 .controller-sidebar {
-  position: relative;
+  position: fixed;
+  left: 0;
+  top: 0;
   width: 300px;
-  min-width: 300px;
   height: 100dvh;
   background-color: #1a1a1a;
   color: #fff;
   overflow: hidden;
   transition: transform .28s cubic-bezier(0.4,0,0.2,1), opacity .18s ease;
-  z-index: 20;
+  z-index: 50;
 }
 
 /* CLOSED */
@@ -227,6 +223,7 @@
 .controller-main {
   position: relative;
   flex: 1;
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -246,12 +243,11 @@
 
 .controller-main .message_input_container {
   position: absolute;
-  width: 100%;
+  width: calc(100% - 40px);
   max-width: 840px;
   left: 50%;
   bottom: 24px;
   transform: translateX(-50%);
-  transition: bottom .3s ease-in-out;
 }
 
 .controller-main .message_input_container.center {
@@ -361,7 +357,23 @@
   max-width: 840px;
   padding-top: 32px;
   padding-bottom: 72px;
+
+  /* center */
   margin: 0 auto;
+
+  /* side breathing room */
+  padding-left: 20px;
+  padding-right: 20px;
+
+  width: 100%;
+}
+
+/* mobile spacing */
+@media (max-width: 700px) {
+  .messages_container .messages-list {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 .messages_container .messages-empty {
@@ -428,4 +440,15 @@
 
 .controller-app td, .controller-app th {
   text-align: center;
+}
+
+/* shift chat when sidebar open */
+.controller-sidebar.open ~ .controller-main {
+  margin-left: 300px;
+  transition: margin-left .28s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* full width when closed */
+.controller-sidebar.closed ~ .controller-main {
+  margin-left: 0;
 }
