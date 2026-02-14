@@ -41,15 +41,16 @@ export const TITLES = {
 };
 
 // DeltaLearningPath Config Constants
-import ackermannVideo from "../assets/static/ackermann.mp4";
-import polePlacementVideo from "../assets/static/polePlacement.mp4";
-import stepResponseVideo from "../assets/static/stepResponse.mp4";
-import bodePlotVideo from "../assets/static/bodePlot.mp4"
-import nyquistVideo from "../assets/static/nyquist.mp4"
-import whatIsAControlSystemVideo from "../assets/static/whatIsAControlSystem.mp4";
-import openVsClosedLoopVideo from "../assets/static/openVsClosedLoop.mp4";
-import differentialToTransferFunction from "../assets/static/differentialToTransferFunction.mp4"
-import blockDiagramRepresentation from "../assets/static/blockDiagramRepresentation.mp4"
+import ackermannVideo from "../assets/static/ackermann/ackermann.mp4";
+import polePlacementVideo from "../assets/static/polePlacement/polePlacement.mp4";
+import stepResponseVideo from "../assets/static/stepResponse/stepResponse.mp4";
+import bodePlotVideo from "../assets/static/bodePlot/bodePlot.mp4"
+import nyquistVideo from "../assets/static/nyquist/nyquist.mp4"
+import whatIsAControlSystemVideo from "../assets/static/whatIsAControlSystem/whatIsAControlSystem.mp4";
+import openVsClosedLoopVideo from "../assets/static/openVsClosedLoop/openVsClosedLoop.mp4";
+import differentialToTransferFunction from "../assets/static/differentialToTransferFunction/differentialToTransferFunction.mp4"
+import blockDiagramRepresentation from "../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
+import blockDiagramReduction from "../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
 
 
 export const VIDEO_URLS = {
@@ -61,7 +62,8 @@ export const VIDEO_URLS = {
   "what-is-a-control-system":{videoURL: whatIsAControlSystemVideo},
   "open-vs-closed-loop":{videoURL: openVsClosedLoopVideo},
   "differential-to-transfer":{videoURL: differentialToTransferFunction},
-  "block-diagram": {videoURL: blockDiagramRepresentation}
+  "block-diagram": {videoURL: blockDiagramRepresentation},
+  "block-diagram-reduction": {videoURL: blockDiagramReduction}
 
 
 };

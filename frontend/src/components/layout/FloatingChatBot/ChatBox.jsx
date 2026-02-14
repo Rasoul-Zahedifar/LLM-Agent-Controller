@@ -1,7 +1,7 @@
 // frontend/src/components/layout/FloatingChatBot/ChatBox.jsx
 
 import React, { useEffect, useRef } from "react";
-import refreshIcon from "../../../assets/static/icons-refresh.png";
+import refreshIcon from "../../../assets/static/appUI/icons-refresh.png";
 
 const ChatBox = ({
   isOpen,

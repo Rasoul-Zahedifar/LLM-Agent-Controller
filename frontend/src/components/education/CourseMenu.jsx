@@ -12,25 +12,25 @@ const CourseMenu = () => {
     {
       title: 'Question Bank',
       description: 'Access a comprehensive bank of questions for practice and assessment.',
-      icon: '/assets/static/question-bank-icon.png',
+      icon: '/assets/static/appUI/question-bank-icon.png',
       path: `/education/course/${slug}/question-bank`,
     },
     {
       title: 'Notes',
       description: 'Detailed lecture notes and materials for in-depth study.',
-      icon: '/assets/static/notes-icon.png',
+      icon: '/assets/static/appUI/notes-icon.png',
       path: `/education/course/${slug}/notes`,
     },
     {
       title: 'Quiz',
       description: 'Interactive quizzes to test your knowledge and understanding.',
-      icon: '/assets/static/quiz-icon.png',
+      icon: '/assets/static/appUI/quiz-icon.png',
       path: `/education/course/${slug}/quiz`,
     },
     {
       title: 'Educational Video',
       description: 'Watch instructional videos to enhance your learning experience.',
-      icon: '/assets/static/video-icon.png',
+      icon: '/assets/static/appUI/video-icon.png',
       path: `/education/course/${slug}/video`,
     },
   ];

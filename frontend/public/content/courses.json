@@ -153,13 +153,13 @@
     "title": "Ackermann's Formulas",
     "description": "Design full-state feedback controllers using Ackermann's approach for controllable linear systems.",
     "slug": "ackermann",
-    "active": false
+    "active": true
   },
   {
     "title": "Pole Placement",
     "description": "Place closed-loop poles to meet performance specs and ensure stability via state-space methods.",
     "slug": "pole-placement",
-    "active": false
+    "active": true
   },
   {
     "title": "LQR Controller",
