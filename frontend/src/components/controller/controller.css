@@ -67,24 +67,6 @@
   z-index: 30;
 }
 
-/* ICON BUTTON */
-.icon-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  border: none;
-  background: transparent;
-  color: #ddd;
-  font-size: 18px;
-  cursor: pointer;
-  transition: 0.15s;
-}
-
-.icon-btn:hover {
-  background: #2a2a2a;
-  color: #fff;
-}
-
 .sidebar-top {
   display: flex;
   justify-content: space-between;
@@ -108,6 +90,11 @@
   line-height: 1;
 }
 
+.icon-btn:hover {
+  background: #2a2a2a;
+  color: #fff;
+}
+
 .back-btn {
   font-size: 20px;
   transform: translateX(1px); /* micro center fix */
@@ -124,11 +111,24 @@
   text-decoration: none;
   font-size: 14px;
   transition: 0.18s;
+  border: none;
+  cursor: pointer;
+
+  /* remove browser focus/active styling */
+  outline: none;
+  box-shadow: none;
 }
 
 .back-menu-btn:hover {
   background: #2a2a2a;
   color: #fff;
+}
+
+/* remove focus and active box */
+.back-menu-btn:focus,
+.back-menu-btn:active {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .controller-select {
