@@ -14,6 +14,7 @@ import differentialToTransferFunction from "../../assets/static/differentialToTr
 import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
 import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
 import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
+import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -52,7 +53,10 @@ const video_urls = {
     },
     "impulse-response": {
         "videoURL": impulseResponse
-    }
+    },
+    "state-space-representation": {
+        "videoURL": stateSpaceRepresentation
+      }
 
 };
 
@@ -112,6 +116,9 @@ const suggestedVideos = {
     ],
     'impulse-response': [
         {title: "Impulse Response and Convolution", videoId: "-oNqg6JH0eI"}
+    ],
+    'state-space-representation': [
+        {title: "Introduction to State-Space Equations", videoId: "hpeKrMG-WP0"}
     ]
     
 };

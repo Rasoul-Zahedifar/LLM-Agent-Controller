@@ -36,6 +36,12 @@
     "active": true
   },
   {
+    "title": "State-space Representation",
+    "description": "Formulate system equations in state-space form for modern control analysis.",
+    "slug": "state-space-representation",
+    "active": true
+  },
+  {
     "title": "Step Response",
     "description": "Analyze time-domain behavior, overshoot, settling time, and steady-state error under step input.",
     "slug": "step-response",
@@ -129,12 +135,6 @@
     "title": "Proportional, Integral, Derivative Controls",
     "description": "Cover P, I, D, PI, PD, and PID control strategies and their effects on system response.",
     "slug": "pid-controls",
-    "active": false
-  },
-  {
-    "title": "State-space Representation",
-    "description": "Formulate system equations in state-space form for modern control analysis.",
-    "slug": "state-space-representation",
     "active": false
   },
   {

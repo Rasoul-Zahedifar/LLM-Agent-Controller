@@ -334,6 +334,35 @@
           "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>For a critically damped second-order system (\\(\\zeta = 1\\)), the transfer function is given by:</p>\n    <p>\\[G(s) = \\frac{\\omega_n^2}{(s + \\omega_n)^2}\\]</p>\n    <p>Substituting \\(\\omega_n = 2\\):</p>\n    <p>\\[G(s) = \\frac{4}{(s + 2)^2}\\]</p>\n    <p>Taking the inverse Laplace transform using the property \\(\\mathcal{L}^{-1}[\\frac{1}{(s+a)^2}] = te^{-at}\\):</p>\n    <p>\\[g(t) = 4te^{-2t}\\]</p>\n    \n    <p><strong>Correct option: B</strong></p>\n  </div>\n</section>\n",
           "correct_option": 1
         }
+      ]},
+
+    {
+      "course": "state-space-representation",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>If \\(x_1, x_2\\), and \\(x_3\\) are chosen as the state variables and \\(y\\) is the output of the system shown in the block diagram, determine the state-space matrices \\(A, B, C\\).</p><img src=\"../../../src/assets/static/stateSpace/state-quiz1.png\" alt=\"state-quiz1.png\" style=\"max-width:80%; margin-bottom:10px;\" />",
+          "options": [
+            "\\(A=\\begin{bmatrix}5&-10&0\\\\ 1&0&-1\\\\ 0&0&-1\\end{bmatrix}, B=\\begin{bmatrix}0\\\\ 0\\\\ 1\\end{bmatrix}, C=\\begin{bmatrix}1&0&1 \\end{bmatrix}\\)",
+            "\\(A=\\begin{bmatrix}5&-10&0\\\\ 0&0&-1\\\\ 0&0&1\\end{bmatrix}, B=\\begin{bmatrix}0\\\\ 0\\\\ 1\\end{bmatrix}, C=\\begin{bmatrix}1&0&1 \\end{bmatrix}\\)",
+            "\\(A=\\begin{bmatrix}-5&10&0\\\\ 0&0&-1\\\\ 0&0&1\\end{bmatrix}, B=\\begin{bmatrix}0\\\\ 1\\\\ 0\\end{bmatrix}, C=\\begin{bmatrix}1&0&0 \\end{bmatrix}\\)",
+            "\\(A=\\begin{bmatrix}-5&10&0\\\\ 0&0&-1\\\\ 1&0&-1\\end{bmatrix}, B=\\begin{bmatrix}0\\\\ 1\\\\ 0\\end{bmatrix}, C=\\begin{bmatrix}1&0&0 \\end{bmatrix}\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>Based on the block diagram, we derive the following differential equations for the state variables:</p>\n    <ul>\n      <li>From the block \\(x_1 = \\frac{10}{s+5}X_2  \\Rightarrow sx_1 + 5x_1 = 10x_2 \\Rightarrow \\dot{x}_1 = -5x_1 + 10x_2\\) .</li>\n      <li>From the integrator \\( x_2 = \\frac{1}{s}(u - x_3) \\Rightarrow \\dot{x}_2 = -x_3 + u \\) .</li>\n      <li>From the feedback block \\(x_3 = \\frac{1}{s+1}x_1 \\Rightarrow \\dot{x}_3 = x_1 - x_3 \\) .</li>\n      <li>The output is defined as \\(y = x_1\\) .</li>\n    </ul>\n    <p>Constructing the matrices from these equations results in Option 4:</p>\n    <p>\\[\\dot{x} = \\begin{bmatrix} -5 & 10 & 0 \\\\ 0 & 0 & -1 \\\\ 1 & 0 & -1 \\end{bmatrix} x + \\begin{bmatrix} 0 \\\\ 1 \\\\ 0 \\end{bmatrix} u\\]</p>\n    <p>\\[y = \\begin{bmatrix} 1 & 0 & 0 \\end{bmatrix} x\\]</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 3
+        },
+        {
+          "id": 2,
+          "question": "<p>Consider a system with the state-space representation \\(\\dot{X}=\\begin{bmatrix}0&1\\\\ 0&0\\end{bmatrix}X+\\begin{bmatrix}0\\\\ 1\\end{bmatrix}u\\) and \\(y=\\begin{bmatrix}1&1\\end{bmatrix}X\\). What is the transfer function of this system?</p>",
+          "options": [
+            "\\(\\frac{s+1}{s^2+1}\\)",
+            "\\(\\frac{1}{s^2+1}\\)",
+            "\\(\\frac{s+1}{s^2}\\)",
+            "\\(\\frac{1}{s^2}\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The transfer function \\(H(s)\\) is calculated using the formula \\(H(s) = C(sI - A)^{-1}B\\).</p>\n    <ol>\n      <li>First, find \\((sI - A)\\): \\(\\begin{bmatrix}s&0\\\\ 0&s\\end{bmatrix} - \\begin{bmatrix}0&1\\\\ 0&0\\end{bmatrix} = \\begin{bmatrix}s&-1\\\\ 0&s\\end{bmatrix}\\).</li>\n      <li>Find the inverse \\((sI - A)^{-1}\\): \\(\\frac{1}{s^2} \\begin{bmatrix}s&1\\\\ 0&s\\end{bmatrix}\\).</li>\n      <li>Multiply by \\(C\\) and \\(B\\): \\(H(s) = [1\\ 1] \\begin{bmatrix}s&-1\\\\ 0&s\\end{bmatrix}^{-1} \\begin{bmatrix}0\\\\ 1\\end{bmatrix}\\).</li>\n      <li>The final result is \\(H(s) = \\frac{s+1}{s^2}\\).</li>\n    </ol>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        }
       ]
     }
 

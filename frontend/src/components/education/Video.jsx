@@ -12,6 +12,7 @@ import differentialToTransferFunction from "../../assets/static/differentialToTr
 import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
 import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
 import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
+import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -49,7 +50,10 @@ const video_urls = {
     },
     "impulse-response": {
       "videoURL": impulseResponse
-  }
+  },
+    "state-space-representation": {
+      "videoURL": stateSpaceRepresentation
+    }
 }
 
 

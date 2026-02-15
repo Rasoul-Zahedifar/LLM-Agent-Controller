@@ -25,7 +25,8 @@ export const COURSE_FILES = {
   'differential-to-transfer': '/content/differential-to-transfer-function.json',
   'block-diagram': '/content/block-diagram.json',
   'block-diagram-reduction': '/content/block-diagram-reduction.json',
-  'impulse-response': '/content/impulse-response.json'
+  'impulse-response': '/content/impulse-response.json',
+  'state-space-representation': '/content/state-space-representation.json'
 };
 
 export const TITLES = {
@@ -39,7 +40,8 @@ export const TITLES = {
   'differential-to-transfer': 'Differential Equation to Transfer Function Conversion',
   'block-diagram': 'Block Diagram Representation',
   'block-diagram-reduction': 'Block Diagram Reduction',
-  'impulse-response': 'Impulse Response'
+  'impulse-response': 'Impulse Response',
+  'state-space-representation': 'State-space Representation'
 };
 
 // DeltaLearningPath Config Constants
