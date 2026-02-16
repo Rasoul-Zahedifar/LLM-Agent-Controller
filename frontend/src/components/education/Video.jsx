@@ -13,6 +13,7 @@ import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresen
 import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
 import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
 import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
+import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -53,6 +54,9 @@ const video_urls = {
   },
     "state-space-representation": {
       "videoURL": stateSpaceRepresentation
+    },
+    "routh-hurwitz": {
+      "videoURL": routhCriterion
     }
 }
 

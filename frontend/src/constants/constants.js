@@ -26,8 +26,9 @@ export const COURSE_FILES = {
   'block-diagram': '/content/block-diagram.json',
   'block-diagram-reduction': '/content/block-diagram-reduction.json',
   'impulse-response': '/content/impulse-response.json',
-  'state-space-representation': '/content/state-space-representation.json'
-};
+  'state-space-representation': '/content/state-space-representation.json',
+  'routh-hurwitz': '/content/routh-hurwitz.json'
+}
 
 export const TITLES = {
   'ackermann': "Ackermann's Formulas Notes",
@@ -41,7 +42,8 @@ export const TITLES = {
   'block-diagram': 'Block Diagram Representation',
   'block-diagram-reduction': 'Block Diagram Reduction',
   'impulse-response': 'Impulse Response',
-  'state-space-representation': 'State-space Representation'
+  'state-space-representation': 'State-space Representation',
+  'routh-hurwitz': 'Routh-Hurwitz Stability Criterion'
 };
 
 // DeltaLearningPath Config Constants
@@ -56,6 +58,7 @@ import differentialToTransferFunction from "../assets/static/differentialToTrans
 import blockDiagramRepresentation from "../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
 import blockDiagramReduction from "../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
 import impulseResponse from "../assets/static/impulseResponse/impulseResponse.mp4"
+import routhCriterion from "../assets/static/routh/routhCriterion.mp4"
 
 
 export const VIDEO_URLS = {
@@ -69,7 +72,8 @@ export const VIDEO_URLS = {
   "differential-to-transfer":{videoURL: differentialToTransferFunction},
   "block-diagram": {videoURL: blockDiagramRepresentation},
   "block-diagram-reduction": {videoURL: blockDiagramReduction},
-  "impulse-response": {videoURL: impulseResponse}
+  "impulse-response": {videoURL: impulseResponse},
+  "routh-hurwitz": {videoURL: routhCriterion}
 
 
 };
