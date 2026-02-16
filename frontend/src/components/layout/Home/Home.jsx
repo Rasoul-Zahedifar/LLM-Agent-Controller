@@ -15,7 +15,7 @@ import UserRankDisplay from "../../common/UserRankDisplay";
 import LeaderboardTable from "../../common/LeaderboardTable";
 import NotificationBar from "../Notifications/NotificationBar";
 import DailyQuestion from "../DailyQuestion/DailyQuestion";
-import logoutIcon from "../../../assets/static/logout.png";
+import logoutIcon from "../../../assets/static/appUI/logout.png";
 import "./style/Home.css";
 import "./style/CardsContainer.css";
 import "./style/FeedbackIcon.css";

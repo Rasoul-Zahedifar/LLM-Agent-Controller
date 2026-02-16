@@ -36,6 +36,12 @@
     "active": true
   },
   {
+    "title": "State-space Representation",
+    "description": "Formulate system equations in state-space form for modern control analysis.",
+    "slug": "state-space-representation",
+    "active": true
+  },
+  {
     "title": "Step Response",
     "description": "Analyze time-domain behavior, overshoot, settling time, and steady-state error under step input.",
     "slug": "step-response",
@@ -45,7 +51,7 @@
     "title": "Impulse Response",
     "description": "Examine the output to a brief impulse to reveal intrinsic dynamics and stability characteristics.",
     "slug": "impulse-response",
-    "active": false
+    "active": true
   },
   {
     "title": "Second-order System Response",
@@ -132,12 +138,6 @@
     "active": false
   },
   {
-    "title": "State-space Representation",
-    "description": "Formulate system equations in state-space form for modern control analysis.",
-    "slug": "state-space-representation",
-    "active": false
-  },
-  {
     "title": "State vs Transfer Function",
     "description": "Compare state-space and transfer function approaches.",
     "slug": "state-vs-transfer",
@@ -153,13 +153,13 @@
     "title": "Ackermann's Formulas",
     "description": "Design full-state feedback controllers using Ackermann's approach for controllable linear systems.",
     "slug": "ackermann",
-    "active": false
+    "active": true
   },
   {
     "title": "Pole Placement",
     "description": "Place closed-loop poles to meet performance specs and ensure stability via state-space methods.",
     "slug": "pole-placement",
-    "active": false
+    "active": true
   },
   {
     "title": "LQR Controller",
