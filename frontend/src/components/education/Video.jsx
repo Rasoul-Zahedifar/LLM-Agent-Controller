@@ -6,6 +6,7 @@ import polePlacementVideo from "../../assets/static/polePlacement.mp4"
 import stepResponseVideo from "../../assets/static/stepResponse.mp4"
 import bodePlotVideo from "../../assets/static/bodePlot.mp4"
 import nyquistVideo from "../../assets/static/nyquist.mp4"
+import relativeStabilityVideo from "../../assets/static/relativeStability.mp4"
 import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4";
 import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
 import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction.mp4"
@@ -30,6 +31,9 @@ const video_urls = {
     },
     "nyquist": {
         "videoURL": nyquistVideo
+    },
+    "relative-stability": {
+        "videoURL": relativeStabilityVideo
     },
     "what-is-a-control-system": {
         "videoURL": whatIsAControlSystemVideo

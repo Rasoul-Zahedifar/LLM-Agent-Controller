@@ -8,6 +8,12 @@ import polePlacementVideo from "../../assets/static/polePlacement.mp4";
 import stepResponseVideo from "../../assets/static/stepResponse.mp4";
 import bodePlotVideo from "../../assets/static/bodePlot.mp4";
 import nyquistVideo from "../../assets/static/nyquist.mp4";
+import relativeStabilityVideo from "../../assets/static/relativeStability.mp4";
+import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4";
+import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
+import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction.mp4"
+import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation.mp4"
+import blockDiagramReduction from "../../assets/static/blockDiagramReduction.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -28,7 +34,26 @@ const video_urls = {
     }, 
     "nyquist": { 
         "videoURL": nyquistVideo
+    },
+    "relative-stability": { 
+        "videoURL": relativeStabilityVideo
+    },
+    "what-is-a-control-system": {
+        "videoURL": whatIsAControlSystemVideo
+    },
+    "open-vs-closed-loop": {
+        "videoURL": openVsClosedLoopVideo
+    },
+    "differential-to-transfer": {
+        "videoURL": differentialToTransferFunction
+    },
+    "block-diagram": {
+        "videoURL": blockDiagramRepresentation
+    },
+    "block-diagram-reduction": {
+        "videoURL": blockDiagramReduction
     }
+
 };
 
 const titles = {
@@ -69,6 +94,26 @@ const suggestedVideos = {
         { title: "Gain and Phase Margins Explained!", videoId: "ThoA4amCAX4" },
         { title: "LCS 45 - Phase margin, gain margin and relative stability with polar plots and bode diagrams", videoId: "lULJiaSbqLI" },
         { title: "Polar Plot Parameters: Gain Margin, Phase Margin, Gain & Phase Cross Over Frequency", videoId: "8XERPLmVzOk" }
+    ],
+    'what-is-a-control-system': [
+        { title: "Introduction to Control Engineering, Syllabus and Applications of Control Engineering", videoId: "u7u49FE5H-c" },
+        { title: "How Centrifugal Governors Work", videoId: "ASIl3HWTT4U" },
+    ],
+    'open-vs-closed-loop': [
+        { title: "Control Systems Lectures - Closed Loop Control", videoId: "O-OqgFE9SD4" },
+        { title: "Open vs Closed Loop Systems in Control Systems: A Detailed Comparison", videoId: "0hRcdNbbE30" }
+    ],
+    'differential-to-transfer': [
+        {title: "Control Systems Lectures - Transfer Functions", videoId: "RJleGwXorUk"},
+        {title: "Transfer Function Explained: Basics, Types, Properties, Pros & Cons", videoId: "_VPHICiPWOI"}
+    ],
+    'block-diagram': [
+        {title: "Introduction to Block Diagrams", videoId: "IqxJpaKuQGo"},
+    ],
+    'block-diagram-reduction': [
+        {title: "Block Diagram Reduction Rules - Part 1", videoId: "t_k7oRICmWo"},
+        {title: "Block Diagram Reduction Rules - Part 2", videoId: "iLSb89PK_ec"},
+        {title: "Block Diagram Reduction", videoId: "NUUGOgkOd1A"}
     ]
     
 };

@@ -20,6 +20,7 @@ export const COURSE_FILES = {
   'pole-placement': '/content/pole-placement.json',
   'bode-plot':'/content/bode-plot.json',
   'nyquist':'/content/nyquist.json',
+  'relative-stability':'/content/relative-stability.json',
   'what-is-a-control-system': '/content/what-is-a-control-system.json',
   'open-vs-closed-loop': '/content/open-vs-closed-loop.json',
   'differential-to-transfer': '/content/differential-to-transfer-function.json',
@@ -33,6 +34,7 @@ export const TITLES = {
   'pole-placement': 'Pole Placement',
   'bode-plot': 'Bode Plot',
   'nyquist': 'Nyquist',
+  'relative-stability': 'Relative Stability',
   'what-is-a-control-system': 'What Is A Control System',
   'open-vs-closed-loop': 'Open-loop vs Closed-loop Systems',
   'differential-to-transfer': 'Differential Equation to Transfer Function Conversion',
@@ -46,6 +48,7 @@ import polePlacementVideo from "../assets/static/polePlacement.mp4";
 import stepResponseVideo from "../assets/static/stepResponse.mp4";
 import bodePlotVideo from "../assets/static/bodePlot.mp4"
 import nyquistVideo from "../assets/static/nyquist.mp4"
+import relativeStabilityVideo from "../assets/static/relativeStability.mp4"
 import whatIsAControlSystemVideo from "../assets/static/whatIsAControlSystem.mp4";
 import openVsClosedLoopVideo from "../assets/static/openVsClosedLoop.mp4";
 import differentialToTransferFunction from "../assets/static/differentialToTransferFunction.mp4"
@@ -58,6 +61,7 @@ export const VIDEO_URLS = {
   "step-response": { videoURL: stepResponseVideo },
   "bode-plot": { videoURL: bodePlotVideo },
   "nyquist":{videoURL: nyquistVideo},
+  "relative-stability":{videoURL: relativeStabilityVideo},
   "what-is-a-control-system":{videoURL: whatIsAControlSystemVideo},
   "open-vs-closed-loop":{videoURL: openVsClosedLoopVideo},
   "differential-to-transfer":{videoURL: differentialToTransferFunction},
