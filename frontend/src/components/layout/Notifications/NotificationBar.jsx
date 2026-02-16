@@ -340,7 +340,7 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose, onDailyQuestio
         aria-label="Teacher-student communication"
         onClick={() => {
           setIsExpanded(false);
-          navigate('/teacher-student');
+          navigate('/courses');
         }}
       >
         <span className="teacher-student-icon">👨‍🏫</span>

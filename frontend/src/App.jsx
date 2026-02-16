@@ -24,6 +24,7 @@ import RouteTracker from './components/common/RouteTracker';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
 import ForumDiscussion from './components/layout/Notifications/ForumDiscussion';
 import ContentCreation from './components/layout/ContentCreation/ContentCreation';
+import TeacherCourses from './components/layout/TeacherStudent/TeacherCourses';
 import TeacherStudentCommunication from './components/layout/TeacherStudent/TeacherStudentCommunication';
 import { STORAGE_KEYS, ROUTES, API_BASE_URL } from './constants/constants';
 
@@ -31,6 +32,22 @@ import { STORAGE_KEYS, ROUTES, API_BASE_URL } from './constants/constants';
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
   return token ? children : <Navigate to={ROUTES.LOGIN} replace />;
+};
+
+const hasTeacherCourseAccessFromProfile = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.USER_PROFILE);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed?.is_teacher === true;
+  } catch {
+    return false;
+  }
+};
+
+const TeacherProtectedRoute = ({ children }) => {
+  const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+  if (!token) return <Navigate to={ROUTES.LOGIN} replace />;
+  return hasTeacherCourseAccessFromProfile() ? children : <Navigate to={ROUTES.HOME} replace />;
 };
 
 // AdminProtectedRoute component to check for admin token
@@ -55,7 +72,7 @@ const SystemStatusChecker = ({ children }) => {
           // If API fails, assume system is active
           setSystemActive(true);
         }
-      } catch (error) {
+      } catch {
         // If API fails, assume system is active
         setSystemActive(true);
       } finally {
@@ -78,7 +95,6 @@ const SystemStatusChecker = ({ children }) => {
 const AppContent = () => {
   const location = useLocation();
   const isLoginPage = location.pathname === ROUTES.LOGIN;
-  const isAdminPage = location.pathname.startsWith('/admin');
   const isContentCreationPage = location.pathname === '/content-creation';
 
   return (
@@ -108,8 +124,10 @@ const AppContent = () => {
           <Route path="/admin/forum/:forumId" element={<AdminProtectedRoute><ForumDiscussion isAdminMode={true} /></AdminProtectedRoute>} />
           <Route path="/admin/forum" element={<AdminProtectedRoute><ForumDiscussion isAdminMode={true} /></AdminProtectedRoute>} />
           <Route path="/admin/forums" element={<AdminProtectedRoute><ForumDiscussion isAdminMode={true} /></AdminProtectedRoute>} />
+          <Route path="/admin/courses/:teacherUsername" element={<AdminProtectedRoute><TeacherCourses isAdminMode={true} /></AdminProtectedRoute>} />
           <Route path="/content-creation" element={<ProtectedRoute><ContentCreation /></ProtectedRoute>} />
-          <Route path="/teacher-student" element={<ProtectedRoute><TeacherStudentCommunication /></ProtectedRoute>} />
+          <Route path="/courses" element={<ProtectedRoute><TeacherStudentCommunication /></ProtectedRoute>} />
+          <Route path="/teacher-courses" element={<TeacherProtectedRoute><TeacherCourses /></TeacherProtectedRoute>} />
           {/* <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} /> */}
         </Routes>
       </SystemStatusChecker>

@@ -4,8 +4,16 @@ import Card from "./Card";
 import flashIcon from "../../../assets/static/flash1.png";
 import controllerIcon from "../../../assets/static/controller_solver.svg";
 import bookIcon from "../../../assets/static/book.svg";
+import teacherCourseIcon from "../../../assets/static/education.svg";
 
-const CardGrid = ({ disabled, onFlash, onController, onEducation }) => {
+const CardGrid = ({
+  disabled,
+  onFlash,
+  onController,
+  onEducation,
+  showTeacherCourses = false,
+  onTeacherCourses,
+}) => {
   return (
     <div className="card-container">
       <Card
@@ -29,6 +37,15 @@ const CardGrid = ({ disabled, onFlash, onController, onEducation }) => {
         disabled={disabled}
         onClick={onEducation}
       />
+      {showTeacherCourses ? (
+        <Card
+          cardClass="teacher-courses"
+          label="Teacher Courses"
+          icon={teacherCourseIcon}
+          disabled={disabled}
+          onClick={onTeacherCourses}
+        />
+      ) : null}
     </div>
   );
 };

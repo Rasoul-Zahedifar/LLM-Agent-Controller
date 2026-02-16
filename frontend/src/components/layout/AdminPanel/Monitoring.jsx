@@ -211,7 +211,10 @@ const Monitoring = () => {
                   return (
                     <div key={user.id} className="ranking-row">
                       <span className="rank-col">{rankDisplay}</span>
-                      <span className="user-col">{user.username}</span>
+                      <span className="user-col">
+                        <span>{user.username}</span>
+                        {user.is_teacher === true ? <span className="monitoring-teacher-check" title="Teacher" aria-label="Teacher" /> : null}
+                      </span>
                       <span className="score-col">{user.score}</span>
                     </div>
                   );

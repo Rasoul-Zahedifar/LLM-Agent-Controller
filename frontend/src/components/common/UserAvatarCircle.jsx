@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { API_BASE_URL, STORAGE_KEYS } from '../../constants/constants';
+import './UserAvatarCircle.css';
 
 const PREVIEW_SIZE = 220; // px, matches crop logic (150px) scaled up
 
@@ -66,7 +67,7 @@ const UserAvatarCircle = ({
   const objectUrlRef = useRef(null);
 
   useEffect(() => {
-    if (!username) return;
+    if (!username) return undefined;
 
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     let cancelled = false;
@@ -105,7 +106,7 @@ const UserAvatarCircle = ({
           offsetY: headerOffsetY,
         });
       } catch {
-        // ignore
+        // ignore avatar loading errors and keep fallback initials
       }
     };
 
@@ -124,11 +125,20 @@ const UserAvatarCircle = ({
   const factor = size / 150; // match main editor circle size
   const previewFactor = PREVIEW_SIZE / 150;
   const colors = getAvatarColors(username || '');
+  const isPreviewEnabled = Boolean(state.image);
+
+  const openPreview = () => {
+    if (!isPreviewEnabled) return;
+    if (onPreviewOpen) {
+      onPreviewOpen();
+    }
+    setPreviewOpen(true);
+  };
 
   return (
     <>
       <div
-        className={`urd-avatar-circle ${!state.image ? 'urd-avatar-circle--empty' : ''} ${className}`}
+        className={`urd-avatar-circle ${!state.image ? 'urd-avatar-circle--empty' : ''} ${isPreviewEnabled ? 'urd-avatar-circle--clickable' : ''} ${className}`}
         style={{
           width: `${size}px`,
           height: `${size}px`,
@@ -139,13 +149,21 @@ const UserAvatarCircle = ({
                 borderColor: colors.border,
               }),
         }}
+        role={isPreviewEnabled ? 'button' : undefined}
+        tabIndex={isPreviewEnabled ? 0 : undefined}
+        aria-label={isPreviewEnabled ? `${username} avatar preview` : `${username} avatar`}
         onClick={(e) => {
-          if (!state.image) return;
+          if (!isPreviewEnabled) return;
           e.stopPropagation();
-          if (onPreviewOpen) {
-            onPreviewOpen();
+          openPreview();
+        }}
+        onKeyDown={(e) => {
+          if (!isPreviewEnabled) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            openPreview();
           }
-          setPreviewOpen(true);
         }}
       >
         {state.image ? (
@@ -212,7 +230,7 @@ const UserAvatarCircle = ({
               }}
               aria-label="Close avatar preview"
             >
-              ×
+              x
             </button>
           </div>
         </div>,
@@ -223,4 +241,3 @@ const UserAvatarCircle = ({
 };
 
 export default UserAvatarCircle;
-

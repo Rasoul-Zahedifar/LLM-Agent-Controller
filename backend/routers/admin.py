@@ -74,6 +74,7 @@ def get_all_users(
                 "id": user.id,
                 "username": user.username,
                 "is_active": user.is_active,
+                "is_teacher": bool(user.is_teacher),
                 "score": user.score,
                 "grade_level": user.grade_level,
                 "courses": user.courses,
@@ -156,6 +157,33 @@ def toggle_user_status(
         raise HTTPException(status_code=500, detail=f"Error toggling user status: {str(e)}")
 
 
+@router.patch("/users/{user_id}/toggle-teacher")
+def toggle_user_teacher_status(
+    user_id: int,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Toggle user teacher approval status."""
+    try:
+        user = db.query(models.User).filter(models.User.id == user_id).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        user.is_teacher = not bool(user.is_teacher)
+        db.commit()
+
+        status_text = "approved as teacher" if user.is_teacher else "removed from teacher access"
+        return {
+            "message": f"User {user.username} has been {status_text}",
+            "is_teacher": bool(user.is_teacher),
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error toggling teacher status: {str(e)}")
+
+
 @router.get("/monitoring/top-users")
 def get_top_users(
     limit: int = 10,
@@ -183,7 +211,8 @@ def get_top_users(
                 "id": user.id,
                 "username": user.username,
                 "score": score,
-                "rank": current_rank
+                "rank": current_rank,
+                "is_teacher": bool(user.is_teacher),
             })
 
             previous_score = score
@@ -797,7 +826,7 @@ def admin_edit_user(
 
         # Update user fields
         for field, value in user_data.items():
-            if field in ['username', 'email', 'score', 'locked_lessons', 'interests', 'courses']:
+            if field in ['username', 'email', 'score', 'locked_lessons', 'interests', 'courses', 'is_teacher']:
                 setattr(user, field, value)
 
         db.commit()
@@ -1079,6 +1108,7 @@ def get_user_details(
         return {
             "id": user.id,
             "username": user.username,
+            "is_teacher": bool(user.is_teacher),
             "grade_level": user.grade_level,
             "courses": user.courses,
             "interests": user.interests,
