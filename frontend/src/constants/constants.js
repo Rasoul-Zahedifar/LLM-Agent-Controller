@@ -33,7 +33,7 @@ export const TITLES = {
   'pole-placement': 'Pole Placement',
   'bode-plot': 'Bode Plot',
   'nyquist': 'Nyquist',
-  'what-is-a-control-system': 'what-is-a-control-system',
+  'what-is-a-control-system': 'What Is A Control System',
   'open-vs-closed-loop': 'Open-loop vs Closed-loop Systems',
   'differential-to-transfer': 'Differential Equation to Transfer Function Conversion',
   'block-diagram': 'Block Diagram Representation',

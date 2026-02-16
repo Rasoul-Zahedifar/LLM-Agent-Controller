@@ -1,158 +1,162 @@
-import React, { useMemo, memo, useRef, useEffect } from "react";
-import ReactFlow, {
-  MarkerType,
-  Handle,
-  Position,
-} from "reactflow";
+// frontend/src/components/controller/components/messages/LearningGraph.jsx
+import React, { useMemo, useRef, useEffect, useState, memo } from "react";
+import ReactFlow, { Handle, Position, MarkerType } from "reactflow";
 import "reactflow/dist/style.css";
-import dagre from 'dagre';
 import "./learningGraph.css";
 
+/* HORIZONTAL GAME PATH - RESPONSIVE */
+function buildHorizontalPath(nodes, edges, containerWidth) {
+  const scale = Math.min(containerWidth / 1100, 1.4);
 
-const dagreGraph = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
-const NODE_Width = 240;
-const NODE_HEIGHT = 72;
-const MIN_HEIGHT = 80;
-const MAX_HEIGHT = 120;
+  const baseGap = 280 * scale;   // horizontal spacing responsive
+  const waveY = 50 * scale;      // vertical curve responsive
 
-function getGraphHeight(nodes) {
-  if (!nodes.length) return MIN_HEIGHT;
+  const newNodes = nodes.map((n, i) => ({
+    ...n,
+    position: {
+      x: i * baseGap,
+      y: Math.sin(i * 0.6) * waveY
+    },
+    sourcePosition: Position.Right,
+    targetPosition: Position.Left
+  }));
 
-  const ys = nodes.map((n) => n.position.y);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
-
-  if(maxY == minY) return MIN_HEIGHT
-
-  return MAX_HEIGHT
+  return { nodes: newNodes, edges };
 }
 
-const getLayoutedElements = (nodes, edges, direction = 'LR') => {
-  dagreGraph.setGraph({ rankdir: direction });
- 
-  nodes.forEach((node) => {
-    dagreGraph.setNode(node.id, { width: NODE_Width, height: NODE_HEIGHT });
-  });
- 
-  edges.forEach((edge) => {
-    dagreGraph.setEdge(edge.source, edge.target);
-  });
- 
-  dagre.layout(dagreGraph);
- 
-  const newNodes = nodes.map((node) => {
-    const nodeWithPosition = dagreGraph.node(node.id);
-    const newNode = {
-      ...node,
-      targetPosition: 'left',
-      sourcePosition: 'right',
-      position: {
-        x: nodeWithPosition.x - NODE_Width / 2,
-        y: nodeWithPosition.y - NODE_HEIGHT / 2,
-      },
-    };
- 
-    return newNode;
-  });
- 
-  return { nodes: newNodes, edges };
-};
-const LearningNode = memo(({ data, isConnectable }) => {
+/* LEVEL NODE COMPONENT */
+const LevelNode = memo(({ data }) => {
   return (
     <>
-      <Handle
-        type="target"
-        position={Position.Left}
-        isConnectable={isConnectable}
-      />
-      <div className="learning_node" onClick={data.onClick}>
+      <Handle type="target" position={Position.Left} />
+      <div className={`level_node ${data.current ? "current" : ""}`}>
         {data.title}
-
-        <div className="hover_card">
-          <strong>Description</strong>
-          <p>{data.description}</p>
-
-          <strong>Why required for next?</strong>
-          <p>{data.why_required_for_next}</p>
+        <div className="level_card">
+          <b>Description</b>
+          <br />
+          {data.description}
         </div>
       </div>
-      <Handle
-        type="source"
-        position={Position.Right}
-        isConnectable={isConnectable}
-      />
+      <Handle type="source" position={Position.Right} />
     </>
   );
 });
 
-const nodeTypes = { 
-  learningNode: LearningNode
-}
+const nodeTypes = { level: LevelNode };
 
 export default function LearningGraph({ graph, onNodeClick }) {
-  const rfInstance = useRef(null);
+  const rf = useRef(null);
+  const containerRef = useRef(null);
 
+  const [open, setOpen] = useState(true);
+  const [containerWidth, setContainerWidth] = useState(800);
+
+  // 🔥 CURRENT STEP STATE (clicked step becomes blue)
+  const [currentStep, setCurrentStep] = useState(null);
+
+  /* TRACK CONTAINER WIDTH FOR RESPONSIVE SCALING */
+  useEffect(() => {
+    function updateWidth() {
+      if (containerRef.current) {
+        setContainerWidth(containerRef.current.offsetWidth);
+      }
+    }
+    updateWidth();
+    window.addEventListener("resize", updateWidth);
+    return () => window.removeEventListener("resize", updateWidth);
+  }, []);
+
+  /* AUTO-SELECT FIRST STEP INITIALLY */
+  useEffect(() => {
+    if (graph?.nodes?.length && currentStep === null) {
+      setCurrentStep(graph.nodes[0].id);
+    }
+  }, [graph, currentStep]);
+
+  /* GENERATE NODES AND EDGES */
   const { nodes, edges } = useMemo(() => {
-    const initialNodes = graph.nodes.map((n) => ({
-      id: n.id,
-      type: "learningNode",
+    const n = graph.nodes.map((x) => ({
+      id: x.id,
+      type: "level",
       data: {
-        title: n.title,
-        description: n.description,
-        why_required_for_next: n.why_required_for_next,
-        onClick: () => onNodeClick(n.id)
+        title: x.title,
+        description: x.description,
+        current: currentStep === x.id // 🔥 selected = blue
       },
-      position: { x: 0, y: 0 },
+      position: { x: 0, y: 0 }
     }));
 
-    const initialEdges = graph.edges.map((e) => ({
-      id: `${e.source}-${e.target}`,
-      source: e.source,
-      target: e.target,
+    const e = graph.edges.map(edge => ({
+      id: edge.source + "-" + edge.target,
+      source: edge.source,
+      target: edge.target,
+      animated: false,
       type: "smoothstep",
-      animated: "true",
       markerEnd: {
         type: MarkerType.ArrowClosed,
+        width: Math.max(6, containerWidth / 200),
+        height: Math.max(6, containerWidth / 200)
       },
+      style: {
+        strokeWidth: Math.max(3, containerWidth / 170)
+      }
     }));
-    return getLayoutedElements(initialNodes, initialEdges)
-  }, [graph]);
 
-  const graphHeight = useMemo(() => getGraphHeight(nodes), [nodes]); 
+    return buildHorizontalPath(n, e, containerWidth);
+  }, [graph, containerWidth, currentStep]);
 
+  /* FIT VIEW AFTER OPEN — prevents jump */
   useEffect(() => {
-    if(rfInstance.current){
-      rfInstance.current.fitView();
-    }
-  }, [nodes, rfInstance]);
+    if (!open) return;
+
+    const t = setTimeout(() => {
+      rf.current?.fitView({
+        padding: 0.3,
+        duration: 600
+      });
+    }, 350);
+
+    return () => clearTimeout(t);
+  }, [nodes, open]);
 
   return (
-    <div className="learning_graph_container" style={{height: `${graphHeight}px`}}>
-      <ReactFlow
-        className="graph"
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        nodesDraggable={false}
-        nodesConnectable={false}
-        elementsSelectable={false}
-        nodesFocusable={false}
-        edgesFocusable={false}
-        zoomOnScroll={false}
-        zoomOnPinch={false}
-        zoomOnDoubleClick={false}
-        panOnDrag={false}
-        panOnScroll={false}
-        preventScrolling={true}
-        selectNodesOnDrag={false}
-        selectionOnDrag={false}
-        proOptions={{ hideAttribution: true }}
-        onInit={(instance) => {
-          rfInstance.current = instance;
-        }}
-        fitView
-      >
-      </ReactFlow>
+    <div className="learning_map_container" ref={containerRef}>
+      <div className="learning_map_header">
+        <div className="learning_map_left">
+          <div className="learning_map_title">Learning Path</div>
+          <div className="learning_map_sub">Follow the level journey →</div>
+        </div>
+
+        <button
+          className="learning_map_toggle"
+          onClick={() => setOpen(v => !v)}
+        >
+          {open ? "Hide" : "Show"}
+        </button>
+      </div>
+
+      <div className={`map_area ${open ? "open" : "closed"}`}>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          nodesDraggable={false}
+          nodesConnectable={false}
+          zoomOnScroll={false}
+          panOnDrag={false}
+          preventScrolling={true}
+          proOptions={{ hideAttribution: true }}
+          onInit={i => (rf.current = i)}
+
+          /* 🔥 CLICK = SET CURRENT STEP */
+          onNodeClick={(_, n) => {
+            setCurrentStep(n.id);
+            onNodeClick?.(n.id);
+          }}
+
+          fitView
+        />
+      </div>
     </div>
   );
 }
