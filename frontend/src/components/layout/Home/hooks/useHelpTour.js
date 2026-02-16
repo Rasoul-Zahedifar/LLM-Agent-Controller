@@ -8,6 +8,42 @@ const useHelpTour = () => {
 
   const steps = [
     {
+      title: "Your Rank & Score",
+      description: "Displays your current performance level, ranking status, and cumulative score, providing a concise overview of your progress within the platform.",
+      position: "right",
+      getElement: () => document.querySelector(".user-rank-display"),
+    },
+    {
+      title: "Leaderboard",
+      description: "Presents a ranked comparison of users based on performance metrics, allowing you to benchmark your position against others.",
+      position: "right",
+      getElement: () => document.querySelector(".leaderboard-table"),
+    },
+    {
+      title: "Notifications & Reminders",
+      description: "Provides access to system notifications, reminders, and discussion activities. Users can participate in forums, ask questions, respond to others, and engage in structured academic interactions.",
+      position: "left",
+      getElement: () => document.querySelector(".notification-toggle"),
+    },
+    {
+      title: "Daily Question Shortcut",
+      description: "Offers quick access to the daily assessment question, supporting continuous evaluation and consistent learning engagement.",
+      position: "left",
+      getElement: () => document.querySelector(".daily-question-toggle"),
+    },
+    {
+      title: "Content Creation",
+      description: "Enables the creation, management, and publication of educational content, assessments, and structured learning materials.",
+      position: "left",
+      getElement: () => document.querySelector(".content-creation-toggle"),
+    },
+    {
+      title: "Teacher–Student Space",
+      description: "Provides a structured communication space for instructors and learners, supporting announcements, discussions, feedback exchange, and guided academic interactions.",
+      position: "left",
+      getElement: () => document.querySelector(".teacher-student-toggle"),
+    },
+    {
       title: "Flash Card",
       description: "In this section, you enter a menu where you can choose between different topics. By selecting a topic, you will be taken to a page containing flashcards that explain that subject. This way, you can review your desired topic effectively and strengthen your skills.",
       position: "right",

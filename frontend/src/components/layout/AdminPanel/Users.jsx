@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE_URL, LESSONS, ALL_INTERESTS, ONBOARDING_COURSES } from '../../../constants/constants';
+import UserAvatarCircle from '../../common/UserAvatarCircle';
 import './style/Users.css';
 
-const Users = ({ users }) => {
+const Users = ({ users, onUsersChange }) => {
   const [expandedUsers, setExpandedUsers] = useState(new Set());
   const [userDetails, setUserDetails] = useState({});
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [deactivateConfirm, setDeactivateConfirm] = useState(null);
+  const [teacherConfirm, setTeacherConfirm] = useState(null);
   const [loadingDetails, setLoadingDetails] = useState(new Set());
 
   // Edit mode states
@@ -88,6 +90,55 @@ const Users = ({ users }) => {
       alert('Error changing user status');
     } finally {
       setDeactivateConfirm(null);
+    }
+  };
+
+  const handleToggleTeacherStatus = async (userId) => {
+    try {
+      const token = getAdminToken();
+      const response = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/toggle-teacher`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const payload = await response.json();
+        const nextIsTeacher = Boolean(payload?.is_teacher);
+
+        if (typeof onUsersChange === 'function') {
+          onUsersChange((prevUsers) => (
+            Array.isArray(prevUsers)
+              ? prevUsers.map((user) => (
+                user.id === userId
+                  ? { ...user, is_teacher: nextIsTeacher }
+                  : user
+              ))
+              : prevUsers
+          ));
+        }
+
+        setUserDetails((prev) => (
+          prev[userId]
+            ? {
+              ...prev,
+              [userId]: {
+                ...prev[userId],
+                is_teacher: nextIsTeacher,
+              },
+            }
+            : prev
+        ));
+      } else {
+        alert('Error changing teacher access');
+      }
+    } catch (error) {
+      console.error('Error changing teacher access:', error);
+      alert('Error changing teacher access');
+    } finally {
+      setTeacherConfirm(null);
     }
   };
 
@@ -291,8 +342,15 @@ const Users = ({ users }) => {
                   <div className="user-content">
                     <div className="user-info">
                       <div className="user-main">
-                        <span className="user-avatar">👤</span>
-                        <h4 className="user-name">{user.username}</h4>
+                        <UserAvatarCircle
+                          username={user.username}
+                          size={30}
+                          className="admin-user-avatar"
+                        />
+                        <h4 className="user-name">
+                          <span>{user.username}</span>
+                          {user.is_teacher ? <span className="users-teacher-check" title="Teacher" aria-label="Teacher" /> : null}
+                        </h4>
                       </div>
 
                       <div className="user-details">
@@ -339,6 +397,16 @@ const Users = ({ users }) => {
                     >
                       🗑️
                     </button>
+                    <div
+                      className={`teacher-role ${user.is_teacher ? 'enabled' : 'disabled'} clickable`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setTeacherConfirm(user.id);
+                      }}
+                      title={user.is_teacher ? "Click to remove teacher access" : "Click to approve as teacher"}
+                    >
+                      {user.is_teacher ? 'Teacher' : 'Student'}
+                    </div>
                     <div
                       className={`user-status ${user.is_active ? 'active' : 'deactive'} ${'clickable'}`}
                       onClick={(e) => {
@@ -523,7 +591,14 @@ const Users = ({ users }) => {
                           <div className="details-grid">
                             <div className="detail-item">
                               <span className="detail-label">Username:</span>
-                              <span className="detail-value">{userDetails[user.id].username}</span>
+                              <span className="detail-value detail-value-username">
+                                <span>{userDetails[user.id].username}</span>
+                                {userDetails[user.id].is_teacher ? <span className="users-teacher-check" title="Teacher" aria-label="Teacher" /> : null}
+                              </span>
+                            </div>
+                            <div className="detail-item">
+                              <span className="detail-label">Teacher Access:</span>
+                              <span className="detail-value">{userDetails[user.id].is_teacher ? 'Approved' : 'Not approved'}</span>
                             </div>
                             <div className="detail-item">
                               <span className="detail-label">Grade Level:</span>
@@ -741,7 +816,13 @@ const Users = ({ users }) => {
 
             <div className="delete-confirm-body">
               <div className="delete-user-info">
-                <p><strong>User:</strong> {users.find(u => u.id === deleteConfirm)?.username}</p>
+                <p>
+                  <strong>User:</strong>{' '}
+                  <span className="users-inline-name">
+                    {users.find(u => u.id === deleteConfirm)?.username}
+                    {users.find(u => u.id === deleteConfirm)?.is_teacher ? <span className="users-teacher-check" title="Teacher" aria-label="Teacher" /> : null}
+                  </span>
+                </p>
                 <p><strong>Action:</strong> This will permanently remove the user and all their data.</p>
                 <p className="delete-warning">
                   This action cannot be undone and will permanently remove:
@@ -821,6 +902,38 @@ const Users = ({ users }) => {
                 onClick={() => handleToggleUserStatus(deactivateConfirm)}
               >
                 Yes, {users.find(u => u.id === deactivateConfirm)?.is_active ? 'Deactivate' : 'Activate'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Teacher Access Confirmation Dialog */}
+      {teacherConfirm && (
+        <div className="delete-confirm-overlay">
+          <div className="delete-confirm-dialog">
+            <h3>⚠️ {users.find(u => u.id === teacherConfirm)?.is_teacher ? 'Remove Teacher Access' : 'Approve as Teacher'}</h3>
+            <p>
+              Are you sure you want to {users.find(u => u.id === teacherConfirm)?.is_teacher ? 'remove teacher access for' : 'approve as teacher'} this user?
+            </p>
+            <p className="delete-warning">
+              {users.find(u => u.id === teacherConfirm)?.is_teacher
+                ? 'The user will no longer access the Teacher Courses page or teacher-only course management APIs.'
+                : 'The user will be able to access the Teacher Courses page and create/manage teacher courses.'
+              }
+            </p>
+            <div className="delete-confirm-actions">
+              <button
+                className="cancel-delete-btn"
+                onClick={() => setTeacherConfirm(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="confirm-delete-btn"
+                onClick={() => handleToggleTeacherStatus(teacherConfirm)}
+              >
+                Yes, {users.find(u => u.id === teacherConfirm)?.is_teacher ? 'Remove Access' : 'Approve'}
               </button>
             </div>
           </div>

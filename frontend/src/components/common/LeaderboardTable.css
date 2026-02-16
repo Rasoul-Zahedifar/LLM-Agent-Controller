@@ -116,11 +116,9 @@
 }
 
 .leaderboard-separator {
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 20%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0.3) 80%, transparent 100%);
-  margin: 6px 8px;
-  border: none;
-  opacity: 0.6;
+  border-top: 1px dashed rgba(148, 163, 184, 0.6);
+  margin: 8px 4px 4px;
+  opacity: 0.7;
   animation: separatorShimmer 3s ease-in-out infinite;
 }
 
@@ -136,6 +134,40 @@
   position: relative;
   overflow: hidden;
   animation: rowSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.leaderboard-user-with-avatar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leaderboard-medal {
+  margin-right: 4px;
+  font-size: 11px;
+}
+
+.rank-number-badge-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  min-width: 20px;
+  height: 16px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #cbd5f5;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.5);
+}
+
+.rank-number-badge-top {
+  background: radial-gradient(circle at 0% 0%, rgba(251, 191, 36, 0.15), transparent 55%),
+    radial-gradient(circle at 100% 100%, rgba(248, 250, 252, 0.1), transparent 55%),
+    linear-gradient(135deg, #e77518, #fbbf24);
+  border-color: rgba(250, 143, 21, 0.9);
+  color: #fefce8;
 }
 
 .leaderboard-row:hover {
@@ -154,6 +186,14 @@
     0 0 20px rgba(59, 130, 246, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   animation: currentUserGlow 2s ease-in-out infinite;
+}
+
+.leaderboard-row.current-user .leaderboard-username-text {
+  color: #bfdbfe;
+}
+
+.leaderboard-row.current-user .rank-number-badge-small {
+  border-color: rgba(59, 130, 246, 0.9);
 }
 
 .leaderboard-row.top-three {
@@ -214,6 +254,29 @@
   align-items: center;
   gap: 4px;
   text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.leaderboard-teacher-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #2563eb;
+  border: 1px solid #1d4ed8;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.leaderboard-teacher-check::before {
+  content: '';
+  width: 3px;
+  height: 6px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-top: -1px;
 }
 
 .you-badge {
@@ -561,4 +624,3 @@
     font-size: 5px;
   }
 }
-
