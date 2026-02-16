@@ -137,7 +137,10 @@ const LeaderboardTable = ({ currentUsername, loading = false }) => {
                                 {user.rank === 1 ? '🥇' : user.rank === 2 ? '🥈' : '🥉'}
                               </span>
                             )}
-                            <span>{user.username}</span>
+                            <span className="leaderboard-username-text">{user.username}</span>
+                            {user.is_teacher === true ? (
+                              <span className="leaderboard-teacher-check" title="Teacher" aria-label="Teacher" />
+                            ) : null}
                             {isCurrentUser && <span className="you-badge">YOU</span>}
                           </div>
                         </div>

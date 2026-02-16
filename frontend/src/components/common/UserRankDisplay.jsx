@@ -50,6 +50,7 @@ const getInitialAvatarColors = (name) => {
 
 const UserRankDisplay = ({ score, loading = false, username }) => {
   const [displayUsername, setDisplayUsername] = useState('Player');
+  const [isTeacherUser, setIsTeacherUser] = useState(false);
   const [avatarState, setAvatarState] = useState({
     image: null,
     scale: 1.0,
@@ -67,6 +68,16 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
     // Get username from localStorage or props
     const storedUsername = localStorage.getItem('username') || username || 'Player';
     setDisplayUsername(storedUsername);
+
+    try {
+      const profileRaw = localStorage.getItem(STORAGE_KEYS.USER_PROFILE);
+      const profile = profileRaw ? JSON.parse(profileRaw) : null;
+      const profileUsername = String(profile?.username || '').toLowerCase();
+      const activeUsername = String(storedUsername || '').toLowerCase();
+      setIsTeacherUser(profileUsername === activeUsername && profile?.is_teacher === true);
+    } catch {
+      setIsTeacherUser(false);
+    }
   }, [username]);
 
   // Load avatar from backend on mount
@@ -471,7 +482,10 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
           </button>
 
           <div className="user-info">
-            <div className="username">{displayUsername}</div>
+            <div className="username">
+              <span>{displayUsername}</span>
+              {isTeacherUser ? <span className="urd-teacher-check" title="Teacher" aria-label="Teacher" /> : null}
+            </div>
             <div className="rank-tier">
               <span className="rank-name-text">{rankInfo.name}</span>
               <span className="rank-number-badge">{rankInfo.tier}</span>

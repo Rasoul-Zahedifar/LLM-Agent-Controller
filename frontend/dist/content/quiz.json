@@ -1,0 +1,304 @@
+{   "sections": 
+    [
+    {"course": "ackermann",
+    "problems": [
+        {
+            "id": 1,
+            "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Consider the LTI system\n  \\[\n    \\dot{x} = Ax + Bu,\\quad u = -Kx,\n  \\]\n  with\n  \\[\n    A=\\begin{bmatrix}\n    0 & 1 & 0 \\\\[-2pt]\n    -2 & -3 & 0 \\\\[-2pt]\n    0 & 1 & -4\n    \\end{bmatrix},\\quad\n    B=\\begin{bmatrix}0\\\\1\\\\1\\end{bmatrix}.\n  \\]\n  Place the closed-loop poles at \\(\\{-2,\\,-3\\pm2j\\}\\).\n  Which feedback gain \\(K=[k_1\\;k_2\\;k_3]\\) is correct?\n</div>\n",
+            "options": [
+        "K = [7, 6, -5]",
+        "K = [8, 6, -5]",
+        "K = [7, 5, -5]",
+        "K = [7, 6, -3]"
+      ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Controllability</h2>\n    <p>\n      Compute\n      \\[\n        AB=\\begin{bmatrix}1\\\\-3\\\\-3\\end{bmatrix},\\qquad\n        A^2B=\\begin{bmatrix}-3\\\\7\\\\9\\end{bmatrix}.\n      \\]\n      Thus the controllability matrix is\n      \\[\n        M=[\\,B\\;\\;AB\\;\\;A^2B\\,]=\n        \\begin{bmatrix}\n          0&1&-3\\\\\n          1&-3&7\\\\\n          1&-3&9\n        \\end{bmatrix},\n      \\]\n      with \\(\\det(M)=-2\\ne0\\), hence \\((A,B)\\) is controllable.\n    </p>\n\n    <h2>Step 2 — Desired characteristic polynomial</h2>\n    <p>\n      With poles \\(\\{-2,\\,-3\\pm2j\\}\\) we have\n      \\[\n        p_{\\text{des}}(s)=(s+2)\\big((s+3)^2+2^2\\big)=(s+2)(s^2+6s+13)=s^3+8s^2+25s+26.\n      \\]\n      Hence \\(\\alpha_2=8\\), \\(\\alpha_1=25\\), \\(\\alpha_0=26\\).\n    </p>\n\n    <h2>Step 3 — Ackermann’s formula (explicit numbers)</h2>\n    <p>\n      Ackermann’s formula for \\(u=-Kx\\):\n      \\[\n        K=e_n^{\\top}M^{-1}\\,\\phi(A),\\qquad e_n^{\\top}=[0\\;0\\;1],\n      \\]\n      where \\(\\phi(A)=A^3+\\alpha_2A^2+\\alpha_1A+\\alpha_0I\\).\n      First,\n      \\[\n        M^{-1}=\n        \\begin{bmatrix}\n          3&0&1\\\\\n          1&-\\tfrac{3}{2}&\\tfrac{3}{2}\\\\\n          0&-\\tfrac{1}{2}&\\tfrac{1}{2}\n        \\end{bmatrix},\\quad\n        e_n^{\\top}M^{-1}=[\\,0\\;,-\\tfrac{1}{2}\\;,\\tfrac{1}{2}\\,].\n      \\]\n      Next,\n      \\[\n        \\phi(A)=A^3+8A^2+25A+26I=\n        \\begin{bmatrix}\n          16&8&0\\\\\n          -16&-8&0\\\\\n          -2&4&-10\n        \\end{bmatrix}.\n      \\]\n      Therefore,\n      \\[\n      \\begin{aligned}\n        K&=(e_n^{\\top}M^{-1})\\,\\phi(A)\\\\\n          &=\\big[\\,0\\;,-\\tfrac{1}{2}\\;,\\tfrac{1}{2}\\,\\big]\n            \\begin{bmatrix}\n              16&8&0\\\\\n              -16&-8&0\\\\\n              -2&4&-10\n            \\end{bmatrix}\\\\\n          &=\\boxed{[\\,7\\;\\;6\\;\\;-5\\,]}.\n      \\end{aligned}\n      \\]\n    </p>\n\n    <h2>Step 4 — Verification</h2>\n    <p>\n      The closed-loop matrix is \\(A_{\\text{cl}}=A-BK\\) and its characteristic polynomial is\n    </p>\n    \\[\n      \\det\\!\\big(sI-(A-BK)\\big)=(s+2)(s^2+6s+13)=s^3+8s^2+25s+26,\n    \\]\n    <p>\n      matching the desired one. Hence the closed-loop eigenvalues are exactly \\( -2,\\,-3\\pm2j \\).\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>K = [7, 6, -5]</em></div>\n  </div>\n</section>\n",
+            "correct_option": 0
+        },
+        {
+            "id": 2,
+            "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Consider the LTI system\n  \\[\n    \\dot{x} = Ax + Bu,\\quad u = -Kx,\n  \\]\n  with\n  \\[\n    A=\\begin{bmatrix}\n    0 & 1 \\\\[-2pt]\n    -4 & -3\n    \\end{bmatrix},\\quad\n    B=\\begin{bmatrix}0\\\\1\\end{bmatrix}.\n  \\]\n  Place the closed-loop poles at \\(\\{-2,\\,-6\\}\\).\n  Which feedback gain \\(K=[k_1\\;k_2]\\) is correct?\n</div>\n",
+            "options": [
+                "K = [8, 5]",
+                "K = [7, 5]",
+                "K = [8, 4]",
+                "K = [9, 5]"
+              ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Controllability</h2>\n    <p>\n      The controllability matrix is\n      \\[\n      M = [\\,B \\;\\; AB\\,] =\n      \\begin{bmatrix}\n      0 & 1 \\\\\n      1 & -3\n      \\end{bmatrix}, \\qquad\n      \\det(M) = -1 \\neq 0.\n      \\]\n      Hence, \\((A,B)\\) is controllable and pole placement is feasible.\n    </p>\n\n    <h2>Step 2 — Desired characteristic polynomial</h2>\n    <p>\n      With desired poles \\(-2\\) and \\(-6\\),\n      \\[\n      p_{des}(s) = (s+2)(s+6) = s^2 + 8s + 12.\n      \\]\n      So the target coefficients are \\(\\alpha_1 = 8\\), \\(\\alpha_0 = 12\\)\n      (i.e., \\(s^2 + \\alpha_1 s + \\alpha_0\\)).\n    </p>\n\n    <h2>Step 3 — Ackermann’s formula</h2>\n    <p>\n      For \\(u = -Kx\\) and \\(n=2\\),\n      \\[\n      K = e_2^{\\top} M^{-1}\\, \\phi(A), \\qquad e_2^{\\top} = [0 \\;\\; 1],\n      \\]\n      where\n      \\[\n      \\phi(A) = A^2 + \\alpha_1 A + \\alpha_0 I.\n      \\]\n      Compute the needed terms explicitly:\n      \\[\n      A^2 = \\begin{bmatrix}-4 & -3\\\\ 12 & 5\\end{bmatrix}, \\quad\n      \\phi(A) = A^2 + 8A + 12I\n      = \\begin{bmatrix} 8 & 5 \\\\ -20 & -7 \\end{bmatrix}.\n      \\]\n      Also\n      \\[\n      M^{-1} = \\begin{bmatrix}3 & 1\\\\ 1 & 0\\end{bmatrix},\n      \\quad\n      e_2^{\\top} M^{-1} = [\\,1 \\;\\; 0\\,].\n      \\]\n      Therefore\n      \\[\n      K = [\\,1 \\;\\; 0\\,]\\; \\phi(A) = \\boxed{[\\,8 \\;\\; 5\\,]}.\n      \\]\n    </p>\n\n    <h2>Step 4 — Verification</h2>\n    <p>\n      The closed-loop matrix is \\(A_{cl} = A - BK\\).\n      Its characteristic polynomial is\n    </p>\n    \\[\n    \\det\\!\\big(sI - (A - BK)\\big) = s^2 + 8s + 12,\n    \\]\n    <p>\n      which has roots \\(-2\\) and \\(-6\\) exactly as desired.\n      Thus \\(K = [8\\;\\;5]\\) meets the specification.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>K = [8, 5]</em></div>\n  </div>\n</section>\n",
+            "correct_option": 0
+        }
+    ]
+    },
+    {"course": "step-response",
+    "problems": [
+        {
+            "id": 1,
+            "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Underdamped Second-Order Step Response\n  <div class=\"box\">\n    <h2>Problem Setup</h2>\n    <p>We analyze a standard second-order system with natural frequency and damping ratio:</p>\n    \\[\n      \\omega_n = 6\\ \\text{rad/s}, \\qquad \\zeta = 0.40 \\quad (\\text{underdamped}).\n    \\]\n    <p>The (closed-loop) transfer function is</p>\n    \\[\n      G(s) \\;=\\; \\frac{\\omega_n^2}{s^2 + 2\\zeta\\omega_n s + \\omega_n^2}\n         \\;=\\; \\frac{36}{\\,s^2 + 4.8\\,s + 36\\,}.\n    \\]\n    <p><b>Goal:</b> choose the option that correctly lists the key unit-step response metrics for this system:\n    rise time \\(t_r\\), peak time \\(t_p\\), maximum overshoot \\(M_p\\), and 2% settling time \\(t_s\\).</p>\n  </div>\n</div>\n",
+            "options": [
+                "t_r ≈ 0.3605 s, t_p ≈ 0.5713 s, M_p ≈ 25.38%, t_s ≈ 1.667 s",
+                "t_r ≈ 0.5713 s, t_p ≈ 0.3605 s, M_p ≈ 25.38%, t_s ≈ 1.667 s",
+                "t_r ≈ 0.3605 s, t_p ≈ 0.5713 s, M_p ≈ 10%, t_s ≈ 1.0 s",
+                "t_r ≈ 0.200 s, t_p ≈ 0.750 s, M_p ≈ 35%, t_s ≈ 2.4 s"
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Damped natural frequency</h2>\n    <p>\n      \\[\n        \\omega_d = \\omega_n \\sqrt{1-\\zeta^2}\n           = 6\\,\\sqrt{0.84}\n           \\approx \\boxed{5.4991\\ \\text{rad/s}}.\n      \\]\n    </p>\n\n    <h2>Step 2 — Peak Time \\(t_p\\)</h2>\n    <p>\n      \\[\n        t_p = \\frac{\\pi}{\\omega_d}\n           \\approx \\frac{\\pi}{5.4991}\n           \\approx \\boxed{0.5713\\ \\text{s}}.\n      \\]\n    </p>\n\n    <h2>Step 3 — Maximum Overshoot \\(M_p\\)</h2>\n    <p>\n      \\[\n        M_p = \\exp\\!\\left(-\\frac{\\zeta\\pi}{\\sqrt{1-\\zeta^2}}\\right)\\times 100\\%\n           = \\exp\\!\\left(-\\frac{0.4\\pi}{\\sqrt{0.84}}\\right)\\times 100\\%\n           \\approx \\boxed{25.38\\%}.\n      \\]\n    </p>\n\n    <h2>Step 4 — Settling Time \\(t_s\\) (2% criterion)</h2>\n    <p>\n      \\[\n        t_s \\approx \\frac{4}{\\zeta\\omega_n}\n           = \\frac{4}{0.4\\times 6}\n           = \\frac{4}{2.4}\n           \\approx \\boxed{1.667\\ \\text{s}}.\n      \\]\n    </p>\n\n    <h2>Step 5 — Rise Time \\(t_r\\) (0→100% convention)</h2>\n    <p>Let \\( \\beta = \\tan^{-1}\\!\\big(\\tfrac{\\sqrt{1-\\zeta^2}}{\\zeta}\\big) \\). For underdamped systems, one common expression is</p>\n    <p>\n      \\[\n        \\beta = \\tan^{-1}\\!\\Big(\\frac{\\sqrt{0.84}}{0.4}\\Big)\n           \\approx 1.1593\\ \\text{rad}, \\qquad\n           t_r = \\frac{\\pi - \\beta}{\\omega_d}\n           \\approx \\frac{\\pi - 1.1593}{5.4991}\n           \\approx \\boxed{0.3605\\ \\text{s}}.\n      \\]\n    </p>\n\n    <h2>Summary (Numerical)</h2>\n    <p>\n      \\(\\omega_d \\approx 5.4991\\ \\text{rad/s}\\), \n      \\(t_p \\approx 0.5713\\ \\text{s}\\), \n      \\(M_p \\approx 25.38\\%\\), \n      \\(t_s \\approx 1.667\\ \\text{s}\\), \n      \\(t_r \\approx 0.3605\\ \\text{s}\\)\n    </p>\n\n    <h2>Optional: Quick Simulation Snippet (MATLAB/Octave)</h2>\n    <pre>\n% G(s) = 36 / (s^2 + 4.8 s + 36)\nnum = 36; den = [1 4.8 36];\nsys = tf(num, den);\nstep(sys), grid on\n% Use 'stepinfo(sys)' to read out tp, Mp, ts, tr numerically.\n    </pre>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>t_r ≈ 0.3605 s, t_p ≈ 0.5713 s, M_p ≈ 25.38%, t_s ≈ 1.667 s</em></div>\n  </div>\n</section>\n",
+            "correct_option": 0
+        },
+        {
+            "id": 2,
+            "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Critically Damped Settling Time\n  <div class=\"box\">\n    <h2>Problem Setup</h2>\n    <p>For a unity-feedback control system, the closed-loop characteristic equation is</p>\n    \\[\n      (1+k)s^2 + (6+2k)s + 9 = 0.\n    \\]\n    <p><b>Goal:</b> To achieve a critically damped response \\((\\zeta=1)\\), which option correctly lists the admissible gain value(s) \\(k\\) and the corresponding 2% settling time approximation \\(t_s \\approx \\frac{4}{\\zeta\\omega_n}\\)?</p>\n  </div>\n</div>\n",
+            "options": [
+                "k=0⇒t_s≈1.33 s; k=3⇒t_s≈2.67 s",
+                "k=0⇒t_s≈2.67 s; k=3⇒t_s≈1.33 s",
+                "Only k=0 gives critical damping with t_s≈1.33 s",
+                "Only k=3 gives critical damping with t_s≈3.89 s"
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Convert to standard second-order form</h2>\n    <p>\n      Divide by \\(1+k\\) to match \\(s^2 + 2\\zeta\\omega_n s + \\omega_n^2 = 0\\):\n      \\[\n        s^2 + \\frac{6+2k}{1+k}\\,s + \\frac{9}{1+k} = 0.\n      \\]\n      Identify coefficients:\n      \\[\n        2\\zeta\\omega_n = \\frac{6+2k}{1+k}, \\qquad \\omega_n^2 = \\frac{9}{1+k}.\n      \\]\n    </p>\n\n    <h2>Step 2 — Enforce critical damping \\(\\zeta = 1\\)</h2>\n    <p>\n      With \\(\\zeta=1\\):\n      \\[\n        2\\omega_n=\\frac{6+2k}{1+k}\\ \\Rightarrow\\ \\omega_n=\\frac{3+k}{1+k},\n           \\qquad \\omega_n=\\sqrt{\\frac{9}{1+k}}=\\frac{3}{\\sqrt{1+k}}.\n      \\]\n      Equate and solve for \\(k\\):\n      \\[\n        \\frac{3+k}{1+k}=\\frac{3}{\\sqrt{1+k}}\n           \\ \\Rightarrow\\ k \\in \\{0,\\,3\\}.\n      \\]\n      Admissible gains for critical damping: \\(k=0\\) or \\(k=3\\).\n    </p>\n\n    <h2>Step 3 — Natural frequency and 2% settling time (approx.)</h2>\n    <p>\n      <b>Case A — \\(k=0\\):</b> \\(\\omega_n = 3\\ \\text{rad/s} \\Rightarrow t_s \\approx 4/(1\\cdot3)=\\boxed{1.33\\ \\text{s}}\\).\n    </p>\n    <p>\n      <b>Case B — \\(k=3\\):</b> \\(\\omega_n = 1.5\\ \\text{rad/s} \\Rightarrow t_s \\approx 4/(1\\cdot1.5)=\\boxed{2.67\\ \\text{s}}\\).\n    </p>\n\n    <h2>Summary</h2>\n    <p>\n      Critical damping occurs for \\(k=0\\) or \\(k=3\\).\n      Approximate 2% settling times: \\(1.33\\ \\text{s}\\) (for \\(k=0\\)) and \\(2.67\\ \\text{s}\\) (for \\(k=3\\)).\n    </p>\n\n    <h2>Optional: Quick check (MATLAB/Octave)</h2>\n    <pre>\n% For k = 0: roots of s^2 + 6 s + 9 are both at s = -3 (critical).\n% For k = 3: (1+3)s^2 + (6+6)s + 9 => s^2 + 3 s + 2.25 => double root at s = -1.5.\n    </pre>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>k=0⇒t_s≈1.33 s; k=3⇒t_s≈2.67 s</em></div>\n  </div>\n</section>\n",
+            "correct_option": 0
+        }
+    ]},
+    {"course": "pole-placement",
+    "problems": [
+        {
+            "id": 1,
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Root Locus Design for a Second-Order System\n</h2>  <div class=\"box\">\n    <p>Unity-feedback with</p>\n    \\[\n      G(s)H(s) = \\frac{K}{s(s+3)}.\n    \\]\n    <h2>Tasks</h2>\n    <ol>\n      <li><b>System Parameters:</b> Identify open-loop poles/zeros and number of branches.</li>\n      <li><b>Root Locus Structure:</b> Determine on which parts of the real axis the root locus lies.</li>\n      <li><b>Desired Performance:</b> Design for \\(\\zeta=0.6\\) and \\(T_s\\approx2.67\\,\\text{s}\\) (2% criterion).</li>\n      <li><b>Desired Poles:</b> Compute \\(\\omega_n\\) and desired complex poles.</li>\n      <li><b>Angle Condition:</b> Verify \\(\\angle G(s)=(2k+1)180^\\circ\\) at the desired poles.</li>\n      <li><b>Magnitude Condition:</b> Compute the gain using \\(K=|s|\\,|s+3|\\).</li>\n    </ol>\n    <p class=\"note\">You may verify with MATLAB/Octave <code>rlocus</code>.</p>\n  </div>\n</div>\n",
+            "options": [
+              "ω_n ≈ 2.50 rad/s; poles s ≈ -1.5 ± j2.0; K ≈ 6.25.",
+              "ω_n ≈ 3.33 rad/s; poles s ≈ -2 ± j2.67; K ≈ 11.1.",
+              "ω_n ≈ 2.50 rad/s; poles s ≈ -1.5 ± j2.0; K ≈ 5.00.",
+              "ω_n ≈ 2.67 rad/s; poles s ≈ -1.6 ± j2.0; K ≈ 6.25."
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s)H(s)=\\dfrac{K}{s(s+3)} \\)</div>\n\n    <h3>1) System Parameters</h3>\n    <ul>\n      <li>Poles: \\(0, -3\\) (\\(n=2\\)); zeros: none (\\(m=0\\)); branches: \\(n-m=2\\).</li>\n    </ul>\n\n    <h3>2) Root Locus Structure</h3>\n    <p>On the real axis the locus lies over \\((-3,0)\\) and extends to \\(( -\\infty,-3)\\); branches go to infinity (no finite zeros).</p>\n\n    <h3>3) Specs to Poles</h3>\n    <p>With \\(T_s\\approx\\tfrac{4}{\\zeta\\omega_n}\\) and \\(\\zeta=0.6,\\ T_s=2.67\\,\\text{s}\\):\n    \\[\\omega_n=\\frac{4}{0.6\\cdot2.67}\\approx2.50\\,\\text{rad/s},\\quad\n      s_{1,2}=-\\zeta\\omega_n\\pm j\\,\\omega_n\\sqrt{1-\\zeta^2}= -1.5\\pm j2.0.\\]</p>\n\n    <h3>4) Angle Condition</h3>\n    <p>For \\(s=-1.5+j2.0\\):\n    \\[\\angle(s)=\\tan^{-1}\\!(\\tfrac{2}{-1.5})=126.87^\\circ,\\ \\angle(s+3)=\\tan^{-1}\\!(\\tfrac{2}{1.5})=53.13^\\circ\\Rightarrow \\angle G(s)=-(126.87+53.13)=-180^\\circ,\\]\n    satisfied.</p>\n\n    <h3>5) Magnitude Condition (Gain)</h3>\n    <p>\n      \\(|s|=\\sqrt{1.5^2+2^2}=2.5,\\ |s+3|=2.5\\Rightarrow K=|s|\\,|s+3|=2.5\\times2.5=\\boxed{6.25}.\\)\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>ω_n ≈ 2.50, poles −1.5 ± j2.0, K ≈ 6.25</em></div>\n  </div>\n</section>\n",
+            "correct_option": 0
+          },
+          {
+            "id": 2,
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 2:</strong> Step-by-Step Root Locus Analysis (Third-Order)\n</h2>  <div class=\"box\">\n     <p>Unity-feedback with</p>\n    \\[\n      G(s)H(s) = \\frac{K}{s(s+3)(s+6)}.\n    \\]\n    <h2>Tasks</h2>\n    <ol>\n      <li><b>System Parameters:</b> list poles/zeros and number of branches.</li>\n      <li><b>Real-Axis Segments:</b> identify which intervals belong to the root locus.</li>\n      <li><b>Asymptotes:</b> compute centroid \\(\\sigma_a\\) and angles \\(\\phi_a\\).</li>\n      <li><b>Breakaway Points:</b> from \\(K=-s(s+3)(s+6)\\) solve \\(\\tfrac{dK}{ds}=0\\).</li>\n      <li><b>Imaginary-Axis Crossing:</b> find crossing frequency and corresponding \\(K\\); give stability range of \\(K\\).</li>\n      <li><b>Pole Placement (\\(\\zeta=0.64\\)):</b> estimate desired pole locations and gain using \\(K=|s||s+3||s+6|\\).</li>\n    </ol>\n  </div>\n</div>\n",
+            "options": [
+              "σ_a = -9; asymptote angles 0°, 120°, 240°; imaginary-axis crossing at K = 70; stable for K < 70.",
+              "σ_a = -3; asymptote angles 60°, 180°, 300°; breakaway at s = −3 ± √3 with only s ≈ −1.268 valid; imaginary-axis crossing at ω = 3√2 with K = 162; stable for 0 < K < 162.",
+              "σ_a = -3; asymptote angles 90°, 180°, 270°; breakaway at s = −2 ± √2; stable for 0 < K < 70.",
+              "σ_a = -2; asymptote angles 60°, 180°, 300°; imaginary-axis crossing at K = 162 and system stable for K > 162."
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s)H(s)=\\dfrac{K}{s(s+3)(s+6)} \\)</div>\n\n    <h3>1) System Parameters</h3>\n    <ul>\n      <li>Poles: \\(0, -3, -6\\) (\\(n=3\\)); zeros: none (\\(m=0\\)); branches: \\(3\\).</li>\n    </ul>\n\n    <h3>2) Real-Axis Segments</h3>\n    <p>On-locus where an odd number of poles/zeros lie to the right: <b>on</b> \\((-3,0)\\) and \\((-\\infty,-6)\\); <b>off</b> \\((-6,-3)\\), \\((0,\\infty)\\).</p>\n\n    <h3>3) Asymptotes</h3>\n    <p>Centroid \\(\\sigma_a=\\dfrac{\\sum p_i - \\sum z_i}{n-m}=\\dfrac{0-3-6}{3}=-3\\). Angles \\(\\phi_a=\\dfrac{(2k+1)180^\\circ}{3}\\Rightarrow 60^\\circ,180^\\circ,300^\\circ.\\)</p>\n\n    <h3>4) Breakaway Points</h3>\n    <p>\\(K=-s(s+3)(s+6)=-(s^3+9s^2+18s)\\Rightarrow \\tfrac{dK}{ds}=-(3s^2+18s+18)=0\\) gives \\(s^2+6s+6=0\\Rightarrow s=-3\\pm\\sqrt{3}\\). Only \\(s\\approx-1.268\\) lies on an on-locus segment; \\(s\\approx-4.732\\) does not.</p>\n\n    <h3>5) Imaginary-Axis Crossing & Stability</h3>\n    <p>Closed-loop characteristic: \\(s^3+9s^2+18s+K=0\\). Routh array yields stability for \\(0<K<162\\). At \\(K=162\\), crossing occurs at \\(s=\\pm j\\,3\\sqrt{2}\\) (i.e., \\(\\omega=3\\sqrt{2}\\)).</p>\n\n    <h3>6) Pole Placement for \\(\\zeta=0.64\\) (estimate)</h3>\n    <p>Constant-\\(\\zeta\\) line angle \\(\\beta=\\cos^{-1}(0.64)\\approx50.3^\\circ\\). Intersect this with the root locus to select \\(s\\approx-\\zeta\\omega_n\\pm j\\,\\omega_n\\sqrt{1-\\zeta^2}\\) and set \\(K=|s|\\,|s+3|\\,|s+6|\\) accordingly (numerical selection depends on chosen point on the locus).</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>B</strong> — <em>σ_a = −3; angles 60°, 180°, 300°; valid breakaway at s ≈ −1.268; crossing at ω = 3√2 with K = 162; stable for 0 &lt; K &lt; 162</em></div>\n  </div>\n</section>\n",
+            "correct_option": 1
+          }
+    ]},
+    {"course": "bode-plot",
+    "problems": [
+          {
+            "id": 1,
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Bode Magnitude Slope Analysis</h2>\n</div>\n<div class=\"box\">\n  <p>Consider the transfer function:</p>\n  \\[\n    G(s) = \\frac{5(s+2)}{s(s+1)(s+10)}.\n  \\]\n  <h2>Task</h2>\n  <p>Determine the slope of the Bode magnitude plot at frequencies much higher than 10 rad/s.</p>\n</div>\n",
+            "options": [
+              "0 dB/decade",
+              "-20 dB/decade",
+              "-40 dB/decade",
+              "-60 dB/decade"
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s) = \\frac{5(s+2)}{s(s+1)(s+10)} \\)</div>\n\n    <h3>Step 1: Identify high-frequency behavior</h3>\n    <p>For \\(\\omega \\gg 10\\), the highest-order terms dominate:</p>\n    <ul>\n      <li>Numerator: \\(s+2 \\sim s\\) → contributes <strong>+20 dB/decade</strong>.</li>\n      <li>Denominator: \\(s(s+1)(s+10) \\sim s^3\\) → contributes <strong>-60 dB/decade</strong>.</li>\n    </ul>\n\n    <h3>Step 2: Combine slopes</h3>\n    <p>Net slope = numerator slope + denominator slope = 20 - 60 = <strong>-40 dB/decade</strong>.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>C</strong> — <em>-40 dB/decade at high frequencies</em></div>\n  </div>\n</section>\n",
+            "correct_option": 2
+          },
+          {
+            "id": 2,
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 2:</strong> Identify Transfer Function from Bode Plot</h2>\n</div>\n<div class=\"box\">\n  <p>Which transfer function corresponds to the given Bode plot?</p>\n\n  <!-- Single image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/bodePlotQuiz2.jpg\" alt=\"Bode Plot\" style=\"max-width:80%; margin-bottom:10px;\" />\n  </div>\n</div>\n",
+            "options": [
+              "\\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\)",
+              "\\(G_2(s) = \\frac{10(s+2)}{(s+1)(s+10)}\\)",
+              "\\(G_3(s) = \\frac{10(s+5)}{s(s+10)}\\)",
+              "\\(G_4(s) = \\frac{5}{s^2(s+10)}\\)"
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1: Analyze Magnitude</h2>\n    <ul>\n      <li>Initial slope: -20 dB/decade → one integrator at origin.</li>\n      <li>Rules out G2(s) (Type 0) and G4(s) (Type 2).</li>\n      <li>Slope changes at 1 rad/s and 10 rad/s indicate poles at those frequencies.</li>\n      <li>G1(s) has poles at s=1 and s=10: \n        <ul>\n          <li>Initial slope: -20 dB/decade (integrator)</li>\n          <li>After 1 rad/s: -40 dB/decade</li>\n          <li>After 10 rad/s: -60 dB/decade → matches plot</li>\n        </ul>\n      </li>\n      <li>Other options do not match high-frequency slope.</li>\n    </ul>\n\n    <h2>Step 2: Analyze Phase</h2>\n    <p>For \\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\):</p>\n    <ul>\n      <li>Integrator 1/s → -90°</li>\n      <li>Pole at s+1 → -tan<sup>-1</sup>(ω/1)</li>\n      <li>Pole at s+10 → -tan<sup>-1</sup>(ω/10)</li>\n      <li>Total phase: φ(ω) = -90° - tan<sup>-1</sup>(ω/1) - tan<sup>-1</sup>(ω/10)</li>\n    </ul>\n    <p>Phase at key frequencies:</p>\n    <table>\n      <tr><th>ω</th><th>Phase contribution</th><th>Total phase</th></tr>\n      <tr><td>ω ≪ 1</td><td>~0° from poles</td><td>-90°</td></tr>\n      <tr><td>ω = 1</td><td>-45° from first pole</td><td>-135°</td></tr>\n      <tr><td>ω = 10</td><td>-84° from second pole</td><td>-219°</td></tr>\n      <tr><td>ω ≫ 10</td><td>-90° each pole</td><td>-270°</td></tr>\n    </table>\n    <p>Matches expected Bode phase plot.</p>\n\n    <h2>Step 3: Conclusion</h2>\n    <p>Magnitude: initial slope -20 dB/decade → -60 dB/decade at high frequency.</p>\n    <p>Phase: starts at -90°, transitions at each pole, ends near -270°.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>\\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\)</em></div>\n  </div>\n</section>\n",
+            "correct_option": 0
+          }
+           
+          
+          
+          
+        
+    ]},
+    {"course": "nyquist",
+    "problems": [
+          {
+            "id": 1,
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Nyquist Stability Analysis</h2>\n</div>\n<div class=\"box\">\n  <p>Consider the block diagram shown in the <strong>figure below</strong>.</p>\n\n  <!-- Block diagram image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/nyquistQuiz1.1.jpg\" alt=\"Nyquist block diagram\" style=\"max-width:50%; margin-bottom:10px;\" />\n  </div>\n\n  <p>The plant transfer function is</p>\n  \\[\n    G(s) = \\frac{1}{(1+0.2s)(s+1)}\n  \\]\n\n  <p>and the controller is</p>\n  \\[\n    G_c(s) = \\frac{s+0.25}{s+2}\n  \\]\n\n  <p>Utilize the <strong>Nyquist stability criterion</strong> to characterize the stability of the closed-loop system.</p>\n</div>\n",
+            "options": [
+              "The closed-loop system is stable.",
+              "The closed-loop system is unstable.",
+              "The closed-loop system is marginally stable.",
+              "None of the above."
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n\n    <h2>Step 1: Open-Loop Transfer Function</h2>\n    <p>The open-loop transfer function is</p>\n    \\[\n      L(s) = G_c(s)G(s) = \\frac{s+0.25}{(s+2)(1+0.2s)(s+1)}\n    \\]\n\n    <!-- Nyquist plot image placeholder -->\n    <div class=\"images\" style=\"text-align:center; margin:15px 0;\">\n      <p><strong>Nyquist Plot of \\(L(j\\omega)\\):</strong></p>\n      <img src=\"../../../src/assets/static/nyquistQuiz1.2.jpg\" alt=\"Nyquist plot\" style=\"max-width:80%;\" />\n    </div>\n\n    <h2>Step 2: Open-Loop Poles</h2>\n    <p>The poles of \\(L(s)\\) are:</p>\n    <ul>\n      <li>\\(s = -2\\)</li>\n      <li>\\(s = -5\\) (from \\(1+0.2s = 0\\))</li>\n      <li>\\(s = -1\\)</li>\n    </ul>\n    <p>All poles lie in the <strong>left-half plane</strong>, therefore</p>\n    \\[\n      P = 0\n    \\]\n\n    <h2>Step 3: Nyquist Encirclement</h2>\n    <p>From the Nyquist plot:</p>\n    <ul>\n      <li>There are <strong>no encirclements</strong> of the critical point \\((-1,0)\\).</li>\n    </ul>\n\n    <p>Thus, the number of encirclements is</p>\n    \\[\n      N = 0\n    \\]\n\n    <h2>Step 4: Nyquist Stability Criterion</h2>\n    <p>Using the Nyquist relation</p>\n    \\[\n      Z = N + P\n    \\]\n    <p>we obtain</p>\n    \\[\n      Z = 0 + 0 = 0\n    \\]\n\n    <p>Since there are <strong>no right-half-plane closed-loop poles</strong>, the system is stable.</p>\n\n    <h2>Conclusion</h2>\n    <p>The Nyquist plot shows no encirclement of the critical point \\(-1\\), and the open-loop system has no RHP poles.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>The closed-loop system is stable.</em></div>\n\n  </div>\n</section>\n",
+            "correct_option": 0
+          },
+          {
+            "id":2,
+            "question":"<div class=\"q-title\"><h2><strong>Problem 2:</strong> Nyquist Stability Analysis</h2></div><div class=\"box\"><p>According to the block diagram below, determine the range of <strong>K</strong> for which the closed-loop system is stable.</p><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><p><strong>Block Diagram (Plant and Controller):</strong></p><img src=\"../../../src/assets/static/nyquistQuiz2.1.jpg\" alt=\"Block diagram showing plant and controller\" style=\"max-width:80%;\" /></div></div>",
+            "options":[
+              "The system is unstable for all K > 0",
+              "K < 0",
+              "0 < K < 1",
+              "1 < K < 2"
+            ],
+            "solution":"<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Poles</h2><p>From the block diagram (plant + controller), the open-loop system has poles in the left-half plane and one pole at the origin. There are no right-half-plane poles.</p>\\[P = 0\\]<h2>Step 2: Nyquist Plot Observation</h2><p>From the Nyquist diagram, the plot for <strong>K = 1</strong> intersects the real axis at:</p>\\[\\operatorname{Re}[L(j\\omega)] = -0.720\\]<p>This point lies to the right of \\(-1\\), therefore there are no encirclements of the critical point \\((-1,0)\\):</p>\\[N = 0\\]<h2>Nyquist Diagram (for reference)</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><img src=\"../../../src/assets/static/nyquistQuiz2.2.jpg\" alt=\"Nyquist diagram\" style=\"max-width:80%;\" /></div><h2>Step 3: Critical Gain Determination</h2><p>The Nyquist plot scales radially with gain <strong>K</strong>. The critical gain occurs when the plot passes through \\((-1,0)\\):</p>\\[K \\times 0.720 = 1 \\Rightarrow K = \\frac{1}{0.720} \\approx 1.39\\]<h2>Step 4: Nyquist Stability Criterion</h2><p>The Nyquist relation is:</p>\\[Z = N + P\\]<ul><li>For \\(K < 1.39\\): \\(N = 0\\), \\(P = 0\\) ⇒ \\(Z = 0\\) → stable</li><li>For \\(K > 1.39\\): the plot encircles \\(-1\\) twice clockwise ⇒ \\(N = 2\\)</li></ul>\\[Z = 2 + 0 = 2\\]<p>This gives two right-half-plane closed-loop poles → unstable.</p><h2>Step 5: Stability Range</h2><p>The closed-loop system is stable only for:</p>\\[\\boxed{0 < K < 1.39}\\]<div class=\"answer\">✅ Correct option: <strong>3</strong> — <em>0 &lt; K &lt; 1</em></div></div></section>",
+            "correct_option":2
+          }   
+    ]},
+
+    {"course": "what-is-a-control-system",
+    "problems": [
+        {
+            "id": 1,
+            "question": "<p> Which term refers to a physical object or equipment to be controlled, such as a heating furnace or a chemical reactor?</p>",
+            "options": [
+                "Prosess",
+                "Plant",
+                "Disturbance",
+                "Manupulated Variable"
+            ],
+            "solution": "<p>Palnt</p>",
+            "correct_option": 1
+        },
+        {
+            "id": 2,
+            "question": "<p>A primary difference between Classical and Modern control theory is that Modern theory is based on:</p>",
+            "options": [
+                "Frequency-response methods",
+                "Single-input, single-output (SISO) systems",
+                "Root-locus methods",
+                "Time-domain analysis and state variables"
+            ],
+            "solution": "<p>Time-domain analysis and state variables</p>",
+            "correct_option": 3
+        }
+    ]},
+    {"course": "open-vs-closed-loop",
+    "problems": [
+        {
+            "id": 1,
+            "question": "<p>Which of the following defines an open-loop control system?</p>",
+            "options": [
+                "A system where the output is compared against a reference input",
+                "A system in which the output has no effect on the control action",
+                "A system that automatically corrects for internal parameter changes",
+                "A system that requires a sensor to measure the controlled variable"
+            ],
+            "solution": "<p>In an open-loop system, the output is neither measured nor fed back for comparison with the input.</p>",
+            "correct_option": 1
+        },
+        {
+            "id": 2,
+            "question": "<p>What is the primary advantage of using feedback in a closed-loop system?</p>",
+            "options": [
+                "It makes the system construction simpler and cheaper",
+                "It eliminates the need for any system power",
+                "It makes the system response relatively insensitive to external disturbances",
+                "It ensures that the system is always inherently stable"
+            ],
+            "solution": "<p>Feedback makes the system response relatively insensitive to external disturbances and internal variations in system parameters.</p>",
+            "correct_option": 2
+        },
+        {
+            "id": 3,
+            "question": "<p>According to the sources, why might an engineer choose an open-loop system over a closed-loop one?</p>",
+            "options": [
+                "When unpredictable disturbances are constantly present",
+                "When the relationship between input and output is unknown",
+                "When the output is hard to measure or precise measurement is not economically feasible",
+                "When high accuracy is the only priority regardless of cost"
+            ],
+            "solution": "<p>Open-loop systems are convenient when the output is hard to measure or when measuring it precisely is not economically feasible.</p>",
+            "correct_option": 2
+        }
+    ]},
+
+    {"course": "differential-to-transfer",
+    "problems": [
+      {
+        "id": 1,
+        "question": "<p>Find the differential equation corresponding to the transfer function:</p><p>\\[G(s) = \\frac{2s + 1}{s^2 + 6s + 2}\\]</p>",
+        "options": [
+            " \\( \\frac{d^2 y(t)}{dt^2} + 6\\frac{dy(t)}{dt} + 2y(t) = 2\\frac{dx(t)}{dt} + x(t) \\)",
+            " \\( \\frac{d^2 y(t)}{dt^2} + 6\\frac{dy(t)}{dt} + 2y(t) = 2x(t) + \\frac{dx(t)}{dt} \\)",
+            " \\( \\frac{d^2 y(t)}{dt^2} + 6y(t) + 2\\frac{dy(t)}{dt} = 2\\frac{dx(t)}{dt} + x(t) \\)",
+            " \\( \\frac{dy(t)}{dt} + 6y(t) + 2 = 2\\frac{dx(t)}{dt} + x(t) \\)"
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n    <h2>Step 1 — Start from the transfer function definition</h2>\n    <p>\n      The transfer function is defined as the ratio of the Laplace transform of the output to the input under zero initial conditions:\n    </p>\n    \\[\n      G(s) = \\frac{Y(s)}{X(s)}\n    \\]\n    <p>\n      Given:\n    </p>\n    \\[\n      G(s) = \\frac{2s + 1}{s^2 + 6s + 2}\n    \\]\n\n    <h2>Step 2 — Express the input–output relationship in the s-domain</h2>\n    <p>\n      Using the definition of the transfer function:\n    </p>\n    \\[\n      \\frac{Y(s)}{X(s)} = \\frac{2s + 1}{s^2 + 6s + 2}\n    \\]\n    <p>\n      Multiplying both sides by the denominator gives:\n    </p>\n    \\[\n      (s^2 + 6s + 2)Y(s) = (2s + 1)X(s)\n    \\]\n\n    <h2>Step 3 — Expand both sides algebraically</h2>\n    \\[\n      s^2Y(s) + 6sY(s) + 2Y(s) = 2sX(s) + X(s)\n    \\]\n\n    <h2>Step 4 — Apply the inverse Laplace transform</h2>\n    <p>\n      Using standard inverse Laplace properties and assuming zero initial conditions:\n    </p>\n    \\[\n      s^2Y(s) \\leftrightarrow \\frac{d^2 y(t)}{dt^2}, \\quad\n      sY(s) \\leftrightarrow \\frac{dy(t)}{dt}, \\quad\n      Y(s) \\leftrightarrow y(t)\n    \\]\n    \\[\n      sX(s) \\leftrightarrow \\frac{dx(t)}{dt}, \\quad\n      X(s) \\leftrightarrow x(t)\n    \\]\n\n    <h2>Step 5 — Obtain the differential equation</h2>\n    \\[\n      \\frac{d^2 y(t)}{dt^2} + 6\\frac{dy(t)}{dt} + 2y(t)\n      = 2\\frac{dx(t)}{dt} + x(t)\n    \\]\n\n    <div class=\"answer\">\n      ✅ <strong>Final Answer</strong>\n      \\[\n        \\frac{d^2 y(t)}{dt^2} + 6\\frac{dy(t)}{dt} + 2y(t)\n        = 2\\frac{dx(t)}{dt} + x(t)\n      \\]\n    </div>\n\n  </div>\n</section>\n",
+        "correct_option": 0
+    },
+    {
+      "id": 2,
+      "question": "<p>In the inverted pendulum problem, if the rod of length \\(l = 1.25 \\text{ m}\\) is massless (light), \\(M = 20 \\text{ kg}\\), and \\(m = 5 \\text{ kg}\\), what is one of the poles of the transfer function \\(\\frac{\\theta(s)}{u(s)}\\)? (where \\(u\\) is the input force and \\(g = 10 \\frac{\\text{m}}{\\text{s}^2}\\))</p><img src=\"/assets/static/inverted-pendelum.png\" alt=\"inverted pendelum\" width=\"200\"/>",
+      "options": [
+        "\\(\\sqrt{5}\\)",
+        "\\(\\sqrt{10}\\)",
+        "\\(j\\sqrt{5}\\)",
+        "\\(j\\sqrt{10}\\)"
+
+      ],
+      "solution": "\n<section>\n  <div class=\"solution grid\">\n\n    <h2>Step 1: Define the Coordinates</h2>\n <p>We define the position of the cart as \\(x\\) and the angle of the pendulum from the vertical as \\(\\theta\\). Since the rod is massless, the entire mass of the pendulum \\(m\\) is concentrated at the tip.</p><h2>Step 2: Linearized Equations of Motion</h2>\n <p>For small angles (\\(\\theta \\approx 0\\)), we linearize the system's dynamics. The two governing equations for the cart and the pendulum are:</p><p>1. \\((M + m)\\ddot{x} + ml\\ddot{\\theta} = u\\)</p><p>2. \\(ml\\ddot{x} + ml^2\\ddot{\\theta} = mgl\\theta\\)</p><h2>Step 3: Apply the Laplace Transform</h2>\n  <p>Assuming zero initial conditions to find the transfer function, we transform the equations into the \\(s\\)-domain:</p><p>\\[(M + m)s^2 X(s) + mls^2 \\Theta(s) = U(s)\\]</p><p>\\[ls^2 X(s) + l^2s^2 \\Theta(s) = gl\\Theta(s)\\]</p><h2>Step 4: Solve for the Transfer Function</h2>\n <p>From the second equation, we isolate \\(s^2 X(s)\\):</p><p>\\[s^2 X(s) = (g - ls^2) \\Theta(s)\\]</p><p>Substitute this into the first equation:</p><p>\\[(M + m)(g - ls^2) \\Theta(s) + mls^2 \\Theta(s) = U(s)\\]</p><p>Simplifying the terms:</p><p>\\[( (M + m)g - Mls^2 ) \\Theta(s) = U(s)\\]</p><p>\\[\\frac{\\Theta(s)}{U(s)} = \\frac{1}{(M + m)g - Mls^2}\\]</p><h2>Step 5: Calculate the Poles</h2>\n <p>The poles are the roots of the denominator:</p><p>\\[(M + m)g - Mls^2 = 0 \\implies s^2 = \\frac{(M + m)g}{Ml}\\]</p><p>Plugging in the given values (\\(M = 20, m = 5, g = 10, l = 1.25\\)):</p><p>\\[s^2 = \\frac{(20 + 5) \\times 10}{20 \\times 1.25} = \\frac{250}{25} = 10\\]</p><p>\\[s = \\pm \\sqrt{10}\\]</p>  <div class=\"answer\">\n      ✅ <strong>Final Answer</strong>\n       <p>One of the poles is \\(\\sqrt{10}\\), which corresponds to Option 2.</p>      </div>\n\n  </div>\n</section>\n",
+      "correct_option": 1
+    }
+    ]},
+
+    {"course": "block-diagram",
+    "problems": [
+      {
+        "id": 1,
+        "question": "<p>In a block diagram, what is the specific term used to describe the property that signals can only pass in the direction of the arrows, indicating a clear cause-and-effect relationship?</p>",
+        "options": [
+          "Bilateral property",
+          "Unilateral property",
+          "Feedback property",
+          "Linearity property"
+
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Explanation:</h2><p> A block diagram explicitly shows a <strong>unilateral property</strong>. This means that the signal can pass only in the direction of the arrows, representing a functional operation that is one-way.</p> \n  <p><strong>Correct option: B</strong></p>    </div>\n\n  </div>\n</section>\n",
+        "correct_option": 1
+      },
+      {
+        "id": 2,
+        "question": "<p>What is the primary mathematical constraint for signals entering a 'Summing Point' in a block diagram?</p>",
+        "options": [
+          "They must be in the time domain.",
+          "They must have the same magnitude.",
+          "They must have identical dimensions and units.",
+          "They must be positive."
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Explanation:</h2><p>It is important that the quantities being added or subtracted at a summing point have the <strong>same dimensions and the same units</strong>. For example, you cannot directly subtract a temperature value from a voltage value without conversion. \n  <p><strong>Correct option: C</strong></p> </p>   </div>\n\n  </div>\n</section>\n",
+        "correct_option": 2
+      }
+    ]},
+
+    {"course": "block-diagram-reduction",
+    "problems": [
+      {
+        "id": 1,
+        "question": "<p>The block diagram of a closed loop system is shown in figure below. Using the block diagram reduction technique determine the closed loop transfer function C(s)/R(s).</p> <img src=\"/assets/static/block-reduction-quiz1-1.png\" alt=\"Block-reduction-quiz1-1\" width=\"600\" style=\"display: block; margin: auto;\"/>",
+        "options": [
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)+1)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)G_1(s)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)-1)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)+1)}{1 + G_2(s)H_2(s) - G_1(s)G_2(s)H_1(s)} \\)"
+
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Solution:</h2> <h3>Step 1: Splitting the summing point</h3> <img src=\"/assets/static/block-reduction-quiz1-2.png\" alt=\"Block-reduction-quiz1-2\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step2: Eliminating the feedback path</h3> <img src=\"/assets/static/block-reduction-quiz1-3.png\" alt=\"Block-reduction-quiz1-3\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 3: Moving the summing point after the block</h3> <img src=\"/assets/static/block-reduction-quiz1-4.png\" alt=\"Block-reduction-quiz1-4\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 4: Interchanging the summing points and combining the blocks in cascade</h3> <img src=\"/assets/static/block-reduction-quiz1-5.png\" alt=\"Block-reduction-quiz1-5\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 5: Eliminating the feedback path and feed forward path</h3> <img src=\"/assets/static/block-reduction-quiz1-6.png\" alt=\"Block-reduction-quiz1-6\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 6: Combining the blocks in cascade</h3> <img src=\"/assets/static/block-reduction-quiz1-7.png\" alt=\"Block-reduction-quiz1-7\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Result:</h3> <p>The transfer function of the system is: \\[ \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)+1)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\] </p>   </div>\n\n  </div>\n</section>\n",
+        "correct_option": 0
+      },
+      {
+        "id": 2,
+        "question": "<p>Using block diagram reduction technique find the transfer function for the system shown below.</p><img src=\"/assets/static/block-reduction-quiz2-1.png\" alt=\"Block-reduction-quiz2-1\" width=\"600\" style=\"display: block; margin: auto;\"/> ",
+        "options": [
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 - H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) - G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\)",
+          "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) + G_2G_3G_4H_3} \\)"
+        ],
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n   <h2>Solution: </h2>  <h3>Step 1: Rearranging the branch points: </h3> <img src=\"/assets/static/block-reduction-quiz2-2.png\" alt=\"Block-reduction-quiz2-2\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 2: Combining the blocks in cascade and eliminating the feedback path.</h3>  <img src=\"/assets/static/block-reduction-quiz2-3.png\" alt=\"Block-reduction-quiz2-3\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 3: Moving the branch point after the block</h3> <img src=\"/assets/static/block-reduction-quiz2-4.png\" alt=\"Block-reduction-quiz2-4\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 4: Moving the branch point and combining the blocks in cascade.</h3>  <img src=\"/assets/static/block-reduction-quiz2-5.png\" alt=\"Block-reduction-quiz2-5\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 5: Combining the blocks in cascade.</h3>  <img src=\"/assets/static/block-reduction-quiz2-6.png\" alt=\"Block-reduction-quiz2-6\" width=\"600\" style=\"display: block; margin: auto;\"/>  <h3>Step 6: Eliminating the feedback path and interchanging the summing points.</h3> <img src=\"/assets/static/block-reduction-quiz2-7.png\" alt=\"Block-reduction-quiz2-7\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 7: Combining the blocks in cascade and eliminating the feedback path.</h3> <img src=\"/assets/static/block-reduction-quiz2-8.png\" alt=\"Block-reduction-quiz2-8\" width=\"600\" style=\"display: block; margin: auto;\"/>     <h3>Result:</h3> <p>The transfer function of the system is: \\[ \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\] </p>                </div>\n\n  </div>\n</section>\n",
+        "correct_option": 2
+      }
+    ]}
+
+
+
+
+
+    ]
+}

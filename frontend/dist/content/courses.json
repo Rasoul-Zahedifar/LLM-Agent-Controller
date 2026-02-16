@@ -1,0 +1,188 @@
+[
+  {
+    "title": "What is a Control System?",
+    "description": "Introduce the concept of control systems, their objectives, and examples in engineering.",
+    "slug": "what-is-a-control-system",
+    "active": true
+  },
+  {
+    "title": "Open-loop vs Closed-loop Systems",
+    "description": "Compare open-loop and closed-loop configurations, highlighting feedback effects.",
+    "slug": "open-vs-closed-loop",
+    "active": true
+  },
+  {
+    "title": "Feedback: Benefits and Drawbacks",
+    "description": "Analyze how feedback improves performance, stability, and the potential trade-offs.",
+    "slug": "feedback-benefits-drawbacks",
+    "active": false
+  },
+  {
+    "title": "Differential Equation to Transfer Function Conversion",
+    "description": "Convert system differential equations into transfer function form for analysis.",
+    "slug": "differential-to-transfer",
+    "active": true
+  },
+  {
+    "title": "Block Diagram Representation",
+    "description": "Represent systems using block diagrams to visualize signal flow.",
+    "slug": "block-diagram",
+    "active": true
+  },
+  {
+    "title": "Block Diagram Reduction",
+    "description": "Simplify complex block diagrams using standard reduction techniques.",
+    "slug": "block-diagram-reduction",
+    "active": true
+  },
+  {
+    "title": "Step Response",
+    "description": "Analyze time-domain behavior, overshoot, settling time, and steady-state error under step input.",
+    "slug": "step-response",
+    "active": true
+  },
+  {
+    "title": "Impulse Response",
+    "description": "Examine the output to a brief impulse to reveal intrinsic dynamics and stability characteristics.",
+    "slug": "impulse-response",
+    "active": false
+  },
+  {
+    "title": "Second-order System Response",
+    "description": "Explore transient behavior and oscillations in second-order systems.",
+    "slug": "second-order-response",
+    "active": false
+  },
+  {
+    "title": "Damping Ratios & Natural Frequencies",
+    "description": "Extract modal damping and frequencies to link pole locations with overshoot and settling time.",
+    "slug": "damping-ratios-frequencies",
+    "active": false
+  },
+  {
+    "title": "Time-domain Performance Specifications",
+    "description": "Define rise time, overshoot, settling time, and steady-state error metrics.",
+    "slug": "time-domain-specs",
+    "active": false
+  },
+  {
+    "title": "Concept of Stability",
+    "description": "Introduce the concept of stability and its importance in control systems.",
+    "slug": "stability-concept",
+    "active": false
+  },
+  {
+    "title": "Characteristic Equation",
+    "description": "Link system poles to the characteristic equation for stability analysis.",
+    "slug": "characteristic-equation",
+    "active": false
+  },
+  {
+    "title": "System Poles & Natural Modes",
+    "description": "Identify eigenvalues that determine stability and transient speed in time-domain behavior.",
+    "slug": "system-poles-modes",
+    "active": false
+  },
+  {
+    "title": "Routh-Hurwitz Criterion",
+    "description": "Assess stability using the Routh-Hurwitz method for simple cases.",
+    "slug": "routh-hurwitz",
+    "active": false
+  },
+  {
+    "title": "System Type (0, 1, 2)",
+    "description": "Classify systems by their number of integrators and expected steady-state error.",
+    "slug": "system-type",
+    "active": false
+  },
+  {
+    "title": "Steady-state Error for Standard Inputs",
+    "description": "Calculate steady-state errors for step, ramp, and parabolic inputs.",
+    "slug": "steady-state-error",
+    "active": false
+  },
+  {
+    "title": "Root Locus Design",
+    "description": "Track pole movement as gain varies to select gains that meet time-domain specs.",
+    "slug": "root-locus",
+    "active": false
+  },
+  {
+    "title": "Gain & Phase Margins",
+    "description": "Quantify robustness to modeling errors using crossover frequencies and stability margins.",
+    "slug": "gain-phase-margins",
+    "active": false
+  },
+  {
+    "title": "Bode Plot & Frequency Response",
+    "description": "Use magnitude/phase vs. frequency to understand bandwidth, resonance, and robustness.",
+    "slug": "bode-plot",
+    "active": true
+  },
+  {
+    "title": "Nyquist Plot & Stability Criterion",
+    "description": "Assess closed-loop stability via the encirclement of −1 and visualize loop dynamics.",
+    "slug": "nyquist",
+    "active": true
+  },
+  {
+    "title": "Proportional, Integral, Derivative Controls",
+    "description": "Cover P, I, D, PI, PD, and PID control strategies and their effects on system response.",
+    "slug": "pid-controls",
+    "active": false
+  },
+  {
+    "title": "State-space Representation",
+    "description": "Formulate system equations in state-space form for modern control analysis.",
+    "slug": "state-space-representation",
+    "active": false
+  },
+  {
+    "title": "State vs Transfer Function",
+    "description": "Compare state-space and transfer function approaches.",
+    "slug": "state-vs-transfer",
+    "active": false
+  },
+  {
+    "title": "Time Response from State Equations",
+    "description": "Compute system output directly from state equations.",
+    "slug": "state-time-response",
+    "active": false
+  },
+  {
+    "title": "Ackermann's Formulas",
+    "description": "Design full-state feedback controllers using Ackermann's approach for controllable linear systems.",
+    "slug": "ackermann",
+    "active": false
+  },
+  {
+    "title": "Pole Placement",
+    "description": "Place closed-loop poles to meet performance specs and ensure stability via state-space methods.",
+    "slug": "pole-placement",
+    "active": false
+  },
+  {
+    "title": "LQR Controller",
+    "description": "Design a Linear Quadratic Regulator (LQR) controller.",
+    "slug": "lqr-controller",
+    "active": false
+  },
+  {
+    "title": "Observability and Controllability",
+    "description": "Check if the system is observable and controllable.",
+    "slug": "observability-controllability",
+    "active": false
+  },
+  {
+    "title": "System Zeros & Transmission Zeros",
+    "description": "Understand zeros' role in shaping response, cancellations, and non-minimum phase effects.",
+    "slug": "system-zeros",
+    "active": false
+  },
+  {
+    "title": "Pole-Zero Map Interpretation",
+    "description": "Plot poles/zeros on the complex plane to connect locations with time- and frequency-domain traits.",
+    "slug": "pole-zero-map",
+    "active": false
+  }
+]

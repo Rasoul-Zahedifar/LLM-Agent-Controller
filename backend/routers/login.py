@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Depends, status, UploadFile, File, Response, Form 
 from sqlalchemy.orm import Session 
+from sqlalchemy import text
 from common.utils.database import engine, get_db, Base 
 import models.schemas as schemas 
 import models.models as models 
@@ -15,6 +16,48 @@ router = APIRouter()
 security = HTTPBearer()
 
 Base.metadata.create_all(bind=engine)
+
+
+def migrate_users_table():
+    """Ensure users table has role/pin columns."""
+    try:
+        with engine.begin() as conn:
+            table_exists = conn.execute(
+                text("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")
+            ).fetchone()
+            if not table_exists:
+                return
+
+            columns = conn.execute(text("PRAGMA table_info(users)")).fetchall()
+            column_names = {row[1] for row in columns}
+            if "is_teacher" not in column_names:
+                conn.execute(text("ALTER TABLE users ADD COLUMN is_teacher BOOLEAN DEFAULT 0"))
+                conn.execute(text("UPDATE users SET is_teacher = 0 WHERE is_teacher IS NULL"))
+            if "pinned_courses" not in column_names:
+                conn.execute(text("ALTER TABLE users ADD COLUMN pinned_courses JSON DEFAULT '[]'"))
+                conn.execute(text("UPDATE users SET pinned_courses = '[]' WHERE pinned_courses IS NULL"))
+    except Exception as exc:
+        print(f"⚠️ Failed to migrate users role/pin columns: {exc}")
+
+
+migrate_users_table()
+
+
+def _normalize_string_list(value):
+    if isinstance(value, list):
+        normalized = []
+        seen = set()
+        for item in value:
+            text = str(item or '').strip()
+            if not text:
+                continue
+            key = text.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            normalized.append(text)
+        return normalized
+    return []
 
 def get_current_admin(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Verify admin token"""
@@ -94,6 +137,8 @@ def get_user_profile(db: Session = Depends(get_db), current_user: str = Depends(
     user_data = {
         "id": db_user.id,
         "username": db_user.username,
+        "is_teacher": bool(db_user.is_teacher),
+        "pinned_courses": _normalize_string_list(db_user.pinned_courses),
         "grade_level": db_user.grade_level,
         "courses": db_user.courses,
         "interests": db_user.interests,
@@ -124,6 +169,8 @@ def update_user_profile(
         db_user.courses = profile_update.courses
     if profile_update.interests is not None:
         db_user.interests = profile_update.interests
+    if profile_update.pinned_courses is not None:
+        db_user.pinned_courses = _normalize_string_list(profile_update.pinned_courses)
     
     # Update or create user preferences
     db_prefs = db.query(models.UserPreference).filter(models.UserPreference.username == current_user).first()
@@ -152,6 +199,8 @@ def update_user_profile(
     user_data = {
         "id": db_user.id,
         "username": db_user.username,
+        "is_teacher": bool(db_user.is_teacher),
+        "pinned_courses": _normalize_string_list(db_user.pinned_courses),
         "grade_level": db_user.grade_level,
         "courses": db_user.courses,
         "interests": db_user.interests,
@@ -254,7 +303,6 @@ def delete_user_avatar(
 def get_public_user_avatar(
     username: str,
     db: Session = Depends(get_db),
-    _current_user: str = Depends(auth.get_current_active_user),
 ):
     db_user = db.query(models.User).filter(models.User.username == username).first()
     if not db_user or not db_user.avatar_image:

@@ -1,6 +1,6 @@
 # backend/models/models.py
 
-from sqlalchemy import Column, Integer, String, JSON, Float, ForeignKey, Boolean, Text, DateTime, func, LargeBinary
+from sqlalchemy import Column, Integer, String, JSON, Float, ForeignKey, Boolean, Text, DateTime, func, LargeBinary, UniqueConstraint
 from sqlalchemy.orm import relationship
 from common.utils.database import Base
 
@@ -11,6 +11,7 @@ class User(Base):
     username = Column(String, unique=True, index=True)
     hashed_password = Column(String)
     is_active = Column(Boolean, default=True)
+    is_teacher = Column(Boolean, default=False, nullable=False)
     grade_level = Column(JSON, nullable=True)
     courses = Column(JSON, nullable=True)
     interests = Column(JSON, nullable=True)
@@ -28,6 +29,7 @@ class User(Base):
     avatar_mime_type = Column(String, nullable=True)
     avatar_crop = Column(JSON, nullable=True)
     pinned_forums = Column(JSON, nullable=True, default=list)
+    pinned_courses = Column(JSON, nullable=True, default=list)
     created_at = Column(DateTime, default=func.now(), nullable=False)
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
     preferences = relationship("UserPreference", back_populates="user", uselist=False)
@@ -127,6 +129,196 @@ class Notification(Base):
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationship to User
+    user = relationship("User")
+
+class TeacherCourse(Base):
+    __tablename__ = "teacher_courses"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(255), nullable=False)
+    description = Column(Text, nullable=False)
+    course_slug = Column(String(255), unique=True, index=True, nullable=False)
+    join_code = Column(String(5), unique=True, index=True, nullable=False)
+    password_hash = Column(String, nullable=False)
+    creator_username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    members = Column(JSON, nullable=False, default=list)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    user = relationship("User")
+    components = relationship("TeacherCourseComponent", back_populates="course", cascade="all, delete-orphan")
+    sections = relationship("TeacherCourseSection", back_populates="course", cascade="all, delete-orphan")
+    direct_messages = relationship("TeacherCourseDirectMessage", back_populates="course", cascade="all, delete-orphan")
+
+class TeacherCourseSection(Base):
+    __tablename__ = "teacher_course_sections"
+    __table_args__ = (UniqueConstraint("course_id", "title", name="uq_teacher_course_sections_course_title"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    course_id = Column(Integer, ForeignKey("teacher_courses.id"), nullable=False, index=True)
+    title = Column(String(255), nullable=False)
+    display_order = Column(Integer, nullable=False, default=0)
+    created_by = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    course = relationship("TeacherCourse", back_populates="sections")
+    user = relationship("User")
+
+class TeacherCourseComponent(Base):
+    __tablename__ = "teacher_course_components"
+
+    id = Column(Integer, primary_key=True, index=True)
+    course_id = Column(Integer, ForeignKey("teacher_courses.id"), nullable=False, index=True)
+    item_type = Column(String(50), nullable=False, default="material")
+    title = Column(String(255), nullable=False)
+    description = Column(Text, nullable=False, default="")
+    resource_url = Column(String(2000), nullable=True)
+    due_at = Column(DateTime, nullable=True)
+    display_order = Column(Integer, nullable=False, default=0)
+    created_by = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    course = relationship("TeacherCourse", back_populates="components")
+    user = relationship("User")
+    file = relationship(
+        "TeacherCourseComponentFile",
+        back_populates="component",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+    extra_files = relationship(
+        "TeacherCourseComponentExtraFile",
+        back_populates="component",
+        cascade="all, delete-orphan",
+    )
+    submissions = relationship(
+        "TeacherCourseComponentSubmission",
+        back_populates="component",
+        cascade="all, delete-orphan",
+    )
+
+class TeacherCourseComponentFile(Base):
+    __tablename__ = "teacher_course_component_files"
+    __table_args__ = (UniqueConstraint("component_id", name="uq_component_file_component_id"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    component_id = Column(Integer, ForeignKey("teacher_course_components.id"), nullable=False, index=True)
+    filename = Column(String(255), nullable=False)
+    mime_type = Column(String(100), nullable=False)
+    file_size = Column(Integer, nullable=False)
+    file_data = Column(LargeBinary, nullable=False)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    component = relationship("TeacherCourseComponent", back_populates="file")
+
+class TeacherCourseComponentExtraFile(Base):
+    __tablename__ = "teacher_course_component_extra_files"
+
+    id = Column(Integer, primary_key=True, index=True)
+    component_id = Column(Integer, ForeignKey("teacher_course_components.id"), nullable=False, index=True)
+    filename = Column(String(255), nullable=False)
+    mime_type = Column(String(100), nullable=False)
+    file_size = Column(Integer, nullable=False)
+    file_data = Column(LargeBinary, nullable=False)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    component = relationship("TeacherCourseComponent", back_populates="extra_files")
+
+class TeacherCourseComponentSubmission(Base):
+    __tablename__ = "teacher_course_component_submissions"
+    __table_args__ = (UniqueConstraint("component_id", "submitted_by", name="uq_component_submission_user"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    component_id = Column(Integer, ForeignKey("teacher_course_components.id"), nullable=False, index=True)
+    submitted_by = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    answer_text = Column(Text, nullable=True, default="")
+    file_name = Column(String(255), nullable=True)
+    file_mime_type = Column(String(100), nullable=True)
+    file_size = Column(Integer, nullable=True)
+    file_data = Column(LargeBinary, nullable=True)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    component = relationship("TeacherCourseComponent", back_populates="submissions")
+    user = relationship("User")
+    files = relationship(
+        "TeacherCourseSubmissionFile",
+        back_populates="submission",
+        cascade="all, delete-orphan",
+    )
+    review = relationship(
+        "TeacherCourseSubmissionReview",
+        back_populates="submission",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+
+class TeacherCourseSubmissionFile(Base):
+    __tablename__ = "teacher_course_submission_files"
+
+    id = Column(Integer, primary_key=True, index=True)
+    submission_id = Column(Integer, ForeignKey("teacher_course_component_submissions.id"), nullable=False, index=True)
+    filename = Column(String(255), nullable=False)
+    mime_type = Column(String(100), nullable=False)
+    file_size = Column(Integer, nullable=False)
+    file_data = Column(LargeBinary, nullable=False)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    submission = relationship("TeacherCourseComponentSubmission", back_populates="files")
+
+class TeacherCourseSubmissionReview(Base):
+    __tablename__ = "teacher_course_submission_reviews"
+    __table_args__ = (UniqueConstraint("submission_id", name="uq_submission_review_submission_id"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    submission_id = Column(Integer, ForeignKey("teacher_course_component_submissions.id"), nullable=False, index=True)
+    score = Column(Integer, nullable=True)
+    feedback = Column(Text, nullable=True)
+    graded_by = Column(String, ForeignKey("users.username"), nullable=True, index=True)
+    graded_at = Column(DateTime, nullable=True)
+    appeal_text = Column(Text, nullable=True)
+    appeal_status = Column(String(20), nullable=False, default="none")
+    appeal_response = Column(Text, nullable=True)
+    appeal_updated_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    submission = relationship("TeacherCourseComponentSubmission", back_populates="review")
+    grader = relationship("User")
+
+class TeacherCourseDirectMessage(Base):
+    __tablename__ = "teacher_course_direct_messages"
+
+    id = Column(Integer, primary_key=True, index=True)
+    course_id = Column(Integer, ForeignKey("teacher_courses.id"), nullable=False, index=True)
+    sender_username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    recipient_username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    message = Column(Text, nullable=False)
+    is_read = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    course = relationship("TeacherCourse", back_populates="direct_messages")
+    sender = relationship("User", foreign_keys=[sender_username])
+    recipient = relationship("User", foreign_keys=[recipient_username])
+
+class MyCourse(Base):
+    __tablename__ = "my_courses"
+    __table_args__ = (UniqueConstraint("username", "course_slug", name="uq_my_courses_user_course"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    course_slug = Column(String(255), nullable=False, index=True)
+    course_name = Column(String(255), nullable=False)
+    join_code = Column(String(5), nullable=True)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
     user = relationship("User")
 
 class Forum(Base):

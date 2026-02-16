@@ -188,7 +188,7 @@
   animation: currentUserGlow 2s ease-in-out infinite;
 }
 
-.leaderboard-row.current-user .username span {
+.leaderboard-row.current-user .leaderboard-username-text {
   color: #bfdbfe;
 }
 
@@ -254,6 +254,29 @@
   align-items: center;
   gap: 4px;
   text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.leaderboard-teacher-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #2563eb;
+  border: 1px solid #1d4ed8;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.leaderboard-teacher-check::before {
+  content: '';
+  width: 3px;
+  height: 6px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-top: -1px;
 }
 
 .you-badge {
@@ -601,4 +624,3 @@
     font-size: 5px;
   }
 }
-
