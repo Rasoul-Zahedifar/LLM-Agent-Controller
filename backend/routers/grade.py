@@ -147,14 +147,16 @@ async def get_leaderboard(
             top_three.append({
                 "rank": i,
                 "username": user.username,
-                "score": user.score or 0
+                "score": user.score or 0,
+                "is_teacher": bool(user.is_teacher),
             })
 
         # Prepare user data
         user_data = {
             "rank": user_rank,
             "username": current_user,
-            "score": user_score
+            "score": user_score,
+            "is_teacher": bool(user_query.is_teacher),
         }
 
         return {

@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import feedback, course_search, chatbot, controller, login, grade, notifications, admin, journey, forum
+from routers import feedback, course_search, chatbot, controller, login, grade, notifications, admin, journey, forum, content, teacher_courses, courses
 from fastapi.staticfiles import StaticFiles
 import os
 import sys
@@ -49,3 +49,6 @@ app.include_router(controller.router, prefix="/api/controller", tags=["chat"])
 app.include_router(grade.router, prefix="/api", tags=["grade"])
 app.include_router(notifications.router, prefix="/api", tags=["notifications"])
 app.include_router(forum.router, prefix="/api", tags=["forum"])
+app.include_router(content.router, prefix="/api", tags=["content"])
+app.include_router(teacher_courses.router, prefix="/api", tags=["teacher_courses"])
+app.include_router(courses.router, prefix="/api", tags=["courses"])

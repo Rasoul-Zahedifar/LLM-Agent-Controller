@@ -1,0 +1,142 @@
+.admin-courses-container {
+  padding: 32px 40px;
+}
+
+.admin-courses-header {
+  margin-bottom: 24px;
+}
+
+.admin-courses-title {
+  margin: 0;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.admin-courses-subtitle {
+  margin: 8px 0 0 0;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 14px;
+}
+
+.admin-courses-panel {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.admin-courses-search-row {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.admin-courses-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.admin-courses-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.admin-courses-search-input:focus {
+  outline: none;
+  border-color: rgba(99, 102, 241, 0.8);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.admin-courses-count {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(99, 102, 241, 0.2);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  color: #c7d2fe;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-courses-state {
+  padding: 24px 20px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+}
+
+.admin-courses-error {
+  color: #fda4af;
+}
+
+.admin-courses-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-courses-teacher-row {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: #ffffff;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.admin-courses-teacher-row:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.admin-courses-teacher-row:last-child {
+  border-bottom: none;
+}
+
+.admin-courses-teacher-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-courses-avatar {
+  flex-shrink: 0;
+}
+
+.admin-courses-teacher-name {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-courses-open-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #a5b4fc;
+}
+
+@media (max-width: 768px) {
+  .admin-courses-container {
+    padding: 20px;
+  }
+}
