@@ -98,7 +98,7 @@
           },
           {
             "id": 2,
-            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 2:</strong> Identify Transfer Function from Bode Plot</h2>\n</div>\n<div class=\"box\">\n  <p>Which transfer function corresponds to the given Bode plot?</p>\n\n  <!-- Single image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/bodePlotQuiz2.jpg\" alt=\"Bode Plot\" style=\"max-width:80%; margin-bottom:10px;\" />\n  </div>\n</div>\n",
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 2:</strong> Identify Transfer Function from Bode Plot</h2>\n</div>\n<div class=\"box\">\n  <p>Which transfer function corresponds to the given Bode plot?</p>\n\n  <!-- Single image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/bodePlot/bodePlotQuiz2.jpg\" alt=\"Bode Plot\" style=\"max-width:80%; margin-bottom:10px;\" />\n  </div>\n</div>\n",
             "options": [
               "\\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\)",
               "\\(G_2(s) = \\frac{10(s+2)}{(s+1)(s+10)}\\)",
@@ -118,26 +118,26 @@
     "problems": [
           {
             "id": 1,
-            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Nyquist Stability Analysis</h2>\n</div>\n<div class=\"box\">\n  <p>Consider the block diagram shown in the <strong>figure below</strong>.</p>\n\n  <!-- Block diagram image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/nyquistQuiz1.1.jpg\" alt=\"Nyquist block diagram\" style=\"max-width:50%; margin-bottom:10px;\" />\n  </div>\n\n  <p>The plant transfer function is</p>\n  \\[\n    G(s) = \\frac{1}{(1+0.2s)(s+1)}\n  \\]\n\n  <p>and the controller is</p>\n  \\[\n    G_c(s) = \\frac{s+0.25}{s+2}\n  \\]\n\n  <p>Utilize the <strong>Nyquist stability criterion</strong> to characterize the stability of the closed-loop system.</p>\n</div>\n",
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Nyquist Stability Analysis</h2>\n</div>\n<div class=\"box\">\n  <p>Consider the block diagram shown in the <strong>figure below</strong>.</p>\n\n  <!-- Block diagram image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/nyquist/nyquistQuiz1.1.jpg\" alt=\"Nyquist block diagram\" style=\"max-width:50%; margin-bottom:10px;\" />\n  </div>\n\n  <p>The plant transfer function is</p>\n  \\[\n    G(s) = \\frac{1}{(1+0.2s)(s+1)}\n  \\]\n\n  <p>and the controller is</p>\n  \\[\n    G_c(s) = \\frac{s+0.25}{s+2}\n  \\]\n\n  <p>Utilize the <strong>Nyquist stability criterion</strong> to characterize the stability of the closed-loop system.</p>\n</div>\n",
             "options": [
               "The closed-loop system is stable.",
               "The closed-loop system is unstable.",
               "The closed-loop system is marginally stable.",
               "None of the above."
             ],
-            "solution": "\n<section>\n  <div class=\"solution grid\">\n\n    <h2>Step 1: Open-Loop Transfer Function</h2>\n    <p>The open-loop transfer function is</p>\n    \\[\n      L(s) = G_c(s)G(s) = \\frac{s+0.25}{(s+2)(1+0.2s)(s+1)}\n    \\]\n\n    <!-- Nyquist plot image placeholder -->\n    <div class=\"images\" style=\"text-align:center; margin:15px 0;\">\n      <p><strong>Nyquist Plot of \\(L(j\\omega)\\):</strong></p>\n      <img src=\"../../../src/assets/static/nyquistQuiz1.2.jpg\" alt=\"Nyquist plot\" style=\"max-width:80%;\" />\n    </div>\n\n    <h2>Step 2: Open-Loop Poles</h2>\n    <p>The poles of \\(L(s)\\) are:</p>\n    <ul>\n      <li>\\(s = -2\\)</li>\n      <li>\\(s = -5\\) (from \\(1+0.2s = 0\\))</li>\n      <li>\\(s = -1\\)</li>\n    </ul>\n    <p>All poles lie in the <strong>left-half plane</strong>, therefore</p>\n    \\[\n      P = 0\n    \\]\n\n    <h2>Step 3: Nyquist Encirclement</h2>\n    <p>From the Nyquist plot:</p>\n    <ul>\n      <li>There are <strong>no encirclements</strong> of the critical point \\((-1,0)\\).</li>\n    </ul>\n\n    <p>Thus, the number of encirclements is</p>\n    \\[\n      N = 0\n    \\]\n\n    <h2>Step 4: Nyquist Stability Criterion</h2>\n    <p>Using the Nyquist relation</p>\n    \\[\n      Z = N + P\n    \\]\n    <p>we obtain</p>\n    \\[\n      Z = 0 + 0 = 0\n    \\]\n\n    <p>Since there are <strong>no right-half-plane closed-loop poles</strong>, the system is stable.</p>\n\n    <h2>Conclusion</h2>\n    <p>The Nyquist plot shows no encirclement of the critical point \\(-1\\), and the open-loop system has no RHP poles.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>The closed-loop system is stable.</em></div>\n\n  </div>\n</section>\n",
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n\n    <h2>Step 1: Open-Loop Transfer Function</h2>\n    <p>The open-loop transfer function is</p>\n    \\[\n      L(s) = G_c(s)G(s) = \\frac{s+0.25}{(s+2)(1+0.2s)(s+1)}\n    \\]\n\n    <!-- Nyquist plot image placeholder -->\n    <div class=\"images\" style=\"text-align:center; margin:15px 0;\">\n      <p><strong>Nyquist Plot of \\(L(j\\omega)\\):</strong></p>\n      <img src=\"../../../src/assets/static/nyquist/nyquistQuiz1.2.jpg\" alt=\"Nyquist plot\" style=\"max-width:80%;\" />\n    </div>\n\n    <h2>Step 2: Open-Loop Poles</h2>\n    <p>The poles of \\(L(s)\\) are:</p>\n    <ul>\n      <li>\\(s = -2\\)</li>\n      <li>\\(s = -5\\) (from \\(1+0.2s = 0\\))</li>\n      <li>\\(s = -1\\)</li>\n    </ul>\n    <p>All poles lie in the <strong>left-half plane</strong>, therefore</p>\n    \\[\n      P = 0\n    \\]\n\n    <h2>Step 3: Nyquist Encirclement</h2>\n    <p>From the Nyquist plot:</p>\n    <ul>\n      <li>There are <strong>no encirclements</strong> of the critical point \\((-1,0)\\).</li>\n    </ul>\n\n    <p>Thus, the number of encirclements is</p>\n    \\[\n      N = 0\n    \\]\n\n    <h2>Step 4: Nyquist Stability Criterion</h2>\n    <p>Using the Nyquist relation</p>\n    \\[\n      Z = N + P\n    \\]\n    <p>we obtain</p>\n    \\[\n      Z = 0 + 0 = 0\n    \\]\n\n    <p>Since there are <strong>no right-half-plane closed-loop poles</strong>, the system is stable.</p>\n\n    <h2>Conclusion</h2>\n    <p>The Nyquist plot shows no encirclement of the critical point \\(-1\\), and the open-loop system has no RHP poles.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>The closed-loop system is stable.</em></div>\n\n  </div>\n</section>\n",
             "correct_option": 0
           },
           {
             "id":2,
-            "question":"<div class=\"q-title\"><h2><strong>Problem 2:</strong> Nyquist Stability Analysis</h2></div><div class=\"box\"><p>According to the block diagram below, determine the range of <strong>K</strong> for which the closed-loop system is stable.</p><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><p><strong>Block Diagram (Plant and Controller):</strong></p><img src=\"../../../src/assets/static/nyquistQuiz2.1.jpg\" alt=\"Block diagram showing plant and controller\" style=\"max-width:80%;\" /></div></div>",
+            "question":"<div class=\"q-title\"><h2><strong>Problem 2:</strong> Nyquist Stability Analysis</h2></div><div class=\"box\"><p>According to the block diagram below, determine the range of <strong>K</strong> for which the closed-loop system is stable.</p><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><p><strong>Block Diagram (Plant and Controller):</strong></p><img src=\"../../../src/assets/static/nyquist/nyquistQuiz2.1.jpg\" alt=\"Block diagram showing plant and controller\" style=\"max-width:80%;\" /></div></div>",
             "options":[
               "The system is unstable for all K > 0",
               "K < 0",
               "0 < K < 1",
               "1 < K < 2"
             ],
-            "solution":"<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Poles</h2><p>From the block diagram (plant + controller), the open-loop system has poles in the left-half plane and one pole at the origin. There are no right-half-plane poles.</p>\\[P = 0\\]<h2>Step 2: Nyquist Plot Observation</h2><p>From the Nyquist diagram, the plot for <strong>K = 1</strong> intersects the real axis at:</p>\\[\\operatorname{Re}[L(j\\omega)] = -0.720\\]<p>This point lies to the right of \\(-1\\), therefore there are no encirclements of the critical point \\((-1,0)\\):</p>\\[N = 0\\]<h2>Nyquist Diagram (for reference)</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><img src=\"../../../src/assets/static/nyquistQuiz2.2.jpg\" alt=\"Nyquist diagram\" style=\"max-width:80%;\" /></div><h2>Step 3: Critical Gain Determination</h2><p>The Nyquist plot scales radially with gain <strong>K</strong>. The critical gain occurs when the plot passes through \\((-1,0)\\):</p>\\[K \\times 0.720 = 1 \\Rightarrow K = \\frac{1}{0.720} \\approx 1.39\\]<h2>Step 4: Nyquist Stability Criterion</h2><p>The Nyquist relation is:</p>\\[Z = N + P\\]<ul><li>For \\(K < 1.39\\): \\(N = 0\\), \\(P = 0\\) ⇒ \\(Z = 0\\) → stable</li><li>For \\(K > 1.39\\): the plot encircles \\(-1\\) twice clockwise ⇒ \\(N = 2\\)</li></ul>\\[Z = 2 + 0 = 2\\]<p>This gives two right-half-plane closed-loop poles → unstable.</p><h2>Step 5: Stability Range</h2><p>The closed-loop system is stable only for:</p>\\[\\boxed{0 < K < 1.39}\\]<div class=\"answer\">✅ Correct option: <strong>3</strong> — <em>0 &lt; K &lt; 1</em></div></div></section>",
+            "solution":"<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Poles</h2><p>From the block diagram (plant + controller), the open-loop system has poles in the left-half plane and one pole at the origin. There are no right-half-plane poles.</p>\\[P = 0\\]<h2>Step 2: Nyquist Plot Observation</h2><p>From the Nyquist diagram, the plot for <strong>K = 1</strong> intersects the real axis at:</p>\\[\\operatorname{Re}[L(j\\omega)] = -0.720\\]<p>This point lies to the right of \\(-1\\), therefore there are no encirclements of the critical point \\((-1,0)\\):</p>\\[N = 0\\]<h2>Nyquist Diagram (for reference)</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><img src=\"../../../src/assets/static/nyquist/nyquistQuiz2.2.jpg\" alt=\"Nyquist diagram\" style=\"max-width:80%;\" /></div><h2>Step 3: Critical Gain Determination</h2><p>The Nyquist plot scales radially with gain <strong>K</strong>. The critical gain occurs when the plot passes through \\((-1,0)\\):</p>\\[K \\times 0.720 = 1 \\Rightarrow K = \\frac{1}{0.720} \\approx 1.39\\]<h2>Step 4: Nyquist Stability Criterion</h2><p>The Nyquist relation is:</p>\\[Z = N + P\\]<ul><li>For \\(K < 1.39\\): \\(N = 0\\), \\(P = 0\\) ⇒ \\(Z = 0\\) → stable</li><li>For \\(K > 1.39\\): the plot encircles \\(-1\\) twice clockwise ⇒ \\(N = 2\\)</li></ul>\\[Z = 2 + 0 = 2\\]<p>This gives two right-half-plane closed-loop poles → unstable.</p><h2>Step 5: Stability Range</h2><p>The closed-loop system is stable only for:</p>\\[\\boxed{0 < K < 1.39}\\]<div class=\"answer\">✅ Correct option: <strong>3</strong> — <em>0 &lt; K &lt; 1</em></div></div></section>",
             "correct_option":2
           }   
     ]},
@@ -225,7 +225,7 @@
     },
     {
       "id": 2,
-      "question": "<p>In the inverted pendulum problem, if the rod of length \\(l = 1.25 \\text{ m}\\) is massless (light), \\(M = 20 \\text{ kg}\\), and \\(m = 5 \\text{ kg}\\), what is one of the poles of the transfer function \\(\\frac{\\theta(s)}{u(s)}\\)? (where \\(u\\) is the input force and \\(g = 10 \\frac{\\text{m}}{\\text{s}^2}\\))</p><img src=\"/assets/static/inverted-pendelum.png\" alt=\"inverted pendelum\" width=\"200\"/>",
+      "question": "<p>In the inverted pendulum problem, if the rod of length \\(l = 1.25 \\text{ m}\\) is massless (light), \\(M = 20 \\text{ kg}\\), and \\(m = 5 \\text{ kg}\\), what is one of the poles of the transfer function \\(\\frac{\\theta(s)}{u(s)}\\)? (where \\(u\\) is the input force and \\(g = 10 \\frac{\\text{m}}{\\text{s}^2}\\))</p><img src=\"../../../src/assets/static/differentialToTransferFunction/inverted-pendelum.png\" alt=\"inverted pendelum\" width=\"200\"/>",
       "options": [
         "\\(\\sqrt{5}\\)",
         "\\(\\sqrt{10}\\)",
@@ -271,7 +271,7 @@
     "problems": [
       {
         "id": 1,
-        "question": "<p>The block diagram of a closed loop system is shown in figure below. Using the block diagram reduction technique determine the closed loop transfer function C(s)/R(s).</p> <img src=\"/assets/static/block-reduction-quiz1-1.png\" alt=\"Block-reduction-quiz1-1\" width=\"600\" style=\"display: block; margin: auto;\"/>",
+        "question": "<p>The block diagram of a closed loop system is shown in figure below. Using the block diagram reduction technique determine the closed loop transfer function C(s)/R(s).</p> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz1-1.png\" alt=\"Block-reduction-quiz1-1\" width=\"600\" style=\"display: block; margin: auto;\"/>",
         "options": [
           "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)+1)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\)",
           "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)G_1(s)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\)",
@@ -279,22 +279,92 @@
           "\\( \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)+1)}{1 + G_2(s)H_2(s) - G_1(s)G_2(s)H_1(s)} \\)"
 
         ],
-        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Solution:</h2> <h3>Step 1: Splitting the summing point</h3> <img src=\"/assets/static/block-reduction-quiz1-2.png\" alt=\"Block-reduction-quiz1-2\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step2: Eliminating the feedback path</h3> <img src=\"/assets/static/block-reduction-quiz1-3.png\" alt=\"Block-reduction-quiz1-3\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 3: Moving the summing point after the block</h3> <img src=\"/assets/static/block-reduction-quiz1-4.png\" alt=\"Block-reduction-quiz1-4\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 4: Interchanging the summing points and combining the blocks in cascade</h3> <img src=\"/assets/static/block-reduction-quiz1-5.png\" alt=\"Block-reduction-quiz1-5\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 5: Eliminating the feedback path and feed forward path</h3> <img src=\"/assets/static/block-reduction-quiz1-6.png\" alt=\"Block-reduction-quiz1-6\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 6: Combining the blocks in cascade</h3> <img src=\"/assets/static/block-reduction-quiz1-7.png\" alt=\"Block-reduction-quiz1-7\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Result:</h3> <p>The transfer function of the system is: \\[ \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)+1)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\] </p>   </div>\n\n  </div>\n</section>\n",
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n     <h2>Solution:</h2> <h3>Step 1: Splitting the summing point</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz1-2.png\" alt=\"Block-reduction-quiz1-2\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step2: Eliminating the feedback path</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz1-3.png\" alt=\"Block-reduction-quiz1-3\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 3: Moving the summing point after the block</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz1-4.png\" alt=\"Block-reduction-quiz1-4\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 4: Interchanging the summing points and combining the blocks in cascade</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz1-5.png\" alt=\"Block-reduction-quiz1-5\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 5: Eliminating the feedback path and feed forward path</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz1-6.png\" alt=\"Block-reduction-quiz1-6\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Step 6: Combining the blocks in cascade</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz1-7.png\" alt=\"Block-reduction-quiz1-7\" width=\"600\" style=\"display: block; margin: auto;\"/> <h3>Result:</h3> <p>The transfer function of the system is: \\[ \\frac{C(s)}{R(s)} = \\frac{G_2(s)(G_1(s)+1)}{1 + G_2(s)H_2(s) + G_1(s)G_2(s)H_1(s)} \\] </p>   </div>\n\n  </div>\n</section>\n",
         "correct_option": 0
       },
       {
         "id": 2,
-        "question": "<p>Using block diagram reduction technique find the transfer function for the system shown below.</p><img src=\"/assets/static/block-reduction-quiz2-1.png\" alt=\"Block-reduction-quiz2-1\" width=\"600\" style=\"display: block; margin: auto;\"/> ",
+        "question": "<p>Using block diagram reduction technique find the transfer function for the system shown below.</p><img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-1.png\" alt=\"Block-reduction-quiz2-1\" width=\"600\" style=\"display: block; margin: auto;\"/> ",
         "options": [
           "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 - H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\)",
           "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) - G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\)",
           "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\)",
           "\\( \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) + G_2G_3G_4H_3} \\)"
         ],
-        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n   <h2>Solution: </h2>  <h3>Step 1: Rearranging the branch points: </h3> <img src=\"/assets/static/block-reduction-quiz2-2.png\" alt=\"Block-reduction-quiz2-2\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 2: Combining the blocks in cascade and eliminating the feedback path.</h3>  <img src=\"/assets/static/block-reduction-quiz2-3.png\" alt=\"Block-reduction-quiz2-3\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 3: Moving the branch point after the block</h3> <img src=\"/assets/static/block-reduction-quiz2-4.png\" alt=\"Block-reduction-quiz2-4\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 4: Moving the branch point and combining the blocks in cascade.</h3>  <img src=\"/assets/static/block-reduction-quiz2-5.png\" alt=\"Block-reduction-quiz2-5\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 5: Combining the blocks in cascade.</h3>  <img src=\"/assets/static/block-reduction-quiz2-6.png\" alt=\"Block-reduction-quiz2-6\" width=\"600\" style=\"display: block; margin: auto;\"/>  <h3>Step 6: Eliminating the feedback path and interchanging the summing points.</h3> <img src=\"/assets/static/block-reduction-quiz2-7.png\" alt=\"Block-reduction-quiz2-7\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 7: Combining the blocks in cascade and eliminating the feedback path.</h3> <img src=\"/assets/static/block-reduction-quiz2-8.png\" alt=\"Block-reduction-quiz2-8\" width=\"600\" style=\"display: block; margin: auto;\"/>     <h3>Result:</h3> <p>The transfer function of the system is: \\[ \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\] </p>                </div>\n\n  </div>\n</section>\n",
+        "solution": "\n<section>\n  <div class=\"solution grid\">\n\n   <h2>Solution: </h2>  <h3>Step 1: Rearranging the branch points: </h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-2.png\" alt=\"Block-reduction-quiz2-2\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 2: Combining the blocks in cascade and eliminating the feedback path.</h3>  <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-3.png\" alt=\"Block-reduction-quiz2-3\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 3: Moving the branch point after the block</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-4.png\" alt=\"Block-reduction-quiz2-4\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 4: Moving the branch point and combining the blocks in cascade.</h3>  <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-5.png\" alt=\"Block-reduction-quiz2-5\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 5: Combining the blocks in cascade.</h3>  <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-6.png\" alt=\"Block-reduction-quiz2-6\" width=\"600\" style=\"display: block; margin: auto;\"/>  <h3>Step 6: Eliminating the feedback path and interchanging the summing points.</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-7.png\" alt=\"Block-reduction-quiz2-7\" width=\"600\" style=\"display: block; margin: auto;\"/>   <h3>Step 7: Combining the blocks in cascade and eliminating the feedback path.</h3> <img src=\"../../../src/assets/static/blockDiagramReduction/block-reduction-quiz2-8.png\" alt=\"Block-reduction-quiz2-8\" width=\"600\" style=\"display: block; margin: auto;\"/>     <h3>Result:</h3> <p>The transfer function of the system is: \\[ \\frac{C(s)}{R(s)} = \\frac{G_1G_2G_3G_4}{1 + H_1H_2(G_4 + G_1G_2G_4H_4) + G_1G_2(H_4 + G_3G_4) - G_2G_3G_4H_3} \\] </p>                </div>\n\n  </div>\n</section>\n",
         "correct_option": 2
       }
-    ]}
+    ]},
+    {
+      "course": "impulse-response",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>Based on the relationship between the impulse response \\(g(t)\\) and the transfer function \\(G(s)\\), what is the output of a system when the input in the Laplace domain is \\(R(s) = 1\\)?</p>",
+          "options": [
+            "The step response",
+            "The Transfer Function \\(G(s)\\)",
+            "The derivative of the transfer function",
+            "Zero"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>In the Laplace domain, the output is defined as \\(Y(s) = G(s)R(s)\\). Since the Laplace transform of a unit impulse \\(\\delta(t)\\) is <strong>1</strong>, substituting \\(R(s) = 1\\) results in \\(Y(s) = G(s)\\). Therefore, the impulse response in the frequency domain is identical to the system's <strong>Transfer Function</strong>.</p>\n    <p><strong>Correct option: B</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 1
+        },
+        {
+          "id": 2,
+          "question": "<p>If an impulse response \\(g(t)\\) of a second-order system oscillates with a decaying exponential envelope, what can be concluded about the damping ratio \\(\\zeta\\)?</p>",
+          "options": [
+            "\\(\\zeta = 0\\) (Undamped)",
+            "\\(\\zeta = 1\\) (Critically Damped)",
+            "\\(0 < \\zeta < 1\\) (Underdamped)",
+            "\\(\\zeta > 1\\) (Overdamped)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>For a second-order system, an <strong>underdamped</strong> response (where \\(0 < \\zeta < 1\\)) is characterized by complex conjugate poles. These poles generate a sinusoidal oscillation in the time domain, while the real part of the poles creates the decaying exponential envelope \\(e^{-\\zeta\\omega_n t}\\).</p>\n    \n    <p><strong>Correct option: C</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        },
+        {
+          "id": 3,
+          "question": "<p>A second-order system has a natural frequency \\(\\omega_n = 2\\) rad/s and is critically damped (\\(\\zeta = 1\\)). What is the correct expression for its impulse response \\(g(t)\\)?</p>",
+          "options": [
+            "\\(g(t) = 4e^{-2t}\\)",
+            "\\(g(t) = 4te^{-2t}\\)",
+            "\\(g(t) = 2te^{-2t}\\)",
+            "\\(g(t) = e^{-2t}\\sin(2t)\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>For a critically damped second-order system (\\(\\zeta = 1\\)), the transfer function is given by:</p>\n    <p>\\[G(s) = \\frac{\\omega_n^2}{(s + \\omega_n)^2}\\]</p>\n    <p>Substituting \\(\\omega_n = 2\\):</p>\n    <p>\\[G(s) = \\frac{4}{(s + 2)^2}\\]</p>\n    <p>Taking the inverse Laplace transform using the property \\(\\mathcal{L}^{-1}[\\frac{1}{(s+a)^2}] = te^{-at}\\):</p>\n    <p>\\[g(t) = 4te^{-2t}\\]</p>\n    \n    <p><strong>Correct option: B</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 1
+        }
+      ]},
+
+    {
+      "course": "state-space-representation",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>If \\(x_1, x_2\\), and \\(x_3\\) are chosen as the state variables and \\(y\\) is the output of the system shown in the block diagram, determine the state-space matrices \\(A, B, C\\).</p><img src=\"../../../src/assets/static/stateSpace/state-quiz1.png\" alt=\"state-quiz1.png\" style=\"max-width:80%; margin-bottom:10px;\" />",
+          "options": [
+            "\\(A=\\begin{bmatrix}5&-10&0\\\\ 1&0&-1\\\\ 0&0&-1\\end{bmatrix}, B=\\begin{bmatrix}0\\\\ 0\\\\ 1\\end{bmatrix}, C=\\begin{bmatrix}1&0&1 \\end{bmatrix}\\)",
+            "\\(A=\\begin{bmatrix}5&-10&0\\\\ 0&0&-1\\\\ 0&0&1\\end{bmatrix}, B=\\begin{bmatrix}0\\\\ 0\\\\ 1\\end{bmatrix}, C=\\begin{bmatrix}1&0&1 \\end{bmatrix}\\)",
+            "\\(A=\\begin{bmatrix}-5&10&0\\\\ 0&0&-1\\\\ 0&0&1\\end{bmatrix}, B=\\begin{bmatrix}0\\\\ 1\\\\ 0\\end{bmatrix}, C=\\begin{bmatrix}1&0&0 \\end{bmatrix}\\)",
+            "\\(A=\\begin{bmatrix}-5&10&0\\\\ 0&0&-1\\\\ 1&0&-1\\end{bmatrix}, B=\\begin{bmatrix}0\\\\ 1\\\\ 0\\end{bmatrix}, C=\\begin{bmatrix}1&0&0 \\end{bmatrix}\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>Based on the block diagram, we derive the following differential equations for the state variables:</p>\n    <ul>\n      <li>From the block \\(x_1 = \\frac{10}{s+5}X_2  \\Rightarrow sx_1 + 5x_1 = 10x_2 \\Rightarrow \\dot{x}_1 = -5x_1 + 10x_2\\) .</li>\n      <li>From the integrator \\( x_2 = \\frac{1}{s}(u - x_3) \\Rightarrow \\dot{x}_2 = -x_3 + u \\) .</li>\n      <li>From the feedback block \\(x_3 = \\frac{1}{s+1}x_1 \\Rightarrow \\dot{x}_3 = x_1 - x_3 \\) .</li>\n      <li>The output is defined as \\(y = x_1\\) .</li>\n    </ul>\n    <p>Constructing the matrices from these equations results in Option 4:</p>\n    <p>\\[\\dot{x} = \\begin{bmatrix} -5 & 10 & 0 \\\\ 0 & 0 & -1 \\\\ 1 & 0 & -1 \\end{bmatrix} x + \\begin{bmatrix} 0 \\\\ 1 \\\\ 0 \\end{bmatrix} u\\]</p>\n    <p>\\[y = \\begin{bmatrix} 1 & 0 & 0 \\end{bmatrix} x\\]</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 3
+        },
+        {
+          "id": 2,
+          "question": "<p>Consider a system with the state-space representation \\(\\dot{X}=\\begin{bmatrix}0&1\\\\ 0&0\\end{bmatrix}X+\\begin{bmatrix}0\\\\ 1\\end{bmatrix}u\\) and \\(y=\\begin{bmatrix}1&1\\end{bmatrix}X\\). What is the transfer function of this system?</p>",
+          "options": [
+            "\\(\\frac{s+1}{s^2+1}\\)",
+            "\\(\\frac{1}{s^2+1}\\)",
+            "\\(\\frac{s+1}{s^2}\\)",
+            "\\(\\frac{1}{s^2}\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The transfer function \\(H(s)\\) is calculated using the formula \\(H(s) = C(sI - A)^{-1}B\\).</p>\n    <ol>\n      <li>First, find \\((sI - A)\\): \\(\\begin{bmatrix}s&0\\\\ 0&s\\end{bmatrix} - \\begin{bmatrix}0&1\\\\ 0&0\\end{bmatrix} = \\begin{bmatrix}s&-1\\\\ 0&s\\end{bmatrix}\\).</li>\n      <li>Find the inverse \\((sI - A)^{-1}\\): \\(\\frac{1}{s^2} \\begin{bmatrix}s&1\\\\ 0&s\\end{bmatrix}\\).</li>\n      <li>Multiply by \\(C\\) and \\(B\\): \\(H(s) = [1\\ 1] \\begin{bmatrix}s&-1\\\\ 0&s\\end{bmatrix}^{-1} \\begin{bmatrix}0\\\\ 1\\end{bmatrix}\\).</li>\n      <li>The final result is \\(H(s) = \\frac{s+1}{s^2}\\).</li>\n    </ol>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        }
+      ]
+    }
 
 
 
