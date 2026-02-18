@@ -4,6 +4,7 @@ import Card from "./Card";
 import flashIcon from "../../../assets/static/appUI/flash1.png";
 import controllerIcon from "../../../assets/static/appUI/controller_solver.svg";
 import bookIcon from "../../../assets/static/appUI/book.svg";
+import teacherCourseIcon from "../../../assets/static/appUI/teacher-courses.svg";
 
 const CardGrid = ({
   disabled,
