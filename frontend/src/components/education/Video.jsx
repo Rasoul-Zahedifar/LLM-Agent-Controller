@@ -14,6 +14,7 @@ import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blo
 import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
 import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
 import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
+import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -57,6 +58,9 @@ const video_urls = {
     },
     "routh-hurwitz": {
       "videoURL": routhCriterion
+    },
+    "steady-state-error": {
+      "videoURL": steadyStateError
     }
 }
 

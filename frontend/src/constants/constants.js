@@ -27,7 +27,8 @@ export const COURSE_FILES = {
   'block-diagram-reduction': '/content/block-diagram-reduction.json',
   'impulse-response': '/content/impulse-response.json',
   'state-space-representation': '/content/state-space-representation.json',
-  'routh-hurwitz': '/content/routh-hurwitz.json'
+  'routh-hurwitz': '/content/routh-hurwitz.json',
+  'steady-state-error': '/content/steady-state-error.json'
 }
 
 export const TITLES = {
@@ -43,7 +44,8 @@ export const TITLES = {
   'block-diagram-reduction': 'Block Diagram Reduction',
   'impulse-response': 'Impulse Response',
   'state-space-representation': 'State-space Representation',
-  'routh-hurwitz': 'Routh-Hurwitz Stability Criterion'
+  'routh-hurwitz': 'Routh-Hurwitz Stability Criterion',
+  'steady-state-error': 'Steady State Error'
 };
 
 // DeltaLearningPath Config Constants
@@ -59,6 +61,7 @@ import blockDiagramRepresentation from "../assets/static/blockDiagramRepresentat
 import blockDiagramReduction from "../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
 import impulseResponse from "../assets/static/impulseResponse/impulseResponse.mp4"
 import routhCriterion from "../assets/static/routh/routhCriterion.mp4"
+import steadyStateError from "../assets/static/steadyStateError/steadyStateError.mp4"
 
 
 export const VIDEO_URLS = {
@@ -73,7 +76,8 @@ export const VIDEO_URLS = {
   "block-diagram": {videoURL: blockDiagramRepresentation},
   "block-diagram-reduction": {videoURL: blockDiagramReduction},
   "impulse-response": {videoURL: impulseResponse},
-  "routh-hurwitz": {videoURL: routhCriterion}
+  "routh-hurwitz": {videoURL: routhCriterion},
+  "steady-state-error": {videoURL: steadyStateError}
 
 
 };

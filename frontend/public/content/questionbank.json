@@ -222,8 +222,25 @@
                 "question": "<p>Use Routh's stability criterion to determine the stability of a system with the characteristic equation:</p>\\[s^4 + 2s^3 + 3s^2 + 6s + 5 = 0\\]",
                 "solution": "<p><strong>Solution.</strong> We begin constructing the Routh array:</p><table border='1' style='width:60%; text-align:center; border-collapse: collapse; margin: 20px auto;'><tr><td>\\(s^4\\)</td><td>1</td><td>3</td><td>5</td></tr><tr><td>\\(s^3\\)</td><td>2</td><td>6</td><td>0</td></tr><tr><td>\\(s^2\\)</td><td>0</td><td>5</td><td></td></tr></table><p>We encounter a <strong>zero in the first column</strong> of the \\(s^2\\) row. We replace this zero with a small positive number \\(\\epsilon\\) to proceed:</p><table border='1' style='width:60%; text-align:center; border-collapse: collapse; margin: 20px auto;'><tr><td>\\(s^2\\)</td><td>\\(\\epsilon\\)</td><td>5</td></tr><tr><td>\\(s^1\\)</td><td>\\(c_1 = \\frac{6\\epsilon - 10}{\\epsilon}\\)</td><td>0</td></tr><tr><td>\\(s^0\\)</td><td>5</td><td></td></tr></table><p>Now, examine the signs in the first column as \\(\\epsilon \\to 0\\):</p><ul><li>\\(s^2\\) term is \\(\\epsilon\\) (Positive)</li><li>\\(s^1\\) term is \\(\\lim_{\\epsilon \\to 0} \\frac{6\\epsilon - 10}{\\epsilon} \\approx \\frac{-10}{\\text{small positive}} = -\\infty\\) (Negative)</li><li>\\(s^0\\) term is 5 (Positive)</li></ul><p>The first column signs are: (+), (+), (+), (-), (+). There are <strong>two sign changes</strong> (from \\(\\epsilon\\) to \\(c_1\\) and from \\(c_1\\) to 5). Therefore, the system is <strong>unstable</strong> with two poles in the right-half s-plane.</p>"
             }
+        ]},
+
+    {
+        "course": "steady-state-error",
+        "problems": [
+            {
+            "id": 3,
+            "title": "Zero Steady-State Error Conditions for Step Input",
+            "question": "<p>A unity negative feedback system has the following open-loop transfer function:</p>\\[G(s) = \\frac{Ks}{s + a}\\]<p>For what values of \\(a\\) and \\(K\\) will the steady-state error of the system to a unit-step input be equal to zero?</p>",
+            "solution": "<p><strong>Solution.</strong> To find the steady-state error for a unit-step input, we first calculate the positional error constant \\(K_p\\):</p>\\[K_p = \\lim_{s \\to 0} G(s) = \\lim_{s \\to 0} \\frac{Ks}{s + a} = \\frac{K(0)}{0 + a} = 0\\]<p>The steady-state error \\(e_{ss}\\) for a unit-step input is given by:</p>\\[e_{ss} = \\frac{1}{1 + K_p} = \\frac{1}{1 + 0} = 1\\]<p>Since the limit \\(K_p\\) is always zero for any finite values of \\(a\\) and \\(K\\), the steady-state error is always 1 Therefore, there are no values of \\(a\\) and \\(K\\) that can make the steady-state error zero.</p>"
+            },
+            {
+            "id": 4,
+            "title": "Stability and Error Analysis of a Type 2 System",
+            "question": "<p>Consider a unity feedback control system with the open-loop transfer function:</p>\\[G(s) = \\frac{10(s + 4)}{s^2(s + 1)}\\]<p>Calculate the steady-state error for a unit-step input.</p>",
+            "solution": "<p><strong>Solution.</strong> At first glance, the system is <strong>Type 2</strong> because of the \\(s^2\\) term in the denominator. For a stable Type 2 system, the steady-state error to a unit-step input should be zero, However, we must first verify the <strong>closed-loop stability</strong>.</p><p>The characteristic equation is \\(1 + G(s) = 0\\), which simplifies to:</p>\\[s^2(s + 1) + 10(s + 4) = s^3 + s^2 + 10s + 40 = 0\\]<p>We construct the Routh array:</p><table border='1' style='width:60%; text-align:center; border-collapse: collapse; margin: 20px auto;'><tr><td>\\(s^3\\)</td><td>1</td><td>10</td></tr><tr><td>\\(s^2\\)</td><td>1</td><td>40</td></tr><tr><td>\\(s^1\\)</td><td>\\(\\frac{(1 \\times 10) - (1 \\times 40)}{1} = -30\\)</td><td>0</td></tr><tr><td>\\(s^0\\)</td><td>40</td><td>0</td></tr></table><p>Checking the first column (1, 1, -30, 40), we see <strong>two sign changes</strong> (from 1 to -30 and from -30 to 40) This indicates that the closed-loop system is <strong>unstable</strong> For an unstable system, the output does not settle, and the steady-state error is <strong>infinity</strong>.</p>"
+            }
         ]
-    }
+        }
     
     ]
 }
