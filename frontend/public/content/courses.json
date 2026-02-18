@@ -93,7 +93,7 @@
     "title": "Routh-Hurwitz Criterion",
     "description": "Assess stability using the Routh-Hurwitz method for simple cases.",
     "slug": "routh-hurwitz",
-    "active": false
+    "active": true
   },
   {
     "title": "System Type (0, 1, 2)",

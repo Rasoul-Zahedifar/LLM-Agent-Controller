@@ -15,6 +15,7 @@ import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresen
 import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
 import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
 import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
+import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -56,7 +57,10 @@ const video_urls = {
     },
     "state-space-representation": {
         "videoURL": stateSpaceRepresentation
-      }
+      },
+    "routh-hurwitz": {
+        "videoURL": routhCriterion
+    }
 
 };
 
@@ -119,6 +123,10 @@ const suggestedVideos = {
     ],
     'state-space-representation': [
         {title: "Introduction to State-Space Equations", videoId: "hpeKrMG-WP0"}
+    ],
+    'routh-hurwitz': [
+        {title: "Routh-Hurwitz Criterion, An Introduction", videoId: "WBCZBOB3LCA"},
+        {title: "Routh-Hurwitz Criteria", videoId: "cyannwIgg1E"}
     ]
     
 };
