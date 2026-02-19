@@ -13,22 +13,81 @@ import os
 router = APIRouter()
 
 
+def _content_file_path(filename: str) -> str:
+    return os.path.join(
+        os.path.dirname(__file__),
+        '..',
+        '..',
+        'frontend',
+        'public',
+        'content',
+        filename
+    )
+
+
+def _load_json_file(path: str, default):
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def _build_question_counts_by_course():
+    quiz_data = _load_json_file(_content_file_path('quiz.json'), {})
+    sections = quiz_data.get('sections', []) if isinstance(quiz_data, dict) else []
+    question_counts = {}
+
+    if not isinstance(sections, list):
+        return question_counts
+
+    for section in sections:
+        if not isinstance(section, dict):
+            continue
+
+        course_slug = str(section.get('course') or '').strip()
+        if not course_slug:
+            continue
+
+        problems = section.get('problems')
+        question_counts[course_slug] = len(problems) if isinstance(problems, list) else 0
+
+    return question_counts
+
+
 def get_course_info():
     """Get course information including titles and question counts"""
-    # Static course information - no database needed for basic info
+    courses = _load_json_file(_content_file_path('courses.json'), [])
+    question_counts = _build_question_counts_by_course()
+
+    if isinstance(courses, list):
+        course_info = {}
+        for course in courses:
+            if not isinstance(course, dict):
+                continue
+
+            course_slug = str(course.get('slug') or '').strip()
+            if not course_slug:
+                continue
+
+            course_title = str(course.get('title') or course_slug).strip()
+            if not course_title:
+                course_title = course_slug
+
+            course_info[course_slug] = {
+                'title': course_title,
+                'total_questions': int(question_counts.get(course_slug, 0)),
+                'active': bool(course.get('active', True)),
+            }
+
+        if course_info:
+            return course_info
+
+    # Safe fallback if courses.json is missing/corrupt.
     return {
-        'ackermann': {
-            'title': "Ackermann's Formula",
-            'total_questions': 2
-        },
-        'pole-placement': {
-            'title': 'Pole Placement',
-            'total_questions': 2
-        },
-        'step-response': {
-            'title': 'Step Response',
-            'total_questions': 2
-        }
+        'ackermann': {'title': "Ackermann's Formula", 'total_questions': 2, 'active': True},
+        'pole-placement': {'title': 'Pole Placement', 'total_questions': 2, 'active': True},
+        'step-response': {'title': 'Step Response', 'total_questions': 2, 'active': True},
     }
 
 
@@ -229,7 +288,7 @@ def get_journey_lessons(
 ):
     """Get all journey lessons"""
     try:
-        # Return static journey course information
+        # Return journey course information sourced from courses.json
         base_courses = get_course_info()
 
         return [
@@ -237,6 +296,7 @@ def get_journey_lessons(
                 "id": idx + 1,
                 "course_slug": course_slug,
                 "title": course_info["title"],
+                "active": bool(course_info.get("active", True)),
                 "order": idx + 1
             }
             for idx, (course_slug, course_info) in enumerate(base_courses.items())
@@ -533,8 +593,7 @@ def get_quiz_statistics(
             if user_key not in first_time_answers:
                 first_time_answers[user_key] = answer
 
-        # Use static course information - no database needed for basic course data
-        # Only journey-relevant courses are included
+        # Use configured journey course information from courses.json/quiz.json
         base_courses = get_course_info()
 
         # For now, all base courses are considered journey courses

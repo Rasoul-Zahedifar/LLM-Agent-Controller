@@ -56,6 +56,7 @@ import differentialToTransferFunction from "../assets/static/differentialToTrans
 import blockDiagramRepresentation from "../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
 import blockDiagramReduction from "../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
 import impulseResponse from "../assets/static/impulseResponse/impulseResponse.mp4"
+import stateSpaceRepresentation from "../assets/static/stateSpace/stateSpaceRepresentation.mp4"
 
 
 export const VIDEO_URLS = {
@@ -69,7 +70,8 @@ export const VIDEO_URLS = {
   "differential-to-transfer":{videoURL: differentialToTransferFunction},
   "block-diagram": {videoURL: blockDiagramRepresentation},
   "block-diagram-reduction": {videoURL: blockDiagramReduction},
-  "impulse-response": {videoURL: impulseResponse}
+  "impulse-response": {videoURL: impulseResponse},
+  "state-space-representation": {videoURL: stateSpaceRepresentation}
 
 
 };

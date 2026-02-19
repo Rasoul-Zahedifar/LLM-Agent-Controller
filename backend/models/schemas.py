@@ -32,7 +32,7 @@ class User(UserBase):
     enable_course_reminders: Optional[bool] = True
     course_reminder_frequency: Optional[int] = 3
     enable_community_notifications: Optional[bool] = True
-    pinned_forums: Optional[str] = None
+    pinned_forums: Optional[List[str]] = None
 
     class Config:
         orm_mode = True

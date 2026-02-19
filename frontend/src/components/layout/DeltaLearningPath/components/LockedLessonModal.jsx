@@ -1,13 +1,20 @@
-// frontend/src/components/layout/DeltaLearningPath/components/LockedLessonModal.jsx
 import React from "react";
 
 export default function LockedLessonModal({
   open,
+  mode = "locked",
   onClose,
-  unlockedLesson,  // last unlocked lesson
+  targetLesson,
+  unlockedLesson,
   onGoToQuiz,
 }) {
   if (!open) return null;
+
+  const isInactiveLesson = mode === "inactive";
+  const title = isInactiveLesson ? "Lesson Not Available Yet" : "Lesson Locked";
+  const bodyText = isInactiveLesson
+    ? "This lesson is listed in the journey but its content is not active yet."
+    : "This lesson is locked. Pass the quiz of your latest unlocked lesson with at least 70% to continue.";
 
   return (
     <div
@@ -36,7 +43,9 @@ export default function LockedLessonModal({
           textAlign: "center",
         }}
       >
-        <div style={{ fontSize: "60px", marginBottom: "12px" }}>🔒</div>
+        <div style={{ fontSize: "52px", marginBottom: "12px" }}>
+          {isInactiveLesson ? "⏳" : "🔒"}
+        </div>
         <h2
           style={{
             margin: 0,
@@ -46,7 +55,7 @@ export default function LockedLessonModal({
             marginBottom: "8px",
           }}
         >
-          Lesson Locked
+          {title}
         </h2>
         <p
           style={{
@@ -57,11 +66,54 @@ export default function LockedLessonModal({
             marginBottom: "18px",
           }}
         >
-          This lesson is currently locked. To unlock it, you need to pass the
-          quiz of the last unlocked lesson with a score of at least 70%.
+          {bodyText}
         </p>
 
-        {unlockedLesson && (
+        {targetLesson && isInactiveLesson && (
+          <div
+            style={{
+              background: "rgba(108, 117, 125, 0.08)",
+              borderRadius: "12px",
+              padding: "14px",
+              marginBottom: "18px",
+              border: "1px solid rgba(108, 117, 125, 0.2)",
+              textAlign: "left",
+            }}
+          >
+            <div
+              style={{
+                fontSize: "12px",
+                fontWeight: 600,
+                color: "#6c757d",
+                marginBottom: "4px",
+                textTransform: "uppercase",
+                letterSpacing: "0.5px",
+              }}
+            >
+              Selected lesson
+            </div>
+            <div
+              style={{
+                fontSize: "15px",
+                fontWeight: 600,
+                color: "#212529",
+              }}
+            >
+              {targetLesson.title}
+            </div>
+            <div
+              style={{
+                fontSize: "12px",
+                color: "#6c757d",
+                marginTop: "2px",
+              }}
+            >
+              Coming soon
+            </div>
+          </div>
+        )}
+
+        {unlockedLesson && !isInactiveLesson && (
           <div
             style={{
               background: "rgba(102, 126, 234, 0.08)",
@@ -127,7 +179,7 @@ export default function LockedLessonModal({
           >
             Close
           </button>
-          {unlockedLesson && (
+          {unlockedLesson && !isInactiveLesson && (
             <button
               onClick={onGoToQuiz}
               style={{
@@ -135,8 +187,7 @@ export default function LockedLessonModal({
                 padding: "10px",
                 borderRadius: "8px",
                 border: "none",
-                background:
-                  "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
                 color: "#fff",
                 cursor: "pointer",
                 fontWeight: 600,
