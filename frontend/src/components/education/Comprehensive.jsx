@@ -15,6 +15,8 @@ import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresen
 import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
 import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
 import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
+import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
+import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -56,7 +58,13 @@ const video_urls = {
     },
     "state-space-representation": {
         "videoURL": stateSpaceRepresentation
-      }
+      },
+    "routh-hurwitz": {
+        "videoURL": routhCriterion
+    },
+    "steady-state-error": {
+        "videoURL": steadyStateError
+    }
 
 };
 
@@ -119,6 +127,14 @@ const suggestedVideos = {
     ],
     'state-space-representation': [
         {title: "Introduction to State-Space Equations", videoId: "hpeKrMG-WP0"}
+    ],
+    'routh-hurwitz': [
+        {title: "Routh-Hurwitz Criterion, An Introduction", videoId: "WBCZBOB3LCA"},
+        {title: "Routh-Hurwitz Criteria", videoId: "cyannwIgg1E"}
+    ],
+    'steady-state-error': [
+        {title: "Final Value Theorem and Steady State Error", videoId: "PXxveGoNRUw"},
+        {title: "Steady State Error", videoId: "gR5nDxw5lds"}
     ]
     
 };
