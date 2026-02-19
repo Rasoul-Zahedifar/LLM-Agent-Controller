@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { API_BASE_URL, LESSONS, ALL_INTERESTS, ONBOARDING_COURSES } from '../../../constants/constants';
+import { API_BASE_URL, LESSONS as DEFAULT_LESSONS, ALL_INTERESTS, ONBOARDING_COURSES } from '../../../constants/constants';
 import UserAvatarCircle from '../../common/UserAvatarCircle';
 import './style/Users.css';
 
@@ -18,9 +18,56 @@ const Users = ({ users, onUsersChange }) => {
   const [resetConfirm, setResetConfirm] = useState(null);
   const [adminPassword, setAdminPassword] = useState('');
   const [editLoading, setEditLoading] = useState(false);
+  const [journeyLessons, setJourneyLessons] = useState(
+    DEFAULT_LESSONS.map((lesson, index) => ({
+      id: lesson.id,
+      title: lesson.title,
+      topic: lesson.topic || '',
+      order: index + 1,
+      active: true,
+    }))
+  );
 
   // Get admin token from localStorage
   const getAdminToken = () => localStorage.getItem('admin_token');
+
+  const loadJourneyLessons = async () => {
+    try {
+      const token = getAdminToken();
+      const response = await fetch(`${API_BASE_URL}/api/admin/journey-lessons`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) return;
+
+      const lessons = await response.json();
+      if (!Array.isArray(lessons)) return;
+
+      const normalizedLessons = lessons
+        .map((lesson, index) => ({
+          id: String(lesson?.course_slug || lesson?.id || '').trim(),
+          title: String(lesson?.title || lesson?.course_slug || `Lesson ${index + 1}`).trim(),
+          topic: String(lesson?.topic || '').trim(),
+          order: typeof lesson?.order === 'number' ? lesson.order : index + 1,
+          active: lesson?.active !== false,
+        }))
+        .filter((lesson) => lesson.id)
+        .sort((a, b) => a.order - b.order);
+
+      if (normalizedLessons.length > 0) {
+        setJourneyLessons(normalizedLessons);
+      }
+    } catch (error) {
+      console.error('Error loading journey lessons:', error);
+    }
+  };
+
+  useEffect(() => {
+    loadJourneyLessons();
+  }, []);
 
   // Toggle user expansion
   const toggleUserExpansion = async (userId) => {
@@ -153,11 +200,14 @@ const Users = ({ users, onUsersChange }) => {
     // Calculate initial locked_lessons based on current system logic
     const currentLockedLessons = userDetails[user.id]?.locked_lessons || {};
     const initialLockedLessons = {};
-    LESSONS.forEach((lesson, index) => {
+    const firstActiveLessonIndex = journeyLessons.findIndex((lesson) => lesson.active !== false);
+    const unlockedByDefaultIndex = firstActiveLessonIndex >= 0 ? firstActiveLessonIndex : 0;
+
+    journeyLessons.forEach((lesson, index) => {
       // If explicitly set, use that value; otherwise use system default
       initialLockedLessons[lesson.id] = currentLockedLessons[lesson.id] !== undefined
         ? currentLockedLessons[lesson.id]
-        : (index !== 0); // First lesson unlocked by default
+        : (lesson.active === false ? true : index !== unlockedByDefaultIndex); // First active lesson unlocked by default
     });
 
     setEditForm({
@@ -528,16 +578,15 @@ const Users = ({ users, onUsersChange }) => {
                             <h5>🔓 Journey Lesson Access & Reset:</h5>
                             <p className="form-help">Uncheck lessons to unlock them for the user. Click reset to clear progress.</p>
                             <div className="lessons-access-grid">
-                              {LESSONS.map((lesson) => {
+                              {journeyLessons.map((lesson) => {
                                 const isLocked = editForm.locked_lessons?.[lesson.id] === true;
-                                const quizScore = userDetails[editingUser]?.quiz_scores?.[lesson.id];
-
                                 return (
                                   <div key={lesson.id} className="lesson-access-item-with-reset">
                                     <label className="lesson-access-item">
                                       <input
                                         type="checkbox"
                                         checked={!isLocked}
+                                        disabled={lesson.active === false}
                                         onChange={(e) => {
                                           const newLockedLessons = { ...editForm.locked_lessons };
                                           if (e.target.checked) {
@@ -549,14 +598,18 @@ const Users = ({ users, onUsersChange }) => {
                                         }}
                                       />
                                       <span className="lesson-name">{lesson.title}</span>
-                                      <span className="lesson-topic">({lesson.topic})</span>
+                                      {lesson.active === false ? (
+                                        <span className="lesson-topic">(Inactive)</span>
+                                      ) : lesson.topic ? (
+                                        <span className="lesson-topic">({lesson.topic})</span>
+                                      ) : null}
                                     </label>
                                     <button
                                       type="button"
                                       className="lesson-reset-btn"
                                       onClick={() => handleResetLesson(lesson.id)}
                                       title={`Reset progress for ${lesson.title}`}
-                                      disabled={editLoading}
+                                      disabled={editLoading || lesson.active === false}
                                     >
                                       🔄 Reset
                                     </button>
@@ -675,60 +728,67 @@ const Users = ({ users, onUsersChange }) => {
                             <div className="quiz-summary">
                               <div className="quiz-section-title">🗺️ Journey Progress:</div>
                               {/* Show all lessons with their status */}
-                              {userDetails[user.id].courses_info ? LESSONS.map((lesson) => {
-                                const courseInfo = userDetails[user.id].courses_info[lesson.id];
-                                if (!courseInfo) return null;
-
+                              {userDetails[user.id].courses_info ? journeyLessons.map((lesson) => {
+                                const courseInfo = userDetails[user.id].courses_info?.[lesson.id];
                                 const lockedLessons = userDetails[user.id].locked_lessons || {};
                                 const quizScores = userDetails[user.id].quiz_scores || {};
-
-                                // Check if lesson is locked
-                                // If explicitly set to false, it's unlocked
-                                // If explicitly set to true, it's locked
-                                // If not defined, assume locked (except first lesson)
-                                const lessonIndex = LESSONS.findIndex(l => l.id === lesson.id);
+                                const lessonIndex = journeyLessons.findIndex(l => l.id === lesson.id);
+                                const firstActiveLessonIndex = journeyLessons.findIndex((l) => l.active !== false);
+                                const unlockedByDefaultIndex = firstActiveLessonIndex >= 0 ? firstActiveLessonIndex : 0;
                                 const explicitLockStatus = lockedLessons[lesson.id];
-                                const isLocked = explicitLockStatus !== undefined ? explicitLockStatus : (lessonIndex !== 0);
+                                const isLocked = lesson.active === false
+                                  ? true
+                                  : (explicitLockStatus !== undefined ? explicitLockStatus : (lessonIndex !== unlockedByDefaultIndex));
                                 const score = quizScores[lesson.id];
 
                                 let statusText = '';
                                 let statusColor = 'rgba(255,255,255,0.7)';
+                                let stateClass = 'is-open';
+                                let stateIndicatorClass = 'open';
 
-                                if (isLocked) {
+                                if (lesson.active === false) {
+                                  statusText = 'Inactive';
+                                  statusColor = 'rgba(148, 163, 184, 0.85)';
+                                  stateClass = 'is-inactive';
+                                  stateIndicatorClass = 'inactive';
+                                } else if (isLocked) {
                                   statusText = 'Locked';
-                                  statusColor = 'rgba(239, 68, 68, 0.8)'; // Red for locked
+                                  statusColor = 'rgba(239, 68, 68, 0.8)';
+                                  stateClass = 'is-locked';
+                                  stateIndicatorClass = 'locked';
                                 } else if (score !== undefined && score !== null) {
                                   let percentage = 0;
+                                  const totalQuestions = courseInfo?.total_questions || score?.total || 0;
 
                                   if (typeof score === 'number') {
                                     percentage = score;
                                     statusText = `${score}%`;
                                   } else if (typeof score === 'object' && score !== null) {
-                                    // Check if it's the journey format: {score, total, percentage}
-                                    if (score.hasOwnProperty('score') && score.hasOwnProperty('total')) {
+                                    if (Object.prototype.hasOwnProperty.call(score, 'score') && Object.prototype.hasOwnProperty.call(score, 'total')) {
                                       const { score: correctCount, total, percentage: scorePercentage } = score;
                                       percentage = scorePercentage;
                                       statusText = `${correctCount}/${total} correct (${Math.round(percentage)}%)`;
                                     } else {
-                                      // Fallback for other object formats
                                       const correctAnswers = Object.values(score).filter(v => v === true).length;
-                                      percentage = courseInfo.total_questions > 0 ? (correctAnswers / courseInfo.total_questions) * 100 : 0;
-                                      statusText = `${correctAnswers}/${courseInfo.total_questions} correct (${Math.round(percentage)}%)`;
+                                      percentage = totalQuestions > 0 ? (correctAnswers / totalQuestions) * 100 : 0;
+                                      statusText = `${correctAnswers}/${totalQuestions} correct (${Math.round(percentage)}%)`;
                                     }
                                   } else {
                                     statusText = `${score}`;
                                   }
 
-                                  // Color based on performance: <70% yellow, >=70% green
                                   statusColor = percentage < 70 ? 'rgba(245, 158, 11, 0.8)' : 'rgba(16, 185, 129, 0.8)';
                                 } else {
                                   statusText = 'Not started (0%)';
-                                  statusColor = 'rgba(245, 158, 11, 0.8)'; // Yellow for not started
+                                  statusColor = 'rgba(245, 158, 11, 0.8)';
                                 }
 
                                 return (
-                                  <div key={`lesson-${lesson.id}`} className="quiz-course-item">
-                                    <span className="course-name">{lesson.title}:</span>
+                                  <div key={`lesson-${lesson.id}`} className={`quiz-course-item ${stateClass}`}>
+                                    <span className="course-name-wrap">
+                                      <span className={`course-state-indicator ${stateIndicatorClass}`} />
+                                      <span className="course-name">{lesson.title}:</span>
+                                    </span>
                                     <span className="quiz-stats" style={{ color: statusColor }}>
                                       {statusText}
                                     </span>
@@ -952,7 +1012,7 @@ const Users = ({ users, onUsersChange }) => {
 
             <div className="edit-confirm-body">
               <div className="reset-lesson-info">
-                <p><strong>Lesson:</strong> {LESSONS.find(l => l.id === resetConfirm)?.title}</p>
+                <p><strong>Lesson:</strong> {journeyLessons.find(l => l.id === resetConfirm)?.title}</p>
                 <p><strong>Action:</strong> This will delete all quiz answers and reset progress for this lesson.</p>
                 <p className="warning-text">⚠️ This action cannot be undone!</p>
               </div>

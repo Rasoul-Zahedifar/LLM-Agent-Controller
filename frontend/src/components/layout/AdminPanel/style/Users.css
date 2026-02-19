@@ -398,6 +398,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .quiz-section-title {
@@ -413,21 +416,70 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
+  padding: 9px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.2s ease;
+}
+
+.quiz-course-item:hover {
+  border-color: rgba(96, 165, 250, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.quiz-course-item.is-locked {
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.quiz-course-item.is-inactive {
+  border-color: rgba(148, 163, 184, 0.25);
+  opacity: 0.85;
+}
+
+.course-name-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.course-state-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+}
+
+.course-state-indicator.open {
+  background: #10b981;
+}
+
+.course-state-indicator.locked {
+  background: #ef4444;
+}
+
+.course-state-indicator.inactive {
+  background: #94a3b8;
 }
 
 .course-name {
   font-weight: 600;
   color: white;
   font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .quiz-stats {
   color: rgba(186, 230, 253, 0.9);
   font-size: 12px;
   font-weight: 500;
+  text-align: right;
+  margin-left: 12px;
+  flex-shrink: 0;
 }
 
 .delete-confirm-overlay {

@@ -62,6 +62,7 @@ import blockDiagramReduction from "../assets/static/blockDiagramReduction/blockD
 import impulseResponse from "../assets/static/impulseResponse/impulseResponse.mp4"
 import routhCriterion from "../assets/static/routh/routhCriterion.mp4"
 import steadyStateError from "../assets/static/steadyStateError/steadyStateError.mp4"
+import stateSpaceRepresentation from "../assets/static/stateSpace/stateSpaceRepresentation.mp4"
 
 
 export const VIDEO_URLS = {
@@ -75,9 +76,7 @@ export const VIDEO_URLS = {
   "differential-to-transfer":{videoURL: differentialToTransferFunction},
   "block-diagram": {videoURL: blockDiagramRepresentation},
   "block-diagram-reduction": {videoURL: blockDiagramReduction},
-  "impulse-response": {videoURL: impulseResponse},
-  "routh-hurwitz": {videoURL: routhCriterion},
-  "steady-state-error": {videoURL: steadyStateError}
+  "impulse-response": {videoURL: impulseResponse}
 
 
 };

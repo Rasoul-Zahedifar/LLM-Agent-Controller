@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { API_BASE_URL, LESSONS, ONBOARDING_COURSES, ALL_INTERESTS } from '../../../constants/constants';
+import { API_BASE_URL, ONBOARDING_COURSES, ALL_INTERESTS } from '../../../constants/constants';
 import './style/Monitoring.css';
 
 const Monitoring = () => {
@@ -49,7 +49,7 @@ const Monitoring = () => {
     }
   };
 
-  // Load journey lessons (now static)
+  // Load journey lessons
   const loadJourneyLessons = async () => {
     try {
       const token = getAdminToken();
@@ -62,16 +62,21 @@ const Monitoring = () => {
 
       if (response.ok) {
         const lessons = await response.json();
-        setJourneyLessons(lessons);
+        const normalizedLessons = Array.isArray(lessons)
+          ? lessons
+            .map((lesson, index) => ({
+              ...lesson,
+              course_slug: lesson?.course_slug || lesson?.id || '',
+              order: typeof lesson?.order === 'number' ? lesson.order : index + 1,
+            }))
+            .filter((lesson) => lesson.course_slug)
+            .sort((a, b) => a.order - b.order)
+          : [];
+        setJourneyLessons(normalizedLessons);
       }
     } catch (error) {
       console.error('Error loading journey lessons:', error);
-      // Fallback to static data
-      setJourneyLessons([
-        { id: 1, course_slug: 'ackermann', title: "Ackermann's Formula", order: 1 },
-        { id: 2, course_slug: 'pole-placement', title: 'Pole Placement', order: 2 },
-        { id: 3, course_slug: 'step-response', title: 'Step Response', order: 3 }
-      ]);
+      setJourneyLessons([]);
     }
   };
 
@@ -153,16 +158,6 @@ const Monitoring = () => {
     acc[stat.course].push(stat);
     return acc;
   }, {});
-
-  const getCourseTitle = (courseSlug) => {
-    const titles = {
-      'ackermann': "Ackermann's Formula",
-      'pole-placement': 'Pole Placement',
-      'step-response': 'Step Response',
-      'bode-plot': 'Bode Plot'
-    };
-    return titles[courseSlug] || courseSlug.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase());
-  };
 
   return (
     <div className="monitoring-container">
