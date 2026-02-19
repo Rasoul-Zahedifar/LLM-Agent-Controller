@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 
-const useHelpTour = () => {
+const useHelpTour = (showTeacherCourses = false) => {
   const [active, setActive] = useState(false);
   const [step, setStep] = useState(0);
 
-  const steps = [
+  const baseSteps = [
     {
       title: "Your Rank & Score",
       description: "Displays your current performance level, ranking status, and cumulative score, providing a concise overview of your progress within the platform.",
@@ -86,6 +86,17 @@ const useHelpTour = () => {
       getElement: () => document.querySelector(".bottom-icon-search"),
     },
   ];
+
+  const teacherCoursesStep = {
+    title: "Teacher Courses",
+    description: "This card opens the dedicated teacher course workspace where instructors can create, manage, and organize their own courses and class components.",
+    position: "left",
+    getElement: () => document.querySelector(".card.teacher-courses"),
+  };
+
+  const steps = showTeacherCourses
+    ? [...baseSteps.slice(0, 9), teacherCoursesStep, ...baseSteps.slice(9)]
+    : baseSteps;
 
   return {
     active,
