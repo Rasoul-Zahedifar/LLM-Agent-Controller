@@ -21,6 +21,7 @@ export interface IPreferences {
 }
 
 export interface IControllerMessage {
+    answering_mode?: string;
     learning_graph?: {
         nodes: {
             id: string

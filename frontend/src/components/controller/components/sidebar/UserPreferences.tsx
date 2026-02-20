@@ -7,15 +7,24 @@ import { IPreferences, ISidebarData } from "../../interface";
 
 interface IProps {
     onPreferenceChange?: (pref: IPreferences) => void;
-    data: ISidebarData
+    data: ISidebarData;
     setData: React.Dispatch<React.SetStateAction<ISidebarData | null>>;
+    /** When set, dropdown shows this (session's mode); otherwise shows data.answering_mode */
+    activeSessionMode?: string | null;
+    /** When true, session has messages and dropdown is locked to session mode */
+    sessionStarted?: boolean;
 }
 
 const UserPreferences = ({
     data,
     setData,
-    onPreferenceChange
+    onPreferenceChange,
+    activeSessionMode = null,
+    sessionStarted = false,
 }: IProps) => {
+    const displayedMode = sessionStarted
+        ? (activeSessionMode ?? data.answering_mode ?? "result-only")
+        : (data.answering_mode ?? "result-only");
     const updatePreferences = useCallback((updates: Partial<IPreferences>) => {
             fetchInstance<IPreferences>("/api/controller/preferences", "PUT", updates)
                 .then((pref)=>{
@@ -52,7 +61,7 @@ const UserPreferences = ({
         <>
             <ModelSelect data={data} onModelChange={onModelChange}/>
             <TemperatureSelect data={data} onTemperatureChange={onTemperatureChange}/>
-            <ModeSelect data={data} onAnsweringModeChange={onAnsweringModeChange}/>
+            <ModeSelect displayedMode={displayedMode} onAnsweringModeChange={onAnsweringModeChange} disabled={sessionStarted}/>
         </>
     )
 }
