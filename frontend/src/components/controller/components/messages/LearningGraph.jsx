@@ -143,6 +143,8 @@ export default function LearningGraph({ graph, onNodeClick }) {
           nodesDraggable={false}
           nodesConnectable={false}
           zoomOnScroll={false}
+          zoomOnPinch={false}
+          zoomOnDoubleClick={false}
           panOnDrag={false}
           preventScrolling={true}
           proOptions={{ hideAttribution: true }}
