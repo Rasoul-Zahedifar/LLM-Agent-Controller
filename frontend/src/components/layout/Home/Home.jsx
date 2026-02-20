@@ -41,7 +41,6 @@ const Home = () => {
   const navigate = useNavigate();
   const journey = useJourney();
   const search = useSearch(navigate);
-  const help = useHelpTour();
 
   const [userScore, setUserScore] = useState(0);
   const [scoreLoading, setScoreLoading] = useState(true);
@@ -49,6 +48,7 @@ const Home = () => {
   const [canAccessTeacherCourses, setCanAccessTeacherCourses] = useState(
     hasTeacherCourseAccess()
   );
+  const help = useHelpTour(canAccessTeacherCourses);
 
   const [isStreakPopupOpen, setIsStreakPopupOpen] = useState(false);
   const [isDailyQuestionOpen, setIsDailyQuestionOpen] = useState(false);
