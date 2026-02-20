@@ -1,5 +1,6 @@
 // frontend/src/components/layout/Home/BottomBar/BottomBar.jsx
 
+import React from "react";
 import HelpButton from "./HelpButton";
 import SearchMenu from "./SearchMenu";
 import FeedbackButton from "./FeedbackButton";

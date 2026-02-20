@@ -1,3 +1,5 @@
+import React from "react";
+
 interface IProps {
     displayedMode: string;
     onAnsweringModeChange: (value: string) => void;

@@ -1,4 +1,5 @@
 // frontend/src/components/layout/Home/CardGrid.jsx
+import React from "react";
 import Card from "./Card";
 
 import flashIcon from "../../../assets/static/appUI/flash1.png";

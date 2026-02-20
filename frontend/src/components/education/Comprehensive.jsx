@@ -1,5 +1,6 @@
 // frontend/src/components/education/Comprehensive.jsx
 
+import React from "react";
 import { Link, useParams } from "react-router-dom";
 import Notes from "./Notes";
 import VideoPlayer from "../video/VideoPlayer";
