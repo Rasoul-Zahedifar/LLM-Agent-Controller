@@ -449,7 +449,37 @@
           "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The root locus shows poles at \\(s = -1\\) and \\(s = -3\\). The characteristic equation is derived from \\(1 + k\\frac{1}{(s+1)(s+3)} = 0\\), which simplifies to \\(s^{2}+4s+3+k=0\\).</p>\n    <p>Comparing this to the standard second-order form \\(s^2 + 2\\xi\\omega_n s + \\omega_n^2 = 0\\), we find that \\(2\\xi\\omega_n = 4\\).</p>\n    <p>Given the requirement that the damping coefficient \\(\\xi = \\frac{\\sqrt{2}}{2}\\), we calculate the natural frequency: \\(\\omega_n = \\frac{4}{2(\\sqrt{2}/2)} = 2\\sqrt{2}\\).</p>\n    <p>The time constant \\(\\tau\\) for the system is defined as \\(\\tau = \\frac{1}{\\omega_n}\\). Substituting the values: \\(\\tau = \\frac{1}{2\\sqrt{2}} = \\frac{\\sqrt(2)}{4}\\approx 0.35\\).</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
           "correct_option": 2
         }
-      ]}
+      ]},
+
+    {
+      "course": "stability-concept",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>A linear time-invariant (LTI) system is excited by a constant unit step input \\(r(t) = 1(t)\\). The resulting output response is observed to be \\(c(t) = 5(1 - \\cos(2t))\\). Based on this observation, which of the following statements is true regarding the system's stability?</p>",
+          "options": [
+            "The system is BIBO stable because the output is bounded.",
+            "The system is unstable because the output does not settle to a single constant value.",
+            "The system is marginally stable because it has non-repeated poles on the \\(j\\omega\\) axis.",
+            "The system is BIBO stable because the transient response eventually vanishes."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The output expression is \\(c(t) = 5 - 5\\cos(2t)\\). This response consists of a constant value and a sustained oscillation that never decays.</p>\n    <p>In control theory, a system that produces sustained oscillations of constant amplitude in response to an impulse (or a bounded response to a step that doesn't decay) is classified as <strong>marginally stable</strong>.</p>\n    <p>This behavior indicates that the system's closed-loop poles are located precisely on the imaginary axis (at \\(s = \\pm j2\\)). Since the poles are not in the Left-Half Plane, the transient does not vanish, making it NOT strictly BIBO stable, but since it doesn't grow to infinity, it is not unstable.</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        },
+        {
+          "id": 2,
+          "question": "<p>An engineer is reviewing the pole-zero map of three different control systems. Which system will exhibit the fastest decay of transient oscillations, assuming all other parameters are equal?</p>",
+          "options": [
+            "System A: Poles at \\(s = -0.5 \\pm j10\\)",
+            "System B: Poles at \\(s = -5 \\pm j10\\)",
+            "System C: Poles at \\(s = -5 \\pm j2\\)",
+            "Both System B and System C will decay at the same rate."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The <strong>rate of decay</strong> of a transient response is determined exclusively by the <strong>real part</strong> (\\(\\sigma\\)) of the system's poles. The time-domain envelope of the oscillation follows the form \\(e^{\\sigma t}\\).</p>\n    <p>For System A, the decay envelope is \\(e^{-0.5t}\\), which is a very slow decay. For System B and System C, the decay envelope is \\(e^{-5t}\\).</p>\n    <p>The imaginary part (\\(j\\omega\\)) determines the frequency of oscillation but does not affect how quickly the amplitude diminishes. Therefore, any systems sharing the same negative real part will settle at the same exponential rate.</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 3
+        }
+      ]
+    }
 
 
 

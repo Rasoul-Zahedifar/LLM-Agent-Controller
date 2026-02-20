@@ -75,7 +75,7 @@
     "title": "Concept of Stability",
     "description": "Introduce the concept of stability and its importance in control systems.",
     "slug": "stability-concept",
-    "active": false
+    "active": true
   },
   {
     "title": "Characteristic Equation",

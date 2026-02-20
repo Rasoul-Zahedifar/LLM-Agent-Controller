@@ -18,6 +18,7 @@ import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceR
 import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
 import rootLocus from "../../assets/static/rootLocus/rootLocus.mp4"
+import stabilityConcept from "../../assets/static/stabilityConcept/stabilityConcept.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -68,8 +69,10 @@ const video_urls = {
     },
     "root-locus": {
         "videoURL": rootLocus
+    },
+    "stability-concept": {
+        "videoURL": stabilityConcept
     }
-
 };
 
 const titles = {
@@ -143,6 +146,9 @@ const suggestedVideos = {
     'root-locus': [
         {title: "What is Root Locus Plot?", videoId: "4cMHfTsPz3M"},
         {title: "The Root Locus Method - Introduction", videoId: "CRvVDoQJjYI"}
+    ],
+    'stability-concept': [
+        {title: "Introduction to System Stability and Control", videoId: "uqjKG32AkC4"}
     ]
     
 };
