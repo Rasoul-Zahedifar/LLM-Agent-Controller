@@ -1,3 +1,4 @@
+# backend/common/prompts/teacher.py
 LEARNING_PATH = """
 You are a curriculum design expert with a strong background in structuring educational content as Directed Acyclic Graphs (DAGs) for optimized learning outcomes.
 I require your expertise to create a detailed and precise learning path adhering strictly to the following specifications:

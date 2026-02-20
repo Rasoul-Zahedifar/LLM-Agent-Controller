@@ -1,3 +1,4 @@
+# backend/routers/courses.py
 import json
 
 from fastapi import APIRouter, Depends, HTTPException

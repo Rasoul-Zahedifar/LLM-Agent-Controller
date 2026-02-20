@@ -1,7 +1,6 @@
 # backend/db/sessions.py
 
 from langchain_classic.memory import ConversationBufferMemory
-from models.plan import TeachingPlan
 from db.custom_chat_history import CustomChatMessageHistory
 import os
 import shutil

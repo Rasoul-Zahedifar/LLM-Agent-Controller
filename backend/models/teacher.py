@@ -1,3 +1,4 @@
+# backend/models/teacher.py
 from typing import List, TypedDict, Optional
 
 class Node(TypedDict):

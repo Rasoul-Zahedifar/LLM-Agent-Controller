@@ -1,4 +1,4 @@
-// Content Admin Panel - Clean & Optimized Implementation
+// frontend/src/components/layout/AdminPanel/Content.jsx
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';

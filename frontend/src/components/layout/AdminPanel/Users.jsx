@@ -1,3 +1,4 @@
+// frontend/src/components/layout/AdminPanel/Users.jsx
 import React, { useState, useEffect } from 'react';
 import { API_BASE_URL, LESSONS as DEFAULT_LESSONS, ALL_INTERESTS, ONBOARDING_COURSES } from '../../../constants/constants';
 import UserAvatarCircle from '../../common/UserAvatarCircle';

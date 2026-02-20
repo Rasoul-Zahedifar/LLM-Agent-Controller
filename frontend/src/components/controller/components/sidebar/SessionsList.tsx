@@ -1,3 +1,4 @@
+// frontend/src/components/controller/components/sidebar/SessionsList.tsx
 import React from "react";
 import { useActiveSessionID } from "../../useActiveSessionID";
 import { ISidebarData } from "../../interface";

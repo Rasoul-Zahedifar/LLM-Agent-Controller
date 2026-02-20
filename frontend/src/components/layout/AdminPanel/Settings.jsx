@@ -1,3 +1,4 @@
+// frontend/src/components/layout/AdminPanel/Settings.jsx
 import React, { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../../../constants/constants';
 import './style/Settings.css';

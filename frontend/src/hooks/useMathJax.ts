@@ -1,3 +1,4 @@
+// frontend/src/hooks/useMathJax.ts
 import { useEffect } from "react";
 
 export function useMathJax(deps: unknown[] = []) {

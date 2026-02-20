@@ -6,8 +6,8 @@ import { useMathJax } from "../../../hooks/useMathJax";
 
 
 interface IResultsProp {
-    results: IControllerMessage["results"]
-    step_side: IControllerMessage["step_side"]
+    results: NonNullable<IControllerMessage["results"]>
+    step_side: NonNullable<IControllerMessage["step_side"]>
 }
 
 const Results = ({

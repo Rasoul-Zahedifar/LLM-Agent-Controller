@@ -1,4 +1,4 @@
-// frontend/src/components/controller/components/PaintCanvas.tsx
+// frontend/src/components/controller/components/messages/PaintCanvas.tsx
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import "./PaintCanvas.css";

@@ -1,3 +1,4 @@
+// frontend/src/components/layout/Maintenance/MaintenanceMode.jsx
 import React, { useEffect, useState } from 'react';
 import './style/MaintenanceMode.css';
 

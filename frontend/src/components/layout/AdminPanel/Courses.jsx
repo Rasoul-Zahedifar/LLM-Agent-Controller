@@ -1,3 +1,4 @@
+// frontend/src/components/layout/AdminPanel/Courses.jsx
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../../constants/constants';

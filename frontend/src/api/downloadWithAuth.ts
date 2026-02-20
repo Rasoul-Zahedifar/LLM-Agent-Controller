@@ -1,3 +1,4 @@
+// frontend/src/api/downloadWithAuth.ts
 import { API_BASE_URL, STORAGE_KEYS } from '../constants/constants';
 
 function extractFilename(dispositionHeader: string | null, fallback: string): string {

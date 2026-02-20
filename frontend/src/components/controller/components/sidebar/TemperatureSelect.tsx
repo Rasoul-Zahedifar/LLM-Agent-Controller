@@ -1,3 +1,4 @@
+// frontend/src/components/controller/components/sidebar/TemperatureSelect.tsx
 import React, { useEffect, useState } from "react";
 import { ISidebarData } from "../../interface"
 import { useDebounce } from "../../../../hooks/useDebouncedValue";

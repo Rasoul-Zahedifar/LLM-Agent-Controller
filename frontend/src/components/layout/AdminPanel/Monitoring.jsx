@@ -1,3 +1,4 @@
+// frontend/src/components/layout/AdminPanel/Monitoring.jsx
 import React, { useState, useEffect } from 'react';
 import { API_BASE_URL, ONBOARDING_COURSES, ALL_INTERESTS } from '../../../constants/constants';
 import './style/Monitoring.css';
@@ -9,7 +10,6 @@ const Monitoring = () => {
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [loadingStats, setLoadingStats] = useState(true);
   const [userLimit, setUserLimit] = useState(10);
-  const [showAllUsers, setShowAllUsers] = useState(false);
   const [expandedCourses, setExpandedCourses] = useState({}); // All courses start collapsed
   const [userAnalytics, setUserAnalytics] = useState(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(true);

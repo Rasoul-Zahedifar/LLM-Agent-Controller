@@ -1,3 +1,4 @@
+// frontend/src/components/layout/DeltaLearningPath/components/Sidebar.jsx
 import React, { memo } from "react";
 import { SECTION_KEYS, SECTION_LABELS } from "../config/sectionConfig";
 

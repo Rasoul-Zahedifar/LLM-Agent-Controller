@@ -1,3 +1,4 @@
+// frontend/src/components/layout/TeacherStudent/TeacherStudentCommunication.jsx
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import fetchInstance from '../../../api/fetchInstance';

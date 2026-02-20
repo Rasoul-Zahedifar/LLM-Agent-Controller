@@ -1,3 +1,4 @@
+// frontend/src/components/layout/DeltaLearningPath/components/LockedLessonModal.jsx
 import React from "react";
 
 export default function LockedLessonModal({

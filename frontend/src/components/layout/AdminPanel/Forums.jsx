@@ -1,4 +1,4 @@
-// Forums Admin Panel - Clean & Optimized Implementation
+// frontend/src/components/layout/AdminPanel/Forums.jsx
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
