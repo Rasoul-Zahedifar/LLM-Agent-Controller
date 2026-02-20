@@ -420,8 +420,36 @@
           "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The system is Type 0 because there are no poles at the origin.</p>\n    <p>For a unit-step input, the steady-state error is given by \\(e_{ss} = \\frac{1}{1 + K_p}\\).</p>\n    <p>We calculate the positional error constant: \\(K_p = \\lim_{s \\to 0} G(s) = \\lim_{s \\to 0} \\frac{K(s - 1)}{(s + 1)^2} = -K\\).</p>\n    <p>Substituting \\(K_p\\) into the error formula: \\(e_{ss} = \\frac{1}{1 - K}\\).</p>\n    <p>Note: For the system to be stable, the characteristic equation \\(s^2 + (2 + K)s + 1 - K = 0\\) must satisfy \\(-2 < K < 1\\) Within this range, the error is constant.</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
           "correct_option": 3
         }
-      ]
-    }
+      ]},
+
+    {
+      "course": "root-locus",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>The root locus of the characteristic equation for a control system is shown in the figure. Determine the corresponding characteristic equation for the system.</p><img src=\"../../../src/assets/static/rootLocus/root-locus-quiz-1.png\" alt=\"root-locus-quiz-1\" style=\"max-width:40%; display: block; margin: auto;\" />",
+          "options": [
+            "\\(s^{4}+15s^{3}+8s^{2}+s+k=0\\)",
+            "\\(s^{3}+12s^{2}+8s+k=0\\)",
+            "\\(s^{2}+8s+16+k=0\\)",
+            "\\(s^{4}+12s^{3}+48s^{2}+64s+k=0\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>Based on the root locus plot, there are four branches departing from the poles, which implies the relative degree of the system is four.</p>\n    <p>The plot indicates a pole at the origin (\\(s = 0\\)) and a triple pole at \\(s = -4\\) because the locus to the right of \\(s = -4\\) exists, but does not continue along the entire negative real axis.</p>\n    <p>The open-loop transfer function is expressed as \\(1 + k\\frac{1}{s(s+4)^{3}} = 0\\).</p>\n    <p>Expanding the term \\((s+4)^3 = s^3 + 12s^2 + 48s + 64\\). Multiplying by \\(s\\) and adding the gain \\(k\\) results in: \\[s^{4}+12s^{3}+48s^{2}+64s+k=0\\].</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 3
+        },
+        {
+          "id": 2,
+          "question": "<p>The root locus of a system's characteristic equation is shown below. When the damping coefficients of the closed-loop poles are equal to \\(\\frac{\\sqrt{2}}{2}\\), determine the system time constant \\(\\tau\\).</p><img src=\"../../../src/assets/static/rootLocus/root-locus-quiz-2.png\" alt=\"root-locus-quiz-2\" style=\"max-width:40%; display: block; margin: auto;\" />",
+          "options": [
+            "\\(\\tau = 0.5\\)",
+            "\\(\\tau = 2\\)",
+            "\\(\\tau = 0.35\\)",
+            "\\(\\tau = 0.8\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The root locus shows poles at \\(s = -1\\) and \\(s = -3\\). The characteristic equation is derived from \\(1 + k\\frac{1}{(s+1)(s+3)} = 0\\), which simplifies to \\(s^{2}+4s+3+k=0\\).</p>\n    <p>Comparing this to the standard second-order form \\(s^2 + 2\\xi\\omega_n s + \\omega_n^2 = 0\\), we find that \\(2\\xi\\omega_n = 4\\).</p>\n    <p>Given the requirement that the damping coefficient \\(\\xi = \\frac{\\sqrt{2}}{2}\\), we calculate the natural frequency: \\(\\omega_n = \\frac{4}{2(\\sqrt{2}/2)} = 2\\sqrt{2}\\).</p>\n    <p>The time constant \\(\\tau\\) for the system is defined as \\(\\tau = \\frac{1}{\\omega_n}\\). Substituting the values: \\(\\tau = \\frac{1}{2\\sqrt{2}} = \\frac{\\sqrt(2)}{4}\\approx 0.35\\).</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        }
+      ]}
 
 
 

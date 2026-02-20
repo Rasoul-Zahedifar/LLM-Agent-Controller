@@ -111,7 +111,7 @@
     "title": "Root Locus Design",
     "description": "Track pole movement as gain varies to select gains that meet time-domain specs.",
     "slug": "root-locus",
-    "active": false
+    "active": true
   },
   {
     "title": "Gain & Phase Margins",

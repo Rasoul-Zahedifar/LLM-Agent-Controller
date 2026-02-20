@@ -15,6 +15,7 @@ import impulseResponse from "../../assets/static/impulseResponse/impulseResponse
 import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
 import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
+import rootLocus from "../../assets/static/rootLocus/rootLocus.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -61,6 +62,9 @@ const video_urls = {
     },
     "steady-state-error": {
       "videoURL": steadyStateError
+    },
+    "root-locus": {
+      "videoURL": rootLocus
     }
 }
 
