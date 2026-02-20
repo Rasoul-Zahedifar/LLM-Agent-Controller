@@ -1,6 +1,5 @@
 // frontend/src/components/education/Comprehensive.jsx
 
-import React from "react";
 import { Link, useParams } from "react-router-dom";
 import Notes from "./Notes";
 import VideoPlayer from "../video/VideoPlayer";
@@ -18,6 +17,7 @@ import impulseResponse from "../../assets/static/impulseResponse/impulseResponse
 import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
 import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
+import rootLocus from "../../assets/static/rootLocus/rootLocus.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -65,6 +65,9 @@ const video_urls = {
     },
     "steady-state-error": {
         "videoURL": steadyStateError
+    },
+    "root-locus": {
+        "videoURL": rootLocus
     }
 
 };
@@ -136,6 +139,10 @@ const suggestedVideos = {
     'steady-state-error': [
         {title: "Final Value Theorem and Steady State Error", videoId: "PXxveGoNRUw"},
         {title: "Steady State Error", videoId: "gR5nDxw5lds"}
+    ],
+    'root-locus': [
+        {title: "What is Root Locus Plot?", videoId: "4cMHfTsPz3M"},
+        {title: "The Root Locus Method - Introduction", videoId: "CRvVDoQJjYI"}
     ]
     
 };
