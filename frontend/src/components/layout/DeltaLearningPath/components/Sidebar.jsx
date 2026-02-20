@@ -1,48 +1,7 @@
 // frontend/src/components/layout/DeltaLearningPath/components/Sidebar.jsx
 import React, { memo } from "react";
 import { SECTION_KEYS, SECTION_LABELS } from "../config/sectionConfig";
-
-const SHORT_TITLE_BY_ID = {
-  "what-is-a-control-system": "Control System Basics",
-  "open-vs-closed-loop": "Open vs Closed Loop",
-  "feedback-benefits-drawbacks": "Feedback Pros & Cons",
-  "differential-to-transfer": "Diff Eq to TF",
-  "block-diagram-reduction": "Block Reduction",
-  "state-space-representation": "State-Space",
-  "second-order-response": "2nd-Order Response",
-  "damping-ratios-frequencies": "Damping & Frequency",
-  "time-domain-specs": "Time-Domain Specs",
-  "stability-concept": "Stability Concept",
-  "characteristic-equation": "Characteristic Eq.",
-  "system-poles-modes": "Poles & Modes",
-  "routh-hurwitz": "Routh-Hurwitz",
-  "steady-state-error": "Steady-State Error",
-  "root-locus": "Root Locus",
-  "gain-phase-margins": "Gain/Phase Margins",
-  "bode-plot": "Bode Plot",
-  nyquist: "Nyquist Plot",
-  "pid-controls": "PID Controls",
-  "state-vs-transfer": "State vs Transfer",
-  "state-time-response": "State Time Response",
-  "pole-placement": "Pole Placement",
-  "lqr-controller": "LQR Controller",
-  "observability-controllability": "Observability & Control",
-  "system-zeros": "System Zeros",
-  "pole-zero-map": "Pole-Zero Map",
-};
-
-const compactTitle = (lesson) => {
-  const explicitTitle = SHORT_TITLE_BY_ID[lesson.id];
-  if (explicitTitle) return explicitTitle;
-
-  const words = String(lesson?.title || "Lesson")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-
-  if (words.length <= 4) return words.join(" ");
-  return `${words.slice(0, 4).join(" ")}...`;
-};
+import { getJourneyLessonDisplayTitle } from "../config/lessonDisplayTitle";
 
 const getLessonIcon = ({ isInactive, isLocked, isCurrent, isPassed }) => {
   if (isInactive) return "⏳";
@@ -216,7 +175,7 @@ const Sidebar = memo(function Sidebar({
                         }}
                         title={lesson.title}
                       >
-                        {compactTitle(lesson)}
+                        {getJourneyLessonDisplayTitle(lesson)}
                       </div>
 
                       <div

@@ -89,6 +89,51 @@
       "category": "ackermann",
       "created_at": "2026-01-03T16:42:50.350842",
       "updated_at": "2026-01-03T16:42:50.350842"
+    },
+    {
+      "id": 7,
+      "question": "test1a",
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "correct_answer": 0,
+      "score": 10,
+      "category": "what-is-a-control-system",
+      "created_at": "2026-02-20T12:51:16.348927",
+      "updated_at": "2026-02-20T12:51:16.348927"
+    },
+    {
+      "id": 8,
+      "question": "test2",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correct_answer": 1,
+      "score": 10,
+      "category": "what-is-a-control-system",
+      "created_at": "2026-02-20T12:52:15.150732",
+      "updated_at": "2026-02-20T12:52:15.150732"
+    },
+    {
+      "id": 9,
+      "question": "test3",
+      "options": [
+        "11",
+        "22",
+        "33",
+        "44"
+      ],
+      "correct_answer": 3,
+      "score": 10,
+      "category": "what-is-a-control-system",
+      "created_at": "2026-02-20T12:52:51.593043",
+      "updated_at": "2026-02-20T12:52:51.593043"
     }
   ]
 }

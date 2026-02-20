@@ -91,6 +91,29 @@ def get_course_info():
     }
 
 
+def get_valid_question_categories():
+    """Get valid question categories from courses.json in journey order."""
+    courses = _load_json_file(_content_file_path('courses.json'), [])
+    if isinstance(courses, list):
+        valid_categories = []
+        seen = set()
+
+        for course in courses:
+            if not isinstance(course, dict):
+                continue
+
+            slug = str(course.get('slug') or '').strip()
+            if slug and slug not in seen:
+                valid_categories.append(slug)
+                seen.add(slug)
+
+        if valid_categories:
+            return valid_categories
+
+    # Safe fallback if courses.json is missing/corrupt.
+    return ['ackermann', 'pole-placement', 'step-response', 'bode-plot']
+
+
 @router.post("/login")
 def admin_login(request: dict):
     """Admin login with password"""
@@ -328,11 +351,10 @@ def admin_add_question_to_bank(
         if correct_answer not in [0, 1, 2, 3]:
             raise HTTPException(status_code=400, detail="Invalid correct answer")
 
-        # Valid categories based on existing lessons
-        valid_categories = [
-            'ackermann', 'pole-placement', 'step-response', 'bode-plot'
-        ]
-        category = question_data.get('category', 'ackermann')
+        # Valid categories based on journey lessons/courses.
+        valid_categories = get_valid_question_categories()
+        default_category = valid_categories[0]
+        category = str(question_data.get('category', default_category)).strip()
         if category not in valid_categories:
             raise HTTPException(status_code=400, detail=f"Invalid category. Must be one of: {', '.join(valid_categories)}")
 
@@ -469,10 +491,18 @@ def admin_update_question_bank(
                 if score < 1 or score > 100:
                     raise HTTPException(status_code=400, detail="Score must be between 1 and 100")
 
-                # Valid categories
-                valid_categories = ['ackermann', 'pole-placement', 'step-response', 'bode-plot']
-                category = question_data.get('category', 'ackermann')
-                if category not in valid_categories:
+                # Valid categories based on journey lessons/courses.
+                valid_categories = get_valid_question_categories()
+                default_category = valid_categories[0]
+                category = str(question_data.get('category', default_category)).strip()
+
+                # Keep old category editable if it no longer exists in the current course list.
+                existing_category = str(question.get('category') or '').strip()
+                allowed_categories = valid_categories.copy()
+                if existing_category and existing_category not in allowed_categories:
+                    allowed_categories.append(existing_category)
+
+                if category not in allowed_categories:
                     raise HTTPException(status_code=400, detail=f"Invalid category. Must be one of: {', '.join(valid_categories)}")
 
                 # Update question
