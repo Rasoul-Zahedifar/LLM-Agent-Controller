@@ -14,7 +14,7 @@ class ModelContext:
 
 class OrchestratorTeacherOutput(TypedDict):
     message: str
-    next: Literal["teacher", "__end__"]
+    next: Literal["teacher", "controller", "__end__"]
 
 class OrchestratorResultOnlyOutput(TypedDict):
     message: str
