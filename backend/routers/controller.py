@@ -144,17 +144,14 @@ async def handle_user_message(
         provider = "anthropic"
     
     user_text = data.message
-    page_data = data.page_data  # Extract page_data from request
     db.add_message(username, data.id, {"role": "user", "content": data.message})  # Store original message
-    
+
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
-    # Sync llm_type and llm_temperature from UserPreference to ChatMessage
     memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
     session = handle_user_test(username, data.id, mode, user_text, memory,
-                              llm_model=llm_type, 
-                              llm_temperature=llm_temperature, 
-                              llm_provider=provider,
-                              page_data=page_data)  # Pass page_data to handler
+                              llm_model=llm_type,
+                              llm_temperature=llm_temperature,
+                              llm_provider=provider)
     return session
 
 

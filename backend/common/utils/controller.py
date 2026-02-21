@@ -7,7 +7,7 @@ import common.config.variables as var
 from pydantic import BaseModel, Field
 from common.prompts.prompt import TITLE_PROMPT_TEMPLATE
 from services.openai_client import parse_llm_response
-from backend.parser._DeltaJourneyParser import get_delta_journey_context
+from db.education_store import get_context_for_query
 from common.utils.make_llm import get_llm_from_context
 from common.utils.print_history import print_message_history
 
@@ -303,7 +303,7 @@ def get_last_assistant_message(username, sid):
     return None
 
 
-def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm_temperature=None, llm_provider=None, page_data=None):
+def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm_temperature=None, llm_provider=None):
     """Handle user message: run graph, save response, update session, return session.
     
     Args:
@@ -315,22 +315,23 @@ def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm
         llm_model: LLM model to use
         llm_temperature: Temperature setting
         llm_provider: Provider (openai, anthropic, etc.)
-        page_data: Optional page context data (e.g., from Delta Journey)
     """
-    # Process page_data if provided (e.g., from Delta Journey)
-    context_prefix = ""
-    if page_data:
-        try:
-            context_prefix = get_delta_journey_context(page_data)
-            if context_prefix:
-                print(f"[handle_user_test] Added Delta Journey context ({len(context_prefix)} chars)")
-        except Exception as e:
-            print(f"[handle_user_test] Error processing page_data: {e}")
-    
-    # Prepend context to user text if available
+    print("[handle_user_test] User query:", user_text)
+
+    # Semantic search over education content (notes + question banks) as feed
+    edu_context = ""
+    try:
+        edu_context = get_context_for_query(user_text)
+        print("[handle_user_test] Value from database (edu_context):")
+        print("-" * 60)
+        print(edu_context if edu_context else "(empty)")
+        print("-" * 60)
+    except Exception as e:
+        print(f"[handle_user_test] Education search error: {e}")
+
     enhanced_user_text = user_text
-    if context_prefix:
-        enhanced_user_text = f"{context_prefix}\n\nUser Question: {user_text}"
+    if edu_context:
+        enhanced_user_text = edu_context + "\n\nUser Question: " + user_text
     
     messages = build_user_input_with_history(enhanced_user_text, memory, username, sid)
     response = run_graph(username, sid, mode, messages, llm_model, llm_temperature, llm_provider)

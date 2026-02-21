@@ -11,6 +11,7 @@ project_structure.md
 *$py.class
 backend/static/user_images/
 backend/static/user_uploaded_files/
+backend/db/chroma_education/
 
 # Django specific
 *.log

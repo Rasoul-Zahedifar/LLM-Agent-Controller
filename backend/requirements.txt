@@ -24,6 +24,7 @@ Brotli==1.1.0
 cachetools==6.2.0
 catalogue==2.0.10
 certifi==2025.8.3
+chromadb==1.5.0
 cffi==2.0.0
 charset-normalizer==3.4.3
 click==8.3.0
@@ -214,6 +215,7 @@ thinc==8.3.4
 threadpoolctl==3.6.0
 tiktoken==0.12.0
 tokenizers==0.22.1
+transformers==5.1.2
 toml==0.10.2
 torch==2.8.0
 torchaudio==2.8.0
