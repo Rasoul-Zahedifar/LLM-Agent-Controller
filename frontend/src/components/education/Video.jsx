@@ -17,6 +17,7 @@ import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
 import rootLocus from "../../assets/static/rootLocus/rootLocus.mp4"
 import stabilityConcept from "../../assets/static/stabilityConcept/stabilityConcept.mp4"
+import characteristicEquation from "../../assets/static/characteristicEquation/characteristicEquation.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -69,7 +70,10 @@ const video_urls = {
     },
     "stability-concept": {
       "videoURL": stabilityConcept
-    }
+    },
+    "characteristic-equation": {
+      "videoURL": characteristicEquation
+  }
 }
 
 

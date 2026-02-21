@@ -19,6 +19,7 @@ import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
 import rootLocus from "../../assets/static/rootLocus/rootLocus.mp4"
 import stabilityConcept from "../../assets/static/stabilityConcept/stabilityConcept.mp4"
+import characteristicEquation from "../../assets/static/characteristicEquation/characteristicEquation.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -72,6 +73,9 @@ const video_urls = {
     },
     "stability-concept": {
         "videoURL": stabilityConcept
+    },
+    "characteristic-equation": {
+        "videoURL": characteristicEquation
     }
 };
 
@@ -80,7 +84,8 @@ const titles = {
     'step-response': 'Step Response Notes',
     'pole-placement': 'Pole Placement',
     'bode-plot': 'Bode Plots and Frequency Response',
-    'nyquist': 'Nyquist Plot & Stability Criterion'
+    'nyquist': 'Nyquist Plot & Stability Criterion',
+    'characteristic-equation': 'Characteristic Equation'
 };
 
 const suggestedVideos = {

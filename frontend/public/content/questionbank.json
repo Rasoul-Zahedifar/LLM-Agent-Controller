@@ -274,6 +274,24 @@
             "solution": "<p><strong>Solution.</strong> The stability classification depends on the impulse response derived from these poles:</p><ul><li><strong>System B (Single Pole at Origin):</strong> A single pole at \\(s=0\\) results in a constant term (step function) in the time domain. Because the output stays at a constant finite value and does not grow to infinity, it is <strong>Marginally Stable</strong>.</li><li><strong>System C (Double Pole at Origin):</strong> Multiple poles at the same location on the imaginary axis (multiplicity > 1) result in a time-domain response that is multiplied by \\(t\\). For System C, the double pole at the origin produces a <strong>ramp response</strong> (\\(t\\)). Since \\(t \\to \\infty\\) as time increases, the system is <strong>Unstable</strong>.</li><li><strong>Step Input Behavior:</strong> Under a unit step input (\\(1/s\\)), the system poles effectively shift. For System B, the step input results in a total of two poles at the origin (\\(1/s^2\\)), causing the output to grow linearly. This demonstrates that a marginally stable system can be <strong>BIBO unstable</strong> even if its impulse response is bounded.</li><li><strong>Engineering Choice:</strong> For a satellite to settle after a disturbance, neither of these is ideal. A truly stable system must have all poles in the <strong>Left-Half Plane (LHP)</strong> with negative real parts.</li></ul>"
             }
         ]
+        },
+
+    {
+        "course": "characteristic-equation",
+        "problems": [
+            {
+            "id": 1,
+            "title": "Derivation for a Higher-Order System",
+            "question": "<p>Consider a unity feedback system where the open-loop transfer function is given by:</p>\\[G(s) = \\frac{K}{s(s+2)(s+5)}\\]<p>Derive the characteristic equation and determine the mathematical order of the system based on its polynomial degree.</p>",
+            "solution": "<p><strong>Solution.</strong> To find the characteristic equation for a unity feedback system, we use the condition \\(1 + G(s)H(s) = 0\\), where \\(H(s) = 1\\):</p><ul><li><strong>Step 1: Substitute the Transfer Function:</strong> \\[1 + \\frac{K}{s(s+2)(s+5)} = 0\\]</li><li><strong>Step 2: Clear the Denominator:</strong> Multiply the entire equation by \\(s(s+2)(s+5)\\) to obtain: \\[s(s+2)(s+5) + K = 0\\]</li><li><strong>Step 3: Expand the Polynomial:</strong> First, expand the product of the poles: \\[s(s^2 + 7s + 10) + K = 0\\] Distributing the \\(s\\) yields the final characteristic equation: \\[s^3 + 7s^2 + 10s + K = 0\\]</li><li><strong>Order of the System:</strong> Since the highest power of the complex variable \\(s\\) is 3, this is a <strong>third-order system</strong>.</li></ul>"
+            },
+            {
+            "id": 2,
+            "title": "Mapping Physical Parameters to the S-Plane",
+            "question": "<p>A second-order system has the characteristic equation:</p>\\[s^2 + 6s + 25 = 0\\]<p>Determine the undamped natural frequency (\\(\\omega_n\\)), the damping ratio (\\(\\zeta\\)), and the locations of the poles in the complex \\(s\\)-plane. Is this system stable?</p>",
+            "solution": "<p><strong>Solution.</strong> We compare the given equation to the standard second-order form: \\[s^2 + 2\\zeta\\omega_n s + \\omega_n^2 = 0\\]</p><ul><li><strong>Step 1: Find Natural Frequency (\\(\\omega_n\\)):</strong> \\[\\omega_n^2 = 25 \\implies \\omega_n = 5 \\text{ rad/s}\\]</li><li><strong>Step 2: Find Damping Ratio (\\(\\zeta\\)):</strong> Using the coefficient of \\(s\\): \\[2\\zeta\\omega_n = 6 \\implies 2\\zeta(5) = 6 \\implies \\zeta = 0.6\\]</li><li><strong>Step 3: Locate Poles:</strong> Using the quadratic formula: \\[s = \\frac{-6 \\pm \\sqrt{36 - 100}}{2} = \\frac{-6 \\pm j8}{2} = -3 \\pm j4\\]</li><li><strong>Stability Analysis:</strong> The system is <strong>Stable</strong> because the real parts of both poles (\\(-3\\)) are negative, meaning they reside in the Left-Half Plane (LHP).</li></ul> "
+            }
+        ]
         }
     
     ]

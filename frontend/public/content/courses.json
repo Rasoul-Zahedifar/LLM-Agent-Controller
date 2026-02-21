@@ -81,7 +81,7 @@
     "title": "Characteristic Equation",
     "description": "Link system poles to the characteristic equation for stability analysis.",
     "slug": "characteristic-equation",
-    "active": false
+    "active": true
   },
   {
     "title": "System Poles & Natural Modes",

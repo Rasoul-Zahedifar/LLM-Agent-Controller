@@ -479,6 +479,35 @@
           "correct_option": 3
         }
       ]
+    },
+    {
+      "course": "characteristic-equation",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>If a control system is represented by the closed-loop transfer function \\(T(s) = \\frac{10s + 5}{s^3 + 4s^2 + 8s + 20}\\), which of the following represents the <strong>characteristic equation</strong> of the system?</p>",
+          "options": [
+            "\\(10s + 5 = 0\\)",
+            "\\(s^3 + 4s^2 + 8s + 20 = 10s + 5\\)",
+            "\\(s^3 + 4s^2 + 8s + 20 = 0\\)",
+            "\\(1 + \\frac{10s+5}{s^3 + 4s^2 + 8s + 20} = 0\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>By definition, the <strong>characteristic equation</strong> of a linear system is obtained by setting the denominator of its closed-loop transfer function to zero.</p>\n    <p>In the given transfer function \\(T(s)\\), the numerator defines the system zeros, while the denominator \\(s^3 + 4s^2 + 8s + 20\\) defines the system poles. Setting this denominator to zero gives the equation that characterizes the natural response and stability of the system.</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        },
+        {
+          "id": 2,
+          "question": "<p>How does the characteristic equation \\(1 + G(s)H(s) = 0\\) change if the feedback path \\(H(s)\\) is modified from a simple unity gain (\\(H(s)=1\\)) to a sensor with a constant gain of 5 (\\(H(s)=5\\))?</p>",
+          "options": [
+            "The roots of the equation will shift to new locations in the \\(s\\)-plane.",
+            "The characteristic equation remains identical; only the system zeros are affected.",
+            "The mathematical order of the system will increase.",
+            "The system is guaranteed to become unstable immediately."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The characteristic equation is \\(1 + G(s)H(s) = 0\\). Because \\(H(s)\\) is a direct component of this equation, changing its value (from 1 to 5) alters the coefficients of the resulting polynomial.</p>\n    <p>When the coefficients of a polynomial change, the <strong>roots (poles)</strong> of that polynomial move to different locations in the complex \\(s\\)-plane. This shift affects the damping, natural frequency, and potentially the stability of the system.</p>\n    \n    <p>It does not necessarily increase the order (the highest power of \\(s\\)), nor does it automatically guarantee instability without further Routh-Hurwitz analysis.</p>\n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 0
+        }
+      ]
     }
 
 
