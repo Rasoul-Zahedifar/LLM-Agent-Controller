@@ -4,7 +4,11 @@ import React, { useEffect, useState } from 'react';
 import fetchInstance from '../../../api/fetchInstance';
 import './style/DailyQuestion.css';
 
-const DailyQuestion = ({ isOpen, onClose, username, onScoreUpdate }) => {
+const DAILY_QUESTION_COUNT = 2;
+const DAILY_EMPTY_MESSAGE = 'No daily questions are available for your unlocked Journey lessons yet.';
+const DAILY_DONE_MESSAGE = "You've completed today's daily questions.";
+
+const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
   const [animate, setAnimate] = useState(false);
   const [questions, setQuestions] = useState([]);
   const [initialQuestionCount, setInitialQuestionCount] = useState(0);
@@ -13,12 +17,60 @@ const DailyQuestion = ({ isOpen, onClose, username, onScoreUpdate }) => {
   const [showResult, setShowResult] = useState(false);
   const [totalScore, setTotalScore] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [emptyMessage, setEmptyMessage] = useState(DAILY_EMPTY_MESSAGE);
 
-  // Get unlocked categories (first lesson is always unlocked)
-  const getUnlockedCategories = () => {
-    // For now, only ackermann is unlocked (first lesson)
-    // Later this can be expanded based on user's journey progress
-    return ['ackermann'];
+  const getJourneyLessons = async () => {
+    try {
+      const response = await fetch('/content/courses.json');
+      if (!response.ok) return [];
+
+      const courses = await response.json();
+      if (!Array.isArray(courses)) return [];
+
+      return courses
+        .map((course) => ({
+          id: String(course?.slug || '').trim(),
+          active: course?.active !== false
+        }))
+        .filter((lesson) => lesson.id);
+    } catch (error) {
+      console.error('Failed to load journey lessons:', error);
+      return [];
+    }
+  };
+
+  const getUnlockedCategories = async () => {
+    const lessons = await getJourneyLessons();
+    if (lessons.length === 0) return [];
+
+    const activeLessons = lessons.filter((lesson) => lesson.active !== false);
+    if (activeLessons.length === 0) return [];
+
+    let lockedLessons = {};
+    try {
+      const progress = await fetchInstance('/api/journey/progress');
+      lockedLessons = progress?.locked_lessons || {};
+    } catch (error) {
+      console.error('Failed to load journey progress for daily questions:', error);
+    }
+
+    const hasAnySavedLocks = Object.keys(lockedLessons).length > 0;
+    let unlockedCategories = [];
+
+    if (hasAnySavedLocks) {
+      unlockedCategories = activeLessons
+        .filter((lesson) => lockedLessons[lesson.id] === false)
+        .map((lesson) => lesson.id);
+    } else {
+      // Matches journey initialization: first active lesson starts unlocked.
+      unlockedCategories = [activeLessons[0].id];
+    }
+
+    if (unlockedCategories.length === 0) {
+      unlockedCategories = [activeLessons[0].id];
+    }
+
+    return unlockedCategories;
   };
 
   // Get answered question IDs from localStorage
@@ -85,32 +137,56 @@ const DailyQuestion = ({ isOpen, onClose, username, onScoreUpdate }) => {
   // Fetch and filter questions from unlocked categories
   const fetchQuestions = async () => {
     try {
+      const [response, unlockedCategories] = await Promise.all([
+        fetch('/content/question-bank.json'),
+        getUnlockedCategories()
+      ]);
+      if (!response.ok) {
+        throw new Error('Failed to load question bank');
+      }
+      const data = await response.json();
+      const answeredIds = getAnsweredQuestionIds();
+      const questionList = Array.isArray(data?.questions) ? data.questions : [];
+
+      if (unlockedCategories.length === 0) {
+        setDailyQuestions([]);
+        setQuestions([]);
+        setInitialQuestionCount(0);
+        setEmptyMessage(DAILY_EMPTY_MESSAGE);
+        return;
+      }
+
+      const availableQuestions = questionList.filter((q) =>
+        unlockedCategories.includes(q.category) && !answeredIds.includes(q.id)
+      );
+
       // Check if we already have daily questions for today
       let dailyQuestions = getDailyQuestions();
+      const hasInvalidCachedQuestion =
+        dailyQuestions.length === DAILY_QUESTION_COUNT &&
+        dailyQuestions.some((q) => !unlockedCategories.includes(q.category));
 
-      if (dailyQuestions.length === 0) {
-        // No daily questions yet, select 2 random questions
-        const response = await fetch('/content/question-bank.json');
-        const data = await response.json();
+      if (dailyQuestions.length !== DAILY_QUESTION_COUNT || hasInvalidCachedQuestion) {
+        if (availableQuestions.length < DAILY_QUESTION_COUNT) {
+          setDailyQuestions([]);
+          setQuestions([]);
+          setInitialQuestionCount(0);
+          setEmptyMessage(DAILY_EMPTY_MESSAGE);
+          return;
+        }
 
-        const unlockedCategories = getUnlockedCategories();
-        const answeredIds = getAnsweredQuestionIds();
-
-        // Filter: unlocked categories AND not answered
-        const availableQuestions = data.questions.filter(q =>
-          unlockedCategories.includes(q.category) && !answeredIds.includes(q.id)
-        );
-
-        // Shuffle and select 2 questions
+        // Shuffle and select exactly 2 questions
         const shuffled = [...availableQuestions].sort(() => 0.5 - Math.random());
-        dailyQuestions = shuffled.slice(0, 2);
+        dailyQuestions = shuffled.slice(0, DAILY_QUESTION_COUNT);
 
         // Save daily questions
         setDailyQuestions(dailyQuestions);
       } else {
         // We have daily questions, but filter out answered ones
-        const answeredIds = getAnsweredQuestionIds();
         dailyQuestions = dailyQuestions.filter(q => !answeredIds.includes(q.id));
+        if (dailyQuestions.length === 0) {
+          setEmptyMessage(DAILY_DONE_MESSAGE);
+        }
       }
 
       setQuestions(dailyQuestions);
@@ -137,6 +213,7 @@ const DailyQuestion = ({ isOpen, onClose, username, onScoreUpdate }) => {
   useEffect(() => {
     if (isOpen) {
       setLoading(true);
+      setEmptyMessage(DAILY_EMPTY_MESSAGE);
       setCurrentQuestionIndex(0);
       setSelectedAnswer(null);
       setShowResult(false);
@@ -289,7 +366,7 @@ const DailyQuestion = ({ isOpen, onClose, username, onScoreUpdate }) => {
           <div className={`daily-question-popup ${animate ? 'animate' : ''}`}>
             <div className="daily-question-content">
               <div className="daily-question-error">
-                <p>No questions available at the moment.</p>
+                <p>{emptyMessage}</p>
                 <button className="daily-question-skip" onClick={onClose}>
                   Close
                 </button>
