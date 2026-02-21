@@ -449,7 +449,96 @@
           "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The root locus shows poles at \\(s = -1\\) and \\(s = -3\\). The characteristic equation is derived from \\(1 + k\\frac{1}{(s+1)(s+3)} = 0\\), which simplifies to \\(s^{2}+4s+3+k=0\\).</p>\n    <p>Comparing this to the standard second-order form \\(s^2 + 2\\xi\\omega_n s + \\omega_n^2 = 0\\), we find that \\(2\\xi\\omega_n = 4\\).</p>\n    <p>Given the requirement that the damping coefficient \\(\\xi = \\frac{\\sqrt{2}}{2}\\), we calculate the natural frequency: \\(\\omega_n = \\frac{4}{2(\\sqrt{2}/2)} = 2\\sqrt{2}\\).</p>\n    <p>The time constant \\(\\tau\\) for the system is defined as \\(\\tau = \\frac{1}{\\omega_n}\\). Substituting the values: \\(\\tau = \\frac{1}{2\\sqrt{2}} = \\frac{\\sqrt(2)}{4}\\approx 0.35\\).</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
           "correct_option": 2
         }
-      ]}
+      ]},
+
+    {
+      "course": "stability-concept",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>A linear time-invariant (LTI) system is excited by a constant unit step input \\(r(t) = 1(t)\\). The resulting output response is observed to be \\(c(t) = 5(1 - \\cos(2t))\\). Based on this observation, which of the following statements is true regarding the system's stability?</p>",
+          "options": [
+            "The system is BIBO stable because the output is bounded.",
+            "The system is unstable because the output does not settle to a single constant value.",
+            "The system is marginally stable because it has non-repeated poles on the \\(j\\omega\\) axis.",
+            "The system is BIBO stable because the transient response eventually vanishes."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The output expression is \\(c(t) = 5 - 5\\cos(2t)\\). This response consists of a constant value and a sustained oscillation that never decays.</p>\n    <p>In control theory, a system that produces sustained oscillations of constant amplitude in response to an impulse (or a bounded response to a step that doesn't decay) is classified as <strong>marginally stable</strong>.</p>\n    <p>This behavior indicates that the system's closed-loop poles are located precisely on the imaginary axis (at \\(s = \\pm j2\\)). Since the poles are not in the Left-Half Plane, the transient does not vanish, making it NOT strictly BIBO stable, but since it doesn't grow to infinity, it is not unstable.</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        },
+        {
+          "id": 2,
+          "question": "<p>An engineer is reviewing the pole-zero map of three different control systems. Which system will exhibit the fastest decay of transient oscillations, assuming all other parameters are equal?</p>",
+          "options": [
+            "System A: Poles at \\(s = -0.5 \\pm j10\\)",
+            "System B: Poles at \\(s = -5 \\pm j10\\)",
+            "System C: Poles at \\(s = -5 \\pm j2\\)",
+            "Both System B and System C will decay at the same rate."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The <strong>rate of decay</strong> of a transient response is determined exclusively by the <strong>real part</strong> (\\(\\sigma\\)) of the system's poles. The time-domain envelope of the oscillation follows the form \\(e^{\\sigma t}\\).</p>\n    <p>For System A, the decay envelope is \\(e^{-0.5t}\\), which is a very slow decay. For System B and System C, the decay envelope is \\(e^{-5t}\\).</p>\n    <p>The imaginary part (\\(j\\omega\\)) determines the frequency of oscillation but does not affect how quickly the amplitude diminishes. Therefore, any systems sharing the same negative real part will settle at the same exponential rate.</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 3
+        }
+      ]
+    },
+    {
+      "course": "characteristic-equation",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>If a control system is represented by the closed-loop transfer function \\(T(s) = \\frac{10s + 5}{s^3 + 4s^2 + 8s + 20}\\), which of the following represents the <strong>characteristic equation</strong> of the system?</p>",
+          "options": [
+            "\\(10s + 5 = 0\\)",
+            "\\(s^3 + 4s^2 + 8s + 20 = 10s + 5\\)",
+            "\\(s^3 + 4s^2 + 8s + 20 = 0\\)",
+            "\\(1 + \\frac{10s+5}{s^3 + 4s^2 + 8s + 20} = 0\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>By definition, the <strong>characteristic equation</strong> of a linear system is obtained by setting the denominator of its closed-loop transfer function to zero.</p>\n    <p>In the given transfer function \\(T(s)\\), the numerator defines the system zeros, while the denominator \\(s^3 + 4s^2 + 8s + 20\\) defines the system poles. Setting this denominator to zero gives the equation that characterizes the natural response and stability of the system.</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        },
+        {
+          "id": 2,
+          "question": "<p>How does the characteristic equation \\(1 + G(s)H(s) = 0\\) change if the feedback path \\(H(s)\\) is modified from a simple unity gain (\\(H(s)=1\\)) to a sensor with a constant gain of 5 (\\(H(s)=5\\))?</p>",
+          "options": [
+            "The roots of the equation will shift to new locations in the \\(s\\)-plane.",
+            "The characteristic equation remains identical; only the system zeros are affected.",
+            "The mathematical order of the system will increase.",
+            "The system is guaranteed to become unstable immediately."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The characteristic equation is \\(1 + G(s)H(s) = 0\\). Because \\(H(s)\\) is a direct component of this equation, changing its value (from 1 to 5) alters the coefficients of the resulting polynomial.</p>\n    <p>When the coefficients of a polynomial change, the <strong>roots (poles)</strong> of that polynomial move to different locations in the complex \\(s\\)-plane. This shift affects the damping, natural frequency, and potentially the stability of the system.</p>\n    \n    <p>It does not necessarily increase the order (the highest power of \\(s\\)), nor does it automatically guarantee instability without further Routh-Hurwitz analysis.</p>\n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 0
+        }
+      ]
+    },
+
+    {
+      "course": "linearization",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>Why is the linear approximation of a nonlinear system only considered valid for \"small signals\" or small deviations around the operating point?</p>",
+          "options": [
+            "Because higher-order terms in the Taylor series expansion are only negligible when \\(\\Delta x\\) is small.",
+            "Because the Laplace transform cannot be applied to large numbers or high-amplitude signals.",
+            "Because nonlinear systems automatically transform into linear systems when the input amplitude is increased.",
+            "Because summing points in control block diagrams are mathematically limited to accepting small values."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The process of linearization involves expanding a function via a <strong>Taylor series</strong> and intentionally discarding higher-order terms (such as \\((\\Delta x)^2\\), \\((\\Delta x)^3\\), etc.).</p>\n    <p>These discarded terms are only mathematically negligible when the deviation \\(\\Delta x\\) is very small (approaching zero). If the deviation is large, these squared and cubed terms become significant, causing the linear model to become highly inaccurate compared to the actual nonlinear system behavior.</p>\n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 0
+        },
+        {
+          "id": 2,
+          "question": "<p>In the linearization of a two-variable function \\(y = f(x_1, x_2)\\), what does the constant \\(K_2\\) represent in the resulting deviation equation \\(\\Delta y = K_1 \\Delta x_1 + K_2 \\Delta x_2\\)?</p>",
+          "options": [
+            "The ordinary derivative of the entire function with respect to both inputs.",
+            "The steady-state value of the second input variable at the equilibrium point.",
+            "The partial derivative \\(\\frac{\\partial f}{\\partial x_2}\\) evaluated specifically at the operating point.",
+            "The total slope of the tangent plane measured exclusively along the vertical z-axis."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>When linearizing a multi-variable function, the total change in output is approximated by the sum of the changes caused by each individual input. The \"sensitivity\" of the output to each input is determined by the <strong>partial derivative</strong>.</p>\n    \n    <p>Therefore, \\(K_2\\) is the slope of the function in the direction of \\(x_2\\) while holding \\(x_1\\) constant, calculated at the operating point \\((\\bar{x}_1, \\bar{x}_2)\\).</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        }
+      ]
+    }
 
 
 

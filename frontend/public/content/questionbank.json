@@ -257,7 +257,60 @@
                 "solution": "<ul><li><strong>Locate Poles and Zeros:</strong> The system characteristic equation reveals a double pole at the origin (\\(s = 0, 0\\)), a pole at \\(s = -3.6\\), and a finite zero at \\(s = -1\\).</li><li><strong>Real-Axis Segments:</strong> A root locus exists on the real axis between points \\(s = -1\\) and \\(s = -3.6\\).</li><li><strong>Asymptotes:</strong> Based on the number of poles (\\(n=3\\)) and zeros (\\(m=1\\)), the angles of asymptotes are calculated as \\(\\frac{\\pm 180^\\circ(2k + 1)}{3 - 1} = 90^\\circ, -90^\\circ\\). The intersection with the real axis is at \\(s = -\\frac{0 + 0 + 3.6 - 1}{3 - 1} = -1.3\\).</li><li><strong>Breakaway and Break-in Points:</strong> By setting \\(\\frac{dK}{ds} = 0\\) for \\(K = -\\frac{s^3 + 3.6s^2}{s + 1}\\), we obtain the equation \\(s^3 + 3.3s^2 + 3.6s = 0\\). The roots are \\(s = 0\\) and \\(s = -1.65 \\pm j0.9367\\). The point \\(s = 0\\) is the actual breakaway point. The complex roots are neither breakaway nor break-in points because they result in complex values for the gain \\(K\\).</li><li><strong>Imaginary Axis Crossing:</strong> Substituting \\(s = j\\omega\\) into the characteristic equation yields \\((K - 3.6\\omega^2) + j\\omega(K - \\omega^2) = 0\\). This is only satisfied when \\(\\omega = 0\\) and \\(K = 0\\). Because of the double pole at the origin, the root locus is tangent to the \\(j\\omega\\) axis at \\(\\omega = 0\\) and does not cross it.</li></ul><img src=\"../../../src/assets/static/rootLocus/root-locus-question-2.png\" alt=\"root-locus-question-2\" width=\"400\" style=\"display: block; margin: auto;\"/>"
               }
         ]
+        },
+    {
+        "course": "stability-concept",
+        "problems": [
+            {
+            "id": 1,
+            "title": "Analysis of Transient Response and BIBO Stability",
+            "question": "<p>You are analyzing a robotic arm controller. For a unit-step input \\(r(t) = 1(t)\\), the observed output response is:</p>\\[c(t) = 1 - 2e^{-0.5t} + 0.5e^{0.1t}\\sin(2t)\\]<p>Based on the fundamental concepts of control theory, classify the stability of this system and identify the specific mathematical term that dictates this classification. What is the physical implication for the robotic arm as \\(t \\to \\infty\\)?</p>",
+            "solution": "<p><strong>Solution.</strong> To evaluate the stability, we examine the behavior of the transient response terms as time approaches infinity:</p><ul><li><strong>Term Analysis:</strong> The response consists of a steady-state component (1) and two transient components: \\(-2e^{-0.5t}\\) and \\(0.5e^{0.1t}\\sin(2t)\\).</li><li><strong>Stability Classification:</strong> For a system to be <strong>BIBO (Bounded-Input, Bounded-Output) Stable</strong>, the transient response must decay to zero. While the first transient term decays, the second term, \\(0.5e^{0.1t}\\sin(2t)\\), grows exponentially due to the positive exponent (\\(0.1t\\)). Therefore, the system is <strong>Unstable</strong>.</li><li><strong>S-Plane Mapping:</strong> The growing oscillatory term corresponds to a pair of complex-conjugate poles located at \\(s = 0.1 \\pm 2j\\). Since these poles have a positive real part, they reside in the <strong>Right-Half Plane (RHP)</strong>.</li><li><strong>Physical Interpretation:</strong> As time increases, the robotic arm will experience oscillations with ever-increasing amplitude. Physically, this leads to violent vibrations until the system hits a mechanical limit or suffers structural failure.</li></ul>"
+            },
+            {
+            "id": 2,
+            "title": "Stability Boundaries and Pole Multiplicity at the Origin",
+            "question": "<p>Consider two satellite altitude control systems with the following closed-loop pole locations:</p><ul><li><strong>System B:</strong> \\(s_1 = 0, s_2 = -5\\)</li><li><strong>System C:</strong> \\(s_1 = 0, s_2 = 0, s_3 = -10\\)</li></ul><p>Explain why System B is classified as <strong>marginally stable</strong> while System C is classified as <strong>unstable</strong>, and discuss their behavior when subjected to a unit step input.</p>",
+            "solution": "<p><strong>Solution.</strong> The stability classification depends on the impulse response derived from these poles:</p><ul><li><strong>System B (Single Pole at Origin):</strong> A single pole at \\(s=0\\) results in a constant term (step function) in the time domain. Because the output stays at a constant finite value and does not grow to infinity, it is <strong>Marginally Stable</strong>.</li><li><strong>System C (Double Pole at Origin):</strong> Multiple poles at the same location on the imaginary axis (multiplicity > 1) result in a time-domain response that is multiplied by \\(t\\). For System C, the double pole at the origin produces a <strong>ramp response</strong> (\\(t\\)). Since \\(t \\to \\infty\\) as time increases, the system is <strong>Unstable</strong>.</li><li><strong>Step Input Behavior:</strong> Under a unit step input (\\(1/s\\)), the system poles effectively shift. For System B, the step input results in a total of two poles at the origin (\\(1/s^2\\)), causing the output to grow linearly. This demonstrates that a marginally stable system can be <strong>BIBO unstable</strong> even if its impulse response is bounded.</li><li><strong>Engineering Choice:</strong> For a satellite to settle after a disturbance, neither of these is ideal. A truly stable system must have all poles in the <strong>Left-Half Plane (LHP)</strong> with negative real parts.</li></ul>"
+            }
+        ]
+        },
+
+    {
+        "course": "characteristic-equation",
+        "problems": [
+            {
+            "id": 1,
+            "title": "Derivation for a Higher-Order System",
+            "question": "<p>Consider a unity feedback system where the open-loop transfer function is given by:</p>\\[G(s) = \\frac{K}{s(s+2)(s+5)}\\]<p>Derive the characteristic equation and determine the mathematical order of the system based on its polynomial degree.</p>",
+            "solution": "<p><strong>Solution.</strong> To find the characteristic equation for a unity feedback system, we use the condition \\(1 + G(s)H(s) = 0\\), where \\(H(s) = 1\\):</p><ul><li><strong>Step 1: Substitute the Transfer Function:</strong> \\[1 + \\frac{K}{s(s+2)(s+5)} = 0\\]</li><li><strong>Step 2: Clear the Denominator:</strong> Multiply the entire equation by \\(s(s+2)(s+5)\\) to obtain: \\[s(s+2)(s+5) + K = 0\\]</li><li><strong>Step 3: Expand the Polynomial:</strong> First, expand the product of the poles: \\[s(s^2 + 7s + 10) + K = 0\\] Distributing the \\(s\\) yields the final characteristic equation: \\[s^3 + 7s^2 + 10s + K = 0\\]</li><li><strong>Order of the System:</strong> Since the highest power of the complex variable \\(s\\) is 3, this is a <strong>third-order system</strong>.</li></ul>"
+            },
+            {
+            "id": 2,
+            "title": "Mapping Physical Parameters to the S-Plane",
+            "question": "<p>A second-order system has the characteristic equation:</p>\\[s^2 + 6s + 25 = 0\\]<p>Determine the undamped natural frequency (\\(\\omega_n\\)), the damping ratio (\\(\\zeta\\)), and the locations of the poles in the complex \\(s\\)-plane. Is this system stable?</p>",
+            "solution": "<p><strong>Solution.</strong> We compare the given equation to the standard second-order form: \\[s^2 + 2\\zeta\\omega_n s + \\omega_n^2 = 0\\]</p><ul><li><strong>Step 1: Find Natural Frequency (\\(\\omega_n\\)):</strong> \\[\\omega_n^2 = 25 \\implies \\omega_n = 5 \\text{ rad/s}\\]</li><li><strong>Step 2: Find Damping Ratio (\\(\\zeta\\)):</strong> Using the coefficient of \\(s\\): \\[2\\zeta\\omega_n = 6 \\implies 2\\zeta(5) = 6 \\implies \\zeta = 0.6\\]</li><li><strong>Step 3: Locate Poles:</strong> Using the quadratic formula: \\[s = \\frac{-6 \\pm \\sqrt{36 - 100}}{2} = \\frac{-6 \\pm j8}{2} = -3 \\pm j4\\]</li><li><strong>Stability Analysis:</strong> The system is <strong>Stable</strong> because the real parts of both poles (\\(-3\\)) are negative, meaning they reside in the Left-Half Plane (LHP).</li></ul> "
+            }
+        ]
+        },
+
+    {
+        "course": "linearization",
+        "problems": [
+            {
+            "id": 1,
+            "title": "Single-Variable Linearization",
+            "question": "<p>A system is described by the nonlinear function \\(y = x^3 + 2x^2\\). Find the linear approximation of this system around the operating point \\(\\bar{x} = 2\\).</p>",
+            "solution": "<p><strong>Solution.</strong> To linearize the function, we use the first-order Taylor series approximation \\(y \\approx f(\\bar{x}) + f'(\\bar{x})(x - \\bar{x})\\):</p><ul><li><strong>Step 1: Find \\(\\bar{y}\\):</strong> Substituting the operating point into the function: \\[\\bar{y} = f(2) = (2)^3 + 2(2)^2 = 8 + 8 = 16\\]</li><li><strong>Step 2: Find the derivative:</strong> Differentiating with respect to \\(x\\): \\[\\frac{dy}{dx} = 3x^2 + 4x\\]</li><li><strong>Step 3: Evaluate the slope (K) at the operating point:</strong> \\[K = \\frac{dy}{dx} \\bigg|_{x=2} = 3(2)^2 + 4(2) = 12 + 8 = 20\\]</li><li><strong>Step 4: Form the linear model:</strong> Using deviation variables \\(\\Delta y = y - \\bar{y}\\) and \\(\\Delta x = x - \\bar{x}\\): \\[\\Delta y = 20 \\Delta x\\]</li></ul>"
+            },
+            {
+            "id": 2,
+            "title": "Two-Variable Linearization",
+            "question": "<p>A system output is defined by the nonlinear relationship \\(z = x^2 y + \\sin(x)\\). Determine the linear approximation \\(\\Delta z = K_1 \\Delta x + K_2 \\Delta y\\) around the steady-state operating point \\(\\bar{x} = 0\\) and \\(\\bar{y} = 5\\).</p>",
+            "solution": "<p><strong>Solution.</strong> For multi-variable systems, we use partial derivatives to find the sensitivity constants \\(K_1\\) and \\(K_2\\) at the operating point:</p><ul><li><strong>Step 1: Calculate \\(K_1\\) (Partial w.r.t \\(x\\)):</strong> \\[\\frac{\\partial z}{\\partial x} = 2xy + \\cos(x)\\] Evaluating at \\((0, 5)\\): \\[K_1 = 2(0)(5) + \\cos(0) = 0 + 1 = 1\\]</li><li><strong>Step 2: Calculate \\(K_2\\) (Partial w.r.t \\(y\\)):</strong> \\[\\frac{\\partial z}{\\partial y} = x^2\\] Evaluating at \\((0, 5)\\): \\[K_2 = (0)^2 = 0\\]</li><li><strong>Step 3: Form the linear model:</strong> Substituting the constants into the deviation equation: \\[\\Delta z = (1)\\Delta x + (0)\\Delta y \\implies \\Delta z = \\Delta x\\]</li></ul>"
+            }
+        ]
         }
-    
+
     ]
 }

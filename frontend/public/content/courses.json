@@ -24,6 +24,12 @@
     "active": true
   },
   {
+    "title": "Linearization of Nonlinear Mathematical Models",
+    "description": "A linear approximation of nonlinear dynamics using Taylor series expansion.",
+    "slug": "linearization",
+    "active": true
+  },
+  {
     "title": "Block Diagram Representation",
     "description": "Represent systems using block diagrams to visualize signal flow.",
     "slug": "block-diagram",
@@ -75,13 +81,13 @@
     "title": "Concept of Stability",
     "description": "Introduce the concept of stability and its importance in control systems.",
     "slug": "stability-concept",
-    "active": false
+    "active": true
   },
   {
     "title": "Characteristic Equation",
     "description": "Link system poles to the characteristic equation for stability analysis.",
     "slug": "characteristic-equation",
-    "active": false
+    "active": true
   },
   {
     "title": "System Poles & Natural Modes",

@@ -29,7 +29,10 @@ export const COURSE_FILES = {
   'state-space-representation': '/content/state-space-representation.json',
   'routh-hurwitz': '/content/routh-hurwitz.json',
   'steady-state-error': '/content/steady-state-error.json',
-  'root-locus': '/content/root-locus.json'
+  'root-locus': '/content/root-locus.json',
+  'stability-concept': '/content/stability-concept.json',
+  'characteristic-equation': '/content/characteristic-equation.json',
+  'linearization': '/content/linearization.json'
 }
 
 export const TITLES = {
@@ -46,7 +49,10 @@ export const TITLES = {
   'impulse-response': 'Impulse Response',
   'state-space-representation': 'State-space Representation',
   'routh-hurwitz': 'Routh-Hurwitz Stability Criterion',
-  'steady-state-error': 'Steady State Error'
+  'steady-state-error': 'Steady State Error',
+  'stability-concept': 'Concept of Stability',
+  'characteristic-equation': 'Characteristic Equation',
+  'linearization': 'Linearization of Nonlinear Mathematical Models'
 };
 
 // DeltaLearningPath Config Constants
@@ -62,7 +68,11 @@ import blockDiagramRepresentation from "../assets/static/blockDiagramRepresentat
 import blockDiagramReduction from "../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
 import impulseResponse from "../assets/static/impulseResponse/impulseResponse.mp4"
 import routhCriterion from "../assets/static/routh/routhCriterion.mp4"
+import rootLocus from "../assets/static/rootLocus/rootLocus.mp4"
 import steadyStateError from "../assets/static/steadyStateError/steadyStateError.mp4"
+import stabilityConcept from "../assets/static/stabilityConcept/stabilityConcept.mp4"
+import characteristicEquation from "../assets/static/characteristicEquation/characteristicEquation.mp4"
+import linearization from "../assets/static/linearization/linearization.mp4"
 
 
 export const VIDEO_URLS = {
@@ -78,7 +88,11 @@ export const VIDEO_URLS = {
   "block-diagram-reduction": {videoURL: blockDiagramReduction},
   "impulse-response": {videoURL: impulseResponse},
   "routh-hurwitz": {videoURL: routhCriterion},
-  "steady-state-error": {videoURL: steadyStateError}
+  "steady-state-error": {videoURL: steadyStateError},
+  "root-locus": {videoURL: rootLocus},
+  "stability-concept": {videoURL: stabilityConcept},
+  "characteristic-equation": {videoURL: characteristicEquation},
+  "linearization": {videoURL: linearization}
 
 
 };

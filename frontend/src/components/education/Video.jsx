@@ -16,6 +16,9 @@ import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceR
 import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
 import rootLocus from "../../assets/static/rootLocus/rootLocus.mp4"
+import stabilityConcept from "../../assets/static/stabilityConcept/stabilityConcept.mp4"
+import characteristicEquation from "../../assets/static/characteristicEquation/characteristicEquation.mp4"
+import linearization from "../../assets/static/linearization/linearization.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -65,6 +68,15 @@ const video_urls = {
     },
     "root-locus": {
       "videoURL": rootLocus
+    },
+    "stability-concept": {
+      "videoURL": stabilityConcept
+    },
+    "characteristic-equation": {
+      "videoURL": characteristicEquation
+    },
+    "linearization": {
+      "videoURL": linearization
     }
 }
 
