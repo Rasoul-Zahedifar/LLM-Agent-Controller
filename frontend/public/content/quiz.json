@@ -508,6 +508,36 @@
           "correct_option": 0
         }
       ]
+    },
+
+    {
+      "course": "linearization",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>Why is the linear approximation of a nonlinear system only considered valid for \"small signals\" or small deviations around the operating point?</p>",
+          "options": [
+            "Because higher-order terms in the Taylor series expansion are only negligible when \\(\\Delta x\\) is small.",
+            "Because the Laplace transform cannot be applied to large numbers or high-amplitude signals.",
+            "Because nonlinear systems automatically transform into linear systems when the input amplitude is increased.",
+            "Because summing points in control block diagrams are mathematically limited to accepting small values."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The process of linearization involves expanding a function via a <strong>Taylor series</strong> and intentionally discarding higher-order terms (such as \\((\\Delta x)^2\\), \\((\\Delta x)^3\\), etc.).</p>\n    <p>These discarded terms are only mathematically negligible when the deviation \\(\\Delta x\\) is very small (approaching zero). If the deviation is large, these squared and cubed terms become significant, causing the linear model to become highly inaccurate compared to the actual nonlinear system behavior.</p>\n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 0
+        },
+        {
+          "id": 2,
+          "question": "<p>In the linearization of a two-variable function \\(y = f(x_1, x_2)\\), what does the constant \\(K_2\\) represent in the resulting deviation equation \\(\\Delta y = K_1 \\Delta x_1 + K_2 \\Delta x_2\\)?</p>",
+          "options": [
+            "The ordinary derivative of the entire function with respect to both inputs.",
+            "The steady-state value of the second input variable at the equilibrium point.",
+            "The partial derivative \\(\\frac{\\partial f}{\\partial x_2}\\) evaluated specifically at the operating point.",
+            "The total slope of the tangent plane measured exclusively along the vertical z-axis."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>When linearizing a multi-variable function, the total change in output is approximated by the sum of the changes caused by each individual input. The \"sensitivity\" of the output to each input is determined by the <strong>partial derivative</strong>.</p>\n    \n    <p>Therefore, \\(K_2\\) is the slope of the function in the direction of \\(x_2\\) while holding \\(x_1\\) constant, calculated at the operating point \\((\\bar{x}_1, \\bar{x}_2)\\).</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        }
+      ]
     }
 
 

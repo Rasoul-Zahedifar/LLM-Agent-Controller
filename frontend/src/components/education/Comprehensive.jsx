@@ -20,6 +20,7 @@ import steadyStateError from "../../assets/static/steadyStateError/steadyStateEr
 import rootLocus from "../../assets/static/rootLocus/rootLocus.mp4"
 import stabilityConcept from "../../assets/static/stabilityConcept/stabilityConcept.mp4"
 import characteristicEquation from "../../assets/static/characteristicEquation/characteristicEquation.mp4"
+import linearization from "../../assets/static/linearization/linearization.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -76,7 +77,10 @@ const video_urls = {
     },
     "characteristic-equation": {
         "videoURL": characteristicEquation
-    }
+    },
+    "linearization": {
+        "videoURL": linearization
+      }
 };
 
 const titles = {
@@ -85,7 +89,8 @@ const titles = {
     'pole-placement': 'Pole Placement',
     'bode-plot': 'Bode Plots and Frequency Response',
     'nyquist': 'Nyquist Plot & Stability Criterion',
-    'characteristic-equation': 'Characteristic Equation'
+    'characteristic-equation': 'Characteristic Equation',
+    'linearization': 'Linearization of Nonlinear Mathematical Models'
 };
 
 const suggestedVideos = {
@@ -154,6 +159,9 @@ const suggestedVideos = {
     ],
     'stability-concept': [
         {title: "Introduction to System Stability and Control", videoId: "uqjKG32AkC4"}
+    ],
+    'linearization': [
+        {title: "Linearizing Nonlinear Differential Equations Near a Fixed Point", videoId: "RCWkzzLgwf0"}
     ]
     
 };

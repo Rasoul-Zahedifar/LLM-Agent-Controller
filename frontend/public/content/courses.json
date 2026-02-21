@@ -24,6 +24,12 @@
     "active": true
   },
   {
+    "title": "Linearization of Nonlinear Mathematical Models",
+    "description": "A linear approximation of nonlinear dynamics using Taylor series expansion.",
+    "slug": "linearization",
+    "active": true
+  },
+  {
     "title": "Block Diagram Representation",
     "description": "Represent systems using block diagrams to visualize signal flow.",
     "slug": "block-diagram",

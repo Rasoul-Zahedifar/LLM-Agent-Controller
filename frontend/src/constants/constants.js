@@ -31,7 +31,8 @@ export const COURSE_FILES = {
   'steady-state-error': '/content/steady-state-error.json',
   'root-locus': '/content/root-locus.json',
   'stability-concept': '/content/stability-concept.json',
-  'characteristic-equation': '/content/characteristic-equation.json'
+  'characteristic-equation': '/content/characteristic-equation.json',
+  'linearization': '/content/linearization.json'
 }
 
 export const TITLES = {
@@ -50,7 +51,8 @@ export const TITLES = {
   'routh-hurwitz': 'Routh-Hurwitz Stability Criterion',
   'steady-state-error': 'Steady State Error',
   'stability-concept': 'Concept of Stability',
-  'characteristic-equation': 'Characteristic Equation'
+  'characteristic-equation': 'Characteristic Equation',
+  'linearization': 'Linearization of Nonlinear Mathematical Models'
 };
 
 // DeltaLearningPath Config Constants
@@ -70,6 +72,7 @@ import rootLocus from "../assets/static/rootLocus/rootLocus.mp4"
 import steadyStateError from "../assets/static/steadyStateError/steadyStateError.mp4"
 import stabilityConcept from "../assets/static/stabilityConcept/stabilityConcept.mp4"
 import characteristicEquation from "../assets/static/characteristicEquation/characteristicEquation.mp4"
+import linearization from "../assets/static/linearization/linearization.mp4"
 
 
 export const VIDEO_URLS = {
@@ -88,7 +91,8 @@ export const VIDEO_URLS = {
   "steady-state-error": {videoURL: steadyStateError},
   "root-locus": {videoURL: rootLocus},
   "stability-concept": {videoURL: stabilityConcept},
-  "characteristic-equation": {videoURL: characteristicEquation}
+  "characteristic-equation": {videoURL: characteristicEquation},
+  "linearization": {videoURL: linearization}
 
 
 };

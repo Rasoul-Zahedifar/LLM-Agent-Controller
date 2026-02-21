@@ -292,7 +292,25 @@
             "solution": "<p><strong>Solution.</strong> We compare the given equation to the standard second-order form: \\[s^2 + 2\\zeta\\omega_n s + \\omega_n^2 = 0\\]</p><ul><li><strong>Step 1: Find Natural Frequency (\\(\\omega_n\\)):</strong> \\[\\omega_n^2 = 25 \\implies \\omega_n = 5 \\text{ rad/s}\\]</li><li><strong>Step 2: Find Damping Ratio (\\(\\zeta\\)):</strong> Using the coefficient of \\(s\\): \\[2\\zeta\\omega_n = 6 \\implies 2\\zeta(5) = 6 \\implies \\zeta = 0.6\\]</li><li><strong>Step 3: Locate Poles:</strong> Using the quadratic formula: \\[s = \\frac{-6 \\pm \\sqrt{36 - 100}}{2} = \\frac{-6 \\pm j8}{2} = -3 \\pm j4\\]</li><li><strong>Stability Analysis:</strong> The system is <strong>Stable</strong> because the real parts of both poles (\\(-3\\)) are negative, meaning they reside in the Left-Half Plane (LHP).</li></ul> "
             }
         ]
+        },
+
+    {
+        "course": "linearization",
+        "problems": [
+            {
+            "id": 1,
+            "title": "Single-Variable Linearization",
+            "question": "<p>A system is described by the nonlinear function \\(y = x^3 + 2x^2\\). Find the linear approximation of this system around the operating point \\(\\bar{x} = 2\\).</p>",
+            "solution": "<p><strong>Solution.</strong> To linearize the function, we use the first-order Taylor series approximation \\(y \\approx f(\\bar{x}) + f'(\\bar{x})(x - \\bar{x})\\):</p><ul><li><strong>Step 1: Find \\(\\bar{y}\\):</strong> Substituting the operating point into the function: \\[\\bar{y} = f(2) = (2)^3 + 2(2)^2 = 8 + 8 = 16\\]</li><li><strong>Step 2: Find the derivative:</strong> Differentiating with respect to \\(x\\): \\[\\frac{dy}{dx} = 3x^2 + 4x\\]</li><li><strong>Step 3: Evaluate the slope (K) at the operating point:</strong> \\[K = \\frac{dy}{dx} \\bigg|_{x=2} = 3(2)^2 + 4(2) = 12 + 8 = 20\\]</li><li><strong>Step 4: Form the linear model:</strong> Using deviation variables \\(\\Delta y = y - \\bar{y}\\) and \\(\\Delta x = x - \\bar{x}\\): \\[\\Delta y = 20 \\Delta x\\]</li></ul>"
+            },
+            {
+            "id": 2,
+            "title": "Two-Variable Linearization",
+            "question": "<p>A system output is defined by the nonlinear relationship \\(z = x^2 y + \\sin(x)\\). Determine the linear approximation \\(\\Delta z = K_1 \\Delta x + K_2 \\Delta y\\) around the steady-state operating point \\(\\bar{x} = 0\\) and \\(\\bar{y} = 5\\).</p>",
+            "solution": "<p><strong>Solution.</strong> For multi-variable systems, we use partial derivatives to find the sensitivity constants \\(K_1\\) and \\(K_2\\) at the operating point:</p><ul><li><strong>Step 1: Calculate \\(K_1\\) (Partial w.r.t \\(x\\)):</strong> \\[\\frac{\\partial z}{\\partial x} = 2xy + \\cos(x)\\] Evaluating at \\((0, 5)\\): \\[K_1 = 2(0)(5) + \\cos(0) = 0 + 1 = 1\\]</li><li><strong>Step 2: Calculate \\(K_2\\) (Partial w.r.t \\(y\\)):</strong> \\[\\frac{\\partial z}{\\partial y} = x^2\\] Evaluating at \\((0, 5)\\): \\[K_2 = (0)^2 = 0\\]</li><li><strong>Step 3: Form the linear model:</strong> Substituting the constants into the deviation equation: \\[\\Delta z = (1)\\Delta x + (0)\\Delta y \\implies \\Delta z = \\Delta x\\]</li></ul>"
+            }
+        ]
         }
-    
+
     ]
 }
