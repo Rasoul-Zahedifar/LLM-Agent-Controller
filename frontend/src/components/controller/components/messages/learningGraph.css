@@ -129,6 +129,19 @@
 /* REMOVE DRAG CURSOR */
 .react-flow__pane {
   overflow: visible !important;
+  pointer-events: auto !important;
+}
+
+/* PREVENT REACTFLOW FROM CAPTURING ZOOM EVENTS */
+.react-flow__pane,
+.react-flow__renderer,
+.react-flow {
+  touch-action: pan-x pan-y !important;
+}
+
+/* HIDE ZOOM CONTROLS */
+.react-flow__controls {
+  display: none !important;
 }
 
 /* LEVEL NODE (GAME STYLE) */

@@ -1,7 +1,6 @@
 # backend/db/sessions.py
 
 from langchain_classic.memory import ConversationBufferMemory
-from models.plan import TeachingPlan
 from db.custom_chat_history import CustomChatMessageHistory
 import os
 import shutil
@@ -44,14 +43,15 @@ def delete_session(username: str, id: str):
 
     return sessions
 
-def add_session(username):
+def add_session(username, answering_mode="result-only"):
     sessions = load_user_sessions(username)
     sid_new = str(uuid.uuid4())
     sessions[sid_new] = {
         "title": "Untitled",
         "message_list": [],
         "learning_graph": None,
-        "node_materials": {}
+        "node_materials": {},
+        "answering_mode": answering_mode,
     }
     save_user_sessions(username, sessions)
 

@@ -1,7 +1,6 @@
 // frontend/src/components/layout/DeltaLearningPath/components/SectionRenderer.jsx
 
 import React from "react";
-import { LESSONS } from "../config/lessonConfig";
 
 import VideoSection from "./VideoSection";
 import NotesSection from "./NotesSection";
@@ -22,6 +21,7 @@ const paneStyle = (isVisible) => ({
 
 export default function SectionRenderer({
   section,
+  lessons,
   lessonId,
   videoURL,
   suggested,
@@ -31,6 +31,8 @@ export default function SectionRenderer({
   onVideoTimeUpdate,
   shouldPauseVideo,
 }) {
+  const lessonList = Array.isArray(lessons) ? lessons : [];
+
   return (
     <div
       style={{
@@ -49,7 +51,7 @@ export default function SectionRenderer({
       </div>
 
       {/* Notes – برای هر درس یک NotesSection جدا */}
-      {LESSONS.map((l) => {
+      {lessonList.map((l) => {
         const isCurrentLesson = l.id === lessonId;
 
         return (
@@ -63,7 +65,7 @@ export default function SectionRenderer({
       })}
 
       {/* Question Bank – برای هر درس یک QuestionBankSection جدا */}
-      {LESSONS.map((l) => {
+      {lessonList.map((l) => {
         const isCurrentLesson = l.id === lessonId;
 
         return (
@@ -77,7 +79,7 @@ export default function SectionRenderer({
       })}
 
       {/* Quiz – برای هر درس یک QuizSection جدا، فقط یکی نمایش */}
-      {LESSONS.map((l) => {
+      {lessonList.map((l) => {
         const isCurrentLesson = l.id === lessonId;
         const resetKeyForLesson = quizResetKeys?.[l.id] || 0;
 

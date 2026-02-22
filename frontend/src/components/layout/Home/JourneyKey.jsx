@@ -1,4 +1,6 @@
 // frontend/src/components/layout/Home/JourneyKey.jsx
+import React from "react";
+
 const JourneyKey = ({ onStart }) => (
     <button className="journey-floating-key" onClick={onStart}>
       <span className="journey-icon">🚀</span>

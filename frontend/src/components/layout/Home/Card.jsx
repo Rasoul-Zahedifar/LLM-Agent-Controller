@@ -1,4 +1,6 @@
 // frontend/src/components/layout/Home/Card.jsx
+import React from "react";
+
 const Card = ({ cardClass, icon, label, onClick, disabled }) => {
     return (
       <div

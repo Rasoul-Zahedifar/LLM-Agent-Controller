@@ -4,6 +4,16 @@ import React from "react";
 import "../style/SuggestedVideos.css";
 
 export default function SuggestedVideos({ videos }) {
+  const safeVideos = Array.isArray(videos) ? videos : [];
+
+  if (safeVideos.length === 0) {
+    return (
+      <div style={{ color: "#6c757d", textAlign: "center", padding: "24px" }}>
+        No suggested videos yet for this lesson.
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
@@ -14,7 +24,7 @@ export default function SuggestedVideos({ videos }) {
         padding: "20px",
       }}
     >
-      {videos.map((v, i) => (
+      {safeVideos.map((v, i) => (
         <a
           key={i}
           href={`https://www.youtube.com/watch?v=${v.videoId}`}

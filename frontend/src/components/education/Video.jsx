@@ -1,17 +1,24 @@
 // frontend/src/components/education/Video.jsx
 import { useParams, Link } from 'react-router-dom';
 import VideoPlayer from '../video/VideoPlayer';
-import ackermannVideo from "../../assets/static/ackermann.mp4"
-import polePlacementVideo from "../../assets/static/polePlacement.mp4"
-import stepResponseVideo from "../../assets/static/stepResponse.mp4"
-import bodePlotVideo from "../../assets/static/bodePlot.mp4"
-import nyquistVideo from "../../assets/static/nyquist.mp4"
-import relativeStabilityVideo from "../../assets/static/relativeStability.mp4"
-import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem.mp4";
-import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop.mp4";
-import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction.mp4"
-import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation.mp4"
-import blockDiagramReduction from "../../assets/static/blockDiagramReduction.mp4"
+import ackermannVideo from "../../assets/static/ackermann/ackermann.mp4"
+import polePlacementVideo from "../../assets/static/polePlacement/polePlacement.mp4"
+import stepResponseVideo from "../../assets/static/stepResponse/stepResponse.mp4"
+import bodePlotVideo from "../../assets/static/bodePlot/bodePlot.mp4"
+import nyquistVideo from "../../assets/static/nyquist/nyquist.mp4"
+import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem/whatIsAControlSystem.mp4";
+import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop/openVsClosedLoop.mp4";
+import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction/differentialToTransferFunction.mp4"
+import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
+import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
+import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
+import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
+import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
+import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
+import rootLocus from "../../assets/static/rootLocus/rootLocus.mp4"
+import stabilityConcept from "../../assets/static/stabilityConcept/stabilityConcept.mp4"
+import characteristicEquation from "../../assets/static/characteristicEquation/characteristicEquation.mp4"
+import linearization from "../../assets/static/linearization/linearization.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -49,6 +56,30 @@ const video_urls = {
     },
     "block-diagram-reduction": {
       "videoURL": blockDiagramReduction
+    },
+    "impulse-response": {
+      "videoURL": impulseResponse
+  },
+    "state-space-representation": {
+      "videoURL": stateSpaceRepresentation
+    },
+    "routh-hurwitz": {
+      "videoURL": routhCriterion
+    },
+    "steady-state-error": {
+      "videoURL": steadyStateError
+    },
+    "root-locus": {
+      "videoURL": rootLocus
+    },
+    "stability-concept": {
+      "videoURL": stabilityConcept
+    },
+    "characteristic-equation": {
+      "videoURL": characteristicEquation
+    },
+    "linearization": {
+      "videoURL": linearization
     }
 }
 

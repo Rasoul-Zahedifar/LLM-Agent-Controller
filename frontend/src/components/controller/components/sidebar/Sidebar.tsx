@@ -16,6 +16,9 @@ interface IProps {
   drawerMode?: boolean;
   drawerActiveSessionID?: string;
   setDrawerActiveSessionID?: (id: string) => void;
+  activeSessionMode: string | null;
+  setActiveSessionMode: (mode: string | null) => void;
+  sessionStarted: boolean;
 }
 
 const Sidebar = ({
@@ -26,7 +29,10 @@ const Sidebar = ({
   setData,
   drawerMode = false,
   drawerActiveSessionID,
-  setDrawerActiveSessionID
+  setDrawerActiveSessionID,
+  activeSessionMode,
+  setActiveSessionMode,
+  sessionStarted,
 }: IProps) => {
 
   const navigate = useNavigate(); // ✅ correct place for hook
@@ -37,7 +43,7 @@ const Sidebar = ({
     setDrawerActiveSessionID
   });
 
-  // ➕ NEW CHAT
+  // ➕ NEW CHAT (keeps current dropdown choice as the new session's mode)
   const onAddSession = useCallback(() => {
     fetchInstance<ISidebarData>("/api/controller/sessions", "POST")
       .then((payload) => {
@@ -47,20 +53,25 @@ const Sidebar = ({
 
         setActiveSessionID(firstId);
         setData(payload);
+        // New session was created with current preference; show that mode in dropdown
+        setActiveSessionMode(payload?.answering_mode ?? data?.answering_mode ?? "result-only");
 
         // don't reopen sidebar if collapsed
         if (open) setOpen(true);
       });
-  }, [setActiveSessionID, setData, setOpen, open]);
+  }, [setActiveSessionID, setData, setOpen, open, setActiveSessionMode, data?.answering_mode]);
 
   // 🗑 DELETE CHAT
   const onDeleteSession = useCallback((id: string) => {
     fetchInstance<ISidebarData>(`/api/controller/sessions/${id}`, "DELETE")
       .then((payload) => {
-        if (id === activeSessionID) setActiveSessionID("");
+        if (id === activeSessionID) {
+          setActiveSessionID("");
+          setActiveSessionMode(null);
+        }
         setData(payload);
       });
-  }, [activeSessionID, setActiveSessionID, setData]);
+  }, [activeSessionID, setActiveSessionID, setData, setActiveSessionMode]);
 
   return (
     <>
@@ -143,6 +154,8 @@ const Sidebar = ({
               setData={setData}
               data={data}
               onPreferenceChange={() => loadSidebarData()}
+              activeSessionMode={activeSessionMode}
+              sessionStarted={sessionStarted}
             />
           )}
 

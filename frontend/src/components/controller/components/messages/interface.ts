@@ -1,3 +1,4 @@
+// frontend/src/components/controller/components/messages/interface.ts
 export interface SpeechRecognition extends EventTarget {
     continuous: boolean;
     interimResults: boolean;

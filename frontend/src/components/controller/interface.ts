@@ -1,3 +1,4 @@
+// frontend/src/components/controller/interface.ts
 export interface ISidebarData {
     models: {
         list: {
@@ -21,6 +22,7 @@ export interface IPreferences {
 }
 
 export interface IControllerMessage {
+    answering_mode?: string;
     learning_graph?: {
         nodes: {
             id: string
@@ -38,4 +40,16 @@ export interface IControllerMessage {
         role: "user" | "assistant";
         content: string;
     }[]
+    results?: Array<{
+        message: string;
+        images: Array<{ url: string }>;
+    }>;
+    step_side?: Array<{
+        step_idx: number;
+        total_steps: number;
+        title: string;
+        feedback_md?: string;
+        explainer_md?: string;
+        question?: string;
+    }>;
 }

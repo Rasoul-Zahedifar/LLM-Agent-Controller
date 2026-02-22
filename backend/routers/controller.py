@@ -70,18 +70,29 @@ async def sidebar_data(
     }
     
 @router.get("/sessions/{session_id}")
-async def get_session(session_id, username: str = Depends(get_current_active_user)):
+async def get_session(
+    session_id,
+    username: str = Depends(get_current_active_user),
+    db_session: Session = Depends(get_db),
+):
     session = db.get_session(username, session_id)
 
-    if session:
-        return session
-    else:
+    if not session:
         raise HTTPException(status_code=404, detail="Session not found")
+
+    if "answering_mode" not in session or session["answering_mode"] is None:
+        preferences = db_session.query(models.UserPreference).filter(
+            models.UserPreference.username == username
+        ).first()
+        fallback = (preferences.answering_mode or "result-only") if preferences else "result-only"
+        session = {**session, "answering_mode": fallback}
+    return session
     
 class MessageBase(BaseModel):
     id: str
     message: str
     page_data: dict = {}  # Optional page context with default empty dict
+    answering_mode: str | None = None  # Used only for the first message in a session to set the session's mode
 
 @router.put("/sessions/messages")
 async def handle_user_message(
@@ -105,8 +116,20 @@ async def handle_user_message(
         db_session.commit()
         db_session.refresh(preferences)
     
-    # Always use answering_mode from database (not from request)
-    answering_mode = preferences.answering_mode or "result-only"
+    # Use this session's answering_mode (fixed per session after first message)
+    session = db.get_session(username, data.id)
+    message_list = session.get("message_list") or [] if session else []
+    if not message_list and data.answering_mode:
+        # First message: set session mode from request
+        sessions = db.load_user_sessions(username)
+        if session and data.id in sessions:
+            sessions[data.id]["answering_mode"] = data.answering_mode
+            db.save_user_sessions(username, sessions)
+            session = sessions[data.id]
+    if session and session.get("answering_mode"):
+        answering_mode = session["answering_mode"]
+    else:
+        answering_mode = preferences.answering_mode or "result-only"
     mode = "TEACHING" if answering_mode == "teaching" else "RESULT-ONLY"
     
     # Map LLM type to provider (user-specific settings passed via context)
@@ -121,17 +144,14 @@ async def handle_user_message(
         provider = "anthropic"
     
     user_text = data.message
-    page_data = data.page_data  # Extract page_data from request
     db.add_message(username, data.id, {"role": "user", "content": data.message})  # Store original message
-    
+
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
-    # Sync llm_type and llm_temperature from UserPreference to ChatMessage
     memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
     session = handle_user_test(username, data.id, mode, user_text, memory,
-                              llm_model=llm_type, 
-                              llm_temperature=llm_temperature, 
-                              llm_provider=provider,
-                              page_data=page_data)  # Pass page_data to handler
+                              llm_model=llm_type,
+                              llm_temperature=llm_temperature,
+                              llm_provider=provider)
     return session
 
 
@@ -225,6 +245,7 @@ async def delete_session(
         },
         "session_titles": titles,
         "temperature": temperature,
+        "answering_mode": (preferences.answering_mode or "result-only") if preferences else "result-only",
     }
 
 @router.post("/sessions")
@@ -232,14 +253,13 @@ async def add_session(
     username: str = Depends(get_current_active_user),
     db_session: Session = Depends(get_db)
 ):
-    sessions = db.add_session(username)
-    titles = getSessionsTitle(sessions)
-
-    # Get user preferences for response
     preferences = db_session.query(models.UserPreference).filter(
         models.UserPreference.username == username
     ).first()
-    
+    answering_mode = (preferences.answering_mode or "result-only") if preferences else "result-only"
+    sessions = db.add_session(username, answering_mode=answering_mode)
+    titles = getSessionsTitle(sessions)
+
     active_model = preferences.llm_type if preferences else "gpt-4o"
     temperature = preferences.llm_temperature if preferences and preferences.llm_temperature is not None else 0.0
 
@@ -255,6 +275,7 @@ async def add_session(
         },
         "session_titles": titles,
         "temperature": temperature,
+        "answering_mode": answering_mode,
     }
 
 @router.get("/sessions/{session_id}/uploaded_files")

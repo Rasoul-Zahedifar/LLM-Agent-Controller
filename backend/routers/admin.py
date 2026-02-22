@@ -13,23 +13,105 @@ import os
 router = APIRouter()
 
 
+def _content_file_path(filename: str) -> str:
+    return os.path.join(
+        os.path.dirname(__file__),
+        '..',
+        '..',
+        'frontend',
+        'public',
+        'content',
+        filename
+    )
+
+
+def _load_json_file(path: str, default):
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def _build_question_counts_by_course():
+    quiz_data = _load_json_file(_content_file_path('quiz.json'), {})
+    sections = quiz_data.get('sections', []) if isinstance(quiz_data, dict) else []
+    question_counts = {}
+
+    if not isinstance(sections, list):
+        return question_counts
+
+    for section in sections:
+        if not isinstance(section, dict):
+            continue
+
+        course_slug = str(section.get('course') or '').strip()
+        if not course_slug:
+            continue
+
+        problems = section.get('problems')
+        question_counts[course_slug] = len(problems) if isinstance(problems, list) else 0
+
+    return question_counts
+
+
 def get_course_info():
     """Get course information including titles and question counts"""
-    # Static course information - no database needed for basic info
+    courses = _load_json_file(_content_file_path('courses.json'), [])
+    question_counts = _build_question_counts_by_course()
+
+    if isinstance(courses, list):
+        course_info = {}
+        for course in courses:
+            if not isinstance(course, dict):
+                continue
+
+            course_slug = str(course.get('slug') or '').strip()
+            if not course_slug:
+                continue
+
+            course_title = str(course.get('title') or course_slug).strip()
+            if not course_title:
+                course_title = course_slug
+
+            course_info[course_slug] = {
+                'title': course_title,
+                'total_questions': int(question_counts.get(course_slug, 0)),
+                'active': bool(course.get('active', True)),
+            }
+
+        if course_info:
+            return course_info
+
+    # Safe fallback if courses.json is missing/corrupt.
     return {
-        'ackermann': {
-            'title': "Ackermann's Formula",
-            'total_questions': 2
-        },
-        'pole-placement': {
-            'title': 'Pole Placement',
-            'total_questions': 2
-        },
-        'step-response': {
-            'title': 'Step Response',
-            'total_questions': 2
-        }
+        'ackermann': {'title': "Ackermann's Formula", 'total_questions': 2, 'active': True},
+        'pole-placement': {'title': 'Pole Placement', 'total_questions': 2, 'active': True},
+        'step-response': {'title': 'Step Response', 'total_questions': 2, 'active': True},
     }
+
+
+def get_valid_question_categories():
+    """Get valid question categories from courses.json in journey order."""
+    courses = _load_json_file(_content_file_path('courses.json'), [])
+    if isinstance(courses, list):
+        valid_categories = []
+        seen = set()
+
+        for course in courses:
+            if not isinstance(course, dict):
+                continue
+
+            slug = str(course.get('slug') or '').strip()
+            if slug and slug not in seen:
+                valid_categories.append(slug)
+                seen.add(slug)
+
+        if valid_categories:
+            return valid_categories
+
+    # Safe fallback if courses.json is missing/corrupt.
+    return ['ackermann', 'pole-placement', 'step-response', 'bode-plot']
 
 
 @router.post("/login")
@@ -74,6 +156,7 @@ def get_all_users(
                 "id": user.id,
                 "username": user.username,
                 "is_active": user.is_active,
+                "is_teacher": bool(user.is_teacher),
                 "score": user.score,
                 "grade_level": user.grade_level,
                 "courses": user.courses,
@@ -156,6 +239,33 @@ def toggle_user_status(
         raise HTTPException(status_code=500, detail=f"Error toggling user status: {str(e)}")
 
 
+@router.patch("/users/{user_id}/toggle-teacher")
+def toggle_user_teacher_status(
+    user_id: int,
+    db: Session = Depends(get_db),
+    admin_token: str = Depends(get_current_admin)
+):
+    """Toggle user teacher approval status."""
+    try:
+        user = db.query(models.User).filter(models.User.id == user_id).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        user.is_teacher = not bool(user.is_teacher)
+        db.commit()
+
+        status_text = "approved as teacher" if user.is_teacher else "removed from teacher access"
+        return {
+            "message": f"User {user.username} has been {status_text}",
+            "is_teacher": bool(user.is_teacher),
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error toggling teacher status: {str(e)}")
+
+
 @router.get("/monitoring/top-users")
 def get_top_users(
     limit: int = 10,
@@ -183,7 +293,8 @@ def get_top_users(
                 "id": user.id,
                 "username": user.username,
                 "score": score,
-                "rank": current_rank
+                "rank": current_rank,
+                "is_teacher": bool(user.is_teacher),
             })
 
             previous_score = score
@@ -200,7 +311,7 @@ def get_journey_lessons(
 ):
     """Get all journey lessons"""
     try:
-        # Return static journey course information
+        # Return journey course information sourced from courses.json
         base_courses = get_course_info()
 
         return [
@@ -208,6 +319,7 @@ def get_journey_lessons(
                 "id": idx + 1,
                 "course_slug": course_slug,
                 "title": course_info["title"],
+                "active": bool(course_info.get("active", True)),
                 "order": idx + 1
             }
             for idx, (course_slug, course_info) in enumerate(base_courses.items())
@@ -239,11 +351,10 @@ def admin_add_question_to_bank(
         if correct_answer not in [0, 1, 2, 3]:
             raise HTTPException(status_code=400, detail="Invalid correct answer")
 
-        # Valid categories based on existing lessons
-        valid_categories = [
-            'ackermann', 'pole-placement', 'step-response', 'bode-plot'
-        ]
-        category = question_data.get('category', 'ackermann')
+        # Valid categories based on journey lessons/courses.
+        valid_categories = get_valid_question_categories()
+        default_category = valid_categories[0]
+        category = str(question_data.get('category', default_category)).strip()
         if category not in valid_categories:
             raise HTTPException(status_code=400, detail=f"Invalid category. Must be one of: {', '.join(valid_categories)}")
 
@@ -380,10 +491,18 @@ def admin_update_question_bank(
                 if score < 1 or score > 100:
                     raise HTTPException(status_code=400, detail="Score must be between 1 and 100")
 
-                # Valid categories
-                valid_categories = ['ackermann', 'pole-placement', 'step-response', 'bode-plot']
-                category = question_data.get('category', 'ackermann')
-                if category not in valid_categories:
+                # Valid categories based on journey lessons/courses.
+                valid_categories = get_valid_question_categories()
+                default_category = valid_categories[0]
+                category = str(question_data.get('category', default_category)).strip()
+
+                # Keep old category editable if it no longer exists in the current course list.
+                existing_category = str(question.get('category') or '').strip()
+                allowed_categories = valid_categories.copy()
+                if existing_category and existing_category not in allowed_categories:
+                    allowed_categories.append(existing_category)
+
+                if category not in allowed_categories:
                     raise HTTPException(status_code=400, detail=f"Invalid category. Must be one of: {', '.join(valid_categories)}")
 
                 # Update question
@@ -504,8 +623,7 @@ def get_quiz_statistics(
             if user_key not in first_time_answers:
                 first_time_answers[user_key] = answer
 
-        # Use static course information - no database needed for basic course data
-        # Only journey-relevant courses are included
+        # Use configured journey course information from courses.json/quiz.json
         base_courses = get_course_info()
 
         # For now, all base courses are considered journey courses
@@ -797,7 +915,7 @@ def admin_edit_user(
 
         # Update user fields
         for field, value in user_data.items():
-            if field in ['username', 'email', 'score', 'locked_lessons', 'interests', 'courses']:
+            if field in ['username', 'email', 'score', 'locked_lessons', 'interests', 'courses', 'is_teacher']:
                 setattr(user, field, value)
 
         db.commit()
@@ -1079,6 +1197,7 @@ def get_user_details(
         return {
             "id": user.id,
             "username": user.username,
+            "is_teacher": bool(user.is_teacher),
             "grade_level": user.grade_level,
             "courses": user.courses,
             "interests": user.interests,

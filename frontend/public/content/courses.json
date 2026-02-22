@@ -24,6 +24,12 @@
     "active": true
   },
   {
+    "title": "Linearization of Nonlinear Mathematical Models",
+    "description": "A linear approximation of nonlinear dynamics using Taylor series expansion.",
+    "slug": "linearization",
+    "active": true
+  },
+  {
     "title": "Block Diagram Representation",
     "description": "Represent systems using block diagrams to visualize signal flow.",
     "slug": "block-diagram",
@@ -36,6 +42,12 @@
     "active": true
   },
   {
+    "title": "State-space Representation",
+    "description": "Formulate system equations in state-space form for modern control analysis.",
+    "slug": "state-space-representation",
+    "active": true
+  },
+  {
     "title": "Step Response",
     "description": "Analyze time-domain behavior, overshoot, settling time, and steady-state error under step input.",
     "slug": "step-response",
@@ -45,7 +57,7 @@
     "title": "Impulse Response",
     "description": "Examine the output to a brief impulse to reveal intrinsic dynamics and stability characteristics.",
     "slug": "impulse-response",
-    "active": false
+    "active": true
   },
   {
     "title": "Second-order System Response",
@@ -69,13 +81,13 @@
     "title": "Concept of Stability",
     "description": "Introduce the concept of stability and its importance in control systems.",
     "slug": "stability-concept",
-    "active": false
+    "active": true
   },
   {
     "title": "Characteristic Equation",
     "description": "Link system poles to the characteristic equation for stability analysis.",
     "slug": "characteristic-equation",
-    "active": false
+    "active": true
   },
   {
     "title": "System Poles & Natural Modes",
@@ -87,7 +99,7 @@
     "title": "Routh-Hurwitz Criterion",
     "description": "Assess stability using the Routh-Hurwitz method for simple cases.",
     "slug": "routh-hurwitz",
-    "active": false
+    "active": true
   },
   {
     "title": "System Type (0, 1, 2)",
@@ -99,13 +111,13 @@
     "title": "Steady-state Error for Standard Inputs",
     "description": "Calculate steady-state errors for step, ramp, and parabolic inputs.",
     "slug": "steady-state-error",
-    "active": false
+    "active": true
   },
   {
     "title": "Root Locus Design",
     "description": "Track pole movement as gain varies to select gains that meet time-domain specs.",
     "slug": "root-locus",
-    "active": false
+    "active": true
   },
   {
     "title": "Gain & Phase Margins",
@@ -138,12 +150,6 @@
     "active": true
   },
   {
-    "title": "State-space Representation",
-    "description": "Formulate system equations in state-space form for modern control analysis.",
-    "slug": "state-space-representation",
-    "active": false
-  },
-  {
     "title": "State vs Transfer Function",
     "description": "Compare state-space and transfer function approaches.",
     "slug": "state-vs-transfer",
@@ -159,13 +165,13 @@
     "title": "Ackermann's Formulas",
     "description": "Design full-state feedback controllers using Ackermann's approach for controllable linear systems.",
     "slug": "ackermann",
-    "active": false
+    "active": true
   },
   {
     "title": "Pole Placement",
     "description": "Place closed-loop poles to meet performance specs and ensure stability via state-space methods.",
     "slug": "pole-placement",
-    "active": false
+    "active": true
   },
   {
     "title": "LQR Controller",

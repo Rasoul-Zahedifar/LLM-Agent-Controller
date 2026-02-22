@@ -1,0 +1,94 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is the main purpose of Ackermann’s formula in control systems?",
+      "options": [
+        "To design an observer",
+        "To compute the state-feedback gain for pole placement",
+        "To test system stability",
+        "To reduce system order"
+      ],
+      "correct_answer": 1,
+      "score": 10,
+      "category": "ackermann",
+      "created_at": "2026-01-03T15:06:21.681807",
+      "updated_at": "2026-01-03T15:06:21.681807"
+    },
+    {
+      "id": 2,
+      "question": "Ackermann’s formula can be applied only if the system is:",
+      "options": [
+        "Stable",
+        "Linear time-varying",
+        "Controllable",
+        "Observable"
+      ],
+      "correct_answer": 2,
+      "score": 5,
+      "category": "ackermann",
+      "created_at": "2026-01-03T15:08:50.055112",
+      "updated_at": "2026-01-03T15:08:50.055112"
+    },
+    {
+      "id": 3,
+      "question": "What does Ackermann’s formula calculate as its final result?",
+      "options": [
+        "The closed-loop system matrix",
+        "The controllability matrix",
+        "The state-feedback gain vector K",
+        "The characteristic polynomial"
+      ],
+      "correct_answer": 2,
+      "score": 10,
+      "category": "ackermann",
+      "created_at": "2026-01-03T15:09:36.640527",
+      "updated_at": "2026-01-03T15:09:36.640527"
+    },
+    {
+      "id": 4,
+      "question": "What is the main objective of pole placement in state-space control?",
+      "options": [
+        "To eliminate system disturbances",
+        "To assign desired closed-loop poles for specific dynamic behavior",
+        "To minimize control energy",
+        "To estimate unmeasured states Answer: B"
+      ],
+      "correct_answer": 1,
+      "score": 10,
+      "category": "pole-placement",
+      "created_at": "2026-01-03T15:10:56.397015",
+      "updated_at": "2026-01-03T15:10:56.397015"
+    },
+    {
+      "id": 5,
+      "question": "Which condition must be satisfied to arbitrarily place the closed-loop poles of a system?",
+      "options": [
+        "The system must be stable",
+        "The system must be observable",
+        "The system must be controllable",
+        "The system must be minimum phase"
+      ],
+      "correct_answer": 2,
+      "score": 5,
+      "category": "pole-placement",
+      "created_at": "2026-01-03T15:11:55.855411",
+      "updated_at": "2026-01-03T15:11:55.855411"
+    },
+    {
+      "id": 6,
+      "question": "Which matrices are directly used in Ackermann’s formula?",
+      "options": [
+        "A and C",
+        "B and D",
+        "A and B",
+        "C and D"
+      ],
+      "correct_answer": 2,
+      "score": 20,
+      "category": "ackermann",
+      "created_at": "2026-01-03T16:42:50.350842",
+      "updated_at": "2026-01-03T16:42:50.350842"
+    }
+  ]
+}

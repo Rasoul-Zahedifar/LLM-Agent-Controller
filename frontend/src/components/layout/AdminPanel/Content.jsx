@@ -1,8 +1,9 @@
-// Content Admin Panel - Clean & Optimized Implementation
+// frontend/src/components/layout/AdminPanel/Content.jsx
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../../../constants/constants';
+import { MarkdownRenderer } from '../../common/MarkdownRenderer';
 import './style/Content.css';
 
 const Content = () => {
@@ -40,7 +41,7 @@ const Content = () => {
             <div key={index} className="admin-content-display-block">
               {block.type === 'text' && block.content && (
                 <div className="admin-content-text-block">
-                  {block.content}
+                  <MarkdownRenderer content={block.content} />
                 </div>
               )}
 
@@ -456,7 +457,9 @@ const ContentItem = ({
       </div>
 
       <div className="admin-content-item-content">
-        <p>{content.content.length > 300 ? content.content.substring(0, 300) + '...' : content.content}</p>
+        <MarkdownRenderer
+          content={content.content.length > 300 ? `${content.content.substring(0, 300)}...` : content.content}
+        />
       </div>
 
       <div className="admin-content-item-actions">

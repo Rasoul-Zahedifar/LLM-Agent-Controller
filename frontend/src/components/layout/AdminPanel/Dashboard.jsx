@@ -1,3 +1,4 @@
+// frontend/src/components/layout/AdminPanel/Dashboard.jsx
 import React, { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../../../constants/constants';
 import './style/Dashboard.css';

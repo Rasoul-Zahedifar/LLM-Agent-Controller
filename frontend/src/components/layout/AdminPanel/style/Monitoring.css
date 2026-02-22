@@ -1,4 +1,4 @@
-/* Monitoring Styles */
+/* frontend/src/components/layout/AdminPanel/style/Monitoring.css */
 
 /* Animation for expanding content */
 @keyframes slideDown {
@@ -245,6 +245,30 @@
   font-weight: 500;
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+
+.monitoring-teacher-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #2563eb;
+  border: 1px solid #1d4ed8;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.monitoring-teacher-check::before {
+  content: '';
+  width: 4px;
+  height: 7px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-top: -1px;
 }
 
 .score-col {

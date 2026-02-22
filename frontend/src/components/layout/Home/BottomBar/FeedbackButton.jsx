@@ -1,6 +1,7 @@
 // frontend/src/components/layout/Home/BottomBar/FeedbackButton.jsx
 
-import feedbackIcon from "../../../../assets/static/feedback.png";
+import React from "react";
+import feedbackIcon from "../../../../assets/static/appUI/feedback.png";
 
 const FeedbackButton = ({ onClick }) => (
   <div

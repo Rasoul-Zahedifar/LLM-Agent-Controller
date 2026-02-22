@@ -1,3 +1,4 @@
+// frontend/src/components/controller/components/messages/useMessages.ts
 import { useCallback, useEffect, useRef, useState, useContext } from "react";
 import { SpeechRecognition, SpeechRecognitionErrorEvent, SpeechRecognitionEvent, WindowWithSpeechRecognition } from "./interface";
 import { useActiveSessionID } from "../../useActiveSessionID";
@@ -10,13 +11,19 @@ interface IProps {
     drawerMode?: boolean;
     drawerActiveSessionID?: string;
     setDrawerActiveSessionID?: (id: string) => void;
+    setActiveSessionMode: (mode: string | null) => void;
+    setSessionStarted: (started: boolean) => void;
+    sidebarData: { answering_mode?: string } | null;
 }
 
 const useMessages = ({
     loadSidebarData,
     drawerMode = false,
     drawerActiveSessionID,
-    setDrawerActiveSessionID
+    setDrawerActiveSessionID,
+    setActiveSessionMode,
+    setSessionStarted,
+    sidebarData,
 }: IProps) => {
     const [messages, setMessages] = useState<IControllerMessage>();
     const {activeSessionID, setActiveSessionID} = useActiveSessionID({
@@ -39,18 +46,29 @@ const useMessages = ({
     const { pageData } = useContext(PageDataContext);
     
     useEffect(() => {
-        if(activeSessionID){
+        if (activeSessionID) {
             fetchInstance<IControllerMessage>(`/api/controller/sessions/${activeSessionID}`, "GET")
-                .then(data => setMessages(data))
-                .catch((err) => {
-                    if(err.status === 404){
-                        setActiveSessionID("")
-                    }
+                .then((data) => {
+                    setMessages(data);
+                    setActiveSessionMode(data.answering_mode ?? null);
+                    setSessionStarted((data.message_list?.length ?? 0) > 0);
                 })
+                .catch((err) => {
+                    if (err.status === 404) {
+                        setActiveSessionID("");
+                    }
+                });
         } else {
-            setMessages({"message_list":[], learning_graph: undefined})
+            setMessages({"message_list": [], learning_graph: undefined});
+            setActiveSessionMode(null);
+            setSessionStarted(false);
         }
-    }, [activeSessionID, setActiveSessionID])
+    }, [activeSessionID, setActiveSessionID, setActiveSessionMode, setSessionStarted]);
+
+    useEffect(() => {
+        const started = (messages?.message_list?.length ?? 0) > 0;
+        setSessionStarted(started);
+    }, [messages?.message_list?.length, setSessionStarted]);
     
 
     useEffect(() => {
@@ -124,15 +142,18 @@ const useMessages = ({
         }
 
         try {
-            const payload = {
+            const isFirstMessage = (messages?.message_list?.length ?? 0) === 0;
+            const payload: { id: string; message: string; page_data: object; answering_mode?: string } = {
                 id: sessionID,
                 message: value,
-                // Only include page_data when in drawer mode (Delta Journey context)
-                // Don't include it on main controller page
                 page_data: drawerMode ? pageData : {},
             };
+            if (isFirstMessage) {
+                payload.answering_mode = sidebarData?.answering_mode ?? "result-only";
+            }
             const data = await fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", payload);
-            setMessages(data)
+            setMessages(data);
+            if (data.answering_mode) setActiveSessionMode(data.answering_mode);
         } catch (e) {
             console.error('[Controller] Error sending message:', e);
         }
@@ -141,7 +162,7 @@ const useMessages = ({
             loadSidebarData()
             setActiveSessionID(sessionID)
         }
-    }, [loadSidebarData, setActiveSessionID, pageData, drawerMode]);
+    }, [loadSidebarData, setActiveSessionID, pageData, drawerMode, messages?.message_list?.length, sidebarData?.answering_mode, setActiveSessionMode]);
 
     const sendUserInput = useCallback(() => {
         if(!isLoading && userInput){

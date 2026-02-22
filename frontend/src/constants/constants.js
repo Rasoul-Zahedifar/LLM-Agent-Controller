@@ -1,4 +1,4 @@
-// src/constants/constants.js
+// frontend/src/constants/constants.js
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
@@ -25,8 +25,16 @@ export const COURSE_FILES = {
   'open-vs-closed-loop': '/content/open-vs-closed-loop.json',
   'differential-to-transfer': '/content/differential-to-transfer-function.json',
   'block-diagram': '/content/block-diagram.json',
-  'block-diagram-reduction': '/content/block-diagram-reduction.json'
-};
+  'block-diagram-reduction': '/content/block-diagram-reduction.json',
+  'impulse-response': '/content/impulse-response.json',
+  'state-space-representation': '/content/state-space-representation.json',
+  'routh-hurwitz': '/content/routh-hurwitz.json',
+  'steady-state-error': '/content/steady-state-error.json',
+  'root-locus': '/content/root-locus.json',
+  'stability-concept': '/content/stability-concept.json',
+  'characteristic-equation': '/content/characteristic-equation.json',
+  'linearization': '/content/linearization.json'
+}
 
 export const TITLES = {
   'ackermann': "Ackermann's Formulas Notes",
@@ -39,20 +47,34 @@ export const TITLES = {
   'open-vs-closed-loop': 'Open-loop vs Closed-loop Systems',
   'differential-to-transfer': 'Differential Equation to Transfer Function Conversion',
   'block-diagram': 'Block Diagram Representation',
-  'block-diagram-reduction': 'Block Diagram Reduction'
+  'block-diagram-reduction': 'Block Diagram Reduction',
+  'impulse-response': 'Impulse Response',
+  'state-space-representation': 'State-space Representation',
+  'routh-hurwitz': 'Routh-Hurwitz Stability Criterion',
+  'steady-state-error': 'Steady State Error',
+  'stability-concept': 'Concept of Stability',
+  'characteristic-equation': 'Characteristic Equation',
+  'linearization': 'Linearization of Nonlinear Mathematical Models'
 };
 
 // DeltaLearningPath Config Constants
-import ackermannVideo from "../assets/static/ackermann.mp4";
-import polePlacementVideo from "../assets/static/polePlacement.mp4";
-import stepResponseVideo from "../assets/static/stepResponse.mp4";
-import bodePlotVideo from "../assets/static/bodePlot.mp4"
-import nyquistVideo from "../assets/static/nyquist.mp4"
-import relativeStabilityVideo from "../assets/static/relativeStability.mp4"
-import whatIsAControlSystemVideo from "../assets/static/whatIsAControlSystem.mp4";
-import openVsClosedLoopVideo from "../assets/static/openVsClosedLoop.mp4";
-import differentialToTransferFunction from "../assets/static/differentialToTransferFunction.mp4"
-import blockDiagramRepresentation from "../assets/static/blockDiagramRepresentation.mp4"
+import ackermannVideo from "../assets/static/ackermann/ackermann.mp4";
+import polePlacementVideo from "../assets/static/polePlacement/polePlacement.mp4";
+import stepResponseVideo from "../assets/static/stepResponse/stepResponse.mp4";
+import bodePlotVideo from "../assets/static/bodePlot/bodePlot.mp4"
+import nyquistVideo from "../assets/static/nyquist/nyquist.mp4"
+import whatIsAControlSystemVideo from "../assets/static/whatIsAControlSystem/whatIsAControlSystem.mp4";
+import openVsClosedLoopVideo from "../assets/static/openVsClosedLoop/openVsClosedLoop.mp4";
+import differentialToTransferFunction from "../assets/static/differentialToTransferFunction/differentialToTransferFunction.mp4"
+import blockDiagramRepresentation from "../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
+import blockDiagramReduction from "../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
+import impulseResponse from "../assets/static/impulseResponse/impulseResponse.mp4"
+import routhCriterion from "../assets/static/routh/routhCriterion.mp4"
+import rootLocus from "../assets/static/rootLocus/rootLocus.mp4"
+import steadyStateError from "../assets/static/steadyStateError/steadyStateError.mp4"
+import stabilityConcept from "../assets/static/stabilityConcept/stabilityConcept.mp4"
+import characteristicEquation from "../assets/static/characteristicEquation/characteristicEquation.mp4"
+import linearization from "../assets/static/linearization/linearization.mp4"
 
 
 export const VIDEO_URLS = {
@@ -65,7 +87,15 @@ export const VIDEO_URLS = {
   "what-is-a-control-system":{videoURL: whatIsAControlSystemVideo},
   "open-vs-closed-loop":{videoURL: openVsClosedLoopVideo},
   "differential-to-transfer":{videoURL: differentialToTransferFunction},
-  "block-diagram": {videoURL: blockDiagramRepresentation}
+  "block-diagram": {videoURL: blockDiagramRepresentation},
+  "block-diagram-reduction": {videoURL: blockDiagramReduction},
+  "impulse-response": {videoURL: impulseResponse},
+  "routh-hurwitz": {videoURL: routhCriterion},
+  "steady-state-error": {videoURL: steadyStateError},
+  "root-locus": {videoURL: rootLocus},
+  "stability-concept": {videoURL: stabilityConcept},
+  "characteristic-equation": {videoURL: characteristicEquation},
+  "linearization": {videoURL: linearization}
 
 
 };

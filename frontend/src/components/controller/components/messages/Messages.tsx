@@ -1,3 +1,4 @@
+// frontend/src/components/controller/components/messages/Messages.tsx
 import React, { useEffect, useRef } from "react";
 import Message from "./Message";
 import {FiPaperclip, FiEdit2, FiMic, FiSend} from "react-icons/fi";
@@ -7,19 +8,26 @@ import useMessages from "./useMessages";
 import PaintCanvas from "./PaintCanvas";
 import UploadPopup from "../upload/UploadPopup";
 import LearningGraph from "./LearningGraph";
+import { ISidebarData } from "../../interface";
 
 interface IProps {
     loadSidebarData: () => void;
     drawerMode?: boolean;
     drawerActiveSessionID?: string;
     setDrawerActiveSessionID?: (id: string) => void;
+    setActiveSessionMode: (mode: string | null) => void;
+    setSessionStarted: (started: boolean) => void;
+    sidebarData: ISidebarData | null;
 }
 
 const Messages = ({
     loadSidebarData,
     drawerMode = false,
     drawerActiveSessionID,
-    setDrawerActiveSessionID
+    setDrawerActiveSessionID,
+    setActiveSessionMode,
+    setSessionStarted,
+    sidebarData,
 }: IProps) => {
     const {
         messages,
@@ -37,12 +45,16 @@ const Messages = ({
         handlePaintSave,
         openUploadPopup,
         setOpenUploadPopup,
-        handleGraphClick} = useMessages({
-            loadSidebarData, 
-            drawerMode,
-            drawerActiveSessionID,
-            setDrawerActiveSessionID
-        })
+        handleGraphClick,
+    } = useMessages({
+        loadSidebarData,
+        drawerMode,
+        drawerActiveSessionID,
+        setDrawerActiveSessionID,
+        setActiveSessionMode,
+        setSessionStarted,
+        sidebarData,
+    })
     const chatEndRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {

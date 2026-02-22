@@ -202,7 +202,9 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 48
 # ============================================================================
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.path.join(os.path.dirname(BASE_DIR), "db", "app.db")
+DB_DIR = os.path.join(os.path.dirname(BASE_DIR), "db")
+DB_PATH = os.path.join(DB_DIR, "app.db")
+CHROMA_PERSIST_DIR = os.path.join(DB_DIR, "chroma_education")
 SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_PATH}"
 
 
@@ -294,3 +296,46 @@ FALLBACK_CURRICULUM_STEPS = [
         "acceptance_criteria": ["mentions ω_n", "mentions ζ", "ties them to response shape"]
     }
 ]
+
+# ============================================================================
+# PATH LEARNING PATHS AND LESSON TITLES
+# ============================================================================
+
+LESSON_TITLES = {
+    "ackermann": "Ackermann's Formula",
+    "step-response": "Step Response",
+    "pole-placement": "Pole Placement",
+    "bode-plot": "Bode Plot",
+    "nyquist": "Nyquist",
+    "what-is-a-control-system": "What Is A Control System",
+    "open-vs-closed-loop": "Open-loop vs Closed-loop Systems",
+    "differential-to-transfer": "Differential Equation to Transfer Function",
+    "block-diagram": "Block Diagram Representation",
+    "block-diagram-reduction": "Block Diagram Reduction",
+    "impulse-response": "Impulse Response",
+    "state-space-representation": "State-space Representation",
+    "routh-hurwitz": "Routh-Hurwitz Stability Criterion",
+    "steady-state-error": "Steady State Error",
+    "root-locus": "Root Locus",
+}
+
+EDUCATION_COLLECTION = "education_content"
+EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
+
+LEARNING_PATHS = {
+    "ackermann": [],
+    "step-response": [],
+    "pole-placement": [],
+    "bode-plot": [],
+    "nyquist": [],
+    "what-is-a-control-system": [],
+    "open-vs-closed-loop": [],
+    "differential-to-transfer": [],
+    "block-diagram": [],
+    "block-diagram-reduction": [],
+    "impulse-response": [],
+    "state-space-representation": [],
+    "routh-hurwitz": [],
+    "steady-state-error": [],
+    "root-locus": [],
+}

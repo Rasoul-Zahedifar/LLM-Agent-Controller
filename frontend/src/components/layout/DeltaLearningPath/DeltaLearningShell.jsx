@@ -1,9 +1,16 @@
 // frontend/src/components/layout/DeltaLearningPath/DeltaLearningShell.jsx
-import React, { useState, useEffect, useCallback, useMemo, useContext } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useContext, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import fetchInstance from '../../../api/fetchInstance';
 
-import { LESSONS } from "./config/lessonConfig";
+import {
+  LESSONS,
+  fetchJourneyLessons,
+  buildInitialLocks,
+  buildLocksFromQuizScores,
+  isLessonActive,
+  getFirstActiveLesson,
+} from "./config/lessonConfig";
 import { VIDEO_URLS } from "./config/videoConfig";
 import { suggestedVideos } from "./config/suggestedVideoConfig";
 
@@ -38,7 +45,9 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   const [searchParams] = useSearchParams();
   const { isMobile } = useResponsive();
 
-  const [activeLesson, setActiveLesson] = useState(LESSONS[0].id);
+  const [lessons, setLessons] = useState([]);
+  const [lessonsLoaded, setLessonsLoaded] = useState(false);
+  const [activeLesson, setActiveLesson] = useState("");
   const [section, setSection] = useState("video");
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
 
@@ -51,6 +60,8 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   const [quizResetKeys, setQuizResetKeys] = useState({});
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
   const [lockedTargetLessonId, setLockedTargetLessonId] = useState(null);
+  const [lockedModalMode, setLockedModalMode] = useState("locked");
+  const hasAutoNavigatedToLastUnlocked = useRef(false);
 
   const [showUnlockToast, setShowUnlockToast] = useState(false);
   const [unlockedLessonTitle, setUnlockedLessonTitle] = useState("");
@@ -73,42 +84,80 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     }
   };
 
-  // Load journey progress from database
+  // Load lessons from Education list to keep journey order/content in sync.
   useEffect(() => {
+    let isMounted = true;
+
+    const loadLessons = async () => {
+      try {
+        const journeyLessons = await fetchJourneyLessons();
+        if (isMounted) setLessons(journeyLessons);
+      } catch (error) {
+        console.error("Failed to load journey lessons from courses.json:", error);
+        if (isMounted) setLessons(LESSONS);
+      } finally {
+        if (isMounted) setLessonsLoaded(true);
+      }
+    };
+
+    loadLessons();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Clean temporary "go to last" query param from URL.
+  useEffect(() => {
+    if (searchParams.get("goto") === "last") {
+      navigate("/learning", { replace: true });
+    }
+  }, [searchParams, navigate]);
+
+  // Keep active lesson valid if lessons list changes.
+  useEffect(() => {
+    if (!lessons.length) return;
+    const isCurrentLessonValid = lessons.some((l) => l.id === activeLesson);
+    if (isCurrentLessonValid) return;
+
+    const firstActiveLesson = getFirstActiveLesson(lessons);
+    setActiveLesson(firstActiveLesson?.id || lessons[0].id);
+    setSection("video");
+  }, [lessons, activeLesson]);
+
+  // Load journey progress from database once lessons are ready.
+  useEffect(() => {
+    if (!lessonsLoaded || lessons.length === 0) return;
+
     const loadProgress = async () => {
       try {
         const response = await fetchInstance('/api/journey/progress');
+        const incomingQuizScores = response?.quiz_scores || {};
+        const incomingLocks = response?.locked_lessons || {};
 
         // Set quiz scores
-        if (response.quiz_scores) {
-          setQuizScores(response.quiz_scores);
-        } else {
-          setQuizScores({});
-        }
+        setQuizScores(incomingQuizScores);
         setQuizScoresLoaded(true);
 
-        // Set locked lessons
-        if (response.locked_lessons && Object.keys(response.locked_lessons).length > 0) {
-          setLockedLessons(response.locked_lessons);
-        } else {
-          // For new users: only first lesson unlocked
-          const locks = {};
-          LESSONS.forEach((l, i) => {
-            locks[l.id] = i === 0 ? false : true; // First lesson unlocked, others locked
+        // Always derive locks from quiz progression logic:
+        // first active lesson unlocked, next lessons unlock only after >=70%.
+        const computedLocks = buildLocksFromQuizScores(lessons, incomingQuizScores);
+        setLockedLessons(computedLocks);
+
+        const hasLockMismatch = lessons.some(
+          (lesson) => Boolean(incomingLocks?.[lesson.id]) !== Boolean(computedLocks[lesson.id])
+        );
+
+        if (hasLockMismatch || Object.keys(incomingLocks).length === 0) {
+          await saveProgress({
+            locked_lessons: computedLocks,
+            quiz_scores: incomingQuizScores,
           });
-          setLockedLessons(locks);
-          // Save initial state to database
-          await saveProgress({ locked_lessons: locks, quiz_scores: {} });
         }
       } catch (error) {
         console.error('Failed to load progress:', error);
-        // Fallback: first lesson unlocked, others locked
         setQuizScores({});
         setQuizScoresLoaded(true);
-        const locks = {};
-        LESSONS.forEach((l, i) => {
-          locks[l.id] = i === 0 ? false : true;
-        });
+        const locks = buildInitialLocks(lessons);
         setLockedLessons(locks);
       } finally {
         setLockedLessonsLoaded(true);
@@ -116,7 +165,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     };
 
     loadProgress();
-  }, []);
+  }, [lessonsLoaded, lessons]);
 
   // Save progress to database when both states are loaded and changed
   useEffect(() => {
@@ -129,7 +178,10 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   }, [quizScores, lockedLessons, quizScoresLoaded, lockedLessonsLoaded]);
 
   // Get current lesson object (needed by multiple hooks)
-  const lesson = LESSONS.find((l) => l.id === activeLesson);
+  const lesson = useMemo(
+    () => lessons.find((l) => l.id === activeLesson) || lessons[0] || null,
+    [lessons, activeLesson]
+  );
 
   // Update PageDataContext when lesson, section, or video time changes
   // This provides context to both FloatingChatBot and Controller
@@ -156,7 +208,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       setPageData(contextData);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeLesson, section, currentVideoTime]);
+  }, [lesson, section, currentVideoTime]);
 
   // Handle sidebar state on mobile/desktop transition
   useEffect(() => {
@@ -188,43 +240,41 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     }
   }, [section, activeLesson, sidebarOpen, isMobile, isControllerDrawerOpen]);
 
-  const getLastUnlockedLesson = () => {
-    let last = null;
-    LESSONS.forEach((l) => {
-      if (!lockedLessons[l.id]) last = l;
-    });
-    return last;
-  };
+  const getLastUnlockedLesson = useCallback(() => {
+    let lastUnlocked = null;
 
-  // Handle navigation to last unlocked lesson from notification
-  useEffect(() => {
-    if (searchParams.get("goto") === "last" && lockedLessonsLoaded) {
-      const lastUnlocked = getLastUnlockedLesson();
-      if (lastUnlocked) {
-        // Make sure the lesson is not locked before navigating to it
-        if (!lockedLessons[lastUnlocked.id]) {
-          setActiveLesson(lastUnlocked.id);
-          setSection("video");
-          // Clean up URL
-          navigate("/learning", { replace: true });
-        } else {
-          // If last unlocked is somehow locked, go to first lesson
-          if (LESSONS.length > 0 && !lockedLessons[LESSONS[0].id]) {
-            setActiveLesson(LESSONS[0].id);
-            setSection("video");
-            navigate("/learning", { replace: true });
-          }
-        }
-      } else {
-        // No unlocked lessons found, go to first lesson if available
-        if (LESSONS.length > 0 && !lockedLessons[LESSONS[0].id]) {
-          setActiveLesson(LESSONS[0].id);
-          setSection("video");
-          navigate("/learning", { replace: true });
-        }
+    lessons.forEach((l) => {
+      if (!isLessonActive(l)) return;
+      if (!lockedLessons[l.id]) {
+        lastUnlocked = l;
       }
+    });
+
+    return lastUnlocked;
+  }, [lessons, lockedLessons]);
+
+  // Always land on the last unlocked lesson when opening Journey.
+  useEffect(() => {
+    if (!lessonsLoaded || !lockedLessonsLoaded || lessons.length === 0) return;
+    if (hasAutoNavigatedToLastUnlocked.current) return;
+
+    const lastUnlocked = getLastUnlockedLesson();
+    const firstActive = getFirstActiveLesson(lessons);
+    const targetLesson = lastUnlocked || firstActive;
+
+    if (targetLesson?.id && targetLesson.id !== activeLesson) {
+      setActiveLesson(targetLesson.id);
+      setSection("video");
     }
-  }, [searchParams, lockedLessons, lockedLessonsLoaded]);
+
+    hasAutoNavigatedToLastUnlocked.current = true;
+  }, [
+    lessonsLoaded,
+    lockedLessonsLoaded,
+    lessons,
+    activeLesson,
+    getLastUnlockedLesson,
+  ]);
 
   const handleQuizComplete = useCallback((lessonId, score, total) => {
     const percentage = total > 0 ? (score / total) * 100 : 0;
@@ -234,31 +284,43 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       [lessonId]: { score, total, percentage },
     }));
 
-    if (percentage >= 70) {
-      const idx = LESSONS.findIndex((l) => l.id === lessonId);
-      setLockedLessons((prev) => {
-        const updated = { ...prev };
+    if (percentage < 70) return;
 
-        // Unlock next lesson if exists
-        if (idx >= 0 && idx < LESSONS.length - 1) {
-          const next = LESSONS[idx + 1];
-          const wasLocked = prev[next.id];
-          updated[next.id] = false;
-          if (wasLocked) {
-            setUnlockedLessonTitle(next.title);
-            setShowUnlockToast(true);
-            setTimeout(() => setShowUnlockToast(false), 4000);
-          }
+    const idx = lessons.findIndex((l) => l.id === lessonId);
+    if (idx === -1) return;
+
+    setLockedLessons((prev) => {
+      const updated = { ...prev };
+      let nextActiveLesson = null;
+
+      for (let i = idx + 1; i < lessons.length; i++) {
+        const candidate = lessons[i];
+        if (!isLessonActive(candidate)) {
+          updated[candidate.id] = true;
+          continue;
         }
+        nextActiveLesson = candidate;
+        break;
+      }
 
-        return updated;
-      });
-    }
-  }, []);
+      if (nextActiveLesson) {
+        const wasLocked = prev[nextActiveLesson.id] !== false;
+        updated[nextActiveLesson.id] = false;
+
+        if (wasLocked) {
+          setUnlockedLessonTitle(nextActiveLesson.title);
+          setShowUnlockToast(true);
+          setTimeout(() => setShowUnlockToast(false), 4000);
+        }
+      }
+
+      return updated;
+    });
+  }, [lessons]);
 
   // Reset a single lesson
-  const handleQuizReset = (lessonId) => {
-    const idx = LESSONS.findIndex((l) => l.id === lessonId);
+  const handleQuizReset = useCallback((lessonId) => {
+    const idx = lessons.findIndex((l) => l.id === lessonId);
     if (idx === -1) return;
 
     setQuizScores((prev) => {
@@ -269,9 +331,10 @@ export default function DeltaLearningShell({ backTo = "/" }) {
 
     setLockedLessons((prev) => {
       const updated = { ...prev };
-      // lock all later lessons again
-      for (let i = idx + 1; i < LESSONS.length; i++) {
-        updated[LESSONS[i].id] = true;
+      // lock all later active lessons again
+      for (let i = idx + 1; i < lessons.length; i++) {
+        const candidate = lessons[i];
+        updated[candidate.id] = true;
       }
       return updated;
     });
@@ -280,21 +343,34 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       ...prev,
       [lessonId]: (prev[lessonId] || 0) + 1,
     }));
-  };
+  }, [lessons]);
 
   // Lesson click
   const handleSelectLesson = useCallback((lessonId /*, index */) => {
-    if (lockedLessons[lessonId]) {
+    const targetLesson = lessons.find((l) => l.id === lessonId);
+    if (!targetLesson) return;
+
+    if (!isLessonActive(targetLesson)) {
+      setLockedModalMode("inactive");
       setLockedTargetLessonId(lessonId);
       setLockedModalOpen(true);
       return;
     }
+
+    if (lockedLessons[lessonId]) {
+      setLockedModalMode("locked");
+      setLockedTargetLessonId(lessonId);
+      setLockedModalOpen(true);
+      return;
+    }
+
     setActiveLesson(lessonId);
     setSection("video");
-  }, [lockedLessons]);
+  }, [lockedLessons, lessons]);
 
   const handleGoToQuizFromModal = () => {
     setLockedModalOpen(false);
+    setLockedModalMode("locked");
     const lastUnlocked = getLastUnlockedLesson();
     if (lastUnlocked) {
       setActiveLesson(lastUnlocked.id);
@@ -306,21 +382,33 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   const reallyResetAll = () => {
     setShowResetAllModal(false);
     setQuizScores({});
-    const locks = {};
-    LESSONS.forEach((l, i) => {
-      locks[l.id] = i === 0 ? false : true;
-    });
+    const locks = buildInitialLocks(lessons);
     setLockedLessons(locks);
     // Save reset state to database
     saveProgress({ locked_lessons: locks, quiz_scores: {} });
-    setActiveLesson(LESSONS[0].id);
+    const firstActive = getFirstActiveLesson(lessons);
+    setActiveLesson(firstActive?.id || lessons[0]?.id || "");
     setSection("video");
     setQuizResetKeys({});
   };
 
-  const activeLessonScore = useMemo(() => quizScores[lesson.id], [quizScores, lesson.id]);
-  const quizResetKey = useMemo(() => quizResetKeys[lesson.id] || 0, [quizResetKeys, lesson.id]);
-  const lastUnlockedLesson = useMemo(() => getLastUnlockedLesson(), [lockedLessons]);
+  const activeLessonScore = useMemo(
+    () => (lesson ? quizScores[lesson.id] : null),
+    [quizScores, lesson]
+  );
+  const lastUnlockedLesson = useMemo(() => getLastUnlockedLesson(), [getLastUnlockedLesson]);
+  const lockedTargetLesson = useMemo(
+    () => lessons.find((l) => l.id === lockedTargetLessonId) || null,
+    [lessons, lockedTargetLessonId]
+  );
+
+  if (!lesson) {
+    return (
+      <div className="page-wrapper">
+        Loading journey...
+      </div>
+    );
+  }
 
   return (
     <div
@@ -362,7 +450,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
           }}
         >
           <Sidebar
-            lessons={LESSONS}
+            lessons={lessons}
             activeLesson={activeLesson}
             locked={lockedLessons}
             scores={quizScores}
@@ -394,7 +482,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
           }}
         >
           <Sidebar
-            lessons={LESSONS}
+            lessons={lessons}
             activeLesson={activeLesson}
             locked={lockedLessons}
             scores={quizScores}
@@ -520,6 +608,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
         <div style={{ flex: 1, overflow: "hidden" }}>
           <SectionRenderer
             section={section}
+            lessons={lessons}
             lessonId={lesson.id}
             videoURL={VIDEO_URLS[lesson.id]?.videoURL}
             suggested={suggestedVideos[lesson.id]}
@@ -534,8 +623,13 @@ export default function DeltaLearningShell({ backTo = "/" }) {
 
       <LockedLessonModal
         open={lockedModalOpen}
+        mode={lockedModalMode}
+        targetLesson={lockedTargetLesson}
         unlockedLesson={lastUnlockedLesson}
-        onClose={() => setLockedModalOpen(false)}
+        onClose={() => {
+          setLockedModalOpen(false);
+          setLockedModalMode("locked");
+        }}
         onGoToQuiz={handleGoToQuizFromModal}
       />
 

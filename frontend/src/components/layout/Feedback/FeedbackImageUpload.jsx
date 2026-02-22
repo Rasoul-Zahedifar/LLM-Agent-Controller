@@ -1,5 +1,7 @@
 // frontend/src/components/layout/Feedback/FeedbackImageUpload.jsx
 
+import React from "react";
+
 const FeedbackImageUpload = ({ preview, onFileChange, onRemove }) => {
     return (
       <div className="feedback-form-group">

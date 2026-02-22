@@ -1,6 +1,19 @@
+// frontend/src/components/layout/AdminPanel/Settings.jsx
 import React, { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../../../constants/constants';
+import { getJourneyLessonDisplayTitle } from '../DeltaLearningPath/config/lessonDisplayTitle';
 import './style/Settings.css';
+
+const FALLBACK_CATEGORY_OPTIONS = [
+  { value: 'what-is-a-control-system', label: 'Control System Basics' },
+  { value: 'open-vs-closed-loop', label: 'Open vs Closed Loop' },
+  { value: 'feedback-benefits-drawbacks', label: 'Feedback Pros & Cons' },
+  { value: 'differential-to-transfer', label: 'Diff Eq to TF' },
+  { value: 'block-diagram', label: 'Block Diagram Representation' },
+  { value: 'pole-placement', label: 'Pole Placement' },
+  { value: 'step-response', label: 'Step Response' },
+  { value: 'bode-plot', label: 'Bode Plot' }
+];
 
 const Settings = () => {
   // User Registration State
@@ -20,7 +33,7 @@ const Settings = () => {
     optionC: '',
     optionD: '',
     correctAnswer: '0',
-    category: 'ackermann',
+    category: FALLBACK_CATEGORY_OPTIONS[0].value,
     score: 10
   });
   const [questionLoading, setQuestionLoading] = useState(false);
@@ -38,10 +51,11 @@ const Settings = () => {
     optionC: '',
     optionD: '',
     correctAnswer: '0',
-    category: 'ackermann',
+    category: FALLBACK_CATEGORY_OPTIONS[0].value,
     score: 10
   });
   const [editLoading, setEditLoading] = useState(false);
+  const [categoryOptions, setCategoryOptions] = useState(FALLBACK_CATEGORY_OPTIONS);
 
   const getAdminToken = () => localStorage.getItem('admin_token');
 
@@ -69,6 +83,48 @@ const Settings = () => {
       setQuestionBank([]);
     } finally {
       setLoadingBank(false);
+    }
+  };
+
+  const loadJourneyCategories = async () => {
+    try {
+      const token = getAdminToken();
+      const response = await fetch(`${API_BASE_URL}/api/admin/journey-lessons`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!response.ok) {
+        throw new Error('Failed to load journey lessons');
+      }
+
+      const data = await response.json();
+      const parsedCategories = Array.isArray(data)
+        ? data
+            .map((lesson, index) => ({
+              value: String(lesson?.course_slug || lesson?.id || '').trim(),
+              rawTitle: String(lesson?.title || lesson?.course_slug || `Lesson ${index + 1}`),
+              order: typeof lesson?.order === 'number' ? lesson.order : index + 1
+            }))
+            .filter((lesson) => lesson.value)
+            .sort((a, b) => a.order - b.order)
+            .map(({ value, rawTitle }) => ({
+              value,
+              label: getJourneyLessonDisplayTitle({ id: value, title: rawTitle })
+            }))
+        : [];
+
+      if (parsedCategories.length > 0) {
+        setCategoryOptions(parsedCategories);
+        setQuestionForm((prev) =>
+          parsedCategories.some((category) => category.value === prev.category)
+            ? prev
+            : { ...prev, category: parsedCategories[0].value }
+        );
+      }
+    } catch (error) {
+      console.error('Error loading journey categories:', error);
     }
   };
 
@@ -163,6 +219,20 @@ const Settings = () => {
     }));
   };
 
+  const getCategoryDisplayLabel = (categorySlug) => {
+    const matchedCategory = categoryOptions.find(
+      (category) => category.value === categorySlug
+    );
+    if (matchedCategory?.label) {
+      return matchedCategory.label;
+    }
+
+    return getJourneyLessonDisplayTitle({
+      id: categorySlug,
+      title: String(categorySlug || '').replace(/-/g, ' ')
+    });
+  };
+
   // Handle user registration
   const handleUserRegistration = async (e) => {
     e.preventDefault();
@@ -251,6 +321,7 @@ const Settings = () => {
 
       if (response.ok) {
         setQuestionMessage('Question added to bank successfully!');
+        const resetCategory = categoryOptions[0]?.value || FALLBACK_CATEGORY_OPTIONS[0].value;
         setQuestionForm({
           question: '',
           optionA: '',
@@ -258,7 +329,7 @@ const Settings = () => {
           optionC: '',
           optionD: '',
           correctAnswer: '0',
-          category: 'ackermann',
+          category: resetCategory,
           score: 10
         });
       } else {
@@ -275,6 +346,7 @@ const Settings = () => {
   // Load question bank on component mount
   useEffect(() => {
     loadQuestionBank();
+    loadJourneyCategories();
   }, []);
 
   return (
@@ -454,10 +526,11 @@ const Settings = () => {
                   value={questionForm.category}
                   onChange={(e) => setQuestionForm({...questionForm, category: e.target.value})}
                 >
-                  <option value="ackermann">Ackermann's Formula</option>
-                  <option value="pole-placement">Pole Placement</option>
-                  <option value="step-response">Step Response</option>
-                  <option value="bode-plot">Bode Plot</option>
+                  {categoryOptions.map((category) => (
+                    <option key={category.value} value={category.value}>
+                      {category.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -494,27 +567,14 @@ const Settings = () => {
               ) : questionBank.length === 0 ? (
                 <div className="no-questions">No questions found in the bank.</div>
               ) : (
-                (() => {
-                  // Group questions by category
-                  const groupedQuestions = {};
-                  questionBank.forEach(question => {
-                    if (!groupedQuestions[question.category]) {
-                      groupedQuestions[question.category] = [];
-                    }
-                    groupedQuestions[question.category].push(question);
-                  });
-
-                  return Object.entries(groupedQuestions).map(([category, questions]) => (
+                Object.entries(questionsByCategory).map(([category, questions]) => (
                     <div key={category} className="category-section">
                       <div
                         className="category-header"
-                        onClick={() => setExpandedCategories(prev => ({
-                          ...prev,
-                          [category]: !prev[category]
-                        }))}
+                        onClick={() => toggleCategory(category)}
                       >
                         <div className="category-info">
-                          <h4 className="category-name">{category}</h4>
+                          <h4 className="category-name">{getCategoryDisplayLabel(category)}</h4>
                           <span className="question-count">{questions.length} questions</span>
                         </div>
                         <span className={`expand-icon ${expandedCategories[category] ? 'expanded' : ''}`}></span>
@@ -570,8 +630,7 @@ const Settings = () => {
                         </div>
                       )}
                     </div>
-                  ));
-                })()
+                  ))
               )}
             </div>
           </div>
@@ -663,10 +722,16 @@ const Settings = () => {
                   onChange={(e) => setEditForm({...editForm, category: e.target.value})}
                   required
                 >
-                  <option value="ackermann">Ackermann</option>
-                  <option value="pole-placement">Pole Placement</option>
-                  <option value="step-response">Step Response</option>
-                  <option value="bode-plot">Bode Plot</option>
+                  {!categoryOptions.some((category) => category.value === editForm.category) && (
+                    <option value={editForm.category}>
+                      {getCategoryDisplayLabel(editForm.category)}
+                    </option>
+                  )}
+                  {categoryOptions.map((category) => (
+                    <option key={category.value} value={category.value}>
+                      {category.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 

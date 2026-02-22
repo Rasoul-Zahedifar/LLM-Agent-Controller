@@ -1,7 +1,7 @@
 // frontend/src/components/layout/FloatingChatBot/ChatIcon.jsx
 
 import React from "react";
-import robotIcon from "../../../assets/static/robot-icon.png";
+import robotIcon from "../../../assets/static/appUI/robot-icon.png";
 
 const ChatIcon = ({ position, iconRef, onMouseDown, isShaking }) => {
   return (

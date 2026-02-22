@@ -1,6 +1,7 @@
 // frontend/src/components/layout/Home/BottomBar/HelpButton.jsx
 
-import helpIcon from "../../../../assets/static/help.png";
+import React from "react";
+import helpIcon from "../../../../assets/static/appUI/help.png";
 
 const HelpButton = ({ onClick }) => (
   <button className="bottom-icon bottom-icon-help" onClick={onClick}>

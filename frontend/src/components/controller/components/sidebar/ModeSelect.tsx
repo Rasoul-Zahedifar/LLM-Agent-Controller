@@ -1,13 +1,16 @@
-import { ISidebarData } from "../../interface";
+// frontend/src/components/controller/components/sidebar/ModeSelect.tsx
+import React from "react";
 
 interface IProps {
-    data: ISidebarData;
-    onAnsweringModeChange: (value: string) => void
+    displayedMode: string;
+    onAnsweringModeChange: (value: string) => void;
+    disabled?: boolean;
 }
 
 const ModeSelect = ({
-    data,
-    onAnsweringModeChange
+    displayedMode,
+    onAnsweringModeChange,
+    disabled = false,
 }: IProps) => {
     return (
         <>
@@ -17,9 +20,10 @@ const ModeSelect = ({
             <select
                 id="answering-mode-select"
                 className="controller-select"
-                value={data.answering_mode || "result-only"}
+                value={displayedMode}
                 onChange={(e) => onAnsweringModeChange(e.target.value)}
                 aria-label="Choose answering mode"
+                disabled={disabled}
             >
                 <option value="result-only">Result Only</option>
                 <option value="teaching">Teaching</option>

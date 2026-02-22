@@ -1,6 +1,6 @@
 // frontend/src/components/layout/Home/BottomBar/SearchMenu.jsx
 import { useEffect, useRef } from "react";
-import searchIcon from "../../../../assets/static/icons-search.png";
+import searchIcon from "../../../../assets/static/appUI/icons-search.png";
 
 const SearchMenu = ({ query, setQuery, submit, close, open, isOpen, response }) => {
   const dropdownRef = useRef(null);
