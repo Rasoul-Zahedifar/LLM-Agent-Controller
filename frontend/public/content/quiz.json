@@ -141,6 +141,37 @@
             "correct_option":2
           }   
     ]},
+    {"course": "relative-stability",
+    "problems": [
+      {
+        "id": 1,
+        "question": "<div class=\"q-title\"><h2><strong>Problem 11:</strong> Phase Margin Design</h2></div><div class=\"box\"><p>Consider the closed-loop system with loop transfer function</p>\\[L(s)=\\frac{K(s+4)}{s^2}\\]<p>Determine the value of the gain \\(K\\) such that the phase margin is \\(\\text{P.M.} = 40^\\circ\\).</p><div class=\"images\" style=\"text-align:center;margin:15px 0;\"></div></div>",
+        "options": [
+          "K = 1.95",
+          "K = 2.05",
+          "K = 2.21",
+          "K = 2.35"
+        ],
+        "solution": "<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Transfer Function</h2><p>The loop transfer function is:</p>\\[L(s)=\\frac{K(s+4)}{s^2}.\\]</p><p>Substitute \\(s=j\\omega\\):</p>\\[L(j\\omega)=K\\frac{4+j\\omega}{-\\omega^2}.\\]</p><h2>Step 2: Phase Condition for 40° Phase Margin</h2><p>Phase margin is defined as:</p>\\[\\text{P.M.} = 180^\\circ + \\angle L(j\\omega_c) = 40^\\circ\\]</p><p>Therefore:</p>\\[\\angle L(j\\omega_c) = -140^\\circ.\\]</p><p>The phase of the open-loop system is:</p>\\[\\angle L(j\\omega)=\\tan^{-1}(\\omega/4)-180^\\circ.\\]</p><p>Set phase equal to −140°:</p>\\[-140^\\circ = \\tan^{-1}(\\omega_c/4)-180^\\circ\\]</p>\\[\\tan^{-1}(\\omega_c/4)=40^\\circ\\]</p><p>Hence:</p>\\[\\omega_c=4\\tan40^\\circ\\approx3.356\\,\\text{rad/s}.\\]</p><h2>Step 3: Magnitude at This Frequency</h2><p>Magnitude:</p>\\[|L(j\\omega_c)|=K\\frac{\\sqrt{16+\\omega_c^2}}{\\omega_c^2}.\\]</p><p>Compute values:</p>\\[\\omega_c^2=3.356^2=11.26\\]</p>\\[\\sqrt{16+11.26}=5.22\\]</p>\\[|L(j\\omega_c)|=0.463K.\\]</p><h2>Step 4: Gain Adjustment Using Bode Magnitude</h2><p>For gain crossover, magnitude must be 0 dB:</p>\\[20\\log_{10}(0.463K)=0\\]</p>\\[20\\log_{10}K=6.69\\,\\text{dB}\\]</p><p>Therefore:</p>\\[K=10^{6.69/20}\\approx2.21.\\]</p><h2>Step 5: Bode Plot</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><img src=\"/assets/static/relativeStabilityQuiz1.png\" alt=\"Bode plot showing gain crossover at ωc ≈ 3.36 rad/s and phase margin 40°\" style='display:block;margin:1rem auto;max-width:50%;height:auto;'></div><h2>Final Answer</h2><div class=\"answer\">✅ <strong>Correct option:</strong> <strong>c</strong> — K = 2.21</div></div></section>",
+        "correct_option": 2
+      },
+      {
+        "id": 2,
+        "question": "<div class=\"q-title\"><h2><strong>Problem 13:</strong> Gain and Phase Margins</h2></div><div class=\"box\"><p>A unity-feedback control system has the loop transfer function:</p>\\[L(s)=\\frac{K}{s(s+2)(s+50)}\\]<p>Determine the <strong>phase margin (P.M.)</strong>, the <strong>gain crossover frequency (\\(\\omega_{gc}\\))</strong>, and the <strong>gain margin (G.M.)</strong> when \\(K=1300\\).</p></div>",
+        "options": [
+          "P.M. ≈ 16.6°, ω_gc ≈ 4.9 rad/s, G.M. ≈ 12 dB",
+          "P.M. ≈ 45°, ω_gc ≈ 2 rad/s, G.M. ≈ 6 dB",
+          "P.M. ≈ 60°, ω_gc ≈ 10 rad/s, G.M. ≈ ∞ dB",
+          "Closed-loop system is unstable"
+        ],
+        "solution": "<section><div class=\"solution grid\"><h2>Step 1: Substitute Gain</h2><p>With \\(K=1300\\), the loop transfer function becomes:</p>\\[L(s)=\\frac{1300}{s(s+2)(s+50)}\\]<h2>Step 2: Bode Plot</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><p><strong>Bode Plot (Magnitude and Phase):</strong></p><img src=\"/assets/static/relativeStabilityQuiz2.png\" alt=\"Bode plot for Problem 13\" style='display:block;margin:1rem auto;max-width:50%;height:auto;'/></div><h2>Step 3: Gain Crossover Frequency</h2><p>The gain crossover frequency satisfies:</p>\\[|L(j\\omega)|=1\\]<p>From the Bode magnitude plot:</p>\\[\\omega_{gc} \\approx 4.9\\,\\text{rad/s}\\]<h2>Step 4: Phase Margin</h2><p>The phase of the loop transfer function is:</p>\\[\\angle L(j\\omega)=-90^\\circ-\\tan^{-1}\\left(\\frac{\\omega}{2}\\right)-\\tan^{-1}\\left(\\frac{\\omega}{50}\\right)\\]<p>At \\(\\omega_{gc}=4.9\\):</p>\\[\\angle L(j\\omega_{gc})\\approx-163.4^\\circ\\]<p>Thus,</p>\\[\\text{P.M.}=180^\\circ-163.4^\\circ\\approx16.6^\\circ\\]<h2>Step 5: Gain Margin</h2><p>The phase crossover frequency occurs when:</p>\\[\\angle L(j\\omega_{pc})=-180^\\circ\\]<p>Evaluating the magnitude at that frequency:</p>\\[|L(j\\omega_{pc})|\\approx0.25\\]<p>Therefore,</p>\\[\\text{G.M.}=\\frac{1}{0.25}=4\\]</p><p>In decibels:</p>\\[\\text{G.M.}=20\\log_{10}(4)\\approx12\\,\\text{dB}\\]<h2>Final Answer</h2><div class=\"answer\">✅ <strong>Correct option:</strong> (1)</div></div></section>",
+        "correct_option": 0
+      }
+      
+      
+      
+      
+    ]},
 
     {"course": "what-is-a-control-system",
     "problems": [

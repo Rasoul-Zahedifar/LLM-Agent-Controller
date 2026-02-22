@@ -39,6 +39,9 @@ const video_urls = {
     "nyquist": {
         "videoURL": nyquistVideo
     },
+    "relative-stability": {
+        "videoURL": relativeStabilityVideo
+    },
     "what-is-a-control-system": {
         "videoURL": whatIsAControlSystemVideo
     },

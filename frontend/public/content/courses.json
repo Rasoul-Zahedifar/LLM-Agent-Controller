@@ -138,10 +138,16 @@
     "active": true
   },
   {
+    "title": "Relative Stability",
+    "description": "Quantify robustness to modeling errors using crossover frequencies and stability margins.",
+    "slug": "relative-stability",
+    "active": true
+  },
+  {
     "title": "Proportional, Integral, Derivative Controls",
     "description": "Cover P, I, D, PI, PD, and PID control strategies and their effects on system response.",
     "slug": "pid-controls",
-    "active": false
+    "active": true
   },
   {
     "title": "State vs Transfer Function",
