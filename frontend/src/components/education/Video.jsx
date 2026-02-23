@@ -20,6 +20,7 @@ import stabilityConcept from "../../assets/static/stabilityConcept/stabilityConc
 import characteristicEquation from "../../assets/static/characteristicEquation/characteristicEquation.mp4"
 import linearization from "../../assets/static/linearization/linearization.mp4"
 import relativeStabilityVideo from "../../assets/static/relativeStability/relativeStability.mp4"
+import mathematicalModelingVideo from "../../assets/static/mathematicalModeling/mathematicalModeling.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -81,6 +82,9 @@ const video_urls = {
     },
     "linearization": {
       "videoURL": linearization
+    },
+    "mathematical-modeling": {
+      "videoURL": mathematicalModelingVideo
     }
 }
 

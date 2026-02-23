@@ -22,6 +22,7 @@ import stabilityConcept from "../../assets/static/stabilityConcept/stabilityConc
 import characteristicEquation from "../../assets/static/characteristicEquation/characteristicEquation.mp4"
 import linearization from "../../assets/static/linearization/linearization.mp4"
 import relativeStabilityVideo from "../../assets/static/relativeStability/relativeStability.mp4"
+import mathematicalModelingVideo from "../../assets/static/mathematicalModeling/mathematicalModeling.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -84,6 +85,9 @@ const video_urls = {
     },
     "relative-stability": {
         "videoURL": relativeStabilityVideo
+    },
+    "mathematical-modeling": {
+        "videoURL": mathematicalModelingVideo
     }
 };
 
@@ -95,7 +99,8 @@ const titles = {
     'nyquist': 'Nyquist Plot & Stability Criterion',
     'characteristic-equation': 'Characteristic Equation',
     'linearization': 'Linearization of Nonlinear Mathematical Models',
-    'relative-stability': 'Relative Stability'
+    'relative-stability': 'Relative Stability',
+    'mathematical-modeling': 'Mathematical Modeling of Dynamic Systems'
 };
 
 const suggestedVideos = {
@@ -170,6 +175,9 @@ const suggestedVideos = {
     ],
     'relative-stability': [
         {title: "Gain and Phase Margins Explained!", videoId: "ThoA4amCAX4"}
+    ],
+    'mathematical-modeling': [
+        {title: "Mathematical Models of Control Systems: Differential Equation, Transfer Function & State Space Model", videoId: "6OFKVwy8Xac"}
     ]
     
 };

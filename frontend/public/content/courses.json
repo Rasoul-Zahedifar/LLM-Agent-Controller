@@ -30,6 +30,12 @@
     "active": true
   },
   {
+    "title": "Mathematical Modeling of Dynamic Systems",
+    "description": "Translating physical phenomena into differential equations to predict and analyze time-dependent behavior.",
+    "slug": "mathematical-modeling",
+    "active": true
+  },
+  {
     "title": "Block Diagram Representation",
     "description": "Represent systems using block diagrams to visualize signal flow.",
     "slug": "block-diagram",
