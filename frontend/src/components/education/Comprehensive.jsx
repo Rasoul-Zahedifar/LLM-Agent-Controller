@@ -21,6 +21,7 @@ import rootLocus from "../../assets/static/rootLocus/rootLocus.mp4"
 import stabilityConcept from "../../assets/static/stabilityConcept/stabilityConcept.mp4"
 import characteristicEquation from "../../assets/static/characteristicEquation/characteristicEquation.mp4"
 import linearization from "../../assets/static/linearization/linearization.mp4"
+import relativeStabilityVideo from "../../assets/static/relativeStability/relativeStability.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -80,7 +81,10 @@ const video_urls = {
     },
     "linearization": {
         "videoURL": linearization
-      }
+    },
+    "relative-stability": {
+        "videoURL": relativeStabilityVideo
+    }
 };
 
 const titles = {
@@ -90,7 +94,8 @@ const titles = {
     'bode-plot': 'Bode Plots and Frequency Response',
     'nyquist': 'Nyquist Plot & Stability Criterion',
     'characteristic-equation': 'Characteristic Equation',
-    'linearization': 'Linearization of Nonlinear Mathematical Models'
+    'linearization': 'Linearization of Nonlinear Mathematical Models',
+    'relative-stability': 'Relative Stability'
 };
 
 const suggestedVideos = {
@@ -162,6 +167,9 @@ const suggestedVideos = {
     ],
     'linearization': [
         {title: "Linearizing Nonlinear Differential Equations Near a Fixed Point", videoId: "RCWkzzLgwf0"}
+    ],
+    'relative-stability': [
+        {title: "Gain and Phase Margins Explained!", videoId: "ThoA4amCAX4"}
     ]
     
 };

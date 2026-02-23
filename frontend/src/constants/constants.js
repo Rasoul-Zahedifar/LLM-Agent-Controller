@@ -75,6 +75,7 @@ import steadyStateError from "../assets/static/steadyStateError/steadyStateError
 import stabilityConcept from "../assets/static/stabilityConcept/stabilityConcept.mp4"
 import characteristicEquation from "../assets/static/characteristicEquation/characteristicEquation.mp4"
 import linearization from "../assets/static/linearization/linearization.mp4"
+import relativeStabilityVideo from "../assets/static/relativeStability/relativeStability.mp4"
 
 
 export const VIDEO_URLS = {
