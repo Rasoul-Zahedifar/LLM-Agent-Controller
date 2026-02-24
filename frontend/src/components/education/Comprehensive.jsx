@@ -25,6 +25,7 @@ import relativeStabilityVideo from "../../assets/static/relativeStability/relati
 import mathematicalModelingVideo from "../../assets/static/mathematicalModeling/mathematicalModeling.mp4"
 import timeResponseVideo from "../../assets/static/timeResponse/timeResponse.mp4"
 import firstOrderResponseVideo from "../../assets/static/firstOrderResponse/firstOrderResponse.mp4"
+import secondOrderResponseVideo from "../../assets/static/secondOrderResponse/secondOrderResponse.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -96,6 +97,9 @@ const video_urls = {
     },
     "first-order-response": {
         "videoURL": firstOrderResponseVideo
+    },
+    "second-order-response": {
+        "videoURL": secondOrderResponseVideo
     }
 };
 
@@ -110,7 +114,8 @@ const titles = {
     'relative-stability': 'Relative Stability',
     'mathematical-modeling': 'Mathematical Modeling of Dynamic Systems',
     'time-response-foundations': 'Time-Response Analysis and System Stability Foundations',
-    'first-order-response': 'First-order System Response'
+    'first-order-response': 'First-order System Response',
+    'second-order-response': 'Second-order System Response'
 };
 
 const suggestedVideos = {
@@ -194,6 +199,11 @@ const suggestedVideos = {
     ],
     'first-order-response': [
         {title: "Unit Step Response of First-Order Systems: Concepts, Derivation, and Graphical Understanding", videoId: "9_1nprBoEbo"}
+    ],
+    'second-order-response': [
+        {title: "Second Order System Parameters Solved Examples : Rise Time, Peak Time, and Peak Overshoot", videoId: "jnXwfM2PEwM"},
+        {title: "Rise Time of Second Order System: Basics, Definition, and Derivation", videoId: "1mh_r_BnJiI"},
+        {title: "Settling Time of Second Order System: Basics, Definition, and Derivation", videoId: "CJDoxNcvSSM"}
     ]
     
 };

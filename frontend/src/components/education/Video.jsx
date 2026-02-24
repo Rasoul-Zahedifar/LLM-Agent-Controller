@@ -23,6 +23,7 @@ import relativeStabilityVideo from "../../assets/static/relativeStability/relati
 import mathematicalModelingVideo from "../../assets/static/mathematicalModeling/mathematicalModeling.mp4"
 import timeResponseVideo from "../../assets/static/timeResponse/timeResponse.mp4"
 import firstOrderResponseVideo from "../../assets/static/firstOrderResponse/firstOrderResponse.mp4"
+import secondOrderResponseVideo from "../../assets/static/secondOrderResponse/secondOrderResponse.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -93,6 +94,9 @@ const video_urls = {
     },
     "first-order-response": {
       "videoURL": firstOrderResponseVideo
+    },
+    "second-order-response": {
+      "videoURL": secondOrderResponseVideo
     }
 }
 
