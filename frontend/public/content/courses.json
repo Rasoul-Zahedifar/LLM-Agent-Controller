@@ -54,18 +54,6 @@
     "active": true
   },
   {
-    "title": "Step Response",
-    "description": "Analyze time-domain behavior, overshoot, settling time, and steady-state error under step input.",
-    "slug": "step-response",
-    "active": true
-  },
-  {
-    "title": "Impulse Response",
-    "description": "Examine the output to a brief impulse to reveal intrinsic dynamics and stability characteristics.",
-    "slug": "impulse-response",
-    "active": true
-  },
-  {
     "title": "First-order System Response",
     "description": "Explore transient behavior and oscillations in first-order systems.",
     "slug": "first-order-response",

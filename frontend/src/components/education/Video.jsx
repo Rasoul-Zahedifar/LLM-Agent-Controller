@@ -3,7 +3,6 @@ import { useParams, Link } from 'react-router-dom';
 import VideoPlayer from '../video/VideoPlayer';
 import ackermannVideo from "../../assets/static/ackermann/ackermann.mp4"
 import polePlacementVideo from "../../assets/static/polePlacement/polePlacement.mp4"
-import stepResponseVideo from "../../assets/static/stepResponse/stepResponse.mp4"
 import bodePlotVideo from "../../assets/static/bodePlot/bodePlot.mp4"
 import nyquistVideo from "../../assets/static/nyquist/nyquist.mp4"
 import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem/whatIsAControlSystem.mp4";
@@ -11,7 +10,6 @@ import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop/openVsCl
 import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction/differentialToTransferFunction.mp4"
 import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
 import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
-import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
 import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
 import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
@@ -34,9 +32,6 @@ const video_urls = {
     },
     "pole-placement": {
         "videoURL": polePlacementVideo
-    },
-    "step-response": {
-        "videoURL": stepResponseVideo
     },
     "bode-plot": {
         "videoURL": bodePlotVideo
@@ -62,9 +57,6 @@ const video_urls = {
     "block-diagram-reduction": {
       "videoURL": blockDiagramReduction
     },
-    "impulse-response": {
-      "videoURL": impulseResponse
-  },
     "state-space-representation": {
       "videoURL": stateSpaceRepresentation
     },

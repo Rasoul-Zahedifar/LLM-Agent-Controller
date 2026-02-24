@@ -5,7 +5,6 @@ import Notes from "./Notes";
 import VideoPlayer from "../video/VideoPlayer";
 import ackermannVideo from "../../assets/static/ackermann/ackermann.mp4";
 import polePlacementVideo from "../../assets/static/polePlacement/polePlacement.mp4";
-import stepResponseVideo from "../../assets/static/stepResponse/stepResponse.mp4";
 import bodePlotVideo from "../../assets/static/bodePlot/bodePlot.mp4";
 import nyquistVideo from "../../assets/static/nyquist/nyquist.mp4";
 import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem/whatIsAControlSystem.mp4";
@@ -13,7 +12,6 @@ import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop/openVsCl
 import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction/differentialToTransferFunction.mp4"
 import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
 import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
-import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
 import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
 import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
@@ -38,9 +36,6 @@ const video_urls = {
     "pole-placement": {
         "videoURL": polePlacementVideo
     },
-    "step-response": { 
-        "videoURL": stepResponseVideo
-    },
     "bode-plot": { 
         "videoURL": bodePlotVideo
     }, 
@@ -61,9 +56,6 @@ const video_urls = {
     },
     "block-diagram-reduction": {
         "videoURL": blockDiagramReduction
-    },
-    "impulse-response": {
-        "videoURL": impulseResponse
     },
     "state-space-representation": {
         "videoURL": stateSpaceRepresentation
@@ -105,7 +97,6 @@ const video_urls = {
 
 const titles = {
     'ackermann': "Ackermann's Formulas Notes",
-    'step-response': 'Step Response Notes',
     'pole-placement': 'Pole Placement',
     'bode-plot': 'Bode Plots and Frequency Response',
     'nyquist': 'Nyquist Plot & Stability Criterion',
@@ -128,11 +119,6 @@ const suggestedVideos = {
         { title: "What is Pole Placement (Full State Feedback) | State Space, Part 2", videoId: "FXSpHy8LvmY" },
         { title: "Pole Placement (Lectures on Control Systems)", videoId: "RBKesSfhA7o" },
         { title: "Controller Design Using Pole Placement", videoId: "LYWYxdPwBNI" }
-    ],
-    'step-response': [ 
-        { title: "The Step Response | Control Systems in Practice", videoId: "USH75nuHV6w" },
-        { title: "Step Response of a System", videoId: "virn3Nnwb3A" },
-        { title: "Step Response | 1st Order System | CS | Control Systems", videoId: "PobJ0HdB71g" }
     ],
     'bode-plot': [ 
         { title: "Control System Lectures - Bode Plots, Introduction", videoId: "_eh1conN6YM" },
@@ -163,9 +149,6 @@ const suggestedVideos = {
         {title: "Block Diagram Reduction Rules - Part 1", videoId: "t_k7oRICmWo"},
         {title: "Block Diagram Reduction Rules - Part 2", videoId: "iLSb89PK_ec"},
         {title: "Block Diagram Reduction", videoId: "NUUGOgkOd1A"}
-    ],
-    'impulse-response': [
-        {title: "Impulse Response and Convolution", videoId: "-oNqg6JH0eI"}
     ],
     'state-space-representation': [
         {title: "Introduction to State-Space Equations", videoId: "hpeKrMG-WP0"}

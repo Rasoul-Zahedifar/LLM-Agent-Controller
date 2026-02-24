@@ -68,7 +68,6 @@ export const TITLES = {
 // DeltaLearningPath Config Constants
 import ackermannVideo from "../assets/static/ackermann/ackermann.mp4";
 import polePlacementVideo from "../assets/static/polePlacement/polePlacement.mp4";
-import stepResponseVideo from "../assets/static/stepResponse/stepResponse.mp4";
 import bodePlotVideo from "../assets/static/bodePlot/bodePlot.mp4"
 import nyquistVideo from "../assets/static/nyquist/nyquist.mp4"
 import whatIsAControlSystemVideo from "../assets/static/whatIsAControlSystem/whatIsAControlSystem.mp4";
@@ -76,7 +75,6 @@ import openVsClosedLoopVideo from "../assets/static/openVsClosedLoop/openVsClose
 import differentialToTransferFunction from "../assets/static/differentialToTransferFunction/differentialToTransferFunction.mp4"
 import blockDiagramRepresentation from "../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
 import blockDiagramReduction from "../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
-import impulseResponse from "../assets/static/impulseResponse/impulseResponse.mp4"
 import routhCriterion from "../assets/static/routh/routhCriterion.mp4"
 import rootLocus from "../assets/static/rootLocus/rootLocus.mp4"
 import steadyStateError from "../assets/static/steadyStateError/steadyStateError.mp4"
@@ -93,7 +91,6 @@ import secondOrderResponseVideo from "../assets/static/secondOrderResponse/secon
 export const VIDEO_URLS = {
   ackermann: { videoURL: ackermannVideo },
   "pole-placement": { videoURL: polePlacementVideo },
-  "step-response": { videoURL: stepResponseVideo },
   "bode-plot": { videoURL: bodePlotVideo },
   "nyquist":{videoURL: nyquistVideo},
   "relative-stability":{videoURL: relativeStabilityVideo},
@@ -102,7 +99,6 @@ export const VIDEO_URLS = {
   "differential-to-transfer":{videoURL: differentialToTransferFunction},
   "block-diagram": {videoURL: blockDiagramRepresentation},
   "block-diagram-reduction": {videoURL: blockDiagramReduction},
-  "impulse-response": {videoURL: impulseResponse},
   "routh-hurwitz": {videoURL: routhCriterion},
   "steady-state-error": {videoURL: steadyStateError},
   "root-locus": {videoURL: rootLocus},
@@ -160,7 +156,6 @@ export const SECTION_LABELS = {
 export const LESSONS = [
   { id: "ackermann", title: "Ackermann's Formula", topic: "State Feedback / Pole Placement" },
   { id: "pole-placement", title: "Pole Placement", topic: "State Feedback / Design" },
-  { id: "step-response", title: "Step Response", topic: "Time-Domain Analysis" },
 ];
 
 // Onboarding Constants
