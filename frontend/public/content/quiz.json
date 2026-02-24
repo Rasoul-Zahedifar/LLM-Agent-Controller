@@ -569,6 +569,35 @@
           "correct_option": 2
         }
       ]
+    },
+    {
+      "course": "mathematical-modeling",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>For the two-tank liquid-level system shown, which of the following represents the correct state-space transition matrix <strong>A</strong> when the state variables are defined as the liquid level deviations \\(x_1 = h_1\\) and \\(x_2 = h_2\\)?</p><img src=\"../../../src/assets/static/mathematicalModeling/mathematical-modeling-quiz-1.png\" alt=\"mathematical-modeling-quiz-1\" width=\"500\" style=\"display: block; margin: auto;\"/>",
+          "options": [
+            "\\(\\begin{bmatrix} -\\frac{1}{R_1C_1} & \\frac{1}{R_1C_1} \\\\ \\frac{1}{R_1C_2} & -(\\frac{1}{R_1C_2} + \\frac{1}{R_2C_2}) \\end{bmatrix}\\)",
+            "\\(\\begin{bmatrix} \\frac{1}{R_1C_1} & -\\frac{1}{R_1C_1} \\\\ -\\frac{1}{R_1C_2} & (\\frac{1}{R_1C_2} + \\frac{1}{R_2C_2}) \\end{bmatrix}\\)",
+            "\\(\\begin{bmatrix} -R_1C_1 & R_1C_1 \\\\ R_1C_2 & -(R_1C_2 + R_2C_2) \\end{bmatrix}\\)",
+            "\\(\\begin{bmatrix} -\\frac{1}{C_1} & \\frac{1}{C_1} \\\\ \\frac{1}{C_2} & -\\frac{1}{C_2} \\end{bmatrix}\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>To find the state matrix <strong>A</strong>, we analyze the continuity equations for each tank:</p>\n    <ul>\n      <li><strong>Tank 1:</strong> \\(C_1 \\dot{h}_1 = q_{i1} - \\frac{h_1 - h_2}{R_1}\\). Rearranging gives \\(\\dot{x}_1 = -\\frac{1}{R_1C_1}x_1 + \\frac{1}{R_1C_1}x_2 + \\frac{1}{C_1}u_1\\).</li>\n      <li><strong>Tank 2:</strong> \\(C_2 \\dot{h}_2 = \\frac{h_1 - h_2}{R_1} + q_{i2} - \\frac{h_2}{R_2}\\). Rearranging gives \\(\\dot{x}_2 = \\frac{1}{R_1C_2}x_1 - (\\frac{1}{R_1C_2} + \\frac{1}{R_2C_2})x_2 + \\frac{1}{C_2}u_2\\).</li>\n    </ul>\n    <p>Putting these coefficients into matrix form \\(\\dot{\\mathbf{x}} = \\mathbf{Ax} + \\mathbf{Bu}\\) yields the matrix in option 1.</p>\n    \n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 0
+        },
+        {
+          "id": 2,
+          "question": "<p>In the standard state-space representation \\(\\dot{\\mathbf{x}} = \\mathbf{Ax} + \\mathbf{Bu}\\) and \\(\\mathbf{y} = \\mathbf{Cx} + \\mathbf{Du}\\) for this system, what is the output matrix <strong>C</strong> if the liquid levels of both tanks are the measured outputs?</p>",
+          "options": [
+            "\\(\\begin{bmatrix} 0 & 1 \\\\ 1 & 0 \\end{bmatrix}\\)",
+            "\\(\\begin{bmatrix} 1 & 0 \\\\ 0 & 1 \\end{bmatrix}\\)",
+            "\\(\\begin{bmatrix} 1 & 1 \\end{bmatrix}\\)",
+            "\\(\\begin{bmatrix} R_1 & 0 \\\\ 0 & R_2 \\end{bmatrix}\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The output equations are defined based on what we choose to measure. Since the problem specifies that the heads \\(h_1\\) and \\(h_2\\) are the outputs (\\(y_1\\) and \\(y_2\\)), and we defined our state variables as \\(x_1 = h_1\\) and \\(x_2 = h_2\\), the relationship is direct:</p>\n    <p>\\(y_1 = 1x_1 + 0x_2\\)</p>\n    <p>\\(y_2 = 0x_1 + 1x_2\\)</p>\n    <p>In matrix form, \\(\\mathbf{y} = \\mathbf{Cx}\\), this results in the <strong>Identity Matrix</strong>.</p>\n    <p><strong>Correct option: 2</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 1
+        }
+      ]
     }
 
 
