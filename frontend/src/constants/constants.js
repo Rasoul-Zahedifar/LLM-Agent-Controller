@@ -34,7 +34,8 @@ export const COURSE_FILES = {
   'stability-concept': '/content/stability-concept.json',
   'characteristic-equation': '/content/characteristic-equation.json',
   'linearization': '/content/linearization.json',
-  'mathematical-modeling': '/content/mathematical-modeling.json'
+  'mathematical-modeling': '/content/mathematical-modeling.json',
+  'time-response-foundations': '/content/time-response-foundation.json',
 }
 
 export const TITLES = {
@@ -56,7 +57,8 @@ export const TITLES = {
   'stability-concept': 'Concept of Stability',
   'characteristic-equation': 'Characteristic Equation',
   'linearization': 'Linearization of Nonlinear Mathematical Models',
-  'mathematical-modeling': 'Mathematical Modeling of Dynamic Systems'
+  'mathematical-modeling': 'Mathematical Modeling of Dynamic Systems',
+  'time-response-foundations': 'Time-Response Analysis and System Stability Foundations'
 };
 
 // DeltaLearningPath Config Constants
@@ -79,6 +81,7 @@ import characteristicEquation from "../assets/static/characteristicEquation/char
 import linearization from "../assets/static/linearization/linearization.mp4"
 import relativeStabilityVideo from "../assets/static/relativeStability/relativeStability.mp4"
 import mathematicalModelingVideo from "../assets/static/mathematicalModeling/mathematicalModeling.mp4"
+import timeResponseVideo from "../assets/static/timeResponse/timeResponse.mp4"
 
 
 export const VIDEO_URLS = {
@@ -100,7 +103,8 @@ export const VIDEO_URLS = {
   "stability-concept": {videoURL: stabilityConcept},
   "characteristic-equation": {videoURL: characteristicEquation},
   "linearization": {videoURL: linearization},
-  "mathematical-modeling": {videoURL: mathematicalModelingVideo}
+  "mathematical-modeling": {videoURL: mathematicalModelingVideo},
+  "time-response-foundations": {videoURL: timeResponseVideo}
 
 
 };

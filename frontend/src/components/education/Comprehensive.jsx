@@ -23,6 +23,7 @@ import characteristicEquation from "../../assets/static/characteristicEquation/c
 import linearization from "../../assets/static/linearization/linearization.mp4"
 import relativeStabilityVideo from "../../assets/static/relativeStability/relativeStability.mp4"
 import mathematicalModelingVideo from "../../assets/static/mathematicalModeling/mathematicalModeling.mp4"
+import timeResponseVideo from "../../assets/static/timeResponse/timeResponse.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -88,6 +89,9 @@ const video_urls = {
     },
     "mathematical-modeling": {
         "videoURL": mathematicalModelingVideo
+    },
+    "time-response-foundations": {
+        "videoURL": timeResponseVideo
     }
 };
 
@@ -100,7 +104,8 @@ const titles = {
     'characteristic-equation': 'Characteristic Equation',
     'linearization': 'Linearization of Nonlinear Mathematical Models',
     'relative-stability': 'Relative Stability',
-    'mathematical-modeling': 'Mathematical Modeling of Dynamic Systems'
+    'mathematical-modeling': 'Mathematical Modeling of Dynamic Systems',
+    'time-response-foundations': 'Time-Response Analysis and System Stability Foundations'
 };
 
 const suggestedVideos = {
@@ -178,6 +183,9 @@ const suggestedVideos = {
     ],
     'mathematical-modeling': [
         {title: "Mathematical Models of Control Systems: Differential Equation, Transfer Function & State Space Model", videoId: "6OFKVwy8Xac"}
+    ],
+    'time-response-foundations': [
+        {title: "Test Signals Explained: Need, Types, (Impulse, Step, Ramp, and Parabolic Signals)", videoId: "dPpMLThxSME"}
     ]
     
 };

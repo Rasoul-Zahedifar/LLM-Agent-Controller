@@ -21,6 +21,7 @@ import characteristicEquation from "../../assets/static/characteristicEquation/c
 import linearization from "../../assets/static/linearization/linearization.mp4"
 import relativeStabilityVideo from "../../assets/static/relativeStability/relativeStability.mp4"
 import mathematicalModelingVideo from "../../assets/static/mathematicalModeling/mathematicalModeling.mp4"
+import timeResponseVideo from "../../assets/static/timeResponse/timeResponse.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -85,6 +86,9 @@ const video_urls = {
     },
     "mathematical-modeling": {
       "videoURL": mathematicalModelingVideo
+    },
+    "time-response-foundations": {
+      "videoURL": timeResponseVideo
     }
 }
 

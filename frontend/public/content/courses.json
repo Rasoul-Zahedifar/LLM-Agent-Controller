@@ -69,13 +69,13 @@
     "title": "First-order System Response",
     "description": "Explore transient behavior and oscillations in first-order systems.",
     "slug": "first-order-response",
-    "active": false
+    "active": true
   },
   {
     "title": "Second-order System Response",
     "description": "Explore transient behavior and oscillations in second-order systems.",
     "slug": "second-order-response",
-    "active": false
+    "active": true
   },
   {
     "title": "Higher-order Systems Response",

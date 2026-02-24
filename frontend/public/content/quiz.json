@@ -598,6 +598,35 @@
           "correct_option": 1
         }
       ]
+    },
+    {
+      "course": "time-response-foundations",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>According to the mathematical relationship between standard test signals in LTI systems, if the <strong>unit-step response</strong> of a system is given by \\(c(t) = 1 - e^{-at}\\), what is the <strong>unit-impulse response</strong> of the same system?</p>",
+          "options": [
+            "\\(a e^{-at}\\)",
+            "\\(1 - \\frac{1}{a}e^{-at}\\)",
+            "\\(t + \\frac{1}{a}e^{-at}\\)",
+            "\\(\\frac{1}{a}(1 - e^{-at})\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>As detailed in the <em>Response Comparison</em> section of the material, for a Linear Time-Invariant (LTI) system, the relationship between input signals is maintained in the output responses through differentiation or integration.</p>\n    <ul>\n      <li>An impulse signal \\(\\delta(t)\\) is the derivative of a unit-step signal \\(u(t)\\).</li>\n      <li>Therefore, the impulse response is the time-derivative of the step response: \\(g(t) = \\frac{d}{dt} c_{step}(t)\\).</li>\n    </ul>\n    <p>Applying this to the given step response:</p>\n    <p>\\[g(t) = \\frac{d}{dt}(1 - e^{-at}) = 0 - (-a)e^{-at} = a e^{-at}\\]</p>\n    \n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 0
+        },
+        {
+          "id": 2,
+          "question": "<p>A system's time response is decomposed into \\(c(t) = c_{tr}(t) + c_{ss}(t)\\). If the total response to a unit-step input is found to be \\(c(t) = 5 + 2e^{-3t} - 7e^{-t}\\), which of the following statements correctly identifies the steady-state error (\\(e_{ss}\\))?</p>",
+          "options": [
+            "The error is 0 because the transient terms disappear.",
+            "The error is -4 because the desired output was 1 and the final output is 5.",
+            "The error is 5 because that is the constant component of the response.",
+            "The error cannot be determined without knowing the system Type."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The <strong>Steady-State Response</strong> is defined as the behavior of the system as \\(t \\to \\infty\\). For the given equation:</p>\n    <p>\\[c_{ss} = \\lim_{t \\to \\infty} (5 + 2e^{-3t} - 7e^{-t}) = 5 + 0 - 0 = 5\\]</p>\n    <p>The <strong>Steady-State Error</strong> is the difference between the desired input (reference) and the actual output at steady state. Since a <strong>unit-step</strong> input was used, the desired value (reference) is 1.</p>\n    <p>\\[e_{ss} = \\text{Reference} - \\text{Output}_{ss} = 1 - 5 = -4\\]</p>\n    \n    <p><strong>Correct option: 2</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 1
+        }
+      ]
     }
 
 
