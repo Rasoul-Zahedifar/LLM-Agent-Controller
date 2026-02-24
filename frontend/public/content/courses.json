@@ -69,7 +69,7 @@
     "title": "Higher-order Systems Response",
     "description": "Explore transient behavior and oscillations in higher-order systems.",
     "slug": "higher-order-response",
-    "active": false
+    "active": true
   },
   {
     "title": "Concept of Stability",

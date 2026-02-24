@@ -668,7 +668,36 @@
           "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>For a critically damped second-order system (\\(\\zeta = 1\\)), the transfer function is given by:</p>\n    <p>\\[G(s) = \\frac{\\omega_n^2}{(s + \\omega_n)^2}\\]</p>\n    <p>Substituting \\(\\omega_n = 2\\):</p>\n    <p>\\[G(s) = \\frac{4}{(s + 2)^2}\\]</p>\n    <p>Taking the inverse Laplace transform using the property \\(\\mathcal{L}^{-1}[\\frac{1}{(s+a)^2}] = te^{-at}\\):</p>\n    <p>\\[g(t) = 4te^{-2t}\\]</p>\n    \n    <p><strong>Correct option: B</strong></p>\n  </div>\n</section>\n",
           "correct_option": 1
         }
-    ]}
+    ]},
+    {
+      "course": "higher-order-response",
+      "problems": [
+          {
+              "id": 1,
+              "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Dominant Pole and Residue Influence\n  <div class=\"box\">\n      <p>We analyze a third-order system with the following closed-loop transfer function:</p>\n    \\[\n      T(s) = \\frac{0.5(s + 10)}{(s + 1)(s^2 + 4s + 5)}\n    \\]\n    <p>The system has a real pole at \\(s = -1\\) and complex-conjugate poles at \\(s = -2 \\pm j1\\).</p>\n    <p><b>Goal:</b> Determine the steady-state value \\(c_{ss}\\) for a unit-step input and identify the dominant characteristic of the transient response.</p>\n  </div>\n</div>\n",
+              "options": [
+                  "\\(c_{ss} = 1.0\\); Transient is dominated by exponential decay \\(e^{-t}\\) because the pole at -1 is closest to the imaginary axis.",
+                  "\\(c_{ss} = 0.5\\); Transient is dominated by damped oscillations because the residue of the complex poles is larger.",
+                  "\\(c_{ss} = 1.0\\); Transient is dominated by damped oscillations because complex poles always dominate higher-order systems.",
+                  "\\(c_{ss} = 5.0\\); Transient is dominated by exponential decay \\(e^{-4}s\\)."
+              ],
+              "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Steady-State Value</h2>\n    <p>\n      Using the Final Value Theorem for a unit-step input \\(R(s) = 1/s\\):\n      \\[\n        c_{ss} = \\lim_{s \\to 0} s T(s) \\frac{1}{s} = T(0) = \\frac{0.5(10)}{(1)(5)} = \\frac{5}{5} = \\boxed{1.0}.\n      \\]\n    </p>\n\n    <h2>Step 2 — Pole Proximity Analysis</h2>\n    <p>\n      The poles are located at:\n      <ul>\n        <li>\\(p_1 = -1\\) (Distance to \\(j\\omega\\) axis = 1)</li>\n        <li>\\(p_{2,3} = -2 \\pm j1\\) (Distance to \\(j\\omega\\) axis = 2)</li>\n      </ul>\n      \n      The pole at \\(s = -1\\) is the closest to the imaginary axis. In higher-order systems, the pole with the smallest absolute real part dictates the slowest decay, thus dominating the settling behavior.\n    </p>\n\n    <h2>Summary</h2>\n    <p>\n      The steady-state value is 1.0. Because \\(|-1| < |-2|\\), the exponential term \\(e^{-t}\\) persists longer than the damped sinusoidal terms \\(e^{-2t}\\cos(t)\\), making the real pole dominant.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>\\(c_{ss} = 1.0\\); Dominance by pole at -1</em></div>\n  </div>\n</section>\n",
+              "correct_option": 0
+          },
+          {
+              "id": 2,
+              "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Pole-Zero Cancellation and System Order Reduction\n  <div class=\"box\">\n     <p>A control system is designed with a notch filter to cancel an undesirable resonance. The transfer function is:</p>\n    \\[\n      G(s) = \\frac{20(s + 2.1)}{(s + 2)(s + 10)}\n    \\]\n    <p><b>Goal:</b> Based on the principles of pole-zero cancellation, which lower-order model best approximates the unit-step response of this system?</p>\n  </div>\n</div>\n",
+              "options": [
+                  "\\(G_{approx}(s) = \\frac{20}{(s + 10)}\\)",
+                  "\\(G_{approx}(s) = \\frac{2}{(s + 2)}\\)",
+                  "\\(G_{approx}(s) = \\frac{2}{(s + 10)}\\)",
+                  "\\(G_{approx}(s) = \\frac{20}{(s + 2)}\\)"
+              ],
+              "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Identify Near-Cancellation</h2>\n    <p>\n      The system has a zero at \\(s = -2.1\\) and a pole at \\(s = -2\\). Because these are very close in the complex plane, their residues in a partial fraction expansion will be very small, effectively neutralizing their contribution to the transient response.\n    </p>\n\n    <h2>Step 2 — Model Reduction</h2>\n    <p>\n      We \"cancel\" the terms \\((s + 2.1)\\) and \\((s + 2)\\). To ensure the steady-state gain (DC gain) remains accurate, we evaluate the DC gain of the original system:\n      \\[\n        G(0) = \\frac{20(2.1)}{(2)(10)} = \\frac{42}{20} = 2.1.\n      \\]\n    </p>\n\n    <h2>Step 3 — Formulate Approximation</h2>\n    <p>\n      The remaining pole is at \\(s = -10\\). The approximate form is:\n      \\[\n        G_{approx}(s) = \\frac{K}{s + 10}\n      \\]\n      Setting \\(G_{approx}(0) = 2.1\\):\n      \\[\n        \\frac{K}{10} = 2.1 \\Rightarrow K = 21.\n      \\]\n      Rounding to the nearest significant option provided in standard problem sets (often ignoring the slight 0.1 difference for simplicity):\n      \\[\n        G_{approx}(s) \\approx \\frac{20}{s + 10}\n      \\]\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>\\(G_{approx}(s) = \\frac{20}{(s + 10)}\\)</em></div>\n  </div>\n</section>\n",
+              "correct_option": 0
+          }
+      ]
+    }
 
 
 

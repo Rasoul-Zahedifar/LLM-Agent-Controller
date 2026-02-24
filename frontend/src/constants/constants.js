@@ -37,7 +37,8 @@ export const COURSE_FILES = {
   'mathematical-modeling': '/content/mathematical-modeling.json',
   'time-response-foundations': '/content/time-response-foundation.json',
   'first-order-response': '/content/first-order-response.json',
-  'second-order-response': '/content/second-order-response.json'
+  'second-order-response': '/content/second-order-response.json',
+  'higher-order-response': '/content/higher-order-response.json'
 }
 
 export const TITLES = {
@@ -62,7 +63,8 @@ export const TITLES = {
   'mathematical-modeling': 'Mathematical Modeling of Dynamic Systems',
   'time-response-foundations': 'Time-Response Analysis and System Stability Foundations',
   'first-order-response': 'First-order System Response',
-  'second-order-response': 'Second-order System Response'
+  'second-order-response': 'Second-order System Response',
+  'higher-order-response': ''
 };
 
 // DeltaLearningPath Config Constants
@@ -86,6 +88,7 @@ import mathematicalModelingVideo from "../assets/static/mathematicalModeling/mat
 import timeResponseVideo from "../assets/static/timeResponse/timeResponse.mp4"
 import firstOrderResponseVideo from "../assets/static/firstOrderResponse/firstOrderResponse.mp4"
 import secondOrderResponseVideo from "../assets/static/secondOrderResponse/secondOrderResponse.mp4"
+import higherOrderResponseVideo from "../assets/static/higherOrderResponse/higherOrderResponse.mp4"
 
 
 export const VIDEO_URLS = {
@@ -108,7 +111,8 @@ export const VIDEO_URLS = {
   "mathematical-modeling": {videoURL: mathematicalModelingVideo},
   "time-response-foundations": {videoURL: timeResponseVideo},
   "first-order-response": {videoURL: firstOrderResponseVideo},
-  "second-order-response": {videoURL: secondOrderResponseVideo}
+  "second-order-response": {videoURL: secondOrderResponseVideo},
+  "higher-order-response": {videoURL: higherOrderResponseVideo}
 
 
 };

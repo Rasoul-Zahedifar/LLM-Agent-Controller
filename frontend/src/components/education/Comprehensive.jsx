@@ -24,6 +24,7 @@ import mathematicalModelingVideo from "../../assets/static/mathematicalModeling/
 import timeResponseVideo from "../../assets/static/timeResponse/timeResponse.mp4"
 import firstOrderResponseVideo from "../../assets/static/firstOrderResponse/firstOrderResponse.mp4"
 import secondOrderResponseVideo from "../../assets/static/secondOrderResponse/secondOrderResponse.mp4"
+import higherOrderResponseVideo from "../../assets/static/higherOrderResponse/higherOrderResponse.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -92,6 +93,9 @@ const video_urls = {
     },
     "second-order-response": {
         "videoURL": secondOrderResponseVideo
+    },
+    "higher-order-response": {
+        "videoURL": higherOrderResponseVideo
     }
 };
 
@@ -106,7 +110,8 @@ const titles = {
     'mathematical-modeling': 'Mathematical Modeling of Dynamic Systems',
     'time-response-foundations': 'Time-Response Analysis and System Stability Foundations',
     'first-order-response': 'First-order System Response',
-    'second-order-response': 'Second-order System Response'
+    'second-order-response': 'Second-order System Response',
+    'higher-order-response': 'Higher-order Systems Response'
 };
 
 const suggestedVideos = {
@@ -187,6 +192,9 @@ const suggestedVideos = {
         {title: "Second Order System Parameters Solved Examples : Rise Time, Peak Time, and Peak Overshoot", videoId: "jnXwfM2PEwM"},
         {title: "Rise Time of Second Order System: Basics, Definition, and Derivation", videoId: "1mh_r_BnJiI"},
         {title: "Settling Time of Second Order System: Basics, Definition, and Derivation", videoId: "CJDoxNcvSSM"}
+    ],
+    'higher-order-response': [
+        {title: "The Concept of Dominant Pole", videoId: "_s1Z33VXjbU"}
     ]
     
 };
