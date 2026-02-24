@@ -24,6 +24,7 @@ import linearization from "../../assets/static/linearization/linearization.mp4"
 import relativeStabilityVideo from "../../assets/static/relativeStability/relativeStability.mp4"
 import mathematicalModelingVideo from "../../assets/static/mathematicalModeling/mathematicalModeling.mp4"
 import timeResponseVideo from "../../assets/static/timeResponse/timeResponse.mp4"
+import firstOrderResponseVideo from "../../assets/static/firstOrderResponse/firstOrderResponse.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -92,6 +93,9 @@ const video_urls = {
     },
     "time-response-foundations": {
         "videoURL": timeResponseVideo
+    },
+    "first-order-response": {
+        "videoURL": firstOrderResponseVideo
     }
 };
 
@@ -105,7 +109,8 @@ const titles = {
     'linearization': 'Linearization of Nonlinear Mathematical Models',
     'relative-stability': 'Relative Stability',
     'mathematical-modeling': 'Mathematical Modeling of Dynamic Systems',
-    'time-response-foundations': 'Time-Response Analysis and System Stability Foundations'
+    'time-response-foundations': 'Time-Response Analysis and System Stability Foundations',
+    'first-order-response': 'First-order System Response'
 };
 
 const suggestedVideos = {
@@ -186,6 +191,9 @@ const suggestedVideos = {
     ],
     'time-response-foundations': [
         {title: "Test Signals Explained: Need, Types, (Impulse, Step, Ramp, and Parabolic Signals)", videoId: "dPpMLThxSME"}
+    ],
+    'first-order-response': [
+        {title: "Unit Step Response of First-Order Systems: Concepts, Derivation, and Graphical Understanding", videoId: "9_1nprBoEbo"}
     ]
     
 };

@@ -627,6 +627,35 @@
           "correct_option": 1
         }
       ]
+    },
+    {
+      "course": "first-order-response",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>A first-order system is described by the transfer function \\(G(s) = \\frac{1}{4s + 1}\\). If a <strong>unit-ramp input</strong> \\(r(t) = t\\) is applied, what is the value of the <strong>steady-state error</strong> (\\(e_{ss}\\))?</p>",
+          "options": [
+            "\\(e_{ss} = 0\\)",
+            "\\(e_{ss} = 1\\)",
+            "\\(e_{ss} = 4\\)",
+            "\\(e_{ss} = 0.25\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>According to the educational material on <em>Unit-Ramp Response</em>, the steady-state error \\(e(t)\\) for a first-order system with a transfer function \\(\\frac{1}{Ts+1}\\) following a unit-ramp input is exactly equal to the <strong>time constant \\(T\\)</strong>.</p>\n    <ul>\n      <li>From the transfer function \\(G(s) = \\frac{1}{4s + 1}\\), we identify the time constant \\(T = 4\\).</li>\n      <li>The steady-state error is given by \\(e_{ss} = \\lim_{t \\to \\infty} e(t) = T\\).</li>\n    </ul>\n    <p>Therefore, \\(e_{ss} = 4\\).</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        },
+        {
+          "id": 2,
+          "question": "<p>In a first-order system with a time constant \\(T\\), which of the following best describes the <strong>unit-step response</strong> behavior at exactly \\(t = T\\)?</p>",
+          "options": [
+            "The response has reached 100% of its final steady-state value.",
+            "The response has reached approximately 63.2% of its final steady-state value.",
+            "The response is at its maximum value and begins to decay (impulse behavior).",
+            "The error signal \\(e(t)\\) has reached its maximum value."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The <em>Key Ideas</em> section of the unit-step response notes states that the time constant \\(T\\) defines the speed of the system reaction.</p>\n    <ul>\n      <li>The mathematical expression is \\(c(t) = 1 - e^{-t/T}\\).</li>\n      <li>Substituting \\(t = T\\), we get \\(c(T) = 1 - e^{-1} \\approx 1 - 0.368 = 0.632\\).</li>\n    </ul>\n    <p>This means the system reaches <strong>63.2%</strong> of its final value at one time constant.</p>\n    <p><strong>Correct option: 2</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 1
+        }
+      ]
     }
 
 

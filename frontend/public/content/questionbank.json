@@ -359,6 +359,23 @@
                 "solution": "<p><strong>Solution.</strong> This problem focuses on decomposing the system response and understanding test signal applications.</p><ul><li><strong>Step 1: Calculate Steady-State Response:</strong> For a unit step input \\(R(s) = 1/s\\): <br> \\[C(s) = \\frac{10}{s(s + 5)}\\] Using the Final Value Theorem: \\[c_{ss} = \\lim_{s \\to 0} s C(s) = \\lim_{s \\to 0} s \\frac{10}{s(s + 5)} = \\frac{10}{5} = 2\\]</li><li><strong>Step 2: Decompose the Response:</strong> In the expression \\(c(t) = 2 - 2e^{-5t}\\): <br> <ul><li><strong>Transient Response \\(c_{tr}(t)\\):</strong> \\(-2e^{-5t}\\). This part decays to zero as \\(t \\to \\infty\\).</li><li><strong>Steady-State Response \\(c_{ss}(t)\\):</strong> \\(2\\). This is the surviving constant value representing the long-term behavior.</li></ul></li><li><strong>Step 3: Logic of Test Signals:</strong> A unit-step tests a system's ability to reach a <strong>fixed position</strong>. However, many systems (like antennas following a moving satellite) must follow a <strong>constantly changing</strong> reference. A <strong>Unit-Ramp</strong> represents a constant velocity change; testing with a ramp reveals if the system has a steady-state error (lag) while moving, which a step test cannot reveal.</li></ul> "
             }
         ]
+    },
+    {
+        "course": "first-order-response",
+        "problems": [
+            {
+                "id": 1,
+                "title": "System Identification from Step Response",
+                "question": "<p>A temperature sensor is modeled as a first-order system. When subjected to a unit step input (a sudden change in ambient temperature), the sensor's output reaches <strong>6.32V</strong> after <strong>2 seconds</strong>. The final steady-state voltage of the sensor is <strong>10V</strong>.</p><ol><li>Find the <strong>Time Constant</strong> \\(T\\) of the sensor.</li><li>Write the <strong>Transfer Function</strong> \\(G(s)\\) for this sensor.</li><li>Calculate the sensor's output value at \\(t = 4\\) seconds.</li></ol>",
+                "solution": "<p><strong>Solution.</strong> This problem uses the 63.2% rule to identify system parameters from a step response.</p>  <ul><li><strong>Step 1: Find the Time Constant:</strong> For a first-order system, the response reaches 63.2% of its final steady-state value at exactly one time constant (\\(t = T\\)). Since the final value is 10V and 6.32V is 63.2% of 10V, we conclude that: <br> \\[T = 2 \\text{ seconds}\\]</li><li><strong>Step 2: Determine the Transfer Function:</strong> The standard form is \\(G(s) = \\frac{K}{Ts + 1}\\). Here, \\(K\\) is the DC gain (steady-state output for a unit step), which is 10. <br> \\[G(s) = \\frac{10}{2s + 1}\\]</li><li><strong>Step 3: Calculate Output at t = 4s:</strong> Using the step response formula \\(c(t) = K(1 - e^{-t/T})\\): <br> \\[c(4) = 10(1 - e^{-4/2}) = 10(1 - e^{-2})\\] \\[c(4) \\approx 10(1 - 0.135) = 8.65\\text{V}\\]</li></ul>"
+            },
+            {
+                "id": 2,
+                "title": "Tracking Error in Ramp Inputs",
+                "question": "<p>A positioning motor is described by the Transfer Function: <br> \\[G(s) = \\frac{1}{0.5s + 1}\\] <br> The motor is tasked with following a target moving at a constant velocity, modeled as a <strong>Unit-Ramp</strong> input \\(r(t) = t\\).</p><ol><li>Determine the <strong>Steady-State Error</strong> \\(e_{ss}\\) between the target and the motor position.</li><li>If the system requirements change, and we need to reduce the steady-state error to <strong>0.1</strong>, what must the new <strong>Time Constant</strong> \\(T\\) be?</li></ol>",
+                "solution": "<p><strong>Solution.</strong> This problem analyzes the relationship between the time constant and tracking accuracy for moving references.</p>  <ul><li><strong>Step 1: Determine Steady-State Error:</strong> For a first-order system with a unit ramp input, the error signal is \\(e(t) = T(1 - e^{-t/T})\\). As \\(t \\to \\infty\\), the steady-state error simplifies to: <br> \\[e_{ss} = T\\] From the given transfer function, \\(T = 0.5\\). Therefore: <br> \\[e_{ss} = 0.5\\]</li><li><strong>Step 2: Calculate New Time Constant:</strong> Since the steady-state error is directly proportional to the time constant in a first-order system: <br> \\[e_{ss\\_new} = T_{new}\\] To achieve a tracking error of 0.1: <br> \\[T_{new} = 0.1 \\text{ seconds}\\]</li></ul>"
+            }
+        ]
     }
     
 
