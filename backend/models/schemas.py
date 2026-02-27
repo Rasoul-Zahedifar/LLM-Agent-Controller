@@ -10,6 +10,8 @@ class ChatQuery(BaseModel):
     history: list[dict]
     current_page: str
     page_data: dict
+    client_context: Dict[str, Any] = Field(default_factory=dict)
+    request_context: Dict[str, Any] = Field(default_factory=dict)
 
 class CourseQuery(BaseModel):
     query: str

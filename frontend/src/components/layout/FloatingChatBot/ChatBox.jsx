@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import refreshIcon from "../../../assets/static/appUI/icons-refresh.png";
 
 const ChatBox = ({
+  mode = "floating",
   isOpen,
   chatBoxPosition,
   chatBoxDimensions,
@@ -20,7 +21,10 @@ const ChatBox = ({
   setIsOpen,
   handleHeaderMouseDown,
   handleRefresh,
+  disableHeaderDrag = false,
+  disableResize = false,
 }) => {
+  const isDockedMode = mode === "home-sidebar";
   const chatBoxWrapperRef = useRef(null);
 
   useEffect(() => {
@@ -41,23 +45,39 @@ const ChatBox = ({
 
   if (!isOpen) return null;
 
-  return (
-    <div
-      className="chatbot-box chatbot-box-animate"
-      ref={(el) => {
-        chatBoxRef.current = el;
-        chatBoxWrapperRef.current = el;
-      }}
-      style={{
+  const chatBoxStyle = isDockedMode
+    ? {
+        right: "0px",
+        bottom: "calc(100% + 10px)",
+        position: "absolute",
+        width: `${chatBoxDimensions.width}px`,
+        height: `${chatBoxDimensions.height}px`,
+        "--chatbot-font-size": `${fontSize}px`,
+      }
+    : {
         top: `${chatBoxPosition.y}px`,
         left: `${chatBoxPosition.x}px`,
         position: "fixed",
         width: `${chatBoxDimensions.width}px`,
         height: `${chatBoxDimensions.height}px`,
         "--chatbot-font-size": `${fontSize}px`,
+      };
+
+  return (
+    <div
+      className={`chatbot-box chatbot-box-animate ${
+        mode === "home-sidebar" ? "chatbot-box--docked" : ""
+      }`}
+      ref={(el) => {
+        chatBoxRef.current = el;
+        chatBoxWrapperRef.current = el;
       }}
+      style={chatBoxStyle}
     >
-      <div className="chatbot-header" onMouseDown={handleHeaderMouseDown}>
+      <div
+        className="chatbot-header"
+        onMouseDown={disableHeaderDrag ? undefined : handleHeaderMouseDown}
+      >
         <span>Argo</span>
         <button onClick={handleRefresh} className="chatbot-refresh-button">
           <img
@@ -100,11 +120,13 @@ const ChatBox = ({
         </button>
       </div>
 
-      <div
-        ref={resizerRef}
-        className="chatbot-resizer"
-        onMouseDown={handleResizeMouseDown}
-      />
+      {!disableResize ? (
+        <div
+          ref={resizerRef}
+          className="chatbot-resizer"
+          onMouseDown={handleResizeMouseDown}
+        />
+      ) : null}
     </div>
   );
 };

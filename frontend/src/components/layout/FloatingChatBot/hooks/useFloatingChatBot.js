@@ -1,6 +1,6 @@
 // frontend/src/components/layout/FloatingChatBot/hooks/useFloatingChatBot.js
 
-import { useState, useEffect, useRef, useContext } from "react";
+import { useState, useEffect, useRef, useContext, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { PageDataContext } from "../../../../PageDataContext";
 import {
@@ -18,11 +18,17 @@ import {
   STORAGE_KEYS,
 } from "../../../../constants/constants";
 
-export default function useFloatingChatBot() {
+const CHATBOT_ASK_EVENT = "floating-chatbot:ask";
+const CHATBOT_CLEAR_EVENT = "floating-chatbot:clear";
+const DOCK_EDGE_GAP = 18;
+
+export default function useFloatingChatBot({ mode = "floating", dockRef = null } = {}) {
+  const isDockedMode = mode === "home-sidebar";
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [dockTravel, setDockTravel] = useState(0);
 
   const [chatBoxDimensions, setChatBoxDimensions] = useState({
     width: INITIAL_CHATBOX_WIDTH,
@@ -48,6 +54,7 @@ export default function useFloatingChatBot() {
   const [resizeStart, setResizeStart] = useState({ x: 0, y: 0 });
 
   const messagesEndRef = useRef(null);
+  const messagesRef = useRef([]);
   const iconRef = useRef(null);
   const chatBoxRef = useRef(null);
   const resizerRef = useRef(null);
@@ -57,6 +64,58 @@ export default function useFloatingChatBot() {
 
   const location = useLocation();
   const pageDataContext = useContext(PageDataContext);
+
+  const buildClientContext = useCallback(
+    (requestMeta = {}) => ({
+      route: {
+        pathname: location.pathname,
+        search: location.search || "",
+        hash: location.hash || "",
+      },
+      document_title:
+        typeof document !== "undefined" ? document.title || "" : "",
+      viewport:
+        typeof window !== "undefined"
+          ? { width: window.innerWidth, height: window.innerHeight }
+          : {},
+      locale:
+        typeof navigator !== "undefined" ? navigator.language || "" : "",
+      timezone:
+        typeof Intl !== "undefined"
+          ? Intl.DateTimeFormat().resolvedOptions().timeZone || ""
+          : "",
+      request_source: requestMeta.source || "floating-bot",
+      request_origin_page: requestMeta.originPage || location.pathname,
+    }),
+    [location.hash, location.pathname, location.search]
+  );
+
+  useEffect(() => {
+    if (!isDockedMode) return undefined;
+
+    const updateDockTravel = () => {
+      const containerWidth = dockRef?.current?.clientWidth || 0;
+      const nextTravel = Math.max(0, containerWidth - ICON_SIZE - DOCK_EDGE_GAP * 2);
+      setDockTravel(nextTravel);
+    };
+
+    updateDockTravel();
+
+    let resizeObserver = null;
+    if (dockRef?.current && typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(updateDockTravel);
+      resizeObserver.observe(dockRef.current);
+    }
+
+    window.addEventListener("resize", updateDockTravel);
+
+    return () => {
+      window.removeEventListener("resize", updateDockTravel);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+    };
+  }, [dockRef, isDockedMode]);
 
   // Initial position (bottom-right or bottom-left for forum pages)
   useEffect(() => {
@@ -102,10 +161,25 @@ export default function useFloatingChatBot() {
 
   // Auto-scroll on new messages / loading
   useEffect(() => {
+    const messagesContainer = chatBoxRef.current?.querySelector?.(".chatbot-messages");
+    if (messagesContainer) {
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      return;
+    }
+
     if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+      messagesEndRef.current.scrollIntoView({
+        behavior: "auto",
+        block: "nearest",
+        inline: "nearest",
+      });
     }
   }, [messages, isLoading]);
+
+  // Keep live messages available for async handlers and external events
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   // Re-render MathJax when messages change
   useEffect(() => {
@@ -179,19 +253,28 @@ export default function useFloatingChatBot() {
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
 
-    let chatBoxX = position.x;
-    let chatBoxY = position.y - chatBoxHeight - 10; // default above
+    let iconX = position.x;
+    let iconY = position.y;
+
+    if (isDockedMode && iconRef.current) {
+      const rect = iconRef.current.getBoundingClientRect();
+      iconX = rect.left;
+      iconY = rect.top;
+    }
+
+    let chatBoxX = iconX;
+    let chatBoxY = iconY - chatBoxHeight - 10; // default above
 
     // Open left or right depending on icon location
-    if (position.x + iconWidth / 2 > viewportWidth / 2) {
-      chatBoxX = position.x - chatBoxWidth + iconWidth;
+    if (iconX + iconWidth / 2 > viewportWidth / 2) {
+      chatBoxX = iconX - chatBoxWidth + iconWidth;
     } else {
-      chatBoxX = position.x;
+      chatBoxX = iconX;
     }
 
     // Open below if above would go off-screen
-    if (position.y - chatBoxHeight < 10) {
-      chatBoxY = position.y + iconHeight + 10;
+    if (iconY - chatBoxHeight < 10) {
+      chatBoxY = iconY + iconHeight + 10;
     }
 
     // Clamp within viewport
@@ -207,6 +290,7 @@ export default function useFloatingChatBot() {
 
   // Drag start (icon or header)
   const handleMouseDown = (e, ref, targetType) => {
+    if (isDockedMode) return;
     e.preventDefault();
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
@@ -285,6 +369,7 @@ export default function useFloatingChatBot() {
 
   // Resize handlers
   const handleResizeMouseDown = (e) => {
+    if (isDockedMode) return;
     e.preventDefault();
     e.stopPropagation();
     setResizeStart({ x: e.clientX, y: e.clientY });
@@ -331,10 +416,12 @@ export default function useFloatingChatBot() {
   ]);
 
   // Messaging logic
-  const handleSend = async () => {
-    if (!input.trim()) return;
+  const sendMessage = useCallback(async (rawText, requestMeta = {}) => {
+    const cleanText = rawText.trim();
+    if (!cleanText || isLoading) return;
 
-    const userMessage = { text: input, sender: "user" };
+    const userMessage = { text: cleanText, sender: "user" };
+    const requestHistory = [...messagesRef.current, userMessage];
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsLoading(true);
@@ -343,6 +430,7 @@ export default function useFloatingChatBot() {
     if (pageDataContext.pageData?.page === location.pathname) {
       page_data = pageDataContext.pageData;
     }
+    const clientContext = buildClientContext(requestMeta);
 
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     const headers = { "Content-Type": "application/json" };
@@ -356,9 +444,14 @@ export default function useFloatingChatBot() {
         headers,
         body: JSON.stringify({
           query: userMessage.text,
-          history: messages,
+          history: requestHistory,
           current_page: location.pathname,
           page_data,
+          client_context: clientContext,
+          request_context: {
+            source: requestMeta.source || "floating-bot",
+            origin_page: requestMeta.originPage || location.pathname,
+          },
         }),
       });
 
@@ -381,7 +474,7 @@ export default function useFloatingChatBot() {
           return newMessages;
         });
       }
-    } catch (err) {
+    } catch {
       const errorMessage = {
         text: "Error: Could not get response.",
         sender: "bot",
@@ -390,7 +483,42 @@ export default function useFloatingChatBot() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [buildClientContext, isLoading, location.pathname, pageDataContext.pageData]);
+
+  const handleSend = useCallback(async () => {
+    await sendMessage(input);
+  }, [input, sendMessage]);
+
+  // Allow other components to open and ask the floating bot directly.
+  useEffect(() => {
+    const handleExternalAsk = async (event) => {
+      const externalQuery = String(event?.detail?.query || "").trim();
+      if (!externalQuery) return;
+      setIsOpen(true);
+      await sendMessage(externalQuery, {
+        source: String(event?.detail?.source || "smart-search"),
+        originPage: String(event?.detail?.originPage || location.pathname),
+      });
+    };
+
+    window.addEventListener(CHATBOT_ASK_EVENT, handleExternalAsk);
+    return () => window.removeEventListener(CHATBOT_ASK_EVENT, handleExternalAsk);
+  }, [location.pathname, sendMessage]);
+
+  // Allow global clear action (e.g., Smart Search command).
+  useEffect(() => {
+    const handleExternalClear = (event) => {
+      setMessages([]);
+      setInput("");
+      setIsLoading(false);
+      if (event?.detail?.open === true) {
+        setIsOpen(true);
+      }
+    };
+
+    window.addEventListener(CHATBOT_CLEAR_EVENT, handleExternalClear);
+    return () => window.removeEventListener(CHATBOT_CLEAR_EVENT, handleExternalClear);
+  }, []);
 
   const handleRefresh = () => {
     setMessages([]);
@@ -416,8 +544,12 @@ export default function useFloatingChatBot() {
     // computed
     chatBoxPosition: getChatBoxPosition(),
     // handlers
-    handleIconMouseDown: (e) => handleMouseDown(e, iconRef, "icon"),
-    handleHeaderMouseDown: (e) => handleMouseDown(e, chatBoxRef, "header"),
+    mode,
+    isDockedMode,
+    dockTravel,
+    handleIconClick: isDockedMode ? () => setIsOpen(true) : undefined,
+    handleIconMouseDown: isDockedMode ? undefined : (e) => handleMouseDown(e, iconRef, "icon"),
+    handleHeaderMouseDown: isDockedMode ? undefined : (e) => handleMouseDown(e, chatBoxRef, "header"),
     handleResizeMouseDown,
     handleSend,
     handleRefresh,

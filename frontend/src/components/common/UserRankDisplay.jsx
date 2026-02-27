@@ -48,7 +48,106 @@ const getInitialAvatarColors = (name) => {
   return AVATAR_PALETTES[idx];
 };
 
-const UserRankDisplay = ({ score, loading = false, username }) => {
+const RANK_VISUAL_THEMES = {
+  HERALD: {
+    accent: '#94a3b8',
+    accentSoft: '#64748b',
+    accentWarm: '#cbd5e1',
+    accentContrast: '#f59e0b',
+    textMain: '#f1f5f9',
+    textSoft: '#cbd5e1',
+    textSubtle: '#94a3b8',
+    panelA: 'rgba(7, 12, 24, 0.9)',
+    panelB: 'rgba(30, 41, 59, 0.86)',
+    glow: 'rgba(148, 163, 184, 0.36)',
+  },
+  GUARDIAN: {
+    accent: '#60a5fa',
+    accentSoft: '#2563eb',
+    accentWarm: '#bfdbfe',
+    accentContrast: '#22d3ee',
+    textMain: '#eff6ff',
+    textSoft: '#dbeafe',
+    textSubtle: '#93c5fd',
+    panelA: 'rgba(8, 18, 42, 0.9)',
+    panelB: 'rgba(30, 58, 138, 0.84)',
+    glow: 'rgba(96, 165, 250, 0.4)',
+  },
+  CRUSADER: {
+    accent: '#34d399',
+    accentSoft: '#059669',
+    accentWarm: '#a7f3d0',
+    accentContrast: '#fbbf24',
+    textMain: '#ecfdf5',
+    textSoft: '#bbf7d0',
+    textSubtle: '#6ee7b7',
+    panelA: 'rgba(3, 26, 20, 0.9)',
+    panelB: 'rgba(6, 78, 59, 0.84)',
+    glow: 'rgba(52, 211, 153, 0.42)',
+  },
+  ARCHON: {
+    accent: '#fbbf24',
+    accentSoft: '#f59e0b',
+    accentWarm: '#fde68a',
+    accentContrast: '#fb7185',
+    textMain: '#fffbeb',
+    textSoft: '#fef3c7',
+    textSubtle: '#fcd34d',
+    panelA: 'rgba(36, 16, 3, 0.9)',
+    panelB: 'rgba(146, 64, 14, 0.84)',
+    glow: 'rgba(251, 191, 36, 0.45)',
+  },
+  LEGEND: {
+    accent: '#f87171',
+    accentSoft: '#ef4444',
+    accentWarm: '#fecaca',
+    accentContrast: '#fbbf24',
+    textMain: '#fff1f2',
+    textSoft: '#fecdd3',
+    textSubtle: '#fda4af',
+    panelA: 'rgba(40, 8, 12, 0.9)',
+    panelB: 'rgba(127, 29, 29, 0.84)',
+    glow: 'rgba(248, 113, 113, 0.45)',
+  },
+  ANCIENT: {
+    accent: '#a78bfa',
+    accentSoft: '#8b5cf6',
+    accentWarm: '#ddd6fe',
+    accentContrast: '#2dd4bf',
+    textMain: '#f5f3ff',
+    textSoft: '#ddd6fe',
+    textSubtle: '#c4b5fd',
+    panelA: 'rgba(27, 12, 52, 0.9)',
+    panelB: 'rgba(76, 29, 149, 0.84)',
+    glow: 'rgba(167, 139, 250, 0.46)',
+  },
+  DIVINE: {
+    accent: '#f472b6',
+    accentSoft: '#ec4899',
+    accentWarm: '#fbcfe8',
+    accentContrast: '#facc15',
+    textMain: '#fdf2f8',
+    textSoft: '#fbcfe8',
+    textSubtle: '#f9a8d4',
+    panelA: 'rgba(47, 8, 33, 0.9)',
+    panelB: 'rgba(131, 24, 67, 0.84)',
+    glow: 'rgba(244, 114, 182, 0.48)',
+  },
+  IMMORTAL: {
+    accent: '#fb923c',
+    accentSoft: '#f97316',
+    accentWarm: '#fed7aa',
+    accentContrast: '#38bdf8',
+    textMain: '#fff7ed',
+    textSoft: '#fed7aa',
+    textSubtle: '#fdba74',
+    panelA: 'rgba(51, 18, 4, 0.9)',
+    panelB: 'rgba(154, 52, 18, 0.84)',
+    glow: 'rgba(251, 146, 60, 0.5)',
+  },
+};
+
+const UserRankDisplay = ({ score, loading = false, username, openAvatarEditorRequest }) => {
   const [displayUsername, setDisplayUsername] = useState('Player');
   const [isTeacherUser, setIsTeacherUser] = useState(false);
   const [avatarState, setAvatarState] = useState({
@@ -57,12 +156,14 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
     offsetX: 0,
     offsetY: 0,
   });
+  const [editorAvatarState, setEditorAvatarState] = useState(null);
   const [isEditingAvatar, setIsEditingAvatar] = useState(false);
   const [homeRect, setHomeRect] = useState(null);
   const [isDraggingAvatar, setIsDraggingAvatar] = useState(false);
   const avatarDragStartRef = useRef(null);
   const avatarFileInputRef = useRef(null);
   const avatarObjectUrlRef = useRef(null);
+  const lastAvatarEditorRequestRef = useRef(openAvatarEditorRequest);
 
   useEffect(() => {
     // Get username from localStorage or props
@@ -198,14 +299,9 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       return;
     }
 
-    if (avatarObjectUrlRef.current) {
-      URL.revokeObjectURL(avatarObjectUrlRef.current);
-      avatarObjectUrlRef.current = null;
-    }
-
     const reader = new FileReader();
     reader.onload = () => {
-      setAvatarState({
+      setEditorAvatarState({
         image: reader.result,
         scale: 1.0,
         offsetX: 0,
@@ -223,8 +319,18 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       }
       return;
     }
+    setEditorAvatarState({ ...avatarState });
     setIsEditingAvatar(true);
   };
+
+  useEffect(() => {
+    if (openAvatarEditorRequest == null) return;
+    if (lastAvatarEditorRequestRef.current === openAvatarEditorRequest) return;
+
+    lastAvatarEditorRequestRef.current = openAvatarEditorRequest;
+    setEditorAvatarState({ ...avatarState });
+    setIsEditingAvatar(true);
+  }, [avatarState, openAvatarEditorRequest]);
 
   const handleAvatarClear = () => {
     saveAvatarToServer(null);
@@ -234,6 +340,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
       offsetX: 0,
       offsetY: 0,
     });
+    setEditorAvatarState(null);
     setIsEditingAvatar(false);
     if (avatarFileInputRef.current) {
       avatarFileInputRef.current.value = '';
@@ -243,21 +350,22 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
   const handleAvatarZoomChange = (event) => {
     const nextScale = Number(event.target.value) || 1;
     const clamped = Math.min(1.5, Math.max(0.5, nextScale));
-    setAvatarState((prev) => ({
+    setEditorAvatarState((prev) => ({
+      ...(prev || { image: null, scale: 1.0, offsetX: 0, offsetY: 0 }),
       ...prev,
       scale: clamped,
     }));
   };
 
   const handleAvatarDragStart = (event) => {
-    if (!avatarState.image) return;
+    if (!editorAvatarState?.image) return;
     event.preventDefault();
     const point = event.touches ? event.touches[0] : event;
     avatarDragStartRef.current = {
       x: point.clientX,
       y: point.clientY,
-      offsetX: avatarState.offsetX,
-      offsetY: avatarState.offsetY,
+      offsetX: editorAvatarState.offsetX,
+      offsetY: editorAvatarState.offsetY,
     };
     setIsDraggingAvatar(true);
   };
@@ -269,7 +377,8 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
     const dx = point.clientX - avatarDragStartRef.current.x;
     const dy = point.clientY - avatarDragStartRef.current.y;
 
-    setAvatarState((prev) => ({
+    setEditorAvatarState((prev) => ({
+      ...(prev || { image: null, scale: 1.0, offsetX: 0, offsetY: 0 }),
       ...prev,
       offsetX: avatarDragStartRef.current.offsetX + dx,
       offsetY: avatarDragStartRef.current.offsetY + dy,
@@ -282,23 +391,26 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
   };
 
   const handleAvatarConfirm = () => {
-    if (avatarState.image) {
-      saveAvatarToServer(avatarState.image, avatarState);
+    if (editorAvatarState?.image) {
+      saveAvatarToServer(editorAvatarState.image, editorAvatarState);
+      setAvatarState(editorAvatarState);
     }
+    setEditorAvatarState(null);
     setIsEditingAvatar(false);
   };
 
   // compute bounding rect of .home container to center modal inside it
   useEffect(() => {
-    if (!isEditingAvatar) return;
-    let mounted = true;
+    if (!isEditingAvatar) {
+      setHomeRect(null);
+      return;
+    }
     const findAndSet = () => {
       const el =
         document.querySelector('.home') ||
         document.getElementById('home') ||
         document.querySelector('[data-root="home"]') ||
         null;
-      if (!mounted) return;
       if (!el) {
         setHomeRect(null);
         return;
@@ -315,15 +427,9 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
     findAndSet();
     const onResize = () => findAndSet();
     window.addEventListener('resize', onResize);
-    window.addEventListener('scroll', onResize, true);
-    const observer = new MutationObserver(onResize);
-    observer.observe(document.body, { attributes: true, childList: true, subtree: true });
 
     return () => {
-      mounted = false;
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('scroll', onResize, true);
-      observer.disconnect();
     };
   }, [isEditingAvatar]);
 
@@ -431,12 +537,36 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
 
   const nextRankPoints = Math.max(0, getNextRankThreshold(score) - score);
   const nextRankName = score >= 12000 ? 'MAX' : getRankInfo(getNextRankThreshold(score)).name;
+  const hasProgress = nextRankPoints > 0;
   const currentRankMin = score === 0 ? 0 : (score < 20 ? 0 : score < 200 ? 20 : score < 600 ? 200 : score < 1400 ? 600 : score < 3000 ? 1400 : score < 6000 ? 3000 : score < 12000 ? 6000 : 12000);
   const progressPercentage = score >= 12000 ? 100 : ((score - currentRankMin) / (getNextRankThreshold(score) - currentRankMin)) * 100;
   const initialColors = !avatarState.image ? getInitialAvatarColors(displayUsername || '') : null;
+  const visualTheme = RANK_VISUAL_THEMES[rankInfo.name] || RANK_VISUAL_THEMES.GUARDIAN;
+  const shineDuration = Math.max(1.4, 2.8 - (rankInfo.flameIntensity * 0.9));
+  const auraDuration = Math.max(8, 18 - (rankInfo.flameIntensity * 6));
+  const rankDisplayStyle = {
+    '--rank-accent': visualTheme.accent,
+    '--rank-accent-soft': visualTheme.accentSoft,
+    '--rank-accent-warm': visualTheme.accentWarm,
+    '--rank-accent-contrast': visualTheme.accentContrast,
+    '--rank-bg-gradient': rankInfo.bgColor,
+    '--rank-border-gradient': rankInfo.borderGradient,
+    '--rank-panel-a': visualTheme.panelA,
+    '--rank-panel-b': visualTheme.panelB,
+    '--rank-glow': visualTheme.glow,
+    '--rank-text-main': visualTheme.textMain,
+    '--rank-text-soft': visualTheme.textSoft,
+    '--rank-text-subtle': visualTheme.textSubtle,
+    '--rank-flame': rankInfo.flameIntensity,
+    '--rank-shine-duration': `${shineDuration.toFixed(2)}s`,
+    '--rank-aura-duration': `${auraDuration.toFixed(2)}s`,
+  };
 
   return (
-    <div className={`user-rank-display ${score >= 12000 ? 'legendary' : ''} ${score >= 6000 ? 'divine' : ''}`}>
+    <div
+      className={`user-rank-display ${score >= 12000 ? 'legendary' : ''} ${score >= 6000 ? 'divine' : ''} ${hasProgress ? 'has-progress' : 'no-progress'}`}
+      style={rankDisplayStyle}
+    >
       <div className="rank-header">
         <div className="urd-avatar-and-user">
           <button
@@ -490,27 +620,37 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
               <span className="rank-name-text">{rankInfo.name}</span>
               <span className="rank-number-badge">{rankInfo.tier}</span>
             </div>
+            <div className="rank-flavor">{rankInfo.description}</div>
           </div>
         </div>
 
-        <div className="rank-icon-container">
-          <span className="rank-icon" role="img" aria-label={rankInfo.name}>
-            {rankInfo.icon}
-          </span>
-          <div className="rank-glow"></div>
-          {/* Fantasy sparkles for divine ranks */}
-          {(score >= 6000) && (
-            <>
-              <div className="fantasy-sparkle sparkle-1">✦</div>
-              <div className="fantasy-sparkle sparkle-2">✧</div>
-              <div className="fantasy-sparkle sparkle-3">✨</div>
-            </>
-          )}
-        </div>
+        <div className="rank-stats-row">
+          <div className="rank-icon-container">
+            <span className="rank-icon" role="img" aria-label={rankInfo.name}>
+              {rankInfo.icon}
+            </span>
+            <div className="rank-glow"></div>
+            {/* Fantasy sparkles for divine ranks */}
+            {(score >= 6000) && (
+              <>
+                <div className="fantasy-sparkle sparkle-1">✦</div>
+                <div className="fantasy-sparkle sparkle-2">✧</div>
+                <div className="fantasy-sparkle sparkle-3">✨</div>
+              </>
+            )}
+          </div>
 
-        <div className="rank-score-display">
-          <span className="score-label">SCORE</span>
-          <span className="score-value">{score}</span>
+          {hasProgress ? (
+            <div className="rank-next-inline">
+              <span className="rank-next-label">{nextRankName}</span>
+              <span className="rank-next-points">{nextRankPoints} pts</span>
+            </div>
+          ) : null}
+
+          <div className="rank-score-display">
+            <span className="score-label">SCORE</span>
+            <span className="score-value">{score}</span>
+          </div>
         </div>
       </div>
 
@@ -554,7 +694,10 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
                 <button
                   type="button"
                   className="urd-avatar-button urd-avatar-button--ghost"
-                  onClick={() => setIsEditingAvatar(false)}
+                  onClick={() => {
+                    setEditorAvatarState(null);
+                    setIsEditingAvatar(false);
+                  }}
                 >
                   Close
                 </button>
@@ -566,13 +709,13 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
                   onMouseDown={handleAvatarDragStart}
                   onTouchStart={handleAvatarDragStart}
                 >
-                  {avatarState.image && (
+                  {editorAvatarState?.image && (
                     <img
-                      src={avatarState.image}
+                      src={editorAvatarState.image}
                       alt={displayUsername}
                       className="urd-avatar-edit-image"
                       style={{
-                        transform: `translate(calc(-50% + ${avatarState.offsetX}px), calc(-50% + ${avatarState.offsetY}px)) scale(${avatarState.scale})`,
+                        transform: `translate(calc(-50% + ${editorAvatarState.offsetX}px), calc(-50% + ${editorAvatarState.offsetY}px)) scale(${editorAvatarState.scale})`,
                       }}
                     />
                   )}
@@ -586,7 +729,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
                 min="0.5"
                 max="1.5"
                 step="0.01"
-                  value={avatarState.scale}
+                  value={editorAvatarState?.scale ?? 1}
                   onChange={handleAvatarZoomChange}
                   className="urd-avatar-edit-slider"
                 />
@@ -620,18 +763,13 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
           document.body
         )}
 
-      {nextRankPoints > 0 && (
+      {hasProgress && (
         <div className="rank-progress-section">
-          <div className="progress-header">
-            <span className="progress-label">Next: {nextRankName}</span>
-            <span className="progress-count">{nextRankPoints} pts</span>
-          </div>
           <div className="rank-progress-bar">
             <div
               className="rank-progress-fill"
               style={{
-                width: `${Math.max(0, Math.min(100, progressPercentage))}%`,
-                background: `linear-gradient(90deg, ${rankInfo.color}90, ${rankInfo.color})`
+                height: `${Math.max(0, Math.min(100, progressPercentage))}%`,
               }}
             ></div>
             <div className="progress-shine"></div>

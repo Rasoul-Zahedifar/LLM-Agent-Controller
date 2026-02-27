@@ -2,182 +2,197 @@
 
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 
+const COMPACT_LAYOUT_BREAKPOINT = 1000;
+
+const scrollTargetIntoView = (target, isCompactScreen) => {
+  if (!isCompactScreen) return;
+
+  const container = target.closest(
+    ".home-sidebar-scroll, .home-left-sidebar .home-sidebar-panel, .home-right-sidebar .home-sidebar-panel"
+  );
+
+  if (container instanceof HTMLElement) {
+    const targetRect = target.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    const offset = targetRect.top - containerRect.top;
+    const centeredTop =
+      container.scrollTop + offset - (containerRect.height - targetRect.height) / 2;
+    container.scrollTop = Math.max(0, centeredTop);
+    return;
+  }
+};
+
 const HelpTour = ({ active, step, steps, next, prev, skip }) => {
   const [style, setStyle] = useState({});
   const [pos, setPos] = useState("right");
+  const [preparedStep, setPreparedStep] = useState(-1);
+  const [isPreparing, setIsPreparing] = useState(false);
   const overlayRef = useRef(null);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    const prepareStep = async () => {
+      if (!active || !steps[step]) {
+        setPreparedStep(-1);
+        setIsPreparing(false);
+        return;
+      }
+
+      setIsPreparing(true);
+      setPreparedStep(-1);
+
+      try {
+        if (typeof steps[step].beforeShow === "function") {
+          await steps[step].beforeShow();
+        }
+
+        for (let retry = 0; retry < 10; retry += 1) {
+          if (cancelled) return;
+
+          const target = steps[step].getElement();
+          if (target) break;
+
+          await new Promise((resolve) => {
+            window.setTimeout(resolve, 80);
+          });
+        }
+
+        if (!cancelled) {
+          setPreparedStep(step);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsPreparing(false);
+        }
+      }
+    };
+
+    prepareStep();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [active, step, steps]);
+
   useLayoutEffect(() => {
-    if (!active) return;
+    if (!active || preparedStep !== step || !steps[step]) return;
 
     const target = steps[step].getElement();
     if (!target) return;
 
-    const rect = target.getBoundingClientRect();
+    const isCompactForScroll = window.innerWidth <= COMPACT_LAYOUT_BREAKPOINT;
+    // On compact layouts, scroll only internal containers to avoid page jump after resize.
+    scrollTargetIntoView(target, isCompactForScroll);
 
-    // Responsive tooltip dimensions
-    const isSmallScreen = window.innerWidth < 768;
-    const tooltipWidth = isSmallScreen ? 220 : 260;
-    const tooltipHeight = isSmallScreen ? 140 : 160;
-    const margin = isSmallScreen ? 12 : 16;
+    const updateTooltipPosition = () => {
+      const isCompactScreen = window.innerWidth <= COMPACT_LAYOUT_BREAKPOINT;
+      const isRightSidebarTarget = target.closest(".home-right-sidebar") !== null;
+      const isLeftSidebarTarget = target.closest(".home-left-sidebar") !== null;
 
-    const spaceRight = window.innerWidth - rect.right;
-    const spaceLeft = rect.left;
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
+      const rect = target.getBoundingClientRect();
+      const edgeMargin = isCompactScreen ? 12 : 24;
+      const availableWidth = Math.max(180, window.innerWidth - edgeMargin * 2);
+      const tooltipWidth = Math.min(isCompactScreen ? 320 : 260, availableWidth);
+      const tooltipHeight = isCompactScreen ? 190 : 160;
+      const margin = isCompactScreen ? 10 : 16;
+      const sideGap =
+        !isCompactScreen && (isRightSidebarTarget || isLeftSidebarTarget)
+          ? margin + 10
+          : margin;
 
-    let position = steps[step].position;
-    let resultStyle = { zIndex: 10000 };
+      const spaceRight = window.innerWidth - rect.right;
+      const spaceLeft = rect.left;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
 
-    const edgeMargin = isSmallScreen ? 16 : 24; // Responsive margin from viewport edges
-
-    if (position === 'right' && spaceRight >= tooltipWidth + margin + edgeMargin) {
-      resultStyle.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
-      resultStyle.left = `${rect.right + margin}px`;
-    } else if (position === 'left' && spaceLeft >= tooltipWidth + margin + edgeMargin) {
-      resultStyle.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
-      resultStyle.left = `${rect.left - tooltipWidth - margin}px`;
-    } else if (spaceBelow >= tooltipHeight + margin + edgeMargin) {
-      position = 'bottom';
-      resultStyle.top = `${rect.bottom + margin}px`;
-      resultStyle.left = `${rect.left + rect.width / 2 - tooltipWidth / 2}px`;
-    } else if (spaceAbove >= tooltipHeight + margin + edgeMargin) {
-      position = 'top';
-      resultStyle.bottom = `${window.innerHeight - rect.top + margin}px`;
-      resultStyle.left = `${rect.left + rect.width / 2 - tooltipWidth / 2}px`;
-    } else {
-      position = 'center';
-      // For small screens, position more towards the top to avoid covering content
-      const centerTop = isSmallScreen ?
-        Math.max(edgeMargin, window.innerHeight * 0.3 - tooltipHeight / 2) :
-        window.innerHeight / 2 - tooltipHeight / 2;
-      resultStyle.top = `${centerTop}px`;
-      resultStyle.left = `${window.innerWidth / 2 - tooltipWidth / 2}px`;
-    }
-
-    // Clamp to viewport with margin from edges (edgeMargin already defined above)
-
-    if (resultStyle.top !== undefined) {
-      let top = parseFloat(resultStyle.top);
-      top = Math.max(edgeMargin, Math.min(top, window.innerHeight - tooltipHeight - edgeMargin));
-      resultStyle.top = `${top}px`;
-    }
-    if (resultStyle.left !== undefined) {
-      let left = parseFloat(resultStyle.left);
-      // Ensure tooltip never goes beyond right edge with margin
-      left = Math.max(edgeMargin, Math.min(left, window.innerWidth - tooltipWidth - edgeMargin));
-      resultStyle.left = `${left}px`;
-    }
-
-    // Additional check: if tooltip would extend beyond right edge, adjust position
-    if (resultStyle.left !== undefined && resultStyle.top !== undefined) {
-      const currentLeft = parseFloat(resultStyle.left);
-      const currentTop = parseFloat(resultStyle.top);
-
-      // If tooltip extends beyond right edge, move it left
-      if (currentLeft + tooltipWidth > window.innerWidth - edgeMargin) {
-        resultStyle.left = `${window.innerWidth - tooltipWidth - edgeMargin}px`;
+      let position = steps[step].position;
+      if (!isCompactScreen && isRightSidebarTarget) {
+        position = "left";
+      } else if (!isCompactScreen && isLeftSidebarTarget) {
+        position = "right";
       }
+      let resultStyle = { zIndex: 10000, width: `${tooltipWidth}px` };
 
-      // If tooltip extends beyond bottom edge, move it up
-      if (currentTop + tooltipHeight > window.innerHeight - edgeMargin) {
-        resultStyle.top = `${window.innerHeight - tooltipHeight - edgeMargin}px`;
-      }
-    }
-
-    setStyle(resultStyle);
-    setPos(position);
-
-    // Auto-scroll to target element if it's outside viewport
-    if (active && target) {
-      const targetRect = target.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const viewportWidth = window.innerWidth;
-
-      // Different scrolling logic for mobile vs desktop
-      if (isSmallScreen) {
-        // Mobile: Smart positioning based on tooltip location
-        const targetCenter = targetRect.top + targetRect.height / 2;
-        let idealPosition;
-
-        // Position target based on tooltip position for maximum visibility
-        switch(position) {
-          case 'top':
-            idealPosition = viewportHeight * 0.6; // Lower middle for top tooltip
-            break;
-          case 'bottom':
-            idealPosition = viewportHeight * 0.3; // Upper middle for bottom tooltip
-            break;
-          case 'left':
-          case 'right':
-            idealPosition = viewportHeight * 0.4; // Middle for side tooltips
-            break;
-          default: // center
-            idealPosition = viewportHeight * 0.25; // Upper quarter for center tooltip
-        }
-
-        // Only scroll if target is significantly off position
-        if (Math.abs(targetCenter - idealPosition) > 80) {
-          const scrollTo = window.scrollY + targetCenter - idealPosition;
-          window.scrollTo({
-            top: Math.max(0, scrollTo),
-            behavior: 'smooth'
-          });
-        }
+      if (
+        !isCompactScreen &&
+        position === "right" &&
+        spaceRight >= tooltipWidth + sideGap + edgeMargin
+      ) {
+        resultStyle.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
+        resultStyle.left = `${rect.right + sideGap}px`;
+      } else if (
+        !isCompactScreen &&
+        position === "left" &&
+        spaceLeft >= tooltipWidth + sideGap + edgeMargin
+      ) {
+        resultStyle.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
+        resultStyle.left = `${rect.left - tooltipWidth - sideGap}px`;
+      } else if (
+        !isCompactScreen &&
+        position === "left" &&
+        spaceRight >= tooltipWidth + sideGap + edgeMargin
+      ) {
+        position = "right";
+        resultStyle.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
+        resultStyle.left = `${rect.right + sideGap}px`;
+      } else if (
+        !isCompactScreen &&
+        position === "right" &&
+        spaceLeft >= tooltipWidth + sideGap + edgeMargin
+      ) {
+        position = "left";
+        resultStyle.top = `${rect.top + rect.height / 2 - tooltipHeight / 2}px`;
+        resultStyle.left = `${rect.left - tooltipWidth - sideGap}px`;
+      } else if (spaceBelow >= tooltipHeight + margin + edgeMargin) {
+        position = "bottom";
+        resultStyle.top = `${rect.bottom + margin}px`;
+        resultStyle.left = `${rect.left + rect.width / 2 - tooltipWidth / 2}px`;
+      } else if (spaceAbove >= tooltipHeight + margin + edgeMargin) {
+        position = "top";
+        resultStyle.top = `${rect.top - tooltipHeight - margin}px`;
+        resultStyle.left = `${rect.left + rect.width / 2 - tooltipWidth / 2}px`;
       } else {
-        // Desktop: Smart scrolling with tooltip space consideration
-        const scrollMargin = 100; // Extra margin for better visibility
-
-        // Calculate tooltip space needed based on position
-        const tooltipSpace = position === 'right' ? tooltipWidth + margin + edgeMargin :
-                           position === 'left' ? tooltipWidth + margin + edgeMargin :
-                           tooltipHeight + margin + edgeMargin;
-
-        let scrollTop = window.scrollY;
-
-        // Vertical scrolling with tooltip consideration
-        if (targetRect.top < scrollMargin) {
-          // Target is above viewport
-          scrollTop = window.scrollY + targetRect.top - scrollMargin;
-        } else if (targetRect.bottom > viewportHeight - scrollMargin) {
-          // Target is below viewport
-          scrollTop = window.scrollY + targetRect.bottom - viewportHeight + scrollMargin;
-        }
-
-        // Additional vertical adjustment for tooltip space
-        if (position === 'top' && targetRect.top < tooltipSpace) {
-          // Need more space above for tooltip
-          scrollTop = window.scrollY + targetRect.top - tooltipSpace;
-        } else if (position === 'bottom' && viewportHeight - targetRect.bottom < tooltipSpace) {
-          // Need more space below for tooltip
-          scrollTop = window.scrollY + targetRect.bottom - viewportHeight + tooltipSpace;
-        }
-
-        // Horizontal scrolling for side tooltips
-        let scrollLeft = window.scrollX;
-        if (position === 'right' && viewportWidth - targetRect.right < tooltipSpace) {
-          // Need more space on the right
-          scrollLeft = window.scrollX + targetRect.right - viewportWidth + tooltipSpace;
-        } else if (position === 'left' && targetRect.left < tooltipSpace) {
-          // Need more space on the left
-          scrollLeft = window.scrollX + targetRect.left - tooltipSpace;
-        }
-
-        // Apply smooth scrolling
-        if (scrollTop !== window.scrollY || scrollLeft !== window.scrollX) {
-          window.scrollTo({
-            top: Math.max(0, scrollTop),
-            left: Math.max(0, scrollLeft),
-            behavior: 'smooth'
-          });
-        }
+        position = "center";
+        const centerTop = isCompactScreen
+          ? Math.max(edgeMargin, window.innerHeight * 0.25)
+          : window.innerHeight / 2 - tooltipHeight / 2;
+        resultStyle.top = `${centerTop}px`;
+        resultStyle.left = `${window.innerWidth / 2 - tooltipWidth / 2}px`;
       }
-    }
-  }, [active, step, steps]);
+
+      if (resultStyle.top !== undefined) {
+        let top = parseFloat(resultStyle.top);
+        top = Math.max(edgeMargin, Math.min(top, window.innerHeight - tooltipHeight - edgeMargin));
+        resultStyle.top = `${top}px`;
+      }
+
+      if (resultStyle.left !== undefined) {
+        let left = parseFloat(resultStyle.left);
+        left = Math.max(edgeMargin, Math.min(left, window.innerWidth - tooltipWidth - edgeMargin));
+        resultStyle.left = `${left}px`;
+      }
+
+      setStyle(resultStyle);
+      setPos(position);
+    };
+
+    updateTooltipPosition();
+
+    window.addEventListener("resize", updateTooltipPosition);
+    window.addEventListener("orientationchange", updateTooltipPosition);
+    window.addEventListener("scroll", updateTooltipPosition, true);
+
+    return () => {
+      window.removeEventListener("resize", updateTooltipPosition);
+      window.removeEventListener("orientationchange", updateTooltipPosition);
+      window.removeEventListener("scroll", updateTooltipPosition, true);
+    };
+  }, [active, preparedStep, step, steps]);
 
   // Highlight logic
   useEffect(() => {
-    if (!active) {
+    if (!active || preparedStep !== step) {
       document.querySelectorAll('.highlighted').forEach(el => el.classList.remove('highlighted'));
       return;
     }
@@ -191,7 +206,7 @@ const HelpTour = ({ active, step, steps, next, prev, skip }) => {
     return () => {
       document.querySelectorAll('.highlighted').forEach(el => el.classList.remove('highlighted'));
     };
-  }, [active, step, steps]);
+  }, [active, preparedStep, step, steps]);
 
   // Global body class so elements outside Home (like floating chatbot) can react to help tour state
   useEffect(() => {
@@ -206,7 +221,7 @@ const HelpTour = ({ active, step, steps, next, prev, skip }) => {
     };
   }, [active]);
 
-  if (!active) return null;
+  if (!active || !steps[step] || isPreparing || preparedStep !== step) return null;
 
   return (
     <div className="help-overlay" ref={overlayRef}>

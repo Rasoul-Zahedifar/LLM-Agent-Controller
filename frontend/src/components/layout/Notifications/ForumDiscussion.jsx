@@ -1,7 +1,7 @@
-// frontend/src/components/layout/Notifications/ForumDiscussion.jsx
+﻿// frontend/src/components/layout/Notifications/ForumDiscussion.jsx
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import fetchInstance from '../../../api/fetchInstance';
 import { API_BASE_URL } from '../../../constants/constants';
 import UserAvatarCircle from '../../common/UserAvatarCircle';
@@ -9,11 +9,13 @@ import './style/ForumDiscussion.css';
 
 const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
   const { forumId } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const messagesEndRef = useRef(null);
   const [forum, setForum] = useState(null);
   const [messages, setMessages] = useState([]);
   const [allForums, setAllForums] = useState([]);
+  const [pendingForums, setPendingForums] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [newMessage, setNewMessage] = useState('');
@@ -27,6 +29,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
   );
   const [isForumListView, setIsForumListView] = useState(false); // will be set in useEffect
   const [isAdmin, setIsAdmin] = useState(isAdminMode);
+  const isMyDiscussionsView = !isAdminMode && searchParams.get('view') === 'mine';
 
 
   useEffect(() => {
@@ -45,7 +48,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
       }
     }
     fetchForumData();
-  }, [forumId, isAdminMode]);
+  }, [forumId, isAdminMode, isMyDiscussionsView]);
 
   // Add class to body for forum pages to position floating bot on left
   useEffect(() => {
@@ -119,16 +122,26 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
       if (!isAdminMode) {
         await fetchPinnedForums();
       }
+      if (!isAdminMode && !forumId && isMyDiscussionsView) {
+        await fetchPendingForums();
+      } else if (!isAdminMode) {
+        setPendingForums([]);
+      }
 
       if (forumId) {
         // Single forum view
         setIsForumListView(false);
 
-        // Fetch forum details
-        const forumResponse = isAdminMode 
-          ? await adminFetch(`/api/forums/${forumId}`)
-          : await fetchInstance(`/api/forums/${forumId}`);
-        setForum(forumResponse);
+      // Fetch forum details
+      const forumResponse = isAdminMode 
+        ? await adminFetch(`/api/forums/${forumId}`)
+        : await fetchInstance(`/api/forums/${forumId}`);
+      if (!isAdminMode && forumResponse?.status === 'pending') {
+        // Pending discussions are not enterable until admin approval.
+        navigate('/forum?view=mine', { replace: true });
+        return;
+      }
+      setForum(forumResponse);
 
         // Fetch messages for this forum
         const messagesResponse = isAdminMode
@@ -161,7 +174,9 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
       const forumsResponse = isAdminMode
         ? await adminFetch('/api/forums')
         : await fetchInstance('/api/forums');
-      setAllForums(forumsResponse);
+      const forums = Array.isArray(forumsResponse) ? forumsResponse : [];
+      // Regular users should never see pending forums in public/community lists.
+      setAllForums(isAdminMode ? forums : forums.filter((f) => f.status !== 'pending'));
     } catch (error) {
       console.error('Failed to fetch forums:', error);
     }
@@ -176,10 +191,25 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
       }
       const pinnedForumsResponse = await fetchInstance('/api/user/pinned-forums');
       const pinned = Array.isArray(pinnedForumsResponse) ? pinnedForumsResponse : [];
-      setPinnedForums(pinned);
+      setPinnedForums(pinned.filter((f) => f.status !== 'pending'));
     } catch (error) {
       console.error('Failed to fetch pinned forums:', error);
       setPinnedForums([]);
+    }
+  };
+
+  const fetchPendingForums = async () => {
+    try {
+      if (isAdminMode) {
+        setPendingForums([]);
+        return;
+      }
+      const response = await fetchInstance('/api/forums/user/pending');
+      const pending = Array.isArray(response) ? response : [];
+      setPendingForums(pending);
+    } catch (error) {
+      console.error('Failed to fetch pending forums:', error);
+      setPendingForums([]);
     }
   };
 
@@ -408,6 +438,71 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
 
   // Render forum list view
   if (isForumListView) {
+    const searchValue = searchTerm.toLowerCase();
+    const matchesSearch = (forumItem) =>
+      forumItem.title.toLowerCase().includes(searchValue) ||
+      forumItem.content.toLowerCase().includes(searchValue) ||
+      forumItem.author.toLowerCase().includes(searchValue);
+
+    const visibleForums = isMyDiscussionsView
+      ? allForums.filter((f) => f.author === username)
+      : allForums;
+    const filteredForums = visibleForums.filter(matchesSearch);
+    const filteredPendingForums = isMyDiscussionsView
+      ? pendingForums.filter(matchesSearch)
+      : [];
+
+    const openForum = (id) => {
+      if (!isAdminMode && isMyDiscussionsView && pendingForums.some((f) => f.id === id)) {
+        return;
+      }
+      if (isAdminMode) {
+        navigate(`/admin/forum/${id}`);
+        return;
+      }
+      navigate(isMyDiscussionsView ? `/forum/${id}?view=mine` : `/forum/${id}`);
+    };
+
+    const renderForumCard = (f, forcedStatusLabel = null, extraStatusClass = '', isDisabled = false) => {
+      const statusLabel =
+        forcedStatusLabel ||
+        (f.status === 'approved' ? 'Active' : f.status === 'closed' ? 'Closed' : f.status);
+      return (
+        <div
+          key={f.id}
+          className={`fd-forum-list-item ${isDisabled ? 'fd-disabled' : ''}`}
+          onClick={() => {
+            if (!isDisabled) {
+              openForum(f.id);
+            }
+          }}
+          aria-disabled={isDisabled}
+          title={isDisabled ? 'Pending discussions are not available until admin approval.' : undefined}
+        >
+          <div className="fd-forum-list-item-header">
+            <h3 className="fd-forum-list-item-title">{f.title}</h3>
+            <div className={`fd-forum-list-item-status ${f.status === 'closed' ? 'fd-status-closed' : ''} ${extraStatusClass}`}>
+              {statusLabel}
+            </div>
+          </div>
+          <div className="fd-forum-list-item-content">
+            <p className="fd-forum-list-item-preview">
+              {f.content.length > 150 ? `${f.content.substring(0, 150)}...` : f.content}
+            </p>
+          </div>
+          <div className="fd-forum-list-item-footer">
+            <span className="fd-forum-list-item-author">
+              <UserAvatarCircle username={f.author} size={22} />
+              <span>{f.author === username ? 'You' : f.author}</span>
+            </span>
+            <span className="fd-forum-list-item-date">
+              {new Date(f.created_at).toLocaleDateString()}
+            </span>
+          </div>
+        </div>
+      );
+    };
+
     return (
       <div className="fd-forum-list-wrapper">
         <div className="fd-forum-list-header">
@@ -416,12 +511,21 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
             onClick={() => navigate(isAdminMode ? '/admin' : '/')}
             title={isAdminMode ? "Back to Admin Panel" : "Back to Home"}
           >
-            ← {isAdminMode ? 'Back to Admin Panel' : 'Back to Home'}
+            {'<'} {isAdminMode ? 'Back to Admin Panel' : 'Back to Home'}
           </button>
-          <h1 className="fd-forum-list-title">Community Discussions</h1>
+          <h1 className="fd-forum-list-title">
+            {isMyDiscussionsView ? 'My Discussions' : 'Community Discussions'}
+          </h1>
+          {!isAdminMode && (
+            <button
+              className="fd-view-toggle-btn"
+              onClick={() => navigate(isMyDiscussionsView ? '/forum' : '/forum?view=mine')}
+            >
+              {isMyDiscussionsView ? 'View All' : 'View Mine'}
+            </button>
+          )}
         </div>
 
-        {/* Search Bar */}
         <div className="fd-forum-list-search">
           <input
             type="text"
@@ -432,44 +536,28 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
           />
         </div>
 
-        {/* Forum List */}
         <div className="fd-forum-list">
-          {allForums
-            .filter(f => f.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        f.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        f.author.toLowerCase().includes(searchTerm.toLowerCase()))
-            .map(f => (
-              <div key={f.id} className="fd-forum-list-item" onClick={() => navigate(isAdminMode ? `/admin/forum/${f.id}` : `/forum/${f.id}`)}>
-                <div className="fd-forum-list-item-header">
-                  <h3 className="fd-forum-list-item-title">{f.title}</h3>
-                  <div className={`fd-forum-list-item-status ${f.status === 'closed' ? 'fd-status-closed' : ''}`}>
-                    {f.status === 'approved' ? 'Active' : f.status === 'closed' ? '🔒 Closed' : f.status}
-                  </div>
-                </div>
-                <div className="fd-forum-list-item-content">
-                  <p className="fd-forum-list-item-preview">
-                    {f.content.length > 150
-                      ? `${f.content.substring(0, 150)}...`
-                      : f.content
-                    }
-                  </p>
-                </div>
-                <div className="fd-forum-list-item-footer">
-                  <span className="fd-forum-list-item-author">
-                    <UserAvatarCircle username={f.author} size={22} />
-                    <span>{f.author === username ? 'You' : f.author}</span>
-                  </span>
-                  <span className="fd-forum-list-item-date">
-                    📅 {new Date(f.created_at).toLocaleDateString()}
-                  </span>
-                </div>
-              </div>
-            ))}
+          {isMyDiscussionsView && filteredPendingForums.length > 0 && (
+            <>
+              <h2 className="fd-forum-list-section-title">Pending Review</h2>
+              {filteredPendingForums.map((f) => renderForumCard(f, 'Pending', 'fd-status-pending', true))}
+            </>
+          )}
+
+          {isMyDiscussionsView && filteredForums.length > 0 && (
+            <h2 className="fd-forum-list-section-title">Published</h2>
+          )}
+          {filteredForums.map((f) => renderForumCard(f))}
+
+          {filteredForums.length === 0 && filteredPendingForums.length === 0 && (
+            <div className="fd-forum-list-empty">
+              No discussions found for this view.
+            </div>
+          )}
         </div>
       </div>
     );
   }
-
   return (
     <div className="fd-wrapper">
       {/* Sidebar */}
@@ -487,7 +575,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
             }}
             title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            {sidebarCollapsed ? '→' : '←'}
+            {sidebarCollapsed ? '\u2192' : '\u2190'}
           </button>
           </div>
 
@@ -508,7 +596,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
             {!isAdminMode && pinnedForums.length > 0 && (
               <div className="fd-pinned-section">
                 <div className="fd-section-header">
-                  <span className="fd-pin-icon">📍</span>
+                  <span className="fd-pin-icon">{'\u{1F4CD}'}</span>
                   <span>Pinned</span>
                 </div>
                 <div className="fd-forums-list">
@@ -523,13 +611,13 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                         <div className="fd-forum-item-content">
                         <div className="fd-forum-item-title">
                           {f.title}
-                          {f.status === 'closed' && <span className="fd-forum-closed-badge">🔒</span>}
+                          {f.status === 'closed' && <span className="fd-forum-closed-badge">{'\u{1F512}'}</span>}
                         </div>
                         <div className="fd-forum-item-meta">
                           <UserAvatarCircle username={f.author} size={20} />
                           <span>
-                            by {f.author} • {new Date(f.created_at).toLocaleDateString()}
-                            {f.status === 'closed' && <span className="fd-forum-status"> • Closed</span>}
+                            by {f.author} {'\u2022'} {new Date(f.created_at).toLocaleDateString()}
+                            {f.status === 'closed' && <span className="fd-forum-status"> {'\u2022'} Closed</span>}
                           </span>
                         </div>
                         </div>
@@ -541,7 +629,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                           }}
                           title="Unpin discussion"
               >
-                          ✕
+                          {'\u2715'}
               </button>
             </div>
                     ))}
@@ -567,13 +655,13 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                       <div className="fd-forum-item-content">
                         <div className="fd-forum-item-title">
                           {f.title}
-                          {f.status === 'closed' && <span className="fd-forum-closed-badge">🔒</span>}
+                          {f.status === 'closed' && <span className="fd-forum-closed-badge">{'\u{1F512}'}</span>}
                         </div>
                         <div className="fd-forum-item-meta">
                           <UserAvatarCircle username={f.author} size={20} />
                           <span>
-                            by {f.author} • {new Date(f.created_at).toLocaleDateString()}
-                            {f.status === 'closed' && <span className="fd-forum-status"> • Closed</span>}
+                            by {f.author} {'\u2022'} {new Date(f.created_at).toLocaleDateString()}
+                            {f.status === 'closed' && <span className="fd-forum-status"> {'\u2022'} Closed</span>}
                           </span>
                         </div>
                   </div>
@@ -586,7 +674,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                         }}
                         title="Pin discussion"
                       >
-                        📍
+                        {'\u{1F4CD}'}
                       </button>
                     )}
                     </div>
@@ -615,14 +703,14 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
               title="Open discussions sidebar"
               aria-label="Open discussions sidebar"
             >
-              ☰
+              {'\u2630'}
             </button>
             <button
               className="fd-back-btn"
-              onClick={() => navigate(isAdminMode ? '/admin/forums' : '/forum')}
+              onClick={() => navigate(isAdminMode ? '/admin/forums' : (isMyDiscussionsView ? '/forum?view=mine' : '/forum'))}
               title="Back to Discussions"
             >
-              ←
+              {'\u2190'}
             </button>
           </div>
           <div className="fd-header-center">
@@ -638,12 +726,12 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                 className="fd-close-forum-btn"
                 title="Close this forum"
               >
-                🔒 Close Forum
+                {'\u{1F512}'} Close Forum
               </button>
             )}
             {forum && forum.status === 'closed' && (
               <div className="fd-closed-indicator">
-                🔒 Closed
+                {'\u{1F512}'} Closed
               </div>
             )}
           </div>
@@ -694,7 +782,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                       {message.created_at ? formatTime(message.created_at) : 'Unknown time'}
                       {message.edited && message.edited_at && (
                         <span className="fd-edited-indicator">
-                          • edited {formatTime(message.edited_at)}
+                          {'\u2022'} edited {formatTime(message.edited_at)}
                         </span>
                       )}
                     </div>
@@ -715,7 +803,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                         className="fd-edit-after-message"
                         title={isAdmin && isAdminMode ? "Edit message (Admin)" : "Edit message"}
                       >
-                        ✏️
+                        {'\u270F\uFE0F'}
                       </button>
                     )}
                     {/* Delete button - admin can delete any message, regular users only their own */}
@@ -725,7 +813,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
                         className="fd-delete-message-btn"
                         title={isAdmin && isAdminMode ? "Delete message (Admin)" : "Delete message"}
                       >
-                        🗑️
+                        {'\u{1F5D1}\uFE0F'}
                       </button>
                     ) : null}
                   </div>
@@ -740,7 +828,7 @@ const ForumDiscussion = ({ username: propUsername, isAdminMode = false }) => {
         <div className="fd-message-input-container">
           {forum && forum.status === 'closed' && (
             <div className="fd-closed-message-banner">
-              🔒 This forum is closed. No new messages can be posted.
+              {'\u{1F512}'} This forum is closed. No new messages can be posted.
             </div>
           )}
           {editingMessage && (

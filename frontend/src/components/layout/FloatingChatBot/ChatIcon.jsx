@@ -3,17 +3,66 @@
 import React from "react";
 import robotIcon from "../../../assets/static/appUI/robot-icon.png";
 
-const ChatIcon = ({ position, iconRef, onMouseDown, isShaking }) => {
-  return (
-    <div
-      className={`chatbot-floating-icon ${isShaking ? "shaking" : ""}`}
-      ref={iconRef}
-      style={{
+const ChatIcon = ({
+  mode = "floating",
+  position,
+  dockTravel = 0,
+  isPaused = false,
+  iconRef,
+  onMouseDown,
+  onClick,
+  isShaking,
+}) => {
+  const isDocked = mode === "home-sidebar";
+  const iconStyle = isDocked
+    ? {
+        position: "absolute",
+        "--chatbot-dock-edge": "18px",
+        "--chatbot-dock-travel": `${dockTravel}px`,
+      }
+    : {
         top: `${position.y}px`,
         left: `${position.x}px`,
         position: "fixed",
-      }}
-      onMouseDown={onMouseDown}
+      };
+
+  return (
+    <div
+      className={`chatbot-floating-icon ${isShaking ? "shaking" : ""} ${
+        isDocked ? "chatbot-floating-icon--docked" : ""
+      } ${isDocked && isPaused ? "is-paused" : ""}`}
+      ref={iconRef}
+      style={iconStyle}
+      onMouseDown={
+        isDocked
+          ? (event) => {
+              event.stopPropagation();
+              if (event.button === 0) {
+                onClick?.();
+              }
+            }
+          : onMouseDown
+      }
+      onMouseUp={
+        isDocked
+          ? (event) => {
+              event.stopPropagation();
+            }
+          : undefined
+      }
+      onClick={isDocked ? onClick : undefined}
+      role={isDocked ? "button" : undefined}
+      tabIndex={isDocked ? 0 : undefined}
+      onKeyDown={
+        isDocked
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onClick?.();
+              }
+            }
+          : undefined
+      }
     >
       <img src={robotIcon} alt="Chatbot Icon" className="chatbot-robot-icon" />
       {isShaking && (

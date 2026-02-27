@@ -24,7 +24,7 @@
       0 0 26px rgba(56, 189, 248, 0.65);
   
     cursor: grab;
-    z-index: 1003;
+    z-index: 12003;
     overflow: visible;
   
     transition:
@@ -113,11 +113,53 @@
     animation: chatbot-robot-wiggle 2.4s ease-in-out infinite;
   }
   
-  .chatbot-floating-icon:hover .chatbot-robot-icon {
-    transform: translateY(-2px) scale(1.08) rotate(-6deg);
-    filter:
-      drop-shadow(0 4px 10px rgba(15, 23, 42, 1))
-      drop-shadow(0 0 16px rgba(248, 250, 252, 1));
-    animation: chatbot-robot-wiggle-fast 1.2s ease-in-out infinite;
+.chatbot-floating-icon:hover .chatbot-robot-icon {
+  transform: translateY(-2px) scale(1.08) rotate(-6deg);
+  filter:
+    drop-shadow(0 4px 10px rgba(15, 23, 42, 1))
+    drop-shadow(0 0 16px rgba(248, 250, 252, 1));
+  animation: chatbot-robot-wiggle-fast 1.2s ease-in-out infinite;
+}
+
+.chatbot-sidebar-dock {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 74px;
+}
+
+.chatbot-floating-icon.chatbot-floating-icon--docked {
+  top: 50%;
+  left: var(--chatbot-dock-edge, 18px);
+  right: auto;
+  bottom: auto;
+  transform: translateY(-50%);
+  cursor: pointer;
+  animation: chatbot-dock-slide 3.8s ease-in-out infinite alternate;
+}
+
+.chatbot-floating-icon.chatbot-floating-icon--docked:hover {
+  transform: translateY(-50%) scale(1.03);
+}
+
+.chatbot-floating-icon.chatbot-floating-icon--docked:active {
+  cursor: pointer;
+  transform: translateY(-50%) scale(0.96);
+}
+
+.chatbot-floating-icon.chatbot-floating-icon--docked.is-paused,
+.chatbot-floating-icon.chatbot-floating-icon--docked.is-paused::before,
+.chatbot-floating-icon.chatbot-floating-icon--docked.is-paused::after,
+.chatbot-floating-icon.chatbot-floating-icon--docked.is-paused .chatbot-robot-icon {
+  animation-play-state: paused;
+}
+
+@keyframes chatbot-dock-slide {
+  from {
+    left: var(--chatbot-dock-edge, 18px);
   }
+  to {
+    left: calc(var(--chatbot-dock-edge, 18px) + var(--chatbot-dock-travel, 0px));
+  }
+}
   
