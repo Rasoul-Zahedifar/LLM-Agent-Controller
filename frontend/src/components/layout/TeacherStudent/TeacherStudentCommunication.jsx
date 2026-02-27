@@ -1,6 +1,6 @@
 // frontend/src/components/layout/TeacherStudent/TeacherStudentCommunication.jsx
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import fetchInstance from '../../../api/fetchInstance';
 import downloadWithAuth from '../../../api/downloadWithAuth';
 import { STORAGE_KEYS } from '../../../constants/constants';
@@ -232,6 +232,7 @@ const formatFileSize = (value) => {
 };
 
 export default function TeacherStudentCommunication() {
+  const [searchParams] = useSearchParams();
   const currentUsername = getCurrentUsername();
   const currentUserIsTeacher = parseJson(localStorage.getItem(STORAGE_KEYS.USER_PROFILE), null)?.is_teacher === true;
   const [courses, setCourses] = useState([]);
@@ -294,6 +295,12 @@ export default function TeacherStudentCommunication() {
     }, FLASH_TOAST_DURATION_MS);
     return () => window.clearTimeout(timeoutId);
   }, [error, success]);
+
+  useEffect(() => {
+    const incomingSearch = String(searchParams.get('search') || '').trim();
+    if (!incomingSearch) return;
+    setSearchTerm(incomingSearch);
+  }, [searchParams]);
 
   const fetchCourseMembers = async (courseId) => {
     const rows = await fetchInstance(`/api/teacher-courses/${courseId}/members`);

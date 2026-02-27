@@ -1,7 +1,7 @@
 // frontend/src/components/layout/ContentCreation/ContentCreation.jsx
 
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import './style/ContentCreation.css';
 import { API_BASE_URL } from '../../../constants/constants';
 import { MarkdownRenderer } from '../../common/MarkdownRenderer';
@@ -9,6 +9,7 @@ import TextBlockEditor from './TextBlockEditor';
 
 const ContentCreation = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [contents, setContents] = useState([]);
   const [filteredContents, setFilteredContents] = useState([]);
   const [selectedContent, setSelectedContent] = useState(null);
@@ -41,6 +42,7 @@ const ContentCreation = () => {
   const [hoveredRating, setHoveredRating] = useState(0);
   const [uploadProgress, setUploadProgress] = useState({});
   const [ccxMobilePanelOpen, setCcxMobilePanelOpen] = useState(null);
+  const didAutoSelectFromSearch = useRef(false);
 
   // Helper function to format file size
   const formatFileSize = (bytes) => {
@@ -90,6 +92,13 @@ const ContentCreation = () => {
     fetchContents();
     fetchUserContents();
   }, []);
+
+  useEffect(() => {
+    didAutoSelectFromSearch.current = false;
+    const incomingSearch = String(searchParams.get('search') || '').trim();
+    if (!incomingSearch) return;
+    setSearchQuery(incomingSearch);
+  }, [searchParams]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -219,6 +228,50 @@ const ContentCreation = () => {
       setCcxMobilePanelOpen(null);
     }
   };
+
+  useEffect(() => {
+    if (didAutoSelectFromSearch.current) return;
+    if (!contents.length) return;
+
+    const incomingContentId = Number(searchParams.get('contentId') || 0);
+    const incomingSearch = String(searchParams.get('search') || '').trim().toLowerCase();
+    if (!incomingContentId && !incomingSearch) return;
+
+    let target = null;
+    if (incomingContentId > 0) {
+      target = contents.find((item) => Number(item?.id) === incomingContentId) || null;
+    }
+
+    if (!target && incomingSearch) {
+      const ranked = [...contents].sort((a, b) => {
+        const aTitle = String(a?.title || '').toLowerCase();
+        const bTitle = String(b?.title || '').toLowerCase();
+        const aExact = aTitle === incomingSearch ? 1 : 0;
+        const bExact = bTitle === incomingSearch ? 1 : 0;
+        if (aExact !== bExact) return bExact - aExact;
+        const aStarts = aTitle.startsWith(incomingSearch) ? 1 : 0;
+        const bStarts = bTitle.startsWith(incomingSearch) ? 1 : 0;
+        if (aStarts !== bStarts) return bStarts - aStarts;
+        const aIncludes = aTitle.includes(incomingSearch) ? 1 : 0;
+        const bIncludes = bTitle.includes(incomingSearch) ? 1 : 0;
+        if (aIncludes !== bIncludes) return bIncludes - aIncludes;
+        return 0;
+      });
+
+      target =
+        ranked.find((item) => {
+          const title = String(item?.title || '').toLowerCase();
+          const body = String(item?.content || '').toLowerCase();
+          return title.includes(incomingSearch) || body.includes(incomingSearch);
+        }) || null;
+    }
+
+    didAutoSelectFromSearch.current = true;
+    if (target) {
+      handleContentSelect(target);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contents, searchParams]);
 
   const fetchComments = async (contentId) => {
     try {

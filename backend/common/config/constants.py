@@ -182,9 +182,17 @@ CHATBOT_PAGE_DESCRIPTIONS = {
     "/flashcard": "This is the Flashcard Topics page (components/flashcards/FlashCardTopics.jsx). Users can choose from available flashcard topics.",
     "/flashcard/system-characteristics": "This is the Flashcard Carousel page (components/flashcards/FlashCardCarousel.jsx). It displays flashcards in a carousel format for interactive learning.",
     "/feedback": "This is the Feedback page (components/layout/Feedback.jsx). Users can provide feedback about their experience.",
+    "/courses": "This is the Courses Workspace page. Users can view joined teacher courses, search class content, open components, submit work, and follow teacher updates.",
+    "/teacher-courses": "This is the Teacher Courses page. Teachers can manage classes, sections, components, assignments, student submissions, grading, and class communication.",
+    "/content-creation": "This is the Content Creation page. Users can create, edit, review, and manage educational content and related files.",
+    "/forum": "This is the Forum page. Users can browse, create, and participate in community discussions.",
+    "/profile": "This is the Profile page. Users can review and edit account details and preferences.",
+    "/settings": "This is the Settings page. Users can configure UI, notifications, and personalization options.",
 }
 
-CHATBOT_UNKNOWN_PAGE_DESCRIPTION = "Unknown page. [Add general fallback description here.]"
+CHATBOT_UNKNOWN_PAGE_DESCRIPTION = (
+    "Unknown or dynamic page. Provide safe navigation help based on the current route and user intent."
+)
 
 
 # ============================================================================

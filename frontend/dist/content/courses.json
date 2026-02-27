@@ -93,7 +93,7 @@
     "title": "Routh-Hurwitz Criterion",
     "description": "Assess stability using the Routh-Hurwitz method for simple cases.",
     "slug": "routh-hurwitz",
-    "active": false
+    "active": true
   },
   {
     "title": "System Type (0, 1, 2)",
@@ -105,13 +105,13 @@
     "title": "Steady-state Error for Standard Inputs",
     "description": "Calculate steady-state errors for step, ramp, and parabolic inputs.",
     "slug": "steady-state-error",
-    "active": false
+    "active": true
   },
   {
     "title": "Root Locus Design",
     "description": "Track pole movement as gain varies to select gains that meet time-domain specs.",
     "slug": "root-locus",
-    "active": false
+    "active": true
   },
   {
     "title": "Gain & Phase Margins",

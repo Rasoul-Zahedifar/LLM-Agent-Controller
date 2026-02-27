@@ -1,26 +1,34 @@
 /* frontend/src/components/layout/Home/style/SearchDropdown.css */
-.search-dropdown {
-  position: absolute;
-  top: -170px;
-  left: 0;
-  background: linear-gradient(145deg, rgba(30,41,59,.95), rgba(15,23,42,.98));
-  border-radius: 14px;
-  padding: 16px;
-  max-width: 280px;
-  width: 260px;
-  box-shadow: 0 8px 32px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.1);
-  border: 1px solid rgba(255,255,255,.08);
-  animation: searchSlideIn .4s cubic-bezier(.34,1.56,.64,1);
-  z-index: 1004;
-  backdrop-filter: blur(16px);
-  transform-origin: top center;
+
+.search-wrapper {
+  position: relative;
 }
 
-.close-button {
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  left: auto;
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
+  border-radius: 14px;
+  padding: 16px;
+  max-width: 300px;
+  width: 280px;
+  box-shadow:
+    0 18px 34px rgba(0, 0, 0, 0.45),
+    0 8px 16px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  animation: searchSlideIn 0.25s ease-out;
+  z-index: 1100;
+  backdrop-filter: blur(16px);
+}
+
+.search-dropdown .close-button {
   position: absolute;
   top: 8px;
   right: 8px;
-  background: rgba(239,68,68,.15);
+  background: rgba(239, 68, 68, 0.15);
   border: none;
   width: 24px;
   height: 24px;
@@ -28,18 +36,18 @@
   font-size: 14px;
   cursor: pointer;
   color: #fca5a5;
-  transition: all .2s cubic-bezier(.4,0,.2,1);
+  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 500;
 }
 
-.close-button:hover {
-  background: rgba(239,68,68,.25);
+.search-dropdown .close-button:hover {
+  background: rgba(239, 68, 68, 0.25);
   color: #ef4444;
   transform: rotate(90deg) scale(1.05);
-  box-shadow: 0 2px 8px rgba(239,68,68,.3);
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
 }
 
 .search-dropdown h2 {
@@ -48,11 +56,10 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  margin: 0 0 12px 0;
-  font-size: .9em;
+  margin: 0 0 12px;
+  font-size: 0.9em;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -.01em;
 }
 
 .search-input {
@@ -62,25 +69,22 @@
   border-radius: 10px;
   font-size: 13px;
   margin-bottom: 12px;
-  transition: all .3s cubic-bezier(.4,0,.2,1);
+  transition: all 0.3s ease;
   color: #f1f5f9;
-  background: linear-gradient(145deg, rgba(51,65,85,.8), rgba(30,41,59,.9));
+  background: linear-gradient(145deg, rgba(51, 65, 85, 0.8), rgba(30, 41, 59, 0.9));
   font-family: inherit;
   box-sizing: border-box;
-  backdrop-filter: blur(8px);
 }
 
 .search-input:focus {
   border-color: #60a5fa;
-  background: rgba(51,65,85,.95);
-  box-shadow: 0 0 0 3px rgba(96,165,250,.15), 0 4px 12px rgba(96,165,250,.12);
+  background: rgba(51, 65, 85, 0.95);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15), 0 4px 12px rgba(96, 165, 250, 0.12);
   outline: none;
-  transform: translateY(-1px);
 }
 
 .search-input::placeholder {
   color: #94a3b8;
-  font-weight: 400;
 }
 
 .submit-button {
@@ -93,49 +97,31 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all .3s cubic-bezier(.4,0,.2,1);
+  transition: all 0.25s ease;
   font-family: inherit;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(59,130,246,.2);
-}
-
-.submit-button::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
-  transition: left .6s ease;
-}
-
-.submit-button:hover::before {
-  left: 100%;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
 }
 
 .submit-button:hover {
   background: linear-gradient(135deg, #2563eb, #1e40af);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59,130,246,.3);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
 }
 
 .submit-button:active {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(59,130,246,.2);
 }
 
 .search-response {
   margin-top: 12px;
   text-align: center;
-  animation: resultFadeIn .3s ease-out;
+  animation: resultFadeIn 0.2s ease-out;
 }
 
 .search-response p {
   color: #cbd5e1;
   font-size: 12px;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
   line-height: 1.3;
   font-weight: 500;
 }
@@ -149,43 +135,20 @@
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
-  transition: all .3s cubic-bezier(.4,0,.2,1);
-  font-family: inherit;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(16,185,129,.2);
-}
-
-.suggestion-button::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
-  transition: left .6s ease;
-}
-
-.suggestion-button:hover::before {
-  left: 100%;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
 }
 
 .suggestion-button:hover {
   background: linear-gradient(135deg, #059669, #047857);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(16,185,129,.3);
-}
-
-.suggestion-button:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(16,185,129,.2);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
 }
 
 @keyframes searchSlideIn {
   from {
     opacity: 0;
-    transform: scale(.95) translateY(-12px);
+    transform: scale(0.95) translateY(-8px);
   }
   to {
     opacity: 1;
@@ -196,7 +159,7 @@
 @keyframes resultFadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -204,33 +167,11 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .search-dropdown {
-    max-width: 240px;
-    width: 220px;
-    padding: 14px;
-    top: -145px;
-    border-radius: 12px;
-  }
-
-  .search-dropdown h2 {
-    font-size: .85em;
-    margin-bottom: 10px;
-  }
-
-  .search-input {
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-
-  .submit-button {
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-
-  .suggestion-button {
-    padding: 6px 10px;
-    font-size: 11px;
+    right: 50%;
+    transform: translateX(50%);
+    max-width: min(300px, 92vw);
+    width: min(300px, 92vw);
   }
 }
-  

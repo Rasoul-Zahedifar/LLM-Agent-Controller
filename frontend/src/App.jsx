@@ -96,10 +96,11 @@ const AppContent = () => {
   const location = useLocation();
   const isLoginPage = location.pathname === ROUTES.LOGIN;
   const isContentCreationPage = location.pathname === '/content-creation';
+  const isHomePage = location.pathname === ROUTES.HOME;
 
   return (
     <PageDataContextProvider>
-      {!isLoginPage && !isContentCreationPage && <FloatingChatBot />}
+      {!isLoginPage && !isContentCreationPage && !isHomePage && <FloatingChatBot />}
       <RouteTracker />
       <SystemStatusChecker>
         <Routes>

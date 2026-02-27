@@ -4,9 +4,10 @@
 .journey_overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 41000;
   display: grid;
   place-items: center;
+  padding: 16px;
   backdrop-filter: blur(6px);
   background: rgba(0, 0, 0, 0.55);
 }

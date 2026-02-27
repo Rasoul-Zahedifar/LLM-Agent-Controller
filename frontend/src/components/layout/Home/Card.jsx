@@ -1,17 +1,32 @@
 // frontend/src/components/layout/Home/Card.jsx
 import React from "react";
 
-const Card = ({ cardClass, icon, label, onClick, disabled }) => {
-    return (
-      <div
-        className={`card ${cardClass} ${disabled ? "disabled" : ""}`}
-        onClick={!disabled ? onClick : undefined}
-      >
-        <img src={icon} alt={label} className="card-icon" />
-        <p className="card-text">{label}</p>
-      </div>
-    );
-  };
-  
-  export default Card;
+const Card = ({
+  cardClass,
+  icon,
+  label,
+  stage,
+  description,
+  onClick,
+  disabled,
+  position,
+  isActive,
+}) => {
+  return (
+    <button
+      type="button"
+      className={`home-stage-card card ${cardClass} card-pos-${position} ${isActive ? "card-active" : ""} ${disabled ? "disabled" : ""}`}
+      onClick={!disabled ? onClick : undefined}
+      disabled={disabled}
+      aria-current={isActive ? "true" : "false"}
+    >
+      <span className="card-stage-badge">{stage}</span>
+      <img src={icon} alt={label} className="card-icon" />
+      <p className="card-text">{label}</p>
+      <p className="card-description">{description}</p>
+    </button>
+  );
+};
+
+export default Card;
   

@@ -1,114 +1,311 @@
 // frontend/src/components/layout/Home/hooks/useHelpTour.js
+import { useMemo, useState } from "react";
 
-import { useState } from "react";
+const wait = (ms) =>
+  new Promise((resolve) => {
+    if (typeof window === "undefined") {
+      resolve();
+      return;
+    }
+    window.setTimeout(resolve, ms);
+  });
 
-const useHelpTour = (showTeacherCourses = false) => {
+const useHelpTour = (config = false) => {
+  const options = useMemo(() => {
+    if (typeof config === "boolean") {
+      return { showTeacherCourses: config };
+    }
+    return config || {};
+  }, [config]);
+
+  const showTeacherCourses = options.showTeacherCourses === true;
+  const isCompactMobile = options.isCompactMobile === true;
+  const openLeftSidebar = options.openLeftSidebar;
+  const openRightSidebar = options.openRightSidebar;
+  const closeCompactSidebars = options.closeCompactSidebars;
+  const onTourStart = options.onTourStart;
+  const onTourEnd = options.onTourEnd;
+
   const [active, setActive] = useState(false);
   const [step, setStep] = useState(0);
 
-  const baseSteps = [
+  const prepareLeftSidebar = async () => {
+    if (!isCompactMobile) return;
+    if (typeof openLeftSidebar === "function") {
+      openLeftSidebar();
+      await wait(320);
+    }
+  };
+
+  const prepareRightSidebar = async () => {
+    if (!isCompactMobile) return;
+    if (typeof openRightSidebar === "function") {
+      openRightSidebar();
+      await wait(320);
+    }
+  };
+
+  const prepareCenterStage = async () => {
+    if (!isCompactMobile) return;
+    if (typeof closeCompactSidebars === "function") {
+      closeCompactSidebars();
+      await wait(260);
+    }
+  };
+
+  const ensureCardInCenter = async (cardClass) => {
+    if (typeof document === "undefined") return;
+
+    const selector = `.home-stage-card.${cardClass}`;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const centered = document.querySelector(`${selector}.card-pos-center`);
+      if (centered) return;
+
+      const target = document.querySelector(selector);
+      if (!target) return;
+
+      const moveLeft = target.classList.contains("card-pos-left");
+      const moveRight = target.classList.contains("card-pos-right");
+      const navSelector = moveLeft
+        ? ".home-stage-nav-left"
+        : moveRight
+          ? ".home-stage-nav-right"
+          : null;
+      const navButton = navSelector ? document.querySelector(navSelector) : null;
+      if (!navButton || navButton.disabled) return;
+
+      navButton.click();
+      await wait(420);
+    }
+  };
+
+  const leftSidebarSteps = [
     {
-      title: "Your Rank & Score",
-      description: "Displays your current performance level, ranking status, and cumulative score, providing a concise overview of your progress within the platform.",
+      title: "Rank Overview",
+      description:
+        "Your profile, league, score, and progress to the next rank are shown here.",
       position: "right",
       getElement: () => document.querySelector(".user-rank-display"),
+      beforeShow: prepareLeftSidebar,
     },
     {
       title: "Leaderboard",
-      description: "Presents a ranked comparison of users based on performance metrics, allowing you to benchmark your position against others.",
+      description:
+        "Compare your performance with top players and track your live standing.",
       position: "right",
       getElement: () => document.querySelector(".leaderboard-table"),
+      beforeShow: prepareLeftSidebar,
     },
+  ];
+
+  const rightSidebarHeaderSteps = [
     {
-      title: "Notifications & Reminders",
-      description: "Provides access to system notifications, reminders, and discussion activities. Users can participate in forums, ask questions, respond to others, and engage in structured academic interactions.",
+      title: "Logout",
+      description: "Sign out of your account securely from here.",
       position: "left",
-      getElement: () => document.querySelector(".notification-toggle"),
-    },
-    {
-      title: "Daily Question Shortcut",
-      description: "Offers quick access to the daily assessment question, supporting continuous evaluation and consistent learning engagement.",
-      position: "left",
-      getElement: () => document.querySelector(".daily-question-toggle"),
-    },
-    {
-      title: "Content Creation",
-      description: "Enables the creation, management, and publication of educational content, assessments, and structured learning materials.",
-      position: "left",
-      getElement: () => document.querySelector(".content-creation-toggle"),
-    },
-    {
-      title: "Teacher–Student Space",
-      description: "Provides a structured communication space for instructors and learners, supporting announcements, discussions, feedback exchange, and guided academic interactions.",
-      position: "left",
-      getElement: () => document.querySelector(".teacher-student-toggle"),
-    },
-    {
-      title: "Flash Card",
-      description: "In this section, you enter a menu where you can choose between different topics. By selecting a topic, you will be taken to a page containing flashcards that explain that subject. This way, you can review your desired topic effectively and strengthen your skills.",
-      position: "right",
-      getElement: () => document.querySelector(".card.flash"),
-    },
-    {
-      title: "LLM-Agent-Controller",
-      description: "In this section, you have a great teacher who can help you solve problems. You can either work through questions step by step together or simply ask your own questions and get the final solution directly.",
-      position: "left",
-      getElement: () => document.querySelector(".card.controller"),
-    },
-    {
-      title: "Education",
-      description: "By selecting this menu, you will access educational content in five different modes: following a guided learning procedure, browsing the question bank, taking quizzes, watching educational videos, or reading notes and written materials only.",
-      position: "right",
-      getElement: () => document.querySelector(".card.education"),
-    },
-    {
-      title: "Guided Journey",
-      description: "Click this floating button to continue your guided learning path.",
-      position: "left",
-      getElement: () => document.querySelector(".journey-floating-key"),
-    },
-    {
-      title: "Floating Chat Bot",
-      description: "This floating icon represents the chat bot. You can drag it around the screen. Click on it to open the chat window where you can ask questions related to get assistance with the application.",
-      position: "right",
-      getElement: () => document.querySelector(".chatbot-floating-icon"),
-    },
-    {
-      title: "Feedback",
-      description: "Click to submit your feedback about the app.",
-      position: "right",
-      getElement: () => document.querySelector(".bottom-icon-feedback"),
+      getElement: () => document.querySelector(".bottom-icon-logout"),
+      beforeShow: prepareRightSidebar,
     },
     {
       title: "Course Search",
-      description: "Search for courses by typing what you want to learn.",
-      position: "right",
+      description: "Find courses quickly by typing your learning goal.",
+      position: "left",
       getElement: () => document.querySelector(".bottom-icon-search"),
+      beforeShow: prepareRightSidebar,
+    },
+    {
+      title: "Feedback",
+      description: "Send product feedback to help improve the platform.",
+      position: "left",
+      getElement: () => document.querySelector(".bottom-icon-feedback"),
+      beforeShow: prepareRightSidebar,
+    },
+    {
+      title: "Help Tour",
+      description: "Use this button anytime to restart the full guided tour.",
+      position: "left",
+      getElement: () => document.querySelector(".bottom-icon-help"),
+      beforeShow: prepareRightSidebar,
+    },
+    {
+      title: "Notifications",
+      description:
+        "Open reminders, updates, and forum activity from the notification center.",
+      position: "left",
+      getElement: () => document.querySelector(".notification-toggle"),
+      beforeShow: prepareRightSidebar,
+    },
+  ];
+
+  const quickActionSteps = [
+    {
+      title: "Daily Question",
+      description:
+        "Answer the daily challenge to earn points and keep your streak alive.",
+      position: "left",
+      getElement: () => document.querySelector(".home-side-action.daily-question-action"),
+      beforeShow: prepareRightSidebar,
+    },
+    {
+      title: "Content Creation",
+      description:
+        "Create and manage educational materials, tasks, and structured content.",
+      position: "left",
+      getElement: () => document.querySelector(".home-side-action.content-action"),
+      beforeShow: prepareRightSidebar,
+    },
+    {
+      title: "Teacher-Student Space",
+      description:
+        "Open the communication workspace for course discussions and collaboration.",
+      position: "left",
+      getElement: () => document.querySelector(".home-side-action.communication-action"),
+      beforeShow: prepareRightSidebar,
+    },
+  ];
+
+  const communitySteps = [
+    {
+      title: "Create Discussion",
+      description:
+        "Start a new discussion thread and ask your question in the community.",
+      position: "left",
+      getElement: () => document.querySelector(".home-side-action.forum-create-action"),
+      beforeShow: prepareRightSidebar,
+    },
+    {
+      title: "My Discussions",
+      description:
+        "Review and manage the discussions you have already created.",
+      position: "left",
+      getElement: () => document.querySelector(".home-side-action.forum-manage-action"),
+      beforeShow: prepareRightSidebar,
+    },
+    {
+      title: "Browse Forums",
+      description:
+        "Explore all community discussions and join existing conversations.",
+      position: "left",
+      getElement: () => document.querySelector(".home-side-action.forum-browse-action"),
+      beforeShow: prepareRightSidebar,
+    },
+  ];
+
+  const rightSidebarFooterSteps = [
+    {
+      title: "Floating Bot",
+      description:
+        "This assistant stays at the bottom-right. Open it anytime for help.",
+      position: "right",
+      getElement: () => document.querySelector(".chatbot-floating-icon"),
+      beforeShow: prepareRightSidebar,
+    },
+  ];
+
+  const centerStageSteps = [
+    {
+      title: "Smart Search",
+      description:
+        "Search pages, courses, and content from here, or ask your question directly.",
+      position: "bottom",
+      getElement: () => document.querySelector(".home-center-search"),
+      beforeShow: prepareCenterStage,
+    },
+    {
+      title: "Flashcards",
+      description:
+        "Start with compact concept cards to build fast recall and confidence.",
+      position: "right",
+      getElement: () => document.querySelector(".card.flash"),
+      beforeShow: async () => {
+        await prepareCenterStage();
+        await ensureCardInCenter("flash");
+      },
+    },
+    {
+      title: "Education",
+      description:
+        "Continue with guided lessons, quizzes, notes, and videos.",
+      position: "left",
+      getElement: () => document.querySelector(".card.education"),
+      beforeShow: async () => {
+        await prepareCenterStage();
+        await ensureCardInCenter("education");
+      },
+    },
+    {
+      title: "LLM-Agent-Controller",
+      description:
+        "Use the AI controller to solve problems step-by-step or request direct solutions.",
+      position: "left",
+      getElement: () => document.querySelector(".card.controller"),
+      beforeShow: async () => {
+        await prepareCenterStage();
+        await ensureCardInCenter("controller");
+      },
+    },
+    {
+      title: "Guided Journey",
+      description:
+        "Use this floating key to jump straight into your latest unlocked lesson.",
+      position: "left",
+      getElement: () => document.querySelector(".journey-floating-key"),
+      beforeShow: prepareCenterStage,
     },
   ];
 
   const teacherCoursesStep = {
     title: "Teacher Courses",
-    description: "This card opens the dedicated teacher course workspace where instructors can create, manage, and organize their own courses and class components.",
+    description:
+      "Access your private teacher course workspace to build and manage classes.",
     position: "left",
-    getElement: () => document.querySelector(".card.teacher-courses"),
+    getElement: () => document.querySelector(".home-side-action.teacher-courses-action"),
+    beforeShow: prepareRightSidebar,
   };
 
-  const steps = showTeacherCourses
-    ? [...baseSteps.slice(0, 9), teacherCoursesStep, ...baseSteps.slice(9)]
-    : baseSteps;
+  const rightSidebarSteps = [
+    ...rightSidebarHeaderSteps,
+    ...quickActionSteps,
+    ...(showTeacherCourses ? [teacherCoursesStep] : []),
+    ...communitySteps,
+    ...rightSidebarFooterSteps,
+  ];
+
+  const steps = [
+    ...leftSidebarSteps,
+    ...rightSidebarSteps,
+    ...centerStageSteps,
+  ];
 
   return {
     active,
     step,
     steps,
-    start: () => { setActive(true); setStep(0); },
+    start: () => {
+      if (typeof onTourStart === "function") {
+        onTourStart();
+      }
+      setActive(true);
+      setStep(0);
+    },
     next: () => {
       if (step < steps.length - 1) setStep(step + 1);
-      else { setActive(false); setStep(0); }
+      else {
+        if (typeof onTourEnd === "function") {
+          onTourEnd();
+        }
+        setActive(false);
+        setStep(0);
+      }
     },
     prev: () => step > 0 && setStep(step - 1),
-    skip: () => { setActive(false); setStep(0); }
+    skip: () => {
+      if (typeof onTourEnd === "function") {
+        onTourEnd();
+      }
+      setActive(false);
+      setStep(0);
+    },
   };
 };
 
