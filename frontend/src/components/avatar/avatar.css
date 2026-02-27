@@ -1,11 +1,9 @@
 /* frontend/src/components/avatar/avatar.css */
-/* lines with a /* at the end are components that can be changed based on style */
 
-/* box including avatar */
+/* Avatar container base */
 .avatar-container {
-  position: fixed;
-  width: 200px; /* */
-  height: 200px; /* */
+  width: 230px;
+  height: 230px;
   z-index: 9999;
   pointer-events: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -13,25 +11,36 @@
   padding: 0 !important;
 }
 
-/* Position variants, depending on the desired position of avatar relative to page edges */
+/* Fixed-position variants for standalone usage */
 .avatar-position-bottom-right {
+  position: fixed;
   bottom: 20px !important;
   right: 20px !important;
 }
 
 .avatar-position-bottom-left {
+  position: fixed;
   bottom: 20px !important;
-  left: 360px !important; /* */
+  left: 20px !important;
 }
 
 .avatar-position-top-right {
+  position: fixed;
   top: 20px !important;
   right: 20px !important;
 }
 
 .avatar-position-top-left {
+  position: fixed;
   top: 20px !important;
   left: 20px !important;
+}
+
+/* Overlay on video box — positioned relative to parent container */
+.avatar-position-video-overlay {
+  position: absolute;
+  bottom: 55px;
+  left: -5px;
 }
 
 /* Canvas */
@@ -47,7 +56,7 @@
 }
 
 .avatar-canvas canvas {
-  display: block; /* Removing inline spacing */
+  display: block;
   border-radius: 16px;
 }
 
@@ -64,7 +73,6 @@
   z-index: 10;
 }
 
-/* for when avatar is not loaded, short time show */
 .avatar-spinner {
   width: 40px;
   height: 40px;
@@ -78,31 +86,24 @@
   to { transform: rotate(360deg); }
 }
 
-/* Responsive - Mobile */
+/* Responsive — Tablet */
+@media (max-width: 1024px) {
+  .avatar-container {
+    width: 150px;
+    height: 150px;
+  }
+}
+
+/* Responsive — Mobile */
 @media (max-width: 768px) {
   .avatar-container {
-    width: 100px; /* */
-    height: 100px; /* */
+    width: 100px;
+    height: 100px;
   }
 
-  .avatar-position-bottom-right {
-    bottom: 10px !important;
-    right: 10px !important;
-  }
-
-  .avatar-position-bottom-left {
-    bottom: 10px !important;
-    left: 180px !important; /* */
-  }
-
-  .avatar-position-top-right {
-    top: 80px !important; /* Below header on mobile */
-    right: 10px !important;
-  }
-
-  .avatar-position-top-left {
-    top: 80px !important;
-    left: 10px !important;
+  .avatar-position-video-overlay {
+    bottom: -6px;
+    left: -6px;
   }
 }
 

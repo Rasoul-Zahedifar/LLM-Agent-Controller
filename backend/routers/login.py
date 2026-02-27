@@ -36,6 +36,10 @@ def migrate_users_table():
             if "pinned_courses" not in column_names:
                 conn.execute(text("ALTER TABLE users ADD COLUMN pinned_courses JSON DEFAULT '[]'"))
                 conn.execute(text("UPDATE users SET pinned_courses = '[]' WHERE pinned_courses IS NULL"))
+            if "avatar_3d_male" not in column_names:
+                conn.execute(text("ALTER TABLE users ADD COLUMN avatar_3d_male TEXT DEFAULT 'male_avatar_num1'"))
+            if "avatar_3d_female" not in column_names:
+                conn.execute(text("ALTER TABLE users ADD COLUMN avatar_3d_female TEXT DEFAULT 'female_avatar_num1'"))
     except Exception as exc:
         print(f"⚠️ Failed to migrate users role/pin columns: {exc}")
 
@@ -142,6 +146,8 @@ def get_user_profile(db: Session = Depends(get_db), current_user: str = Depends(
         "grade_level": db_user.grade_level,
         "courses": db_user.courses,
         "interests": db_user.interests,
+        "avatar_3d_male": db_user.avatar_3d_male or "male_avatar_num1",
+        "avatar_3d_female": db_user.avatar_3d_female or "female_avatar_num1",
         "enable_quiz_reminders": db_prefs.enable_quiz_reminders if db_prefs else True,
         "quiz_reminder_frequency": db_prefs.quiz_reminder_frequency if db_prefs else 7,
         "enable_course_reminders": db_prefs.enable_course_reminders if db_prefs else True,
@@ -171,6 +177,10 @@ def update_user_profile(
         db_user.interests = profile_update.interests
     if profile_update.pinned_courses is not None:
         db_user.pinned_courses = _normalize_string_list(profile_update.pinned_courses)
+    if profile_update.avatar_3d_male is not None:
+        db_user.avatar_3d_male = profile_update.avatar_3d_male
+    if profile_update.avatar_3d_female is not None:
+        db_user.avatar_3d_female = profile_update.avatar_3d_female
     
     # Update or create user preferences
     db_prefs = db.query(models.UserPreference).filter(models.UserPreference.username == current_user).first()
@@ -204,6 +214,8 @@ def update_user_profile(
         "grade_level": db_user.grade_level,
         "courses": db_user.courses,
         "interests": db_user.interests,
+        "avatar_3d_male": db_user.avatar_3d_male or "male_avatar_num1",
+        "avatar_3d_female": db_user.avatar_3d_female or "female_avatar_num1",
         "enable_quiz_reminders": db_prefs.enable_quiz_reminders,
         "quiz_reminder_frequency": db_prefs.quiz_reminder_frequency,
         "enable_course_reminders": db_prefs.enable_course_reminders,

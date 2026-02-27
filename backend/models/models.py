@@ -28,6 +28,8 @@ class User(Base):
     avatar_image = Column(LargeBinary, nullable=True)
     avatar_mime_type = Column(String, nullable=True)
     avatar_crop = Column(JSON, nullable=True)
+    avatar_3d_male = Column(String, nullable=True, default="male_avatar_num1")
+    avatar_3d_female = Column(String, nullable=True, default="female_avatar_num1")
     pinned_forums = Column(JSON, nullable=True, default=list)
     pinned_courses = Column(JSON, nullable=True, default=list)
     created_at = Column(DateTime, default=func.now(), nullable=False)

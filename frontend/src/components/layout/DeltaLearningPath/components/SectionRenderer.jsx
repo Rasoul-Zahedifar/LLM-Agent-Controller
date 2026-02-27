@@ -24,6 +24,7 @@ export default function SectionRenderer({
   lessons,
   lessonId,
   videoURL,
+  voiceGender,
   suggested,
   quizResetKeys,
   onQuizComplete,
@@ -32,6 +33,12 @@ export default function SectionRenderer({
   shouldPauseVideo,
 }) {
   const lessonList = Array.isArray(lessons) ? lessons : [];
+
+  // Resolve avatar model path from user profile preferences
+  const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+  const maleModel = `/models/${profile.avatar_3d_male || 'male_avatar_num1'}.glb`;
+  const femaleModel = `/models/${profile.avatar_3d_female || 'female_avatar_num1'}.glb`;
+  const avatarModelPath = voiceGender === 'female' ? femaleModel : maleModel;
 
   return (
     <div
@@ -47,6 +54,7 @@ export default function SectionRenderer({
           videoURL={videoURL} 
           onVideoTimeUpdate={onVideoTimeUpdate}
           shouldPause={shouldPauseVideo}
+          modelPath={avatarModelPath}
         />
       </div>
 

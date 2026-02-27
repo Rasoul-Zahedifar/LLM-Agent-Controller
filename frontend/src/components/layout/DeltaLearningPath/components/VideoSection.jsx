@@ -1,107 +1,68 @@
 // frontend/src/components/layout/DeltaLearningPath/components/VideoSection.jsx
 
-import React, { useState, useEffect, useRef } from "react";
-// import avatar
+import React, { useState, useRef } from "react";
 import Avatar from "../../../avatar/avatar";
 import VideoPlayer from "../../../video/VideoPlayer";
 
-// Custom hook for responsive design
-const useResponsive = () => {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkScreenSize = () => {
-      const width = window.innerWidth;
-      setIsMobile(width <= 768);
-    };
-
-    checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
-    return () => window.removeEventListener('resize', checkScreenSize);
-  }, []);
-
-  return { isMobile };
-};
-
-export default function VideoSection({ videoURL, onVideoTimeUpdate, shouldPause }) {
-  const { isMobile } = useResponsive();
+export default function VideoSection({
+  videoURL,
+  onVideoTimeUpdate,
+  shouldPause,
+  modelPath = "/models/male_avatar_num1.glb",
+}) {
   const videoPlayerRef = useRef(null);
-  // presenting the initial animation which is saying hello by shaking hand
-  // all animations are: Idle, hello, teaching, like, clapping, speaking
-  const [bodyAnimation, setBodyAnimation] = useState('hello'); //
-  const [faceAnimation, setFaceAnimation] = useState(null); //
+  const [bodyAnimation, setBodyAnimation] = useState('hello');
+  const [faceAnimation, setFaceAnimation] = useState(null);
+  const [currentTime, setCurrentTime] = useState(0);
 
-  // Force re-render when mobile state changes
-  const [, forceUpdate] = useState(0);
-  useEffect(() => {
-    forceUpdate(prev => prev + 1);
-  }, [isMobile]);
+  // Update animation based on play/pause + time
+  const handleTimeUpdate = (time) => {
+    setCurrentTime(time);
+    if (onVideoTimeUpdate) onVideoTimeUpdate(time);
+  };
 
-  // making a sequence of animations for output test
-  const handleVideoTimeUpdate = (time) => {
-    if (time == 0) {
+  const handlePlayStateChange = (playing) => {
+    if (currentTime === 0) {
       setBodyAnimation('hello');
       setFaceAnimation(null);
-    }
-    else if (time > 0 && time < 15) {
+    } else if (playing) {
       setBodyAnimation('teaching');
       setFaceAnimation('speaking');
-    } 
-    else if (time >= 15 && time < 18.5) {
-      setBodyAnimation('clapping');
-      setFaceAnimation(null);
-    }
-    else if (time >= 18.5 && time < 22) {
-      setBodyAnimation('like');
-      setFaceAnimation(null);
-    }
-    else if (time >= 22) {
+    } else {
       setBodyAnimation('Idle');
       setFaceAnimation(null);
     }
-
-
-    if (onVideoTimeUpdate) {
-      onVideoTimeUpdate(time);
-    }
   };
 
-  // adding avatar to the video page and replacing video box to the top-right
   return (
-    <>
-      <div
-        style={{
-          padding: isMobile ? "16px" : "32px",
-          display: "flex",
-          justifyContent: "flex-end", //
-        }}
-      >
+    <div style={{ padding: "clamp(16px, 3vw, 32px)", display: "flex", justifyContent: "center" }}>
+      {/* Relative wrapper keeps avatar positioned over the video box */}
+      <div style={{ position: "relative", width: "100%", maxWidth: "960px" }}>
         <div
           style={{
-            width: "100%",
-            maxWidth: isMobile ? "100%" : "800px", //
             background: "#fff",
-            padding: isMobile ? "16px" : "24px",
-            borderRadius: isMobile ? "8px" : "12px",
+            padding: "clamp(12px, 2vw, 24px)",
+            borderRadius: "12px",
             boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
           }}
         >
-          <VideoPlayer 
-            videoURL={videoURL} 
-            setCurrentTime={handleVideoTimeUpdate}
+          <VideoPlayer
+            videoURL={videoURL}
+            setCurrentTime={handleTimeUpdate}
             shouldPause={shouldPause}
+            onPlayStateChange={handlePlayStateChange}
             ref={videoPlayerRef}
           />
         </div>
+
+        <Avatar
+          isVisible={true}
+          position="video-overlay"
+          bodyAnimation={bodyAnimation}
+          faceAnimation={faceAnimation}
+          modelPath={modelPath}
+        />
       </div>
-      
-      <Avatar
-        isVisible={true}
-        position="bottom-left" //
-        bodyAnimation={bodyAnimation} //
-        faceAnimation={faceAnimation} //
-        modelPath="/models/male_avatar_num1.glb" //
-      />
-    </>
+    </div>
   );
 }

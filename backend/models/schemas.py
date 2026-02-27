@@ -27,6 +27,8 @@ class User(UserBase):
     grade_level: Optional[Dict[str, Any]] = None
     courses: Optional[List[str]] = None
     interests: Optional[List[str]] = None
+    avatar_3d_male: Optional[str] = None
+    avatar_3d_female: Optional[str] = None
     enable_quiz_reminders: Optional[bool] = True
     quiz_reminder_frequency: Optional[int] = 7
     enable_course_reminders: Optional[bool] = True
@@ -42,6 +44,8 @@ class UserProfileUpdate(BaseModel):
     courses: Optional[List[str]] = None
     interests: Optional[List[str]] = None
     pinned_courses: Optional[List[str]] = None
+    avatar_3d_male: Optional[str] = None
+    avatar_3d_female: Optional[str] = None
     enable_quiz_reminders: Optional[bool] = None
     quiz_reminder_frequency: Optional[int] = None
     enable_course_reminders: Optional[bool] = None

@@ -13,6 +13,7 @@ import {
 } from "./config/lessonConfig";
 import { VIDEO_URLS } from "./config/videoConfig";
 import { suggestedVideos } from "./config/suggestedVideoConfig";
+import { STORAGE_KEYS, DEFAULT_MALE_AVATAR, DEFAULT_FEMALE_AVATAR } from "../../../constants/constants";
 
 import Sidebar from "./components/Sidebar";
 import SectionRenderer from "./components/SectionRenderer";
@@ -611,6 +612,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
             lessons={lessons}
             lessonId={lesson.id}
             videoURL={VIDEO_URLS[lesson.id]?.videoURL}
+            voiceGender={VIDEO_URLS[lesson.id]?.voiceGender || "male"}
             suggested={suggestedVideos[lesson.id]}
             quizResetKeys={quizResetKeys}
             onQuizComplete={handleQuizComplete}
