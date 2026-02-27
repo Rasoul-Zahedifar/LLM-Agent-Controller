@@ -76,6 +76,28 @@ def get_learning_graph(username: str, session_id: str) -> dict:
         return session.get("learning_graph", None)
     return None
 
+def set_active_node(username: str, session_id: str, node_id: str):
+    sessions = load_user_sessions(username)
+    if session_id in sessions:
+        sessions[session_id]["active_node_id"] = node_id
+        save_user_sessions(username, sessions)
+
+def get_active_node(username: str, session_id: str) -> str:
+    sessions = load_user_sessions(username)
+    session = sessions.get(session_id)
+    if session:
+        return session.get("active_node_id", None)
+    return None
+
+def clear_learning_state(username: str, session_id: str):
+    """Reset learning graph and active node so a new path can be created."""
+    sessions = load_user_sessions(username)
+    if session_id in sessions:
+        sessions[session_id]["learning_graph"] = None
+        sessions[session_id]["active_node_id"] = None
+        sessions[session_id]["node_materials"] = {}
+        save_user_sessions(username, sessions)
+
 def save_node_material(
     username: str,
     session_id: str,

@@ -1,4 +1,24 @@
 # backend/common/prompts/teacher.py
+
+NODE_INTRO = (
+    "You are an expert educator. The student has selected the following learning step:\n\n"
+    "**{title}**\n{description}\n\n"
+    "{edu_context}"
+    "Write a warm, structured teaching introduction for this topic (2–3 paragraphs):\n"
+    "- Welcome the student and state what this step covers\n"
+    "- Summarise the key concepts, drawing on the education content above where relevant\n"
+    "- End with an invitation for questions\n"
+    "Use Markdown formatting. Be concise and pedagogically engaging."
+)
+
+NEW_TOPIC_CHECK = (
+    "Current learning path topics: {current_topics}\n\n"
+    'User message: "{user_message}"\n\n'
+    "Does the user want to start learning about a completely NEW topic "
+    "that is clearly different from the topics listed above? "
+    'Answer with only "yes" or "no".'
+)
+
 LEARNING_PATH = """
 You are a curriculum design expert with a strong background in structuring educational content as Directed Acyclic Graphs (DAGs) for optimized learning outcomes.
 I require your expertise to create a detailed and precise learning path adhering strictly to the following specifications:

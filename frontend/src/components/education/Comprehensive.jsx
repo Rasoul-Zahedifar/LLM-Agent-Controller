@@ -5,7 +5,6 @@ import Notes from "./Notes";
 import VideoPlayer from "../video/VideoPlayer";
 import ackermannVideo from "../../assets/static/ackermann/ackermann.mp4";
 import polePlacementVideo from "../../assets/static/polePlacement/polePlacement.mp4";
-import stepResponseVideo from "../../assets/static/stepResponse/stepResponse.mp4";
 import bodePlotVideo from "../../assets/static/bodePlot/bodePlot.mp4";
 import nyquistVideo from "../../assets/static/nyquist/nyquist.mp4";
 import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem/whatIsAControlSystem.mp4";
@@ -13,11 +12,19 @@ import openVsClosedLoopVideo from "../../assets/static/openVsClosedLoop/openVsCl
 import differentialToTransferFunction from "../../assets/static/differentialToTransferFunction/differentialToTransferFunction.mp4"
 import blockDiagramRepresentation from "../../assets/static/blockDiagramRepresentation/blockDiagramRepresentation.mp4"
 import blockDiagramReduction from "../../assets/static/blockDiagramReduction/blockDiagramReduction.mp4"
-import impulseResponse from "../../assets/static/impulseResponse/impulseResponse.mp4"
 import stateSpaceRepresentation from "../../assets/static/stateSpace/stateSpaceRepresentation.mp4"
 import routhCriterion from "../../assets/static/routh/routhCriterion.mp4"
 import steadyStateError from "../../assets/static/steadyStateError/steadyStateError.mp4"
 import rootLocus from "../../assets/static/rootLocus/rootLocus.mp4"
+import stabilityConcept from "../../assets/static/stabilityConcept/stabilityConcept.mp4"
+import characteristicEquation from "../../assets/static/characteristicEquation/characteristicEquation.mp4"
+import linearization from "../../assets/static/linearization/linearization.mp4"
+import relativeStabilityVideo from "../../assets/static/relativeStability/relativeStability.mp4"
+import mathematicalModelingVideo from "../../assets/static/mathematicalModeling/mathematicalModeling.mp4"
+import timeResponseVideo from "../../assets/static/timeResponse/timeResponse.mp4"
+import firstOrderResponseVideo from "../../assets/static/firstOrderResponse/firstOrderResponse.mp4"
+import secondOrderResponseVideo from "../../assets/static/secondOrderResponse/secondOrderResponse.mp4"
+import higherOrderResponseVideo from "../../assets/static/higherOrderResponse/higherOrderResponse.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -29,9 +36,6 @@ const video_urls = {
     },
     "pole-placement": {
         "videoURL": polePlacementVideo
-    },
-    "step-response": { 
-        "videoURL": stepResponseVideo
     },
     "bode-plot": { 
         "videoURL": bodePlotVideo
@@ -54,9 +58,6 @@ const video_urls = {
     "block-diagram-reduction": {
         "videoURL": blockDiagramReduction
     },
-    "impulse-response": {
-        "videoURL": impulseResponse
-    },
     "state-space-representation": {
         "videoURL": stateSpaceRepresentation
       },
@@ -68,16 +69,49 @@ const video_urls = {
     },
     "root-locus": {
         "videoURL": rootLocus
+    },
+    "stability-concept": {
+        "videoURL": stabilityConcept
+    },
+    "characteristic-equation": {
+        "videoURL": characteristicEquation
+    },
+    "linearization": {
+        "videoURL": linearization
+    },
+    "relative-stability": {
+        "videoURL": relativeStabilityVideo
+    },
+    "mathematical-modeling": {
+        "videoURL": mathematicalModelingVideo
+    },
+    "time-response-foundations": {
+        "videoURL": timeResponseVideo
+    },
+    "first-order-response": {
+        "videoURL": firstOrderResponseVideo
+    },
+    "second-order-response": {
+        "videoURL": secondOrderResponseVideo
+    },
+    "higher-order-response": {
+        "videoURL": higherOrderResponseVideo
     }
-
 };
 
 const titles = {
     'ackermann': "Ackermann's Formulas Notes",
-    'step-response': 'Step Response Notes',
     'pole-placement': 'Pole Placement',
     'bode-plot': 'Bode Plots and Frequency Response',
-    'nyquist': 'Nyquist Plot & Stability Criterion'
+    'nyquist': 'Nyquist Plot & Stability Criterion',
+    'characteristic-equation': 'Characteristic Equation',
+    'linearization': 'Linearization of Nonlinear Mathematical Models',
+    'relative-stability': 'Relative Stability',
+    'mathematical-modeling': 'Mathematical Modeling of Dynamic Systems',
+    'time-response-foundations': 'Time-Response Analysis and System Stability Foundations',
+    'first-order-response': 'First-order System Response',
+    'second-order-response': 'Second-order System Response',
+    'higher-order-response': 'Higher-order Systems Response'
 };
 
 const suggestedVideos = {
@@ -90,11 +124,6 @@ const suggestedVideos = {
         { title: "What is Pole Placement (Full State Feedback) | State Space, Part 2", videoId: "FXSpHy8LvmY" },
         { title: "Pole Placement (Lectures on Control Systems)", videoId: "RBKesSfhA7o" },
         { title: "Controller Design Using Pole Placement", videoId: "LYWYxdPwBNI" }
-    ],
-    'step-response': [ 
-        { title: "The Step Response | Control Systems in Practice", videoId: "USH75nuHV6w" },
-        { title: "Step Response of a System", videoId: "virn3Nnwb3A" },
-        { title: "Step Response | 1st Order System | CS | Control Systems", videoId: "PobJ0HdB71g" }
     ],
     'bode-plot': [ 
         { title: "Control System Lectures - Bode Plots, Introduction", videoId: "_eh1conN6YM" },
@@ -126,9 +155,6 @@ const suggestedVideos = {
         {title: "Block Diagram Reduction Rules - Part 2", videoId: "iLSb89PK_ec"},
         {title: "Block Diagram Reduction", videoId: "NUUGOgkOd1A"}
     ],
-    'impulse-response': [
-        {title: "Impulse Response and Convolution", videoId: "-oNqg6JH0eI"}
-    ],
     'state-space-representation': [
         {title: "Introduction to State-Space Equations", videoId: "hpeKrMG-WP0"}
     ],
@@ -143,6 +169,32 @@ const suggestedVideos = {
     'root-locus': [
         {title: "What is Root Locus Plot?", videoId: "4cMHfTsPz3M"},
         {title: "The Root Locus Method - Introduction", videoId: "CRvVDoQJjYI"}
+    ],
+    'stability-concept': [
+        {title: "Introduction to System Stability and Control", videoId: "uqjKG32AkC4"}
+    ],
+    'linearization': [
+        {title: "Linearizing Nonlinear Differential Equations Near a Fixed Point", videoId: "RCWkzzLgwf0"}
+    ],
+    'relative-stability': [
+        {title: "Gain and Phase Margins Explained!", videoId: "ThoA4amCAX4"}
+    ],
+    'mathematical-modeling': [
+        {title: "Mathematical Models of Control Systems: Differential Equation, Transfer Function & State Space Model", videoId: "6OFKVwy8Xac"}
+    ],
+    'time-response-foundations': [
+        {title: "Test Signals Explained: Need, Types, (Impulse, Step, Ramp, and Parabolic Signals)", videoId: "dPpMLThxSME"}
+    ],
+    'first-order-response': [
+        {title: "Unit Step Response of First-Order Systems: Concepts, Derivation, and Graphical Understanding", videoId: "9_1nprBoEbo"}
+    ],
+    'second-order-response': [
+        {title: "Second Order System Parameters Solved Examples : Rise Time, Peak Time, and Peak Overshoot", videoId: "jnXwfM2PEwM"},
+        {title: "Rise Time of Second Order System: Basics, Definition, and Derivation", videoId: "1mh_r_BnJiI"},
+        {title: "Settling Time of Second Order System: Basics, Definition, and Derivation", videoId: "CJDoxNcvSSM"}
+    ],
+    'higher-order-response': [
+        {title: "The Concept of Dominant Pole", videoId: "_s1Z33VXjbU"}
     ]
     
 };

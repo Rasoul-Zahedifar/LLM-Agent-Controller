@@ -12,12 +12,6 @@
     "active": true
   },
   {
-    "title": "Feedback: Benefits and Drawbacks",
-    "description": "Analyze how feedback improves performance, stability, and the potential trade-offs.",
-    "slug": "feedback-benefits-drawbacks",
-    "active": false
-  },
-  {
     "title": "Differential Equation to Transfer Function Conversion",
     "description": "Convert system differential equations into transfer function form for analysis.",
     "slug": "differential-to-transfer",
@@ -42,46 +36,52 @@
     "active": true
   },
   {
-    "title": "Step Response",
-    "description": "Analyze time-domain behavior, overshoot, settling time, and steady-state error under step input.",
-    "slug": "step-response",
+    "title": "Mathematical Modeling of Dynamic Systems",
+    "description": "Translating physical phenomena into differential equations to predict and analyze time-dependent behavior.",
+    "slug": "mathematical-modeling",
     "active": true
   },
   {
-    "title": "Impulse Response",
-    "description": "Examine the output to a brief impulse to reveal intrinsic dynamics and stability characteristics.",
-    "slug": "impulse-response",
+    "title": "Linearization of Nonlinear Mathematical Models",
+    "description": "A linear approximation of nonlinear dynamics using Taylor series expansion.",
+    "slug": "linearization",
+    "active": true
+  },
+  {
+    "title": "Time-Response Analysis and System Stability Foundations",
+    "description": "A comprehensive guide to the Transient and Steady-State Response of control systems",
+    "slug": "time-response-foundations",
+    "active": true
+  },
+  {
+    "title": "First-order System Response",
+    "description": "Explore transient behavior and oscillations in first-order systems.",
+    "slug": "first-order-response",
     "active": true
   },
   {
     "title": "Second-order System Response",
     "description": "Explore transient behavior and oscillations in second-order systems.",
     "slug": "second-order-response",
-    "active": false
+    "active": true
   },
   {
-    "title": "Damping Ratios & Natural Frequencies",
-    "description": "Extract modal damping and frequencies to link pole locations with overshoot and settling time.",
-    "slug": "damping-ratios-frequencies",
-    "active": false
-  },
-  {
-    "title": "Time-domain Performance Specifications",
-    "description": "Define rise time, overshoot, settling time, and steady-state error metrics.",
-    "slug": "time-domain-specs",
-    "active": false
+    "title": "Higher-order Systems Response",
+    "description": "Explore transient behavior and oscillations in higher-order systems.",
+    "slug": "higher-order-response",
+    "active": true
   },
   {
     "title": "Concept of Stability",
     "description": "Introduce the concept of stability and its importance in control systems.",
     "slug": "stability-concept",
-    "active": false
+    "active": true
   },
   {
     "title": "Characteristic Equation",
     "description": "Link system poles to the characteristic equation for stability analysis.",
     "slug": "characteristic-equation",
-    "active": false
+    "active": true
   },
   {
     "title": "System Poles & Natural Modes",
@@ -94,12 +94,6 @@
     "description": "Assess stability using the Routh-Hurwitz method for simple cases.",
     "slug": "routh-hurwitz",
     "active": true
-  },
-  {
-    "title": "System Type (0, 1, 2)",
-    "description": "Classify systems by their number of integrators and expected steady-state error.",
-    "slug": "system-type",
-    "active": false
   },
   {
     "title": "Steady-state Error for Standard Inputs",
@@ -132,10 +126,16 @@
     "active": true
   },
   {
+    "title": "Relative Stability",
+    "description": "Quantify robustness to modeling errors using crossover frequencies and stability margins.",
+    "slug": "relative-stability",
+    "active": true
+  },
+  {
     "title": "Proportional, Integral, Derivative Controls",
     "description": "Cover P, I, D, PI, PD, and PID control strategies and their effects on system response.",
     "slug": "pid-controls",
-    "active": false
+    "active": true
   },
   {
     "title": "State vs Transfer Function",

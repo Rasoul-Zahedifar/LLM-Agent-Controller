@@ -244,9 +244,13 @@ const useMessages = ({
     }}, [isRecording, isLoading, isProcessingVoice])
 
     const handleGraphClick = useCallback((nodeID: string) => {
+        if (!activeSessionID || isLoading) return;
+        setIsLoading(true);
         fetchInstance<IControllerMessage>(`/api/controller/sessions/${activeSessionID}/graph/${nodeID}`, "GET")
-            .then((data)=>setMessages(data))
-    }, [activeSessionID])
+            .then((data) => setMessages(data))
+            .catch((err) => console.error("[handleGraphClick] Error:", err))
+            .finally(() => setIsLoading(false));
+    }, [activeSessionID, isLoading])
 
     return {
         messages,

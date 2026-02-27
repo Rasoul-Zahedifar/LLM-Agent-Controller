@@ -27,6 +27,25 @@ ratings_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ratings
 with open(ratings_path, 'w') as f:
         f.write("[]")
 
+
+@app.on_event("startup")
+def _ensure_education_store():
+    """Populate ChromaDB education store if empty (runs in background)."""
+    def _run():
+        try:
+            from db.education_store import get_client, get_collection
+            from db.education_loader import rebuild_store
+            client = get_client()
+            col = get_collection(client)
+            if col.count() == 0:
+                n = rebuild_store(include_sqlite=True)
+                print(f"[startup] Populated education store: {n} documents")
+        except Exception as e:
+            print(f"[startup] Education store init skipped: {e}")
+
+    import threading
+    threading.Thread(target=_run, daemon=True).start()
+
 # Configure CORS from environment variable
 cors_origins_str = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://172.20.10.3:5173")
 cors_origins = [origin.strip() for origin in cors_origins_str.split(",")]
