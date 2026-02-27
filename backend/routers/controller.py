@@ -19,6 +19,9 @@ from common.utils.controller import (
     format_uploadedFiles)
 import base64
 import common.config.config as cfg
+from db.education_store import get_context_for_query, search as edu_search
+from common.utils.make_llm import get_llm_from_context
+from common.prompts.teacher import NODE_INTRO
 
 router = APIRouter()
 
@@ -153,6 +156,102 @@ async def handle_user_message(
                               llm_temperature=llm_temperature,
                               llm_provider=provider)
     return session
+
+
+@router.get("/sessions/{session_id}/graph/{node_id}")
+async def select_graph_node(
+    session_id: str,
+    node_id: str,
+    username: str = Depends(get_current_active_user),
+    db_session: Session = Depends(get_db),
+):
+    """Called when user clicks a node in the learning graph.
+    Sets the active learning step and generates a teaching introduction."""
+    session = db.get_session(username, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    learning_graph = session.get("learning_graph")
+    if not learning_graph:
+        raise HTTPException(status_code=404, detail="No learning graph found for this session")
+
+    node = next((n for n in learning_graph.get("nodes", []) if n["id"] == node_id), None)
+    if not node:
+        raise HTTPException(status_code=404, detail="Node not found in learning graph")
+
+    # Persist the active step so subsequent messages know which node the student is on
+    db.set_active_node(username, session_id, node_id)
+
+    # Resolve user's LLM preferences
+    preferences = db_session.query(models.UserPreference).filter(
+        models.UserPreference.username == username
+    ).first()
+    llm_type = (preferences.llm_type if preferences else None) or "gpt-4o"
+    llm_temperature = (preferences.llm_temperature if preferences and preferences.llm_temperature is not None else 0.0)
+    provider = "openai"
+    if "deepseek" in llm_type.lower():
+        provider = "deepseek"
+    elif "claude" in llm_type.lower():
+        provider = "anthropic"
+
+    # Retrieve relevant course notes / question-bank entries for this node.
+    # Call search() directly so we can also inspect the matched lesson_id.
+    edu_context = ""
+    matched_lesson_id = ""
+    try:
+        hits = edu_search(f"{node['title']} {node.get('description', '')}", n_results=1)
+        if hits:
+            matched_lesson_id = hits[0].get("lesson_id", "")
+        edu_context = get_context_for_query(f"{node['title']} {node.get('description', '')}")
+    except Exception as e:
+        print(f"[select_graph_node] Education context error: {e}")
+
+    # Build the intro prompt (not stored as a user turn – only the AI reply is saved)
+    intro_prompt = NODE_INTRO.format(
+        title=node["title"],
+        description=node.get("description", ""),
+        edu_context=f"{edu_context}\n\n" if edu_context else "",
+    )
+
+    try:
+        llm_instance = get_llm_from_context({
+            "llm_model": llm_type,
+            "llm_temperature": llm_temperature,
+            "llm_provider": provider,
+        })
+        raw = llm_instance.invoke(intro_prompt)
+        intro_content = raw.content if hasattr(raw, "content") else str(raw)
+    except Exception as e:
+        print(f"[select_graph_node] LLM error: {e}")
+        intro_content = (
+            f"Let's dive into **{node['title']}**!\n\n"
+            f"{node.get('description', '')}\n\n"
+            "Feel free to ask any questions about this topic."
+        )
+
+    # Append lesson resource links when a matching static lesson exists.
+    # lesson_ids from the JSON content files are plain slugs (e.g. "bode-plot");
+    # content-table entries have IDs like "content_42" – skip those.
+    # NOTE: MarkdownRenderer renders each line in a separate <Markdown> instance,
+    # so keep links on a single line to ensure correct rendering.
+    if matched_lesson_id and not matched_lesson_id.startswith("content_"):
+        slug = matched_lesson_id
+        resources = (
+            f"\n\n---\n"
+            f"**📚 Lesson Resources:** "
+            f"[📖 Notes](/education/course/{slug}/notes) · "
+            f"[❓ Question Bank](/education/course/{slug}/question-bank) · "
+            f"[🎬 Video](/education/course/{slug}/video) · "
+            f"[📝 Quiz](/education/course/{slug}/quiz)"
+        )
+        intro_content = intro_content.rstrip() + resources
+
+    # Persist the assistant intro to the session message list and memory
+    db.add_message(username, session_id, {"role": "assistant", "content": intro_content})
+    memory = db.get_memmory(username, session_id, "teaching", llm_type=llm_type, llm_temperature=llm_temperature)
+    memory.chat_memory.add_ai_message(intro_content)
+
+    return db.get_session(username, session_id)
 
 
 @router.get("/preferences")
