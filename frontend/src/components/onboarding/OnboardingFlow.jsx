@@ -7,6 +7,9 @@ import {
   ONBOARDING_COURSES,
   ALL_INTERESTS,
   INTERESTS_PER_PAGE,
+  AVATAR_MODELS,
+  DEFAULT_MALE_AVATAR,
+  DEFAULT_FEMALE_AVATAR,
 } from '../../constants/constants';
 
 const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
@@ -17,6 +20,8 @@ const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
   const [interestPage, setInterestPage] = useState(0);
   const [selectedLevel, setSelectedLevel] = useState('');
   const [selectedGrade, setSelectedGrade] = useState('');
+  const [selectedMaleAvatar, setSelectedMaleAvatar] = useState(DEFAULT_MALE_AVATAR);
+  const [selectedFemaleAvatar, setSelectedFemaleAvatar] = useState(DEFAULT_FEMALE_AVATAR);
 
   if (!isOpen) return null;
 
@@ -69,6 +74,8 @@ const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
       setCurrentStep(2);
     } else if (currentStep === 2) {
       setCurrentStep(3);
+    } else if (currentStep === 3) {
+      setCurrentStep(4);
     }
   };
 
@@ -85,7 +92,9 @@ const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
   };
 
   const handleBack = () => {
-    if (currentStep === 3) {
+    if (currentStep === 4) {
+      setCurrentStep(3);
+    } else if (currentStep === 3) {
       setCurrentStep(2);
     } else if (currentStep === 2) {
       setCurrentStep(1);
@@ -93,11 +102,12 @@ const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
   };
 
   const handleSubmit = async () => {
-    // Allow submission even with empty selections
     await onComplete({ 
       gradeLevel: gradeLevel || null, 
       courses: selectedCourses,
-      interests: selectedInterests 
+      interests: selectedInterests,
+      avatar_3d_male: selectedMaleAvatar,
+      avatar_3d_female: selectedFemaleAvatar,
     });
   };
 
@@ -106,8 +116,9 @@ const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
       setCurrentStep(2);
     } else if (currentStep === 2) {
       setCurrentStep(3);
+    } else if (currentStep === 3) {
+      setCurrentStep(4);
     } else {
-      // In the final step, skip should save data like complete
       handleSubmit();
     }
   };
@@ -218,7 +229,7 @@ const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
               </button>
             </div>
           </div>
-        ) : (
+        ) : currentStep === 3 ? (
           // Step 3: Interests with Pagination
           <div className="onboarding-content">
             <div className="onboarding-header">
@@ -272,6 +283,59 @@ const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
                 Skip
               </button>
               <button
+                className="onboarding-btn onboarding-btn-next"
+                onClick={handleNext}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        ) : (
+          // Step 4: Avatar Selection (male + female)
+          <div className="onboarding-content">
+            <div className="onboarding-header">
+              <h2 className="onboarding-title">Choose your avatars</h2>
+              <p className="onboarding-subtitle">
+                Pick one male and one female avatar for your video lessons
+              </p>
+            </div>
+
+            <p className="avatar-section-label">Male Avatars</p>
+            <div className="avatar-models-grid">
+              {AVATAR_MODELS.filter(m => m.gender === 'male').map((m) => (
+                <button
+                  key={m.value}
+                  className={`avatar-model-card ${selectedMaleAvatar === m.value ? 'selected' : ''}`}
+                  onClick={() => setSelectedMaleAvatar(m.value)}
+                >
+                  <img src={m.preview} alt={m.label} className="avatar-model-preview" />
+                  <span className="avatar-model-label">{m.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <p className="avatar-section-label">Female Avatars</p>
+            <div className="avatar-models-grid">
+              {AVATAR_MODELS.filter(m => m.gender === 'female').map((m) => (
+                <button
+                  key={m.value}
+                  className={`avatar-model-card ${selectedFemaleAvatar === m.value ? 'selected' : ''}`}
+                  onClick={() => setSelectedFemaleAvatar(m.value)}
+                >
+                  <img src={m.preview} alt={m.label} className="avatar-model-preview" />
+                  <span className="avatar-model-label">{m.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="onboarding-actions">
+              <button className="onboarding-btn onboarding-btn-back" onClick={handleBack}>
+                Back
+              </button>
+              <button className="onboarding-btn onboarding-btn-skip" onClick={handleSkipStep}>
+                Skip
+              </button>
+              <button
                 className="onboarding-btn onboarding-btn-submit"
                 onClick={handleSubmit}
               >
@@ -285,6 +349,7 @@ const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
           <div className={`progress-dot ${currentStep >= 1 ? 'active' : ''}`}></div>
           <div className={`progress-dot ${currentStep >= 2 ? 'active' : ''}`}></div>
           <div className={`progress-dot ${currentStep >= 3 ? 'active' : ''}`}></div>
+          <div className={`progress-dot ${currentStep >= 4 ? 'active' : ''}`}></div>
         </div>
       </div>
     </div>

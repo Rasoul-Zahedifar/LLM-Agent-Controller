@@ -92,29 +92,27 @@ import higherOrderResponseVideo from "../assets/static/higherOrderResponse/highe
 
 
 export const VIDEO_URLS = {
-  ackermann: { videoURL: ackermannVideo },
-  "pole-placement": { videoURL: polePlacementVideo },
-  "bode-plot": { videoURL: bodePlotVideo },
-  "nyquist":{videoURL: nyquistVideo},
-  "relative-stability":{videoURL: relativeStabilityVideo},
-  "what-is-a-control-system":{videoURL: whatIsAControlSystemVideo},
-  "open-vs-closed-loop":{videoURL: openVsClosedLoopVideo},
-  "differential-to-transfer":{videoURL: differentialToTransferFunction},
-  "block-diagram": {videoURL: blockDiagramRepresentation},
-  "block-diagram-reduction": {videoURL: blockDiagramReduction},
-  "routh-hurwitz": {videoURL: routhCriterion},
-  "steady-state-error": {videoURL: steadyStateError},
-  "root-locus": {videoURL: rootLocus},
-  "stability-concept": {videoURL: stabilityConcept},
-  "characteristic-equation": {videoURL: characteristicEquation},
-  "linearization": {videoURL: linearization},
-  "mathematical-modeling": {videoURL: mathematicalModelingVideo},
-  "time-response-foundations": {videoURL: timeResponseVideo},
-  "first-order-response": {videoURL: firstOrderResponseVideo},
-  "second-order-response": {videoURL: secondOrderResponseVideo},
-  "higher-order-response": {videoURL: higherOrderResponseVideo}
-
-
+  ackermann: { videoURL: ackermannVideo, voiceGender: "male" },
+  "pole-placement": { videoURL: polePlacementVideo, voiceGender: "male" },
+  "bode-plot": { videoURL: bodePlotVideo, voiceGender: "male" },
+  "nyquist": { videoURL: nyquistVideo, voiceGender: "male" },
+  "relative-stability": { videoURL: relativeStabilityVideo, voiceGender: "male" },
+  "what-is-a-control-system": { videoURL: whatIsAControlSystemVideo, voiceGender: "male" },
+  "open-vs-closed-loop": { videoURL: openVsClosedLoopVideo, voiceGender: "male" },
+  "differential-to-transfer": { videoURL: differentialToTransferFunction, voiceGender: "male" },
+  "block-diagram": { videoURL: blockDiagramRepresentation, voiceGender: "male" },
+  "block-diagram-reduction": { videoURL: blockDiagramReduction, voiceGender: "male" },
+  "routh-hurwitz": { videoURL: routhCriterion, voiceGender: "male" },
+  "steady-state-error": { videoURL: steadyStateError, voiceGender: "male" },
+  "root-locus": { videoURL: rootLocus, voiceGender: "male" },
+  "stability-concept": { videoURL: stabilityConcept, voiceGender: "male" },
+  "characteristic-equation": { videoURL: characteristicEquation, voiceGender: "male" },
+  "linearization": { videoURL: linearization, voiceGender: "male" },
+  "mathematical-modeling": { videoURL: mathematicalModelingVideo, voiceGender: "male" },
+  "time-response-foundations": { videoURL: timeResponseVideo, voiceGender: "male" },
+  "first-order-response": { videoURL: firstOrderResponseVideo, voiceGender: "male" },
+  "second-order-response": { videoURL: secondOrderResponseVideo, voiceGender: "male" },
+  "higher-order-response": { videoURL: higherOrderResponseVideo, voiceGender: "male" },
 };
 
 export const SHELL = {
@@ -229,6 +227,16 @@ export const ALL_INTERESTS = [
 ];
 
 export const INTERESTS_PER_PAGE = 10;
+
+// Available 3D avatar models
+export const AVATAR_MODELS = [
+  { value: 'male_avatar_num1', label: 'Steve', gender: 'male', preview: '/assets/static/appUI/male1_preview.png' },
+  { value: 'male_avatar_num2', label: 'Micheal', gender: 'male', preview: '/assets/static/appUI/male2_preview.png' },
+  { value: 'female_avatar_num1', label: 'Mary', gender: 'female', preview: '/assets/static/appUI/female1_preview.png' },
+];
+
+export const DEFAULT_MALE_AVATAR = 'male_avatar_num1';
+export const DEFAULT_FEMALE_AVATAR = 'female_avatar_num1';
 
 // LLM Model Constants
 export const LLM_MODELS = [

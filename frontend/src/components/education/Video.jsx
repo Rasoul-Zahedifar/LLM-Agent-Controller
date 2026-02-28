@@ -1,6 +1,7 @@
 // frontend/src/components/education/Video.jsx
 import { useParams, Link } from 'react-router-dom';
 import VideoPlayer from '../video/VideoPlayer';
+import Avatar from '../avatar/avatar';
 import ackermannVideo from "../../assets/static/ackermann/ackermann.mp4"
 import polePlacementVideo from "../../assets/static/polePlacement/polePlacement.mp4"
 import bodePlotVideo from "../../assets/static/bodePlot/bodePlot.mp4"
@@ -27,73 +28,30 @@ import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
 
+// Video entries with voice gender for avatar model selection
 const video_urls = {
-    "ackermann": {
-        "videoURL": ackermannVideo
-    },
-    "pole-placement": {
-        "videoURL": polePlacementVideo
-    },
-    "bode-plot": {
-        "videoURL": bodePlotVideo
-    },
-    "nyquist": {
-        "videoURL": nyquistVideo
-    },
-    "relative-stability": {
-        "videoURL": relativeStabilityVideo
-    },
-    "what-is-a-control-system": {
-        "videoURL": whatIsAControlSystemVideo
-    },
-    "open-vs-closed-loop": {
-        "videoURL": openVsClosedLoopVideo
-    },
-    "differential-to-transfer": {
-      "videoURL": differentialToTransferFunction
-    },
-    "block-diagram": {
-      "videoURL": blockDiagramRepresentation
-    },
-    "block-diagram-reduction": {
-      "videoURL": blockDiagramReduction
-    },
-    "state-space-representation": {
-      "videoURL": stateSpaceRepresentation
-    },
-    "routh-hurwitz": {
-      "videoURL": routhCriterion
-    },
-    "steady-state-error": {
-      "videoURL": steadyStateError
-    },
-    "root-locus": {
-      "videoURL": rootLocus
-    },
-    "stability-concept": {
-      "videoURL": stabilityConcept
-    },
-    "characteristic-equation": {
-      "videoURL": characteristicEquation
-    },
-    "linearization": {
-      "videoURL": linearization
-    },
-    "mathematical-modeling": {
-      "videoURL": mathematicalModelingVideo
-    },
-    "time-response-foundations": {
-      "videoURL": timeResponseVideo
-    },
-    "first-order-response": {
-      "videoURL": firstOrderResponseVideo
-    },
-    "second-order-response": {
-      "videoURL": secondOrderResponseVideo
-    },
-    "higher-order-response": {
-      "videoURL": higherOrderResponseVideo
-    }
+    "ackermann": { videoURL: ackermannVideo, voiceGender: "female" },
+    "pole-placement": { videoURL: polePlacementVideo, voiceGender: "male" },
+    "bode-plot": { videoURL: bodePlotVideo, voiceGender: "female" },
+    "nyquist": { videoURL: nyquistVideo, voiceGender: "female" },
+    "relative-stability": { videoURL: relativeStabilityVideo, voiceGender: "female" },
+    "what-is-a-control-system": { videoURL: whatIsAControlSystemVideo, voiceGender: "male" },
+    "open-vs-closed-loop": { videoURL: openVsClosedLoopVideo, voiceGender: "male" },
+    "differential-to-transfer": { videoURL: differentialToTransferFunction, voiceGender: "male" },
+    "block-diagram": { videoURL: blockDiagramRepresentation, voiceGender: "female" },
+    "block-diagram-reduction": { videoURL: blockDiagramReduction, voiceGender: "male" },
+    "state-space-representation": { videoURL: stateSpaceRepresentation, voiceGender: "male" },
+    "routh-hurwitz": { videoURL: routhCriterion, voiceGender: "female" },
+    "steady-state-error": { videoURL: steadyStateError, voiceGender: "male" },
+    "root-locus": { videoURL: rootLocus, voiceGender: "male" },
+    "stability-concept": { videoURL: stabilityConcept, voiceGender: "male" },
+    "characteristic-equation": { videoURL: characteristicEquation, voiceGender: "male" },
+    "linearization": { videoURL: linearization, voiceGender: "male" },
+    "mathematical-modeling": { videoURL: mathematicalModelingVideo, voiceGender: "female" },
+    "time-response-foundations": { videoURL: timeResponseVideo, voiceGender: "male" },
+    "first-order-response": { videoURL: firstOrderResponseVideo, voiceGender: "male" },
+    "second-order-response": { videoURL: secondOrderResponseVideo, voiceGender: "female" },
+    "higher-order-response": { videoURL: higherOrderResponseVideo, voiceGender: "female" },
 }
 
 
@@ -102,8 +60,29 @@ const Video = ({course_slug=""}) => {
   const slug = course_slug && course_slug.trim() !== "" ? course_slug : slug_2;
   const [prevCurrTime, setPrevCurrTime] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
+  const [bodyAnimation, setBodyAnimation] = useState('hello');
+  const [faceAnimation, setFaceAnimation] = useState(null);
   const pageDataContext = useContext(PageDataContext);
   const video = video_urls[slug];
+
+  // Resolve avatar model from user profile + video voice gender
+  const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+  const maleModel = `/models/${profile.avatar_3d_male || 'male_avatar_num1'}.glb`;
+  const femaleModel = `/models/${profile.avatar_3d_female || 'female_avatar_num1'}.glb`;
+  const avatarModelPath = video?.voiceGender === 'female' ? femaleModel : maleModel;
+
+  const handlePlayStateChange = (playing) => {
+    if (currentTime === 0) {
+      setBodyAnimation('hello');
+      setFaceAnimation(null);
+    } else if (playing) {
+      setBodyAnimation('teaching');
+      setFaceAnimation('speaking');
+    } else {
+      setBodyAnimation('Idle');
+      setFaceAnimation(null);
+    }
+  };
 
   useEffect(()=>{
     if(currentTime-prevCurrTime >= 5){
@@ -138,7 +117,29 @@ const Video = ({course_slug=""}) => {
         <h1>Educational Video for {slug.replace(/-/g, ' ').toUpperCase()}</h1>
         <p>Watch the video to learn more about the topic.</p>
       </header>
-      <VideoPlayer videoURL={video["videoURL"]} setCurrentTime={setCurrentTime}/>
+      <div style={{ position: "relative", width: "100%", maxWidth: "960px" }}>
+        <div
+          style={{
+            background: "#fff",
+            padding: "clamp(12px, 2vw, 24px)",
+            borderRadius: "12px",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
+          }}
+        >
+          <VideoPlayer
+            videoURL={video.videoURL}
+            setCurrentTime={setCurrentTime}
+            onPlayStateChange={handlePlayStateChange}
+          />
+        </div>
+        <Avatar
+          isVisible={true}
+          position="video-overlay"
+          bodyAnimation={bodyAnimation}
+          faceAnimation={faceAnimation}
+          modelPath={avatarModelPath}
+        />
+      </div>
     </div>
   );
 };

@@ -68,7 +68,9 @@ const Login = () => {
         {
           grade_level: data.gradeLevel,
           courses: data.courses,
-          interests: data.interests
+          interests: data.interests,
+          avatar_3d_male: data.avatar_3d_male || undefined,
+          avatar_3d_female: data.avatar_3d_female || undefined,
         },
         {
           headers: { Authorization: `Bearer ${token}` }

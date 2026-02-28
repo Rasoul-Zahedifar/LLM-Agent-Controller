@@ -15,20 +15,21 @@ export default function VideoPlayer({
     videoURL,
     setCurrentTime=undefined,
     shouldPause=false,
+    onPlayStateChange=undefined,
 }) {
     const { register, videoState, controller } = useVideoController();
 
     useEffect(()=>{
-        if(setCurrentTime){
-            setCurrentTime(videoState.currentTime)
-        }
+        if(setCurrentTime) setCurrentTime(videoState.currentTime);
     }, [videoState.currentTime, setCurrentTime])
 
-    // Pause video when shouldPause is true
+    // Notify parent of play/pause changes
     useEffect(() => {
-        if (shouldPause && videoState.isPlaying) {
-            controller.pause();
-        }
+        if(onPlayStateChange) onPlayStateChange(videoState.isPlaying);
+    }, [videoState.isPlaying, onPlayStateChange])
+
+    useEffect(() => {
+        if (shouldPause && videoState.isPlaying) controller.pause();
     }, [shouldPause, videoState.isPlaying, controller])
 
     if(!videoURL){
