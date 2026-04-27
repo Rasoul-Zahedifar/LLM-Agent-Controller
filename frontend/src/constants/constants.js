@@ -38,7 +38,8 @@ export const COURSE_FILES = {
   'time-response-foundations': '/content/time-response-foundation.json',
   'first-order-response': '/content/first-order-response.json',
   'second-order-response': '/content/second-order-response.json',
-  'higher-order-response': '/content/higher-order-response.json'
+  'higher-order-response': '/content/higher-order-response.json',
+  'pid-controls': '/content/pid.json'
 }
 
 export const TITLES = {

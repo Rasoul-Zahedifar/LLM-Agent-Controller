@@ -697,6 +697,35 @@
               "correct_option": 0
           }
       ]
+    },
+    {
+      "course": "pid-controls",
+      "problems": [
+        {
+          "id": 0,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Stability and Controller Gain\n  <div class=\"box\">\n      <p>In the feedback system shown below, the plant is represented by \\(G_p(s)\\) and the linear controller by \\(G_c(s)\\).</p>\n      <p>Assume that \\(G_p(s)\\) has <b>three poles</b> and <b>two zeros</b>, all located in the left-half of the complex s-plane (LHP).</p>\n      <p><b>Goal:</b> For which type of linear controller is it possible for the closed-loop system to become <b>unstable</b> as the controller gain increases?</p> <img src=\"../../../src/assets/static/pid/quiz1-1.png\" alt=\"pid-quiz-1\" width=\"500\" style=\"display: block; margin: auto;\"/> \n  </div>\n</div>\n",
+          "options": [
+            "With a Proportional (P) controller: \\(G_c(s) = k_c\\)",
+            "With a Proportional-Integral (PI) controller: \\(G_c(s) = k_c + \\frac{k_i}{s}\\)",
+            "With a Proportional-Integral-Derivative (PID) controller: \\(G_c(s) = k_c + \\frac{k_i}{s} + k_d s\\)",
+            "The closed-loop system will not become unstable with any of these linear controllers as the gain increases."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Root Locus Asymptote Analysis</h2>\n    <p>\n      Stability as gain \\(k \\to \\infty\\) is determined by the number of asymptotes in the root locus, calculated as \\(N = n - m\\), where \\(n\\) is the number of poles and \\(m\\) is the number of zeros of the open-loop transfer function \\(L(s) = G_c(s)G_p(s)\\).\n    </p>\n\n    <h2>Step 2 — Evaluate Controller Impact</h2>\n    <ul>\n      <li><strong>P Controller:</strong> \\(n=3, m=2 \\Rightarrow N=1\\). The single asymptote stays on the negative real axis. System remains stable.</li>\n      <li><strong>PI Controller:</strong> Adds one pole (at origin) and one zero. \\(n=4, m=3 \\Rightarrow N=1\\). System remains stable.</li>\n      <li><strong>PID Controller:</strong> Adds one pole (at origin) and two zeros. \\(n=4, m=4 \\Rightarrow N=0\\). All branches terminate at zeros in the LHP. System remains stable.</li>\n    </ul>\n\n    <h2>Summary</h2>\n    <p>\n      For a system with LHP poles and zeros to become unstable at high gains, we generally require \\(n - m \\geq 3\\) to allow asymptotes to cross into the Right-Half Plane (RHP). Since none of these controllers result in \\(n - m \\geq 3\\), the system remains stable.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>4</strong> &nbsp;—&nbsp; <em>None of the linear controllers cause instability.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 3
+        },
+        {
+          "id": 2,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Stabilizing an Unstable Plant\n  <div class=\"box\">\n      <p>The transfer function of a system is given by:</p>\n      \\[\n        G(s) = \\frac{1}{(s - 1)(s - 2)}\n      \\]\n      <p><b>Goal:</b> Which of the following control laws can be selected to make the closed-loop system stable?</p>\n  </div>\n</div>\n",
+          "options": [
+            "Lead Control: \\(G_c(s) = k_c \\frac{s + 1}{s + 3}, \\quad k_c > 1\\)",
+            "PD Control: \\(G_c(s) = k_d s + k_p, \\quad k_d > 3\\)",
+            "PI Control: \\(G_c(s) = k_p + \\frac{k_i}{s}, \\quad k_p > 3\\)",
+            "Lag Control: \\(G_c(s) = k_c \\frac{s + 3}{s + 1}, \\quad k_c > 1\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Analyze the Plant</h2>\n    <p>\n      The plant \\(G(s)\\) has two poles in the Right-Half Plane (RHP) at \\(s = 1\\) and \\(s = 2\\). To stabilize the system, the closed-loop characteristic equation \\(1 + G_c(s)G(s) = 0\\) must have all its roots in the Left-Half Plane (LHP).\n    </p>\n\n    <h2>Step 2 — Evaluate PD Control</h2>\n    <p>\n      A PD controller adds a zero to the system. The characteristic equation becomes:\n      \\[\n        1 + (k_d s + k_p) \\frac{1}{(s - 1)(s - 2)} = 0\n      \\]\n      \\[\n        (s^2 - 3s + 2) + k_d s + k_p = 0 \\Rightarrow s^2 + (k_d - 3)s + (k_p + 2) = 0\n      \\]\n    </p>\n\n    <h2>Step 3 — Stability Criteria (Routh-Hurwitz)</h2>\n    <p>\n      For a second-order system \\(as^2 + bs + c = 0\\) to be stable, all coefficients must be positive:\n      <ul>\n        <li>\\(k_d - 3 > 0 \\Rightarrow \\mathbf{k_d > 3}\\)</li>\n        <li>\\(k_p + 2 > 0 \\Rightarrow k_p > -2\\)</li>\n      </ul>\n      Only the PD controller option (Option 2) provides enough derivative action to move the coefficients of the characteristic equation from negative to positive values.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>PD Control: \\(G_c(s) = k_d s + k_p, \\, k_d > 3\\)</em></div>\n  </div>\n</section>\n",
+          "correct_option": 1
+        }
+      ]
     }
 
 
