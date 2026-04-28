@@ -19,6 +19,7 @@ const Settings = () => {
   // User Registration State
   const [userForm, setUserForm] = useState({
     username: '',
+    email: '',
     password: ''
   });
   const [registerLoading, setRegisterLoading] = useState(false);
@@ -249,6 +250,11 @@ const Settings = () => {
       return;
     }
 
+    if (!userForm.email.trim()) {
+      setRegisterMessage('Email is required');
+      return;
+    }
+
     setRegisterLoading(true);
 
     try {
@@ -261,6 +267,7 @@ const Settings = () => {
         },
         body: JSON.stringify({
           username: userForm.username.trim(),
+          email: userForm.email.trim(),
           password: userForm.password
         })
       });
@@ -269,7 +276,7 @@ const Settings = () => {
 
       if (response.ok) {
         setRegisterMessage('User registered successfully!');
-        setUserForm({ username: '', password: '' });
+        setUserForm({ username: '', email: '', password: '' });
       } else {
         setRegisterMessage(data.detail || 'Registration failed');
       }
@@ -392,6 +399,18 @@ const Settings = () => {
                   value={userForm.password}
                   onChange={(e) => setUserForm({...userForm, password: e.target.value})}
                   placeholder="Enter password"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Email *</label>
+                <input
+                  type="email"
+                  className="form-input"
+                  value={userForm.email}
+                  onChange={(e) => setUserForm({...userForm, email: e.target.value})}
+                  placeholder="Enter email"
                   required
                 />
               </div>

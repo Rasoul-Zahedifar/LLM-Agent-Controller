@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Depends, status
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from common.utils.database import get_db
 import models.models as models
 import models.schemas as schemas
@@ -155,6 +156,7 @@ def get_all_users(
             {
                 "id": user.id,
                 "username": user.username,
+                "email": user.email,
                 "is_active": user.is_active,
                 "is_teacher": bool(user.is_teacher),
                 "score": user.score,
@@ -734,15 +736,23 @@ def admin_register_user(
 ):
     """Admin register a new user"""
     try:
+        username = user_data.username.strip()
+        email = str(user_data.email).strip().lower()
+
         # Check if username already exists
-        db_user = db.query(models.User).filter(models.User.username == user_data.username).first()
+        db_user = db.query(models.User).filter(models.User.username == username).first()
         if db_user:
             raise HTTPException(status_code=400, detail="Username already registered")
+
+        db_user_by_email = db.query(models.User).filter(func.lower(models.User.email) == email).first()
+        if db_user_by_email:
+            raise HTTPException(status_code=400, detail="Email already registered")
 
         # Create new user
         hashed_password = auth.get_password_hash(user_data.password)
         new_user = models.User(
-            username=user_data.username,
+            username=username,
+            email=email,
             hashed_password=hashed_password
         )
 
@@ -753,6 +763,7 @@ def admin_register_user(
         return {
             "id": new_user.id,
             "username": new_user.username,
+            "email": new_user.email,
             "message": "User registered successfully"
         }
     except HTTPException:
@@ -913,6 +924,17 @@ def admin_edit_user(
         user = db.query(models.User).filter(models.User.id == user_id).first()
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
+
+        if 'email' in user_data:
+            normalized_email = str(user_data.get('email') or '').strip().lower()
+            if normalized_email:
+                existing_user = db.query(models.User).filter(
+                    models.User.id != user_id,
+                    func.lower(models.User.email) == normalized_email
+                ).first()
+                if existing_user:
+                    raise HTTPException(status_code=400, detail="Email already registered")
+            user_data['email'] = normalized_email or None
 
         # Update user fields
         for field, value in user_data.items():
@@ -1204,6 +1226,7 @@ def get_user_details(
         return {
             "id": user.id,
             "username": user.username,
+            "email": user.email,
             "is_teacher": bool(user.is_teacher),
             "grade_level": user.grade_level,
             "courses": user.courses,

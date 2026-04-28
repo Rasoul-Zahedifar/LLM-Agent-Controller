@@ -400,6 +400,9 @@ const Users = ({ users, onUsersChange }) => {
                         />
                         <h4 className="user-name">
                           <span>{user.username}</span>
+                          <span className="user-email-inline">
+                            ({user.email || 'No email'})
+                          </span>
                           {user.is_teacher ? <span className="users-teacher-check" title="Teacher" aria-label="Teacher" /> : null}
                         </h4>
                       </div>
@@ -653,6 +656,10 @@ const Users = ({ users, onUsersChange }) => {
                             <div className="detail-item">
                               <span className="detail-label">Teacher Access:</span>
                               <span className="detail-value">{userDetails[user.id].is_teacher ? 'Approved' : 'Not approved'}</span>
+                            </div>
+                            <div className="detail-item">
+                              <span className="detail-label">Email:</span>
+                              <span className="detail-value">{userDetails[user.id].email || 'Not set'}</span>
                             </div>
                             <div className="detail-item">
                               <span className="detail-label">Grade Level:</span>
