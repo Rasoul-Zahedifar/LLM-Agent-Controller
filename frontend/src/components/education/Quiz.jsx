@@ -359,13 +359,17 @@ const Quiz = ({
 
 // --------------------------------------------------
   return (
-    <div className="section-wrapper">
+    <div className="section-wrapper edu-quiz-page">
 
       {!justShowContents &&
-        (<header className="section-header">
-          <Link to={`/education/course/${slug}`} className="section-back-link">{"< Back to Menu"}</Link>
-          <h1>Quiz for {slug.replace(/-/g, ' ').toUpperCase()}</h1>
-          <p>Test your knowledge with this interactive quiz.</p>
+        (<header className="section-header edu-quiz-header">
+          <div className="edu-quiz-topbar">
+            <Link to={`/education/course/${slug}`} className="edu-quiz-nav-link">
+              <span aria-hidden="true">&lt;</span>
+              <span>Back to Course Menu</span>
+            </Link>
+          </div>
+          <h1 className="edu-quiz-title">Quiz for {slug.replace(/-/g, ' ').toUpperCase()}</h1>
         </header>)
       }
 
@@ -515,4 +519,3 @@ const Quiz = ({
 };
 
 export default Quiz;
-
