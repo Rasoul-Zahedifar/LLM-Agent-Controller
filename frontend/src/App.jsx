@@ -110,7 +110,7 @@ const AppContent = () => {
           <Route path="/learning" element={<ProtectedRoute><DeltaLearningShell /></ProtectedRoute>} />
           <Route path={`${ROUTES.CONTROLLER}/:activeSessionID?`} element={<ProtectedRoute><Controller /></ProtectedRoute>} />
           <Route path="/flashcard" element={<ProtectedRoute><FlashCardTopics /></ProtectedRoute>} />
-          <Route path="/flashcard/system-characteristics" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />
+          <Route path="/flashcard/:topicSlug" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />
           <Route path="/education" element={<ProtectedRoute><EducationCourses /></ProtectedRoute>} />
           <Route path="/education/course/:slug" element={<ProtectedRoute><CourseMenu /></ProtectedRoute>} />
           <Route path="/education/course/:slug/question-bank" element={<ProtectedRoute><QuestionBank /></ProtectedRoute>} />

@@ -1,0 +1,27 @@
+{
+    "topic": "Proportional (P) Control",
+    "slug": "proportional-p-control",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is proportional (P) control?",
+        "answer": "Proportional control is a control strategy where the control input is proportional to the current error."
+      },
+      {
+        "question": "What is the mathematical form of P control?",
+        "answer": "u(t) = Kp * e(t), where Kp is the proportional gain and e(t) is the error signal."
+      },
+      {
+        "question": "How does increasing Kp affect system response?",
+        "answer": "Increasing Kp generally reduces steady-state error and speeds up response but may increase overshoot and instability risk."
+      },
+      {
+        "question": "Can P control eliminate steady-state error?",
+        "answer": "No, proportional control alone cannot eliminate steady-state error for many systems."
+      },
+      {
+        "question": "What is a limitation of proportional control?",
+        "answer": "It cannot fully remove steady-state error and may lead to oscillations if gain is too high."
+      }
+    ]
+  }

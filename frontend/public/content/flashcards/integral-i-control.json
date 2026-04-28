@@ -1,0 +1,27 @@
+{
+    "topic": "Integral (I) Control",
+    "slug": "integral-i-control",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is integral (I) control?",
+        "answer": "Integral control is a strategy where the control input is proportional to the integral of the error over time."
+      },
+      {
+        "question": "What is the mathematical form of I control?",
+        "answer": "u(t) = Ki * ∫ e(t) dt, where Ki is the integral gain."
+      },
+      {
+        "question": "What is the main advantage of integral control?",
+        "answer": "It eliminates steady-state error for constant inputs in many systems."
+      },
+      {
+        "question": "What is a common drawback of integral control?",
+        "answer": "It can slow down system response and cause overshoot or oscillations due to accumulated error (integral windup)."
+      },
+      {
+        "question": "What is integral windup?",
+        "answer": "It is the excessive accumulation of the integral term when the actuator is saturated, leading to poor transient performance."
+      }
+    ]
+  }

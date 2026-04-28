@@ -6,10 +6,31 @@
 /** @param {string} lessonId */
 export function getFlashcardDeckPath(lessonId) {
   const map = {
-    ackermann: "/flashcard/system-characteristics",
-    "pole-placement": "/flashcard/system-characteristics",
+    "what-is-a-control-system": "/flashcard/system-characteristics",
+    "open-vs-closed-loop": "/flashcard/open-loop-vs-closed-loop",
+    "differential-to-transfer": "/flashcard/system-characteristics",
+    "block-diagram": "/flashcard/system-characteristics",
+    "block-diagram-reduction": "/flashcard/system-characteristics",
+    "state-space-representation": "/flashcard/system-characteristics",
+    "mathematical-modeling": "/flashcard/system-characteristics",
+    linearization: "/flashcard/system-characteristics",
+    "time-response-foundations": "/flashcard/rise-time-settling-time-overshoot",
+    "first-order-response": "/flashcard/first-vs-second-order-systems",
+    "second-order-response": "/flashcard/first-vs-second-order-systems",
+    "higher-order-response": "/flashcard/first-vs-second-order-systems",
+    "stability-concept": "/flashcard/stability-definition",
+    "characteristic-equation": "/flashcard/pole-location-stability",
+    "routh-hurwitz": "/flashcard/absolute-vs-relative-stability",
+    "steady-state-error": "/flashcard/input-type-vs-steady-state-error",
+    "root-locus": "/flashcard/purpose-of-root-locus",
+    "bode-plot": "/flashcard/meaning-of-frequency-response",
+    nyquist: "/flashcard/gain-margin-phase-margin",
+    "relative-stability": "/flashcard/absolute-vs-relative-stability",
+    "pid-controls": "/flashcard/pid-controller-effects",
+    ackermann: "/flashcard/pole-location-stability",
+    "pole-placement": "/flashcard/pole-location-stability",
   };
-  return map[lessonId] || "/flashcard";
+  return map[String(lessonId || "").trim()] || "/flashcard";
 }
 
 /** Attach deterministic return target to flashcard route. */

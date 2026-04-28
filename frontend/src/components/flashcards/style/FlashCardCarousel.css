@@ -14,6 +14,40 @@
   max-width: 800px;
 }
 
+.topic-domain-line {
+  margin: 10px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f6efe9;
+  text-shadow: 0 2px 12px rgba(42, 157, 143, 0.35), 0 0 22px rgba(255, 255, 255, 0.14);
+  animation: topicDomainPulse 2.8s ease-in-out infinite;
+}
+
+.topic-domain-line span {
+  font-weight: 800;
+  background: linear-gradient(90deg, #f6efe9 0%, #89f0da 45%, #2cbd8d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+@keyframes topicDomainPulse {
+  0% {
+    transform: translateY(0);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(-1px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0.95;
+  }
+}
+
 .main-title {
   font-size: 34px; /* ~80% نسبت به 42 */
   font-weight: 700;
@@ -300,6 +334,11 @@
 
   .title-container {
     margin-bottom: 40px;
+  }
+
+  .topic-domain-line {
+    margin: 7px 0 7px;
+    font-size: 14px;
   }
 
   .carousel-container {

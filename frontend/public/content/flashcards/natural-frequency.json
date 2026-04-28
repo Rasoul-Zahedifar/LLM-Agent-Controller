@@ -1,0 +1,27 @@
+{
+  "topic": "Natural Frequency",
+  "slug": "natural-frequency",
+  "title": "Control System Flashcards",
+  "cards": [
+    {
+      "question": "What is the natural frequency (ωn) of a system?",
+      "answer": "It is the frequency at which a system would oscillate if there were no damping."
+    },
+    {
+      "question": "What does the natural frequency depend on?",
+      "answer": "It depends on the system's physical parameters such as mass, stiffness, or electrical equivalents like inductance and capacitance."
+    },
+    {
+      "question": "How does ωn affect system response speed?",
+      "answer": "A higher natural frequency generally results in a faster system response."
+    },
+    {
+      "question": "Is natural frequency affected by damping?",
+      "answer": "No, ωn is defined independently of damping, although the observed oscillation frequency in a damped system is lower."
+    },
+    {
+      "question": "What is the relationship between natural frequency and damped frequency?",
+      "answer": "The damped natural frequency is equal to ωn√(1 − ζ²) for underdamped systems."
+    }
+  ]
+}

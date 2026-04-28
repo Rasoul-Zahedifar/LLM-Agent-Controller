@@ -1,0 +1,27 @@
+{
+    "topic": "Sensitivity to Parameter Variations",
+    "slug": "sensitivity-to-parameter-variations",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What does sensitivity to parameter variations mean in control systems?",
+        "answer": "It refers to how much the system output or behavior changes in response to variations in system parameters."
+      },
+      {
+        "question": "How is sensitivity mathematically defined?",
+        "answer": "Sensitivity is defined as the normalized ratio of the change in system output to the change in a parameter."
+      },
+      {
+        "question": "How does negative feedback affect sensitivity?",
+        "answer": "Negative feedback reduces sensitivity to parameter variations, making the system more robust."
+      },
+      {
+        "question": "Why is low sensitivity desirable in control systems?",
+        "answer": "Because it ensures consistent performance despite modeling errors, uncertainties, or parameter changes."
+      },
+      {
+        "question": "What is the trade-off associated with reducing sensitivity?",
+        "answer": "Reducing sensitivity often requires higher loop gain, which may lead to reduced stability margins."
+      }
+    ]
+  }

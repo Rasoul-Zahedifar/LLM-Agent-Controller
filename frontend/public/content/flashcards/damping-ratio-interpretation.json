@@ -1,0 +1,27 @@
+{
+  "topic": "Damping Ratio Interpretation",
+  "slug": "damping-ratio-interpretation",
+  "title": "Control System Flashcards",
+  "cards": [
+    {
+      "question": "What is the damping ratio (ζ) in a second-order system?",
+      "answer": "It is a dimensionless parameter that determines the degree of oscillation in the system response."
+    },
+    {
+      "question": "What happens when ζ = 0?",
+      "answer": "The system is undamped and exhibits sustained oscillations."
+    },
+    {
+      "question": "What is the behavior of an underdamped system (0 < ζ < 1)?",
+      "answer": "The system exhibits oscillatory response with decaying amplitude."
+    },
+    {
+      "question": "What is the critical damping condition?",
+      "answer": "When ζ = 1, the system returns to equilibrium without oscillation in the fastest possible time."
+    },
+    {
+      "question": "What is the effect of ζ > 1?",
+      "answer": "The system is overdamped and returns to equilibrium without oscillation but more slowly than in the critically damped case."
+    }
+  ]
+}

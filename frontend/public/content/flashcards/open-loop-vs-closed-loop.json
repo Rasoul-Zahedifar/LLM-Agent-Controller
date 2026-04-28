@@ -1,0 +1,27 @@
+{
+    "topic": "Open-Loop vs Closed-Loop",
+    "slug": "open-loop-vs-closed-loop",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What defines an open-loop control system?",
+        "answer": "An open-loop system is one in which the control action is independent of the output and no feedback is used."
+      },
+      {
+        "question": "What defines a closed-loop control system?",
+        "answer": "A closed-loop system uses feedback, where the control action depends on the difference between the reference input and the actual output."
+      },
+      {
+        "question": "How does feedback improve system performance?",
+        "answer": "Feedback reduces sensitivity to disturbances and parameter variations and improves accuracy by minimizing error."
+      },
+      {
+        "question": "What is the main stability concern in closed-loop systems?",
+        "answer": "Improperly designed feedback can lead to instability due to amplification of errors or phase lag."
+      },
+      {
+        "question": "Why are open-loop systems more sensitive to disturbances?",
+        "answer": "Because they lack feedback, they cannot detect or correct deviations caused by disturbances or model uncertainties."
+      }
+    ]
+  }
