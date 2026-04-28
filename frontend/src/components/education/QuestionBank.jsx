@@ -29,9 +29,21 @@ const typesetMath = async (root) => {
   }
 };
 
+const isMathJaxAlreadyProvided = () =>
+  Boolean(
+    document.getElementById('MathJax-script') ||
+      document.getElementById('mathjax-script') ||
+      window.MathJax?.typesetPromise
+  );
+
 const ensureMathJax = () => {
-  if (!document.getElementById('mathjax-script')) {
-    // Configure BEFORE loading the script
+  // index.html loads MathJax as id="MathJax-script"; do not overwrite window.MathJax
+  // or inject a second copy — that triggers "Cannot set property Package" during init.
+  if (isMathJaxAlreadyProvided()) {
+    return;
+  }
+
+  if (!window.MathJax) {
     window.MathJax = {
       tex: {
         inlineMath: [['\\(', '\\)']],
@@ -43,15 +55,14 @@ const ensureMathJax = () => {
       },
       startup: { typeset: false }, // we call typeset ourselves
     };
-
-    const script = document.createElement('script');
-    script.id = 'mathjax-script';
-    script.async = true;
-    script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';
-    // Once MathJax loads, typeset whatever is on screen
-    script.onload = () => typesetMath(document.body);
-    document.head.appendChild(script);
   }
+
+  const script = document.createElement('script');
+  script.id = 'mathjax-script';
+  script.async = true;
+  script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';
+  script.onload = () => typesetMath(document.body);
+  document.head.appendChild(script);
 };
 
 const QuestionBank = ({ justShowContents = false, course_slug=""}) => {

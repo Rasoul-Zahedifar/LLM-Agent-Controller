@@ -186,6 +186,7 @@ def delete_user(
         # Delete related data first (cascade delete)
         # Delete quiz answers
         db.query(models.QuizAnswer).filter(models.QuizAnswer.username == user.username).delete()
+        db.query(models.JourneyQuizAttempt).filter(models.JourneyQuizAttempt.username == user.username).delete()
 
         # Delete chat messages
         db.query(models.ChatMessage).filter(models.ChatMessage.username == user.username).delete()
@@ -963,6 +964,7 @@ def admin_delete_user(
         # Delete related records first to avoid foreign key constraint errors
         # Delete quiz answers
         db.query(models.QuizAnswer).filter(models.QuizAnswer.username == user.username).delete()
+        db.query(models.JourneyQuizAttempt).filter(models.JourneyQuizAttempt.username == user.username).delete()
 
         # Delete chat messages
         db.query(models.ChatMessage).filter(models.ChatMessage.username == user.username).delete()
@@ -1130,6 +1132,11 @@ def admin_reset_user_lesson(
             new_quiz_scores = user.quiz_scores.copy()
             del new_quiz_scores[course_slug]
             user.quiz_scores = new_quiz_scores
+
+        db.query(models.JourneyQuizAttempt).filter(
+            models.JourneyQuizAttempt.username == user.username,
+            models.JourneyQuizAttempt.lesson_slug == course_slug,
+        ).delete()
 
         db.commit()
 

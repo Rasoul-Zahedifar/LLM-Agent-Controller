@@ -1,10 +1,20 @@
 // frontend/src/components/flashcards/FlashCardTopics.jsx
 
 import React from "react";
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from "react-router-dom";
+import { getFlashcardHubBackLink } from "../layout/DeltaLearningPath/config/lessonStudyLinks";
 import "./style/FlashCardTopics.css";
 
 const FlashCardTopics = () => {
+  const location = useLocation();
+  const back = getFlashcardHubBackLink(location.search);
+  const withCurrentSearch = (path) => {
+    const base = String(path || "#");
+    if (base === "#") return "#";
+    if (!location.search) return base;
+    return `${base}${base.includes("?") ? "&" : "?"}${location.search.replace(/^\?/, "")}`;
+  };
+
   const topics = [
     { name: 'System Characteristics', path: '/flashcard/system-characteristics', active: true },
     { name: 'Open-Loop vs Closed-Loop', path: '#', active: false },
@@ -51,7 +61,7 @@ const FlashCardTopics = () => {
     <div className="wrapper" aria-label="Control Topics">
       <div className="back-button">
         <Link
-          to="/"
+          to={back.to}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -73,7 +83,7 @@ const FlashCardTopics = () => {
             e.target.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
           }}
         >
-          ← Back to Home
+          {back.label}
         </Link>
       </div>
       <header className="flashcards-header">
@@ -84,7 +94,7 @@ const FlashCardTopics = () => {
       <section className="topics">
         {topics.map((topic, index) =>
           topic.active ? (
-            <Link key={index} to={topic.path}>
+            <Link key={index} to={withCurrentSearch(topic.path)}>
               <article className="blob-pill">
                 <h3 className="blob-pill__label">{topic.name}</h3>
                 <span className="blob-pill__inner">

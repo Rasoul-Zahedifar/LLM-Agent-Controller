@@ -128,7 +128,6 @@ def get_context_for_query(user_query: str, max_chars: int = 8000) -> str:
     parts.append("")
     parts.append("END EDUCATION CONTEXT")
     parts.append("=" * 60)
-    print(parts)
     return "\n".join(parts)
 
 

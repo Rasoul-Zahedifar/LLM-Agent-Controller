@@ -1,10 +1,13 @@
 // frontend/src/components/flashcards/FlashCardCarousel.jsx
 
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { getFlashcardHubBackLink } from '../layout/DeltaLearningPath/config/lessonStudyLinks';
 import "./style/FlashCardCarousel.css";
 
 const FlashCardCarousel = () => {
+  const location = useLocation();
+  const back = getFlashcardHubBackLink(location.search);
   const [currentIndex, setCurrentIndex] = useState(0);
   const flashCardsData = [
     {
@@ -84,7 +87,7 @@ const FlashCardCarousel = () => {
       {/* Back Button */}
       <div style={{ position: 'fixed', top: '20px', left: '20px', zIndex: 1000 }}>
         <Link
-          to="/flashcard"
+          to={back.to}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -107,7 +110,7 @@ const FlashCardCarousel = () => {
             e.target.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
           }}
         >
-          ← Back to Topics
+          {back.label}
         </Link>
       </div>
 

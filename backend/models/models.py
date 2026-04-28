@@ -37,6 +37,11 @@ class User(Base):
     preferences = relationship("UserPreference", back_populates="user", uselist=False)
     ui_settings = relationship("UISettings", back_populates="user", uselist=False)
     quiz_answers = relationship("QuizAnswer", back_populates="user")
+    journey_quiz_attempts = relationship(
+        "JourneyQuizAttempt",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
 
 class UserPreference(Base):
     __tablename__ = "user_preference"
@@ -114,6 +119,28 @@ class QuizAnswer(Base):
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=True)
 
     user = relationship("User", back_populates="quiz_answers")
+
+
+class JourneyQuizAttempt(Base):
+    """
+    Latest completed Delta Learning journey adaptive quiz per (user, lesson).
+    Stores full review payload: answers, per-question AI feedback, and coach report.
+    """
+
+    __tablename__ = "journey_quiz_attempts"
+    __table_args__ = (UniqueConstraint("username", "lesson_slug", name="uq_journey_quiz_attempt_user_lesson"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    lesson_slug = Column(String, nullable=False, index=True)
+    completed_at = Column(DateTime, default=func.now(), nullable=False)
+    score = Column(Integer, nullable=False)
+    total = Column(Integer, nullable=False)
+    percentage = Column(Float, nullable=False)
+    payload = Column(JSON, nullable=False)
+
+    user = relationship("User", back_populates="journey_quiz_attempts")
+
 
 class Notification(Base):
     __tablename__ = "notifications"
