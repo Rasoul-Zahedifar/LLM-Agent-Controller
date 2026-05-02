@@ -26,6 +26,7 @@ import firstOrderResponseVideo from "../../assets/static/firstOrderResponse/firs
 import secondOrderResponseVideo from "../../assets/static/secondOrderResponse/secondOrderResponse.mp4"
 import higherOrderResponseVideo from "../../assets/static/higherOrderResponse/higherOrderResponse.mp4"
 import pidControllers from "../../assets/static/pid/pidControllers.mp4"
+import rootLocusCompensator from "../../assets/static/rootLocusCompensator/rootLocusCompensator.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -100,6 +101,9 @@ const video_urls = {
     },
     "pid-controls": {
         "videoURL": pidControllers
+    },
+    "root-locus-compensation": {
+        "videoURL": rootLocusCompensator
     }
 };
 
@@ -204,6 +208,10 @@ const suggestedVideos = {
     'pid-controls': [
         {title: "PID Controller Explained", videoId: "fv6dLTEvl74"},
         {title: "PID Control - A brief introduction", videoId: "UR0hOmjaHp0"}
+    ],
+    'root-locus-compensation': [
+        {title: "Designing a Lag Compensator with Root Locus", videoId: "vXwOzDs5xKY"},
+        {title: "Designing a Lead Compensator with Root Locus", videoId: "NMpmb0ihoFo"}
     ]
     
 };

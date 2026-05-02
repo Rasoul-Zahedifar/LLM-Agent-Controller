@@ -726,6 +726,36 @@
           "correct_option": 1
         }
       ]
+    },
+
+    {
+      "course": "root-locus-compensation",
+      "problems": [
+        {
+          "id": 1,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Lead Compensator Design for Transient Response\n  <div class=\"box\">\n      <p>Consider a unity-feedback system with an open-loop transfer function:</p>\n      \\[\n        G(s) = \\frac{10}{s(s + 2)}\n      \\]\n      <p><b>Goal:</b> Design a lead compensator \\(G_c(s) = K_c \\frac{s + z}{s + p}\\) such that the closed-loop poles are located at \\(s = -2 \\pm j2\\sqrt{3}\\). If you place the compensator zero at \\(s = -2\\) to cancel the plant pole, what must be the location of the compensator pole (\\(p\\)) and the required gain (\\(K_c\\))?</p>\n  </div>\n</div>\n",
+          "options": [
+            "\\(p = 4, K_c = 1.2\\)",
+            "\\(p = 6, K_c = 1.6\\)",
+            "\\(p = 4, K_c = 1.6\\)",
+            "\\(p = 10, K_c = 2.0\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Angle Condition Analysis</h2>\n    <p>\n      The desired closed-loop pole is \\(s_1 = -2 + j2\\sqrt{3}\\). For this point to lie on the root locus, the sum of angles from zeros minus poles must be \\(180^\\circ(2k+1)\\). \n      By canceling the plant pole at \\(s = -2\\) with the compensator zero at \\(z = -2\\), the remaining open-loop poles are at \\(s = 0\\) and the unknown compensator pole at \\(s = -p\\).\n    </p>\n    <p>\n      Angle from pole at origin: \\(180^\\circ - \\tan^{-1}(\\frac{2\\sqrt{3}}{2}) = 180^\\circ - 60^\\circ = 120^\\circ\\). \n      To satisfy the angle condition: \\(-120^\\circ - \\angle(s_1 + p) = -180^\\circ\\). \n      Therefore, \\(\\angle(s_1 + p) = 60^\\circ\\).\n    </p>\n\n    <h2>Step 2 — Determine Pole Location (p)</h2>\n    <p>\n      Using the geometry of the complex plane:\n      \\[\n        \\tan(60^\\circ) = \\frac{2\\sqrt{3}}{p - 2} \\Rightarrow \\sqrt{3} = \\frac{2\\sqrt{3}}{p - 2}\n      \\]\n      \\[\n        p - 2 = 2 \\Rightarrow \\mathbf{p = 4}\n      \\]\n    </p>\n\n    <h2>Step 3 — Magnitude Condition for Gain (Kc)</h2>\n    <p>\n      The open-loop function after cancellation is \\(L(s) = \\frac{10K_c}{s(s + 4)}\\). At \\(s_1\\):\n      \\[\n        |L(s_1)| = \\frac{10K_c}{|-2 + j2\\sqrt{3}| \\cdot |2 + j2\\sqrt{3}|} = 1\n      \\]\n      \\[\n        \\frac{10K_c}{4 \\cdot 4} = 1 \\Rightarrow 10K_c = 16 \\Rightarrow \\mathbf{K_c = 1.6}\n      \\]\n      <i></i>\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>3</strong> &nbsp;—&nbsp; <em>p = 4, K_c = 1.6.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 2
+        },
+        {
+          "id": 2,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Lag Compensator Design for Steady-State Error\n  <div class=\"box\">\n      <p>A system has the transfer function \\(G(s) = \\frac{K}{s(s + 1)(s + 5)}\\). With \\(K = 10.5\\), the system has a velocity error constant \\(K_v = 2.1\\). </p>\n      <p><b>Goal:</b> Increase \\(K_v\\) to 21 using a lag compensator \\(G_c(s) = \\frac{s + z_{lag}}{s + p_{lag}}\\) while ensuring the transient response (root locus shape) remains largely unchanged.</p>\n  </div>\n</div>\n",
+          "options": [
+            "\\(\\beta = 0.1, z = -1, p = -10\\)",
+            "\\(\\beta = 10, z = -0.1, p = -0.01\\)",
+            "\\(\\beta = 10, z = -1, p = -0.1\\)",
+            "\\(\\beta = 21, z = -0.05, p = -1.05\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Calculate Required Improvement (\\(\\beta\\))</h2>\n    <p>\n      The static velocity error constant \\(K_v\\) is defined as \\(\\lim_{s \\to 0} s G_c(s)G(s)\\).\n      To increase \\(K_v\\) from 2.1 to 21, we need an improvement factor:\n      \\[\n        \\beta = \\frac{K_{v, new}}{K_{v, old}} = \\frac{21}{2.1} = 10\n      \\]\n      In a lag compensator, \\(\\beta = \\frac{z_{lag}}{p_{lag}} = 10\\).\n    </p>\n\n    <h2>Step 2 — Root Locus Preservation Rule</h2>\n    <p>\n      To keep the transient response unchanged, the angle contribution of the lag compensator at the dominant closed-loop poles must be negligible (typically \\(< 5^\\circ\\)). This is achieved by placing the pole and zero very close to the origin.\n    </p>\n\n    <h2>Step 3 — Evaluate Options</h2>\n    <ul>\n      <li><strong>Option 1:</strong> \\(\\beta = 0.1\\). This is a lead compensator configuration (pole further left than zero). Incorrect.</li>\n      <li><strong>Option 3:</strong> Zero at -1 is too close to the plant pole at -1, which will significantly warp the root locus.</li>\n      <li><strong>Option 2:</strong> Zero at -0.1 and Pole at -0.01. \\(\\beta = 0.1 / 0.01 = 10\\). Both are near the origin, ensuring the angle contribution is minimal.</li>\n    </ul>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>\\(\\beta = 10, z = -0.1, p = -0.01\\)</em></div>\n  </div>\n</section>\n",
+          "correct_option": 1
+        }
+      ]
     }
 
 
