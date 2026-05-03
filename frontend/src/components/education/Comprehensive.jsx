@@ -25,6 +25,8 @@ import timeResponseVideo from "../../assets/static/timeResponse/timeResponse.mp4
 import firstOrderResponseVideo from "../../assets/static/firstOrderResponse/firstOrderResponse.mp4"
 import secondOrderResponseVideo from "../../assets/static/secondOrderResponse/secondOrderResponse.mp4"
 import higherOrderResponseVideo from "../../assets/static/higherOrderResponse/higherOrderResponse.mp4"
+import pidControllers from "../../assets/static/pid/pidControllers.mp4"
+import rootLocusCompensator from "../../assets/static/rootLocusCompensator/rootLocusCompensator.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -96,6 +98,12 @@ const video_urls = {
     },
     "higher-order-response": {
         "videoURL": higherOrderResponseVideo
+    },
+    "pid-controls": {
+        "videoURL": pidControllers
+    },
+    "root-locus-compensation": {
+        "videoURL": rootLocusCompensator
     }
 };
 
@@ -111,7 +119,8 @@ const titles = {
     'time-response-foundations': 'Time-Response Analysis and System Stability Foundations',
     'first-order-response': 'First-order System Response',
     'second-order-response': 'Second-order System Response',
-    'higher-order-response': 'Higher-order Systems Response'
+    'higher-order-response': 'Higher-order Systems Response',
+    'pid-controls': 'PID Controls'
 };
 
 const suggestedVideos = {
@@ -195,6 +204,14 @@ const suggestedVideos = {
     ],
     'higher-order-response': [
         {title: "The Concept of Dominant Pole", videoId: "_s1Z33VXjbU"}
+    ],
+    'pid-controls': [
+        {title: "PID Controller Explained", videoId: "fv6dLTEvl74"},
+        {title: "PID Control - A brief introduction", videoId: "UR0hOmjaHp0"}
+    ],
+    'root-locus-compensation': [
+        {title: "Designing a Lag Compensator with Root Locus", videoId: "vXwOzDs5xKY"},
+        {title: "Designing a Lead Compensator with Root Locus", videoId: "NMpmb0ihoFo"}
     ]
     
 };

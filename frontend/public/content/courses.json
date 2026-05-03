@@ -108,6 +108,12 @@
     "active": true
   },
   {
+    "title": "Lead, Lag, and Lag-Lead Compensator Design",
+    "description": "Utilize the root-locus method to design compensators that improve transient response, enhance steady-state accuracy, or satisfy both performance requirements.",
+    "slug": "root-locus-compensation",
+    "active": true
+  },
+  {
     "title": "Gain & Phase Margins",
     "description": "Quantify robustness to modeling errors using crossover frequencies and stability margins.",
     "slug": "gain-phase-margins",
