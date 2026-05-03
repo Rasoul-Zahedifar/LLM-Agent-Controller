@@ -2,6 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import fetchInstance from '../../../api/fetchInstance';
+import {
+  buildLocksFromQuizScores,
+  fetchJourneyLessons,
+  isLessonActive,
+} from '../DeltaLearningPath/config/lessonConfig';
 import './style/DailyQuestion.css';
 
 const DAILY_QUESTION_COUNT = 2;
@@ -19,58 +24,65 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
   const [loading, setLoading] = useState(true);
   const [emptyMessage, setEmptyMessage] = useState(DAILY_EMPTY_MESSAGE);
 
-  const getJourneyLessons = async () => {
+  /**
+   * Match DeltaLearningShell: derive locks from quiz_scores so daily questions stay in sync
+   * with the journey. Prefer the latest unlocked lesson, then walk backward if the bank has
+   * too few questions for that slug alone.
+   */
+  const getDailyQuestionContext = async () => {
+    let lessons = [];
     try {
-      const response = await fetch('/content/courses.json');
-      if (!response.ok) return [];
-
-      const courses = await response.json();
-      if (!Array.isArray(courses)) return [];
-
-      return courses
-        .map((course) => ({
-          id: String(course?.slug || '').trim(),
-          active: course?.active !== false
-        }))
-        .filter((lesson) => lesson.id);
+      lessons = await fetchJourneyLessons();
     } catch (error) {
-      console.error('Failed to load journey lessons:', error);
-      return [];
+      console.error('Failed to load journey lessons for daily questions:', error);
+      return { unlockedIds: new Set(), preferredCategoryOrder: [] };
     }
-  };
 
-  const getUnlockedCategories = async () => {
-    const lessons = await getJourneyLessons();
-    if (lessons.length === 0) return [];
+    const activeOrdered = lessons.filter(isLessonActive);
+    if (activeOrdered.length === 0) {
+      return { unlockedIds: new Set(), preferredCategoryOrder: [] };
+    }
 
-    const activeLessons = lessons.filter((lesson) => lesson.active !== false);
-    if (activeLessons.length === 0) return [];
-
-    let lockedLessons = {};
+    let quizScores = {};
     try {
       const progress = await fetchInstance('/api/journey/progress');
-      lockedLessons = progress?.locked_lessons || {};
+      quizScores = progress?.quiz_scores || {};
     } catch (error) {
       console.error('Failed to load journey progress for daily questions:', error);
     }
 
-    const hasAnySavedLocks = Object.keys(lockedLessons).length > 0;
-    let unlockedCategories = [];
+    const computedLocks = buildLocksFromQuizScores(lessons, quizScores);
+    const unlockedIds = new Set(
+      activeOrdered.filter((lesson) => computedLocks[lesson.id] === false).map((l) => l.id)
+    );
 
-    if (hasAnySavedLocks) {
-      unlockedCategories = activeLessons
-        .filter((lesson) => lockedLessons[lesson.id] === false)
-        .map((lesson) => lesson.id);
-    } else {
-      // Matches journey initialization: first active lesson starts unlocked.
-      unlockedCategories = [activeLessons[0].id];
+    const preferredCategoryOrder = [];
+    for (let i = activeOrdered.length - 1; i >= 0; i -= 1) {
+      const id = activeOrdered[i].id;
+      if (computedLocks[id] === false) {
+        preferredCategoryOrder.push(id);
+      }
     }
 
-    if (unlockedCategories.length === 0) {
-      unlockedCategories = [activeLessons[0].id];
+    if (preferredCategoryOrder.length === 0) {
+      const fallbackId = activeOrdered[0].id;
+      preferredCategoryOrder.push(fallbackId);
+      unlockedIds.add(fallbackId);
     }
 
-    return unlockedCategories;
+    return { unlockedIds, preferredCategoryOrder };
+  };
+
+  const buildQuestionPool = (questionList, answeredIds, preferredCategoryOrder) => {
+    const pool = [];
+    for (const category of preferredCategoryOrder) {
+      const chunk = questionList.filter(
+        (q) => q.category === category && !answeredIds.includes(q.id)
+      );
+      pool.push(...chunk);
+      if (pool.length >= DAILY_QUESTION_COUNT) break;
+    }
+    return pool;
   };
 
   // Get answered question IDs from localStorage
@@ -137,9 +149,9 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
   // Fetch and filter questions from unlocked categories
   const fetchQuestions = async () => {
     try {
-      const [response, unlockedCategories] = await Promise.all([
+      const [response, { unlockedIds, preferredCategoryOrder }] = await Promise.all([
         fetch('/content/question-bank.json'),
-        getUnlockedCategories()
+        getDailyQuestionContext(),
       ]);
       if (!response.ok) {
         throw new Error('Failed to load question bank');
@@ -148,7 +160,7 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
       const answeredIds = getAnsweredQuestionIds();
       const questionList = Array.isArray(data?.questions) ? data.questions : [];
 
-      if (unlockedCategories.length === 0) {
+      if (unlockedIds.size === 0 || preferredCategoryOrder.length === 0) {
         setDailyQuestions([]);
         setQuestions([]);
         setInitialQuestionCount(0);
@@ -156,15 +168,13 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
         return;
       }
 
-      const availableQuestions = questionList.filter((q) =>
-        unlockedCategories.includes(q.category) && !answeredIds.includes(q.id)
-      );
+      const availableQuestions = buildQuestionPool(questionList, answeredIds, preferredCategoryOrder);
 
       // Check if we already have daily questions for today
       let dailyQuestions = getDailyQuestions();
       const hasInvalidCachedQuestion =
         dailyQuestions.length === DAILY_QUESTION_COUNT &&
-        dailyQuestions.some((q) => !unlockedCategories.includes(q.category));
+        dailyQuestions.some((q) => !unlockedIds.has(q.category));
 
       if (dailyQuestions.length !== DAILY_QUESTION_COUNT || hasInvalidCachedQuestion) {
         if (availableQuestions.length < DAILY_QUESTION_COUNT) {
