@@ -540,6 +540,96 @@
   overflow-wrap: break-word;
 }
 
+/* HTML + LaTeX + images inside quiz / question bank */
+.quiz-question-html img,
+.question-html img,
+.answer-html img,
+.quiz-question-html .edu-content-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+  margin: 0.75rem 0;
+}
+
+.quiz-question-html mjx-container,
+.quiz-question-html .MathJax {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.quiz-option-html {
+  display: inline-block;
+  vertical-align: top;
+  margin-left: 4px;
+  line-height: 1.4;
+}
+
+.quiz-option-html mjx-container {
+  vertical-align: middle;
+}
+
+.solution-inner img,
+.solution-inner .edu-content-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+  margin: 0.75rem 0;
+}
+
+.solution-inner mjx-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* AI practice items in QuestionBank */
+.question-card--ai {
+  border: 1px solid rgba(124, 58, 237, 0.28);
+  background: linear-gradient(180deg, rgba(245, 243, 255, 0.75) 0%, rgba(248, 250, 252, 0.92) 60%);
+}
+
+.question-ai-chip {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b21b6;
+  background: rgba(124, 58, 237, 0.12);
+  border: 1px solid rgba(124, 58, 237, 0.25);
+}
+
+.question-ai-rating {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.16);
+}
+
+.question-ai-rating p {
+  margin: 0;
+  font-size: 12px;
+  color: #475569;
+}
+
+.question-ai-stars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.question-ai-stars button {
+  border: 1px solid rgba(79, 70, 229, 0.25);
+  background: rgba(99, 102, 241, 0.07);
+  color: #4338ca;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 @media (max-width: 768px) {
   .quiz-form { gap: 20px; }
   .quiz-question {

@@ -1,9 +1,11 @@
 // frontend/src/components/education/QuestionBank.jsx
 
-import { useContext, useEffect, useMemo } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import useFetchJson from '../../hooks/useFetchJson';
+import { API_BASE_URL } from '../../constants/constants';
 import { PageDataContext } from '../../PageDataContext';
+import MathHtml from '../common/MathHtml';
 import "./style/Sections.css";
 
 const waitForMathJax = () =>
@@ -68,8 +70,10 @@ const ensureMathJax = () => {
 const QuestionBank = ({ justShowContents = false, course_slug = "" }) => {
   const { slug: slug_2 } = useParams();
   const slug = course_slug || slug_2;
-  const data = useFetchJson('/content/questionbank.json');
+  const data = useFetchJson(`${API_BASE_URL}/api/education/questionbank`);
   const pageDataContext = useContext(PageDataContext);
+  const [aiPractice, setAiPractice] = useState(null);
+  const [aiRated, setAiRated] = useState({});
 
   useEffect(() => {
     ensureMathJax();
@@ -97,21 +101,123 @@ const QuestionBank = ({ justShowContents = false, course_slug = "" }) => {
     return () => clearTimeout(timer);
   }, [questions]);
 
+  useEffect(() => {
+    let cancelled = false;
+    const run = async () => {
+      if (!slug || !Array.isArray(questions) || questions.length === 0) {
+        setAiPractice(null);
+        return;
+      }
+      const token =
+        localStorage.getItem("token") ||
+        localStorage.getItem("access_token") ||
+        localStorage.getItem("admin_token") ||
+        "";
+      const headers = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      try {
+        // Fast path: accepted pool
+        const pickRes = await fetch(
+          `${API_BASE_URL}/api/journey/ai-practice/pick?lesson_slug=${encodeURIComponent(slug)}`,
+          { headers },
+        );
+        if (pickRes.ok) {
+          const pickJson = await pickRes.json();
+          if (!cancelled && pickJson?.question) {
+            setAiPractice(pickJson.question);
+            return;
+          }
+        }
+        // Fallback: generate one from middle seed
+        const seed = questions[Math.floor(questions.length / 2)] || questions[0];
+        if (!seed) return;
+        const genRes = await fetch(`${API_BASE_URL}/api/journey/ai-practice/generate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...headers },
+          body: JSON.stringify({ lessonSlug: slug, seedProblem: seed }),
+        });
+        if (!genRes.ok) return;
+        const genJson = await genRes.json();
+        if (!cancelled && genJson?.question) {
+          setAiPractice(genJson.question);
+        }
+      } catch {
+        // silent: AI item is optional
+      }
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, questions]);
+
+  const mixedQuestions = useMemo(() => {
+    if (!aiPractice || !questions.length) return questions;
+    const idx = Math.max(1, Math.floor(questions.length * 0.5));
+    const aiItem = {
+      id: aiPractice.id,
+      title: aiPractice.title || "AI-generated practice variant",
+      question: aiPractice.question,
+      solution: aiPractice.solution,
+      aiGenerated: true,
+      ai_type: "practice",
+    };
+    return [...questions.slice(0, idx), aiItem, ...questions.slice(idx)];
+  }, [questions, aiPractice]);
+
+  const submitAiRating = async (item, rating) => {
+    if (!item?.id || !item?.aiGenerated) return;
+    if (aiRated[item.id]) return;
+    setAiRated((prev) => ({ ...prev, [item.id]: rating }));
+    try {
+      const token =
+        localStorage.getItem("token") ||
+        localStorage.getItem("access_token") ||
+        localStorage.getItem("admin_token") ||
+        "";
+      const headers = { "Content-Type": "application/json" };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      await fetch(`${API_BASE_URL}/api/journey/ai-practice/${encodeURIComponent(String(item.id))}/rate`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ rating }),
+      });
+    } catch {
+      // local feedback still useful
+    }
+  };
+
   // === UI ===
   const content = (
     <section className="question-list">
-      {questions.map((q) => (
-        <div key={q.id} className="question-card">
+      {mixedQuestions.map((q) => (
+        <div key={q.id} className={`question-card${q.aiGenerated ? " question-card--ai" : ""}`}>
           <h3>{q.title || `Question ${q.id}`}</h3>
-          <div className="question-html" dangerouslySetInnerHTML={{ __html: q.question }} />
+          {q.aiGenerated ? <p className="question-ai-chip">AI-generated variant</p> : null}
+          <MathHtml className="question-html" html={q.question} />
           {/* Typeset newly revealed math when the details element is toggled */}
           <details onToggle={(e) => typesetMath(e.currentTarget)}>
             <summary>View Answer</summary>
-            <div className="answer-html" dangerouslySetInnerHTML={{ __html: q.solution }} />
+            <MathHtml className="answer-html" html={q.solution} />
           </details>
+          {q.aiGenerated ? (
+            <div className="question-ai-rating">
+              {aiRated[q.id] ? (
+                <p>Thanks for rating: {"★".repeat(aiRated[q.id])}</p>
+              ) : (
+                <div className="question-ai-stars">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button key={star} type="button" onClick={() => void submitAiRating(q, star)} aria-label={`${star} star`}>
+                      {"★".repeat(star)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
         </div>
       ))}
-      {questions.length === 0 && <p className="loading">No questions yet for this subject.</p>}
+      {mixedQuestions.length === 0 && <p className="loading">No questions yet for this subject.</p>}
     </section>
   );
 

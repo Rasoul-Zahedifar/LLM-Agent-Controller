@@ -1,5 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import useFetchJson from "../../../../hooks/useFetchJson";
+import MathHtml from "../../../common/MathHtml";
 import VideoSection from "./VideoSection";
 import NotesSection from "./NotesSection";
 import QuizSection from "./QuizSection";
@@ -39,26 +41,6 @@ const STAGE_TO_SECTION = {
   [STAGES.REPORT]: "quiz",
 };
 
-const EXAMPLE_BANK = [
-  {
-    title: "Question 1 - Step Response Insight",
-    prompt: "For a stable first-order loop under unit-step input, what trend should the output follow?",
-    answer:
-      "The output rises smoothly toward the final value without sustained oscillation. The error decreases as time progresses.",
-  },
-  {
-    title: "Question 2 - Disturbance Rejection",
-    prompt: "How does closed-loop behavior differ from open-loop when a disturbance enters plant input?",
-    answer:
-      "Closed-loop compensates disturbance through feedback and reduces output deviation, while open-loop typically keeps larger residual error.",
-  },
-  {
-    title: "Question 3 - Feedback Trade-off",
-    prompt: "Why can feedback reduce tracking error but still require careful measurement design?",
-    answer:
-      "Feedback improves correction of tracking error, but noisy measurements can be propagated into control action, so filtering/tuning is needed.",
-  },
-];
 const JOURNEY_ACTION_EVENT = "journey:action";
 
 function toPlainText(value) {
@@ -66,6 +48,12 @@ function toPlainText(value) {
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function normalizeSolvedTitle(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  return raw.replace(/^(question|problem)\s*\d+\s*[-:—]\s*/i, "").trim();
 }
 
 /** Offline fallback — same compact shape as AI report. */
@@ -146,7 +134,7 @@ export default function JourneyLessonOrchestrator({
 }) {
   const [stage, setStage] = useState(STAGES.VIDEO);
   const [showTextFallback, setShowTextFallback] = useState(false);
-  const [revealedExampleCount, setRevealedExampleCount] = useState(1);
+  const [revealedExampleCount, setRevealedExampleCount] = useState(0);
   const [currentExampleIndex, setCurrentExampleIndex] = useState(0);
   const [attemptSeed, setAttemptSeed] = useState(0);
   const [lastScore, setLastScore] = useState(null);
@@ -161,8 +149,20 @@ export default function JourneyLessonOrchestrator({
   const [reportQuizReviewOpen, setReportQuizReviewOpen] = useState(false);
   const [quizRestartModalOpen, setQuizRestartModalOpen] = useState(false);
   const [quizFirstStartModalOpen, setQuizFirstStartModalOpen] = useState(false);
+  const [generatedAiExamples, setGeneratedAiExamples] = useState([]);
+  const [aiExamplesHydrated, setAiExamplesHydrated] = useState(false);
+  const [aiRated, setAiRated] = useState({});
+  const [aiExampleLoading, setAiExampleLoading] = useState(false);
+  const [bookmarkedExampleIds, setBookmarkedExampleIds] = useState([]);
+  const [deletedAiExampleIds, setDeletedAiExampleIds] = useState([]);
+  const [exampleModalOpen, setExampleModalOpen] = useState(false);
+  const [deleteAiConfirm, setDeleteAiConfirm] = useState(null);
+  const recentSeedIdsRef = useRef([]);
+  const aiAddCycleRef = useRef(0);
+  const exampleModalContentRef = useRef(null);
   const notesBelowVideoRef = useRef(null);
   const [notesScrollNonce, setNotesScrollNonce] = useState(0);
+  const questionbankData = useFetchJson(`${API_BASE_URL}/api/education/questionbank`);
 
   const subPartToStage = useMemo(
     () => ({
@@ -195,7 +195,8 @@ export default function JourneyLessonOrchestrator({
     if (nextStage === STAGES.REPORT) onSubPartChanged?.("report");
   };
 
-  useEffect(() => {
+  /** Must run before paint / child effects: otherwise QuizSection can persist the previous lesson's summary under the new `lessonId`. */
+  useLayoutEffect(() => {
     setQuizRestartModalOpen(false);
     setQuizFirstStartModalOpen(false);
     setReportQuizReviewOpen(false);
@@ -207,13 +208,296 @@ export default function JourneyLessonOrchestrator({
     setAiQuizReportLoading(false);
     setAttemptSeed(0);
     setShowTextFallback(false);
-    setRevealedExampleCount(1);
+    setRevealedExampleCount(0);
     setCurrentExampleIndex(0);
+    setGeneratedAiExamples([]);
+    setAiExamplesHydrated(false);
+    setAiRated({});
+    setAiExampleLoading(false);
+    setBookmarkedExampleIds([]);
+    setDeletedAiExampleIds([]);
+    setExampleModalOpen(false);
+    setDeleteAiConfirm(null);
+    recentSeedIdsRef.current = [];
+    aiAddCycleRef.current = 0;
     setStage(STAGES.VIDEO);
     onStageSectionChange?.(STAGE_TO_SECTION[STAGES.VIDEO]);
     // Intentionally only on lesson change; parent callback identities can change each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId]);
+
+  const practiceItems = useMemo(() => {
+    const sec = questionbankData?.sections?.find((item) => item?.course === lessonId);
+    return Array.isArray(sec?.problems) ? sec.problems : [];
+  }, [questionbankData, lessonId]);
+
+  const hydrateAiPracticeSession = useCallback(async () => {
+    if (!lessonId) return false;
+    const token = getAuthToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+    const res = await fetch(
+      `${API_BASE_URL}/api/journey/ai-practice/session/${encodeURIComponent(String(lessonId))}`,
+      { headers },
+    );
+    if (!res.ok) return false;
+    const data = await res.json();
+    const items = Array.isArray(data?.items) ? data.items : [];
+    const bookmarkedIds = Array.isArray(data?.bookmarkedIds) ? data.bookmarkedIds.map((x) => String(x)) : [];
+    const aiRatingsRaw = data?.aiRatings && typeof data.aiRatings === "object" ? data.aiRatings : {};
+    const aiRatings = {};
+    Object.entries(aiRatingsRaw).forEach(([k, v]) => {
+      const sid = String(k || "").trim();
+      const rv = Number(v);
+      if (!sid || !Number.isFinite(rv)) return;
+      const safe = Math.max(1, Math.min(5, Math.round(rv)));
+      aiRatings[sid] = safe;
+    });
+    setGeneratedAiExamples(
+      items.filter((x) => x && x.id).map((x) => ({
+        id: x.id,
+        title: x.title || "AI-generated variant",
+        prompt: x.prompt || "",
+        answer: x.answer || "",
+        aiPending: Boolean(x.aiPending),
+      })),
+    );
+    setBookmarkedExampleIds(bookmarkedIds);
+    setAiRated(aiRatings);
+    return true;
+  }, [lessonId]);
+
+  useEffect(() => {
+    if (!lessonId) return;
+    let cancelled = false;
+    (async () => {
+      let hydrated = false;
+      try {
+        hydrated = await hydrateAiPracticeSession();
+      } catch {
+        /* noop */
+      } finally {
+        // Enable autosave only after a successful server hydration
+        // to avoid overwriting DB with pre-hydration local defaults.
+        if (!cancelled) setAiExamplesHydrated(Boolean(hydrated));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [lessonId, hydrateAiPracticeSession]);
+
+  useEffect(() => {
+    if (!lessonId || !aiExamplesHydrated) return;
+    const token = getAuthToken();
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    void fetch(`${API_BASE_URL}/api/journey/ai-practice/session/${encodeURIComponent(String(lessonId))}`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ items: generatedAiExamples, bookmarkedIds: bookmarkedExampleIds, aiRatings: aiRated }),
+    }).catch(() => {});
+  }, [lessonId, aiExamplesHydrated, generatedAiExamples, bookmarkedExampleIds, aiRated]);
+
+  const exampleBank = useMemo(() => {
+    const base = (practiceItems || []).map((p, idx) => ({
+      id: p.id ?? `p_${idx}`,
+      title: p.title || `Solved problem ${idx + 1}`,
+      prompt: p.question || "",
+      answer: p.solution || "",
+      aiGenerated: false,
+    }));
+    const deletedSet = new Set(deletedAiExampleIds.map((x) => String(x)));
+    const aiItems = generatedAiExamples
+      .filter((x) => {
+        const sid = String(x?.id || "");
+        return sid ? !deletedSet.has(sid) : true;
+      })
+      .map((x, idx) => ({
+        id: x.id ?? `aip_local_${idx}`,
+        title: x.title || "AI-generated variant",
+        prompt: x.prompt || "",
+        answer: x.answer || "",
+        aiGenerated: true,
+        aiPending: Boolean(x.aiPending),
+      }));
+    return [...base, ...aiItems];
+  }, [practiceItems, generatedAiExamples, deletedAiExampleIds]);
+  const visibleExamples = useMemo(
+    () => exampleBank.slice(0, Math.max(0, Math.min(revealedExampleCount, exampleBank.length))),
+    [exampleBank, revealedExampleCount],
+  );
+  const hasPendingAiExample = useMemo(
+    () => generatedAiExamples.some((item) => Boolean(item?.aiPending)),
+    [generatedAiExamples],
+  );
+
+  useEffect(() => {
+    setCurrentExampleIndex((prev) => Math.max(0, Math.min(prev, Math.max(0, exampleBank.length - 1))));
+    setRevealedExampleCount((prev) => {
+      const baseCount = Math.max(0, practiceItems.length);
+      const max = Math.max(baseCount, exampleBank.length || 0);
+      // Keep revealed count monotonic so restored AI items do not disappear
+      // after refresh when base examples load before hydrated AI session.
+      return Math.max(baseCount, prev || 0, max);
+    });
+  }, [exampleBank.length, practiceItems.length]);
+
+  const handleAddAiExample = useCallback(async () => {
+    if (!lessonId || !practiceItems.length || aiExampleLoading) return;
+    const token = getAuthToken();
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const recentSeedIds = new Set(recentSeedIdsRef.current.slice(-4));
+    const candidates = practiceItems.filter((item) => {
+      const sid = item?.id != null ? String(item.id) : "";
+      return sid ? !recentSeedIds.has(sid) : true;
+    });
+    const pool = candidates.length ? candidates : practiceItems;
+    const seed = pool[Math.floor(Math.random() * pool.length)] || practiceItems[0];
+    if (!seed) return;
+    if (seed?.id != null) {
+      const next = [...recentSeedIdsRef.current, String(seed.id)];
+      recentSeedIdsRef.current = next.slice(-8);
+    }
+
+    const generatedIds = new Set(generatedAiExamples.map((x) => String(x.id || "")));
+
+    const cyclePos = aiAddCycleRef.current % 4;
+    const shouldForceGenerate = cyclePos === 3; // 3 from pool, then 1 new
+    if (!shouldForceGenerate) {
+      try {
+        const excludeIds = Array.from(generatedIds).filter(Boolean).join(",");
+        const picked = await fetch(
+          `${API_BASE_URL}/api/journey/ai-practice/pick?lesson_slug=${encodeURIComponent(String(lessonId))}${excludeIds ? `&exclude_ids=${encodeURIComponent(excludeIds)}` : ""}`,
+          { headers: token ? { Authorization: `Bearer ${token}` } : undefined },
+        );
+        if (picked.ok) {
+          const pj = await picked.json();
+          const pq = pj?.question;
+          if (pq?.id && !generatedIds.has(String(pq.id))) {
+            setDeletedAiExampleIds((prev) => prev.filter((id) => id !== String(pq.id)));
+            setGeneratedAiExamples((prev) => [
+              ...prev,
+              {
+                id: pq.id,
+                title: pq.title || "AI-generated variant",
+                prompt: pq.question || "",
+                answer: pq.solution || "",
+              },
+            ]);
+            const nextCount = Math.max(practiceItems.length, revealedExampleCount + 1);
+            setRevealedExampleCount(nextCount);
+            setCurrentExampleIndex(nextCount - 1);
+            emitJourneyAction("examples.add_ai_question", { nextCount, source: "accepted_pool" });
+            aiAddCycleRef.current += 1;
+            return;
+          }
+        }
+      } catch {
+        /* noop */
+      }
+    }
+
+    const pendingId = `aip_pending_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+    const pendingNextCount = Math.max(practiceItems.length, revealedExampleCount + 1);
+    setGeneratedAiExamples((prev) => [
+      ...prev,
+      {
+        id: pendingId,
+        title: "AI-generated variant",
+        prompt: "",
+        answer: "",
+        aiPending: true,
+      },
+    ]);
+    setRevealedExampleCount(pendingNextCount);
+    setCurrentExampleIndex(pendingNextCount - 1);
+
+    try {
+      setAiExampleLoading(true);
+      const gen = await fetch(`${API_BASE_URL}/api/journey/ai-practice/generate`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ lessonSlug: lessonId, seedProblem: seed }),
+      });
+      if (!gen.ok) {
+        setGeneratedAiExamples((prev) => prev.filter((x) => x.id !== pendingId));
+        setRevealedExampleCount((prev) => Math.max(practiceItems.length, prev - 1));
+        setCurrentExampleIndex((prev) => Math.max(0, prev - 1));
+        return;
+      }
+      const gj = await gen.json();
+      const q = gj?.question;
+      if (!q?.id) {
+        setGeneratedAiExamples((prev) => prev.filter((x) => x.id !== pendingId));
+        setRevealedExampleCount((prev) => Math.max(practiceItems.length, prev - 1));
+        setCurrentExampleIndex((prev) => Math.max(0, prev - 1));
+        return;
+      }
+      setGeneratedAiExamples((prev) =>
+        prev.map((x) =>
+          x.id === pendingId
+            ? {
+                id: q.id,
+                title: q.title || "AI-generated variant",
+                prompt: q.question || "",
+                answer: q.solution || "",
+                aiPending: false,
+              }
+            : x,
+        ),
+      );
+      setDeletedAiExampleIds((prev) => prev.filter((id) => id !== String(q.id)));
+      emitJourneyAction("examples.add_ai_question", { nextCount: pendingNextCount, source: "generated_new" });
+      aiAddCycleRef.current += 1;
+    } catch {
+      setGeneratedAiExamples((prev) => prev.filter((x) => x.id !== pendingId));
+      setRevealedExampleCount((prev) => Math.max(practiceItems.length, prev - 1));
+      setCurrentExampleIndex((prev) => Math.max(0, prev - 1));
+    } finally {
+      setAiExampleLoading(false);
+    }
+  }, [aiExampleLoading, emitJourneyAction, lessonId, practiceItems, revealedExampleCount, generatedAiExamples]);
+
+  const submitAiPracticeRating = useCallback(
+    async (itemId, rating) => {
+      if (!itemId || aiRated[itemId]) return;
+      const safe = Math.max(1, Math.min(5, Number(rating) || 0));
+      if (!safe) return;
+      setAiRated((prev) => ({ ...prev, [itemId]: safe }));
+      try {
+        const token = getAuthToken();
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers.Authorization = `Bearer ${token}`;
+        await fetch(`${API_BASE_URL}/api/journey/ai-practice/${encodeURIComponent(String(itemId))}/rate`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ rating: safe }),
+        });
+      } catch {
+        // keep local state
+      }
+    },
+    [aiRated],
+  );
+
+  const pickAiPracticeRatingDraft = useCallback((itemId, star, event) => {
+    const sid = String(itemId || "").trim();
+    const safeStar = Math.max(1, Math.min(5, Number(star) || 0));
+    if (!sid || !safeStar) return;
+
+    const ratingRoot = event?.currentTarget?.closest?.(".question-ai-rating-pick");
+    if (ratingRoot) {
+      ratingRoot.setAttribute("data-selected-rating", String(safeStar));
+      const nodes = Array.from(ratingRoot.querySelectorAll(".question-ai-star-icon-btn"));
+      nodes.forEach((btn, idx) => {
+        if (idx < safeStar) btn.classList.add("question-ai-star-icon-btn--active");
+        else btn.classList.remove("question-ai-star-icon-btn--active");
+      });
+      const submitBtn = ratingRoot.querySelector(".question-ai-submit-btn");
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }, []);
 
   const hasPersistedQuizAttempt = Boolean(
     progressQuizSummary &&
@@ -257,9 +541,9 @@ export default function JourneyLessonOrchestrator({
           }, 0);
           return () => window.clearTimeout(id);
         }
-        // Deep-link asked for report, but report payload is not hydrated yet.
-        // Keep user on report stage (instead of jumping to quiz) and let data hydrate.
-        if (stage !== STAGES.REPORT) updateStage(STAGES.REPORT);
+        // No quiz report for this lesson — don't open an empty report shell (e.g. after switching from another lesson's review).
+        if (stage !== STAGES.VIDEO) updateStage(STAGES.VIDEO);
+        else onSubPartChanged?.("video");
         return;
       }
       if (stage !== STAGES.REPORT) updateStage(STAGES.REPORT);
@@ -440,18 +724,59 @@ export default function JourneyLessonOrchestrator({
   const quizSeedSummary = useMemo(() => {
     if (completedQuizThisSession || !lastResult) return null;
     const fb = progressQuizSummary?.perQuestionFeedback;
+    const aiQuizRatings = progressQuizSummary?.aiQuizRatings;
     if (fb !== undefined && fb !== null && typeof fb === "object") {
-      return { ...lastResult, perQuestionFeedback: fb };
+      return {
+        ...lastResult,
+        perQuestionFeedback: fb,
+        ...(aiQuizRatings && typeof aiQuizRatings === "object" ? { aiQuizRatings } : {}),
+      };
+    }
+    if (aiQuizRatings && typeof aiQuizRatings === "object") {
+      return { ...lastResult, aiQuizRatings };
     }
     return lastResult;
-  }, [completedQuizThisSession, lastResult, progressQuizSummary?.perQuestionFeedback]);
+  }, [completedQuizThisSession, lastResult, progressQuizSummary?.perQuestionFeedback, progressQuizSummary?.aiQuizRatings]);
   const examplesCatalogText = useMemo(
     () =>
-      EXAMPLE_BANK.map((item, index) => {
+      exampleBank.map((item, index) => {
         const i = index + 1;
         return `Question ${i} title: ${item.title}. Prompt: ${item.prompt}.`;
       }).join(" "),
-    [],
+    [exampleBank],
+  );
+  const toggleExampleBookmark = useCallback((itemId) => {
+    const sid = String(itemId || "").trim();
+    if (!sid) return;
+    setBookmarkedExampleIds((prev) => (prev.includes(sid) ? prev.filter((x) => x !== sid) : [...prev, sid]));
+  }, []);
+  const handleDeleteAiExample = useCallback(
+    async (itemId) => {
+      const sid = String(itemId || "").trim();
+      if (!sid) return;
+      setDeleteAiConfirm(null);
+      setDeletedAiExampleIds((prev) => (prev.includes(sid) ? prev : [...prev, sid]));
+      setGeneratedAiExamples((prev) => prev.filter((x) => String(x.id) !== sid));
+      setBookmarkedExampleIds((prev) => prev.filter((id) => id !== sid));
+      setAiRated((prev) => {
+        const next = { ...prev };
+        delete next[sid];
+        return next;
+      });
+      setCurrentExampleIndex((prev) => Math.max(0, prev - 1));
+      if (!lessonId) return;
+      try {
+        const token = getAuthToken();
+        const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+        await fetch(
+          `${API_BASE_URL}/api/journey/ai-practice/session/${encodeURIComponent(String(lessonId))}/item/${encodeURIComponent(sid)}`,
+          { method: "DELETE", headers },
+        );
+      } catch {
+        /* keep optimistic local state */
+      }
+    },
+    [lessonId],
   );
 
   const saveReportSnapshot = useCallback(() => {
@@ -503,6 +828,18 @@ export default function JourneyLessonOrchestrator({
     });
     return () => window.cancelAnimationFrame(id);
   }, [stage, showTextFallback, notesScrollNonce]);
+
+  useEffect(() => {
+    if (stage !== STAGES.EXAMPLES || !exampleModalOpen) return;
+    const host = exampleModalContentRef.current;
+    if (!host) return;
+    const mj = window.MathJax;
+    if (!mj?.typesetPromise) return;
+    const id = window.requestAnimationFrame(() => {
+      void mj.typesetPromise([host]).catch(() => {});
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [stage, exampleModalOpen, currentExampleIndex, aiRated]);
 
   const leaveReportFor = useCallback(
     (fn) => {
@@ -629,45 +966,67 @@ export default function JourneyLessonOrchestrator({
           <div className="dlp-orch1-example-surface dlp-orch1-example-surface--card">
             <section className="dlp-orch1-example-center">
               <p className="dlp-orch1-example-counter">
-                Solved question {currentExampleIndex + 1} of {Math.max(1, revealedExampleCount)}
+                Solved questions: {visibleExamples.length}
               </p>
-              <div className="dlp-orch1-example-card-wrap">
-                <button
-                  type="button"
-                  className="dlp-orch1-example-arrow dlp-orch1-example-arrow--left"
-                  onClick={() => {
-                    emitJourneyAction("examples.previous");
-                    setCurrentExampleIndex((prev) => Math.max(0, prev - 1));
-                  }}
-                  disabled={currentExampleIndex <= 0}
-                  aria-label="Previous solved question"
-                >
-                  &#8249;
-                </button>
-                <div className="question-card dlp-orch1-example-card">
-                <h3>{EXAMPLE_BANK[currentExampleIndex]?.title}</h3>
-                <div className="question-html">
-                  <p>{EXAMPLE_BANK[currentExampleIndex]?.prompt}</p>
-                </div>
-                <details>
-                  <summary>View Answer</summary>
-                  <div className="answer-html">
-                    <p>{EXAMPLE_BANK[currentExampleIndex]?.answer}</p>
-                  </div>
-                </details>
-                </div>
-                <button
-                  type="button"
-                  className="dlp-orch1-example-arrow dlp-orch1-example-arrow--right"
-                  onClick={() => {
-                    emitJourneyAction("examples.next");
-                    setCurrentExampleIndex((prev) => Math.min(Math.max(0, revealedExampleCount - 1), prev + 1));
-                  }}
-                  disabled={currentExampleIndex >= Math.max(0, revealedExampleCount - 1)}
-                  aria-label="Next solved question"
-                >
-                  &#8250;
-                </button>
+              <div className="dlp-orch1-example-grid">
+                {visibleExamples.map((item, index) => {
+                  const isBookmarked = bookmarkedExampleIds.includes(String(item.id));
+                  return (
+                    <button
+                      key={`example-tile-${item.id}-${index}`}
+                      type="button"
+                      className={`dlp-orch1-example-tile${item.aiGenerated ? " dlp-orch1-example-tile--ai" : ""}${
+                        item.aiPending ? " dlp-orch1-example-tile--pending" : ""
+                      }`}
+                      onClick={() => {
+                        setCurrentExampleIndex(index);
+                        setExampleModalOpen(true);
+                      }}
+                    >
+                      {item.aiGenerated ? (
+                        <div className="dlp-orch1-example-tile-meta">
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            className="dlp-orch1-example-tile-delete"
+                            aria-label="Delete this AI example"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setDeleteAiConfirm({
+                                id: String(item.id || ""),
+                                title: normalizeSolvedTitle(item.title) || `Example ${index + 1}`,
+                              });
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key !== "Enter" && event.key !== " ") return;
+                              event.preventDefault();
+                              event.stopPropagation();
+                              setDeleteAiConfirm({
+                                id: String(item.id || ""),
+                                title: normalizeSolvedTitle(item.title) || `Example ${index + 1}`,
+                              });
+                            }}
+                          >
+                            -
+                          </span>
+                          <span className="dlp-orch1-example-tile-ai-tag">AI</span>
+                        </div>
+                      ) : null}
+                      <span className="dlp-orch1-example-tile-k">{`Example ${index + 1}`}</span>
+                      {item.aiPending ? (
+                        <span className="dlp-orch1-example-tile-pending">
+                          <span className="dlp-orch1-example-tile-pending-dot" />
+                          Generating a new AI example...
+                        </span>
+                      ) : (
+                        <span className="dlp-orch1-example-tile-title">
+                          {normalizeSolvedTitle(item.title) || "Solved question"}
+                        </span>
+                      )}
+                      {isBookmarked ? <span className="dlp-orch1-example-tile-mark">Bookmarked</span> : null}
+                    </button>
+                  );
+                })}
               </div>
             </section>
           </div>
@@ -685,20 +1044,177 @@ export default function JourneyLessonOrchestrator({
             <button
               type="button"
               className="dlp-orch1-btn dlp-orch1-btn--ghost"
-              onClick={() => {
-                const nextCount = Math.min(revealedExampleCount + 1, EXAMPLE_BANK.length);
-                emitJourneyAction("examples.add_question", { nextCount });
-                setRevealedExampleCount(nextCount);
-                if (nextCount > revealedExampleCount) setCurrentExampleIndex(nextCount - 1);
-              }}
-              disabled={revealedExampleCount >= EXAMPLE_BANK.length}
-              style={revealedExampleCount >= EXAMPLE_BANK.length ? { opacity: 0.5, cursor: "not-allowed" } : undefined}
+              onClick={() => void handleAddAiExample()}
+              disabled={!practiceItems.length || aiExampleLoading || hasPendingAiExample}
+              style={
+                !practiceItems.length || aiExampleLoading || hasPendingAiExample
+                  ? { opacity: 0.5, cursor: "not-allowed" }
+                  : undefined
+              }
             >
-              Add Question
+              Add AI Example
             </button>
             <button type="button" className="dlp-orch1-btn dlp-orch1-btn--primary" onClick={requestFreshQuizWithConfirm}>
               Continue
             </button>
+          </div>
+        </div>
+      ) : null}
+
+      {stage === STAGES.EXAMPLES && exampleModalOpen ? (
+        <div className="dlp-orch1-modal-root" role="dialog" aria-modal="true" aria-labelledby="dlp-example-modal-title">
+          <button
+            type="button"
+            className="dlp-orch1-modal-backdrop"
+            aria-label="Close example dialog"
+            onClick={() => setExampleModalOpen(false)}
+          />
+          <div ref={exampleModalContentRef} className="dlp-orch1-modal-card dlp-orch1-example-modal-card">
+            {exampleBank[currentExampleIndex]?.aiPending ? (
+              <div className="dlp-orch1-ai-loading">
+                <div className="dlp-orch1-ai-loading-dot" />
+                <p>Generating a new AI solved example...</p>
+              </div>
+            ) : (
+              <>
+                <div className="dlp-orch1-example-modal-head">
+                  {(() => {
+                    const modalExampleId = String(exampleBank[currentExampleIndex]?.id || "");
+                    const modalBookmarked = bookmarkedExampleIds.includes(modalExampleId);
+                    return (
+                      <>
+                  <h3 id="dlp-example-modal-title">{`Example ${currentExampleIndex + 1}`}</h3>
+                  <button
+                    type="button"
+                    className={`dlp-orch1-btn dlp-orch1-btn--ghost${
+                      modalBookmarked
+                        ? " dlp-orch1-btn--bookmark-active"
+                        : ""
+                    }`}
+                    onClick={() => toggleExampleBookmark(exampleBank[currentExampleIndex]?.id)}
+                  >
+                    {modalBookmarked ? "Bookmarked" : "Bookmark"}
+                  </button>
+                      </>
+                    );
+                  })()}
+                </div>
+                {exampleBank[currentExampleIndex]?.title ? (
+                  <p className="dlp-orch1-example-subtitle">{normalizeSolvedTitle(exampleBank[currentExampleIndex]?.title)}</p>
+                ) : null}
+                {exampleBank[currentExampleIndex]?.aiGenerated ? <p className="question-ai-chip">AI-generated variant</p> : null}
+                <section className="dlp-orch1-example-modal-block dlp-orch1-example-modal-block--question" aria-label="Question">
+                  <p className="dlp-orch1-example-modal-block-k">Question</p>
+                  <MathHtml
+                    className="question-html"
+                    html={exampleBank[currentExampleIndex]?.prompt || "<p>No solved problem available.</p>"}
+                  />
+                </section>
+                <details className="dlp-orch1-example-answer-details">
+                  <summary>View Answer</summary>
+                  <section className="dlp-orch1-example-modal-block dlp-orch1-example-modal-block--answer" aria-label="Answer">
+                    <p className="dlp-orch1-example-modal-block-k">Answer</p>
+                    <MathHtml className="answer-html" html={exampleBank[currentExampleIndex]?.answer || "<p>No answer yet.</p>"} />
+                  </section>
+                </details>
+                {exampleBank[currentExampleIndex]?.aiGenerated ? (
+                  <div className="question-ai-rating">
+                    {aiRated[exampleBank[currentExampleIndex]?.id] ? (
+                      <p>Thanks for rating: {"★".repeat(aiRated[exampleBank[currentExampleIndex]?.id])}</p>
+                    ) : (
+                      <div className="question-ai-rating-pick" data-selected-rating="0">
+                        <div className="question-ai-stars question-ai-stars--graphic">
+                          {[1, 2, 3, 4, 5].map((star) => {
+                            const itemId = exampleBank[currentExampleIndex]?.id;
+                            return (
+                              <button
+                                key={star}
+                                type="button"
+                                className="question-ai-star-icon-btn"
+                                onClick={(event) => pickAiPracticeRatingDraft(itemId, star, event)}
+                                aria-label={`Choose ${star} star${star > 1 ? "s" : ""}`}
+                              >
+                                <span aria-hidden>★</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <button
+                          type="button"
+                          className="dlp-orch1-btn dlp-orch1-btn--primary question-ai-submit-btn"
+                          onClick={(event) => {
+                            const itemId = exampleBank[currentExampleIndex]?.id;
+                            const ratingRoot = event?.currentTarget?.closest?.(".question-ai-rating-pick");
+                            let draft = Number(ratingRoot?.getAttribute("data-selected-rating") || 0);
+                            if (!draft && ratingRoot) {
+                              draft = ratingRoot.querySelectorAll(".question-ai-star-icon-btn--active").length;
+                            }
+                            if (!draft) return;
+                            void submitAiPracticeRating(itemId, draft);
+                          }}
+                        >
+                          Submit rating
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+                <div className="dlp-orch1-modal-actions dlp-orch1-example-modal-actions">
+                  <button
+                    type="button"
+                    className="dlp-orch1-btn dlp-orch1-btn--ghost"
+                    onClick={() => setCurrentExampleIndex((prev) => Math.max(0, prev - 1))}
+                    disabled={currentExampleIndex <= 0}
+                  >
+                    Previous
+                  </button>
+                  <button type="button" className="dlp-orch1-btn dlp-orch1-btn--ghost" onClick={() => setExampleModalOpen(false)}>
+                    Close
+                  </button>
+                  <button
+                    type="button"
+                    className="dlp-orch1-btn dlp-orch1-btn--primary"
+                    onClick={() =>
+                      setCurrentExampleIndex((prev) => Math.min(Math.max(0, visibleExamples.length - 1), prev + 1))
+                    }
+                    disabled={currentExampleIndex >= Math.max(0, visibleExamples.length - 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {deleteAiConfirm ? (
+        <div className="dlp-orch1-modal-root" role="dialog" aria-modal="true" aria-labelledby="dlp-delete-ai-title">
+          <button
+            type="button"
+            className="dlp-orch1-modal-backdrop"
+            aria-label="Close delete dialog"
+            onClick={() => setDeleteAiConfirm(null)}
+          />
+          <div className="dlp-orch1-modal-card dlp-orch1-delete-ai-modal">
+            <h3 id="dlp-delete-ai-title" className="dlp-orch1-modal-title">
+              Delete AI example?
+            </h3>
+            <p className="dlp-orch1-modal-body">
+              This will remove <strong>{deleteAiConfirm.title}</strong> only from your account session for this lesson.
+            </p>
+            <div className="dlp-orch1-modal-actions">
+              <button type="button" className="dlp-orch1-btn dlp-orch1-btn--ghost" onClick={() => setDeleteAiConfirm(null)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="dlp-orch1-btn dlp-orch1-btn--danger"
+                onClick={() => handleDeleteAiExample(deleteAiConfirm.id)}
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       ) : null}

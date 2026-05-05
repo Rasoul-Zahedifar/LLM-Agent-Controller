@@ -28,6 +28,31 @@ import LockedLessonModal from "./components/LockedLessonModal";
 import ControllerDrawer from "./components/ControllerDrawer";
 import { PageDataContext } from "../../../PageDataContext";
 const JOURNEY_ACTION_EVENT = "journey:action";
+const JOURNEY_LAST_VIEW_KEY = "dlp_journey_last_view_v1";
+
+function readJourneyLastView() {
+  try {
+    const raw = sessionStorage.getItem(JOURNEY_LAST_VIEW_KEY) || "";
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const lessonId = String(parsed?.lessonId || "").trim();
+    const section = String(parsed?.section || "").trim();
+    const subPart = String(parsed?.subPart || "").trim();
+    if (!lessonId) return null;
+    return { lessonId, section, subPart };
+  } catch {
+    return null;
+  }
+}
+
+function writeJourneyLastView(value) {
+  try {
+    if (!value?.lessonId) return;
+    sessionStorage.setItem(JOURNEY_LAST_VIEW_KEY, JSON.stringify(value));
+  } catch {
+    // no-op
+  }
+}
 
 // Custom hook for responsive design
 const useResponsive = () => {
@@ -83,6 +108,8 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   const [lessonSubPart, setLessonSubPart] = useState("video");
   const [journeyQuizLocked, setJourneyQuizLocked] = useState(false);
   const pendingReportRestoreLessonRef = useRef("");
+  /** When switching lessons intentionally (e.g. locked-lesson modal → quiz), avoid resetting guided step to video. */
+  const pendingGuidedSubPartAfterLessonChangeRef = useRef(null);
   const pendingRestoreUrlCleanupRef = useRef(false);
   const emitJourneyAction = useCallback((action, meta = {}) => {
     if (typeof window === "undefined") return;
@@ -413,14 +440,31 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   useEffect(() => {
     if (!lessonsLoaded || !lockedLessonsLoaded || lessons.length === 0) return;
     if (hasAutoNavigatedToLastUnlocked.current) return;
+    if (pendingReportRestoreLessonRef.current) return;
+
+    const savedView = readJourneyLastView();
+    const savedLesson = savedView?.lessonId
+      ? lessons.find((l) => l.id === savedView.lessonId)
+      : null;
+    const canRestoreSavedLesson =
+      Boolean(savedLesson) && isLessonActive(savedLesson) && !lockedLessons[savedLesson.id];
 
     const lastUnlocked = getLastUnlockedLesson();
     const firstActive = getFirstActiveLesson(lessons);
-    const targetLesson = lastUnlocked || firstActive;
+    const targetLesson = canRestoreSavedLesson ? savedLesson : (lastUnlocked || firstActive);
 
     if (targetLesson?.id && targetLesson.id !== activeLesson) {
       setActiveLesson(targetLesson.id);
+    }
+
+    if (canRestoreSavedLesson && savedView) {
+      const allowedSections = new Set(["video", "notes", "qb", "quiz", "suggested"]);
+      const allowedSubParts = new Set(["video", "examples", "quiz", "report"]);
+      setSection(allowedSections.has(savedView.section) ? savedView.section : "video");
+      setLessonSubPart(allowedSubParts.has(savedView.subPart) ? savedView.subPart : "video");
+    } else if (targetLesson?.id && targetLesson.id !== activeLesson) {
       setSection("video");
+      setLessonSubPart("video");
     }
 
     hasAutoNavigatedToLastUnlocked.current = true;
@@ -430,7 +474,13 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     lessons,
     activeLesson,
     getLastUnlockedLesson,
+    lockedLessons,
   ]);
+
+  useEffect(() => {
+    if (!activeLesson) return;
+    writeJourneyLastView({ lessonId: activeLesson, section, subPart: lessonSubPart, ts: Date.now() });
+  }, [activeLesson, section, lessonSubPart]);
 
   const patchJourneyLessonQuizScores = useCallback((lessonId, patch) => {
     if (!lessonId || !patch) return;
@@ -627,6 +677,8 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     emitJourneyAction("lesson.select", { targetLessonId: lessonId });
     setActiveLesson(lessonId);
     setSection("video");
+    // Same-tick as lesson change: avoid one frame with previous step (e.g. report) on a lesson with no report.
+    setLessonSubPart("video");
   }, [emitJourneyAction, lockedLessons, lessons]);
 
   const handleGoToQuizFromModal = () => {
@@ -635,7 +687,11 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     const lastUnlocked = getLastUnlockedLesson();
     if (lastUnlocked) {
       emitJourneyAction("modal.goto_quiz", { targetLessonId: lastUnlocked.id });
+      if (lastUnlocked.id !== activeLesson) {
+        pendingGuidedSubPartAfterLessonChangeRef.current = "quiz";
+      }
       setActiveLesson(lastUnlocked.id);
+      setLessonSubPart("quiz");
       setSection("quiz");
     }
   };
@@ -661,6 +717,11 @@ export default function DeltaLearningShell({ backTo = "/" }) {
         localKeys
           .filter((key) => key.startsWith("dlp_seen_questions_"))
           .forEach((key) => localStorage.removeItem(key));
+      } catch {
+        // no-op
+      }
+      try {
+        sessionStorage.removeItem(JOURNEY_LAST_VIEW_KEY);
       } catch {
         // no-op
       }
@@ -752,7 +813,13 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       return;
     }
     if (prev && prev !== activeLesson) {
-      setLessonSubPart("video");
+      const forced = pendingGuidedSubPartAfterLessonChangeRef.current;
+      if (forced) {
+        pendingGuidedSubPartAfterLessonChangeRef.current = null;
+        setLessonSubPart(forced);
+      } else {
+        setLessonSubPart("video");
+      }
     }
   }, [activeLesson]);
 
@@ -1005,6 +1072,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
         {/* Main content */}
         <div style={{ flex: 1, overflow: "hidden" }}>
           <JourneyLessonOrchestrator
+            key={lesson.id}
             lessonId={lesson.id}
             videoURL={VIDEO_URLS[lesson.id]?.videoURL}
             voiceGender={VIDEO_URLS[lesson.id]?.voiceGender || "male"}

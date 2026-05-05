@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import fetchInstance from '../../../api/fetchInstance';
+import { API_BASE_URL } from '../../../constants/constants';
 import {
   buildLocksFromQuizScores,
   fetchJourneyLessons,
@@ -150,7 +151,7 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
   const fetchQuestions = async () => {
     try {
       const [response, { unlockedIds, preferredCategoryOrder }] = await Promise.all([
-        fetch('/content/question-bank.json'),
+        fetch(`${API_BASE_URL}/api/education/daily-question-bank`),
         getDailyQuestionContext(),
       ]);
       if (!response.ok) {

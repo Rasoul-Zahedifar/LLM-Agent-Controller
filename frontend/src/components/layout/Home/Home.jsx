@@ -464,9 +464,16 @@ const Home = () => {
               username={username}
               openAvatarEditorRequest={avatarEditorRequest}
             />
-            <div className="home-left-coming-soon" aria-label="Coming soon">
+            <div
+              className="home-left-coming-soon"
+              aria-label="Coming soon: community question creation"
+            >
               <span className="home-left-coming-soon-kicker">Update</span>
               <span className="home-left-coming-soon-title">Coming Soon</span>
+              <p className="home-left-coming-soon-desc">
+                We&apos;re planning a <strong>question creation</strong> space where you can propose and
+                craft items for our bank—so learners help grow the library with us.
+              </p>
             </div>
             <LeaderboardTable currentUsername={username} loading={scoreLoading} />
           </div>

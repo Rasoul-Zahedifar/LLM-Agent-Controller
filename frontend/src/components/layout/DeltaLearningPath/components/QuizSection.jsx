@@ -1,7 +1,8 @@
-﻿// frontend/src/components/layout/DeltaLearningPath/components/QuizSection.jsx
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+// frontend/src/components/layout/DeltaLearningPath/components/QuizSection.jsx
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useFetchJson from "../../../../hooks/useFetchJson";
 import fetchInstance from "../../../../api/fetchInstance";
+import MathHtml from "../../../common/MathHtml";
 import { API_BASE_URL, STORAGE_KEYS } from "../../../../constants/constants";
 import {
   getClientLocaleTimezone,
@@ -45,12 +46,6 @@ const ensureMathJax = () => {
   }
 };
 
-const typesetMath = () => {
-  if (window.MathJax && window.MathJax.typesetPromise) {
-    window.MathJax.typesetPromise();
-  }
-};
-
 const useResponsive = () => {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -74,8 +69,136 @@ const getAuthToken = () =>
   localStorage.getItem("admin_token") ||
   "";
 
+const shuffleInPlace = (arr) => {
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i];
+    arr[i] = arr[j];
+    arr[j] = t;
+  }
+  return arr;
+};
+
+/** Prefer middle third so AI slots feel "between" other items, not the very first screen. */
+const pickMiddleAiIndices = (n, maxSlots) => {
+  if (n < 2 || maxSlots <= 0) return [];
+  const slots = Math.min(maxSlots, Math.max(1, Math.floor(n / 2)));
+  if (n <= 3) {
+    const mid = Math.floor(n / 2);
+    return Array.from(new Set([mid])).slice(0, slots);
+  }
+  const lo = Math.max(1, Math.floor(n / 3));
+  const hi = Math.min(n - 2, Math.ceil((2 * n) / 3));
+  const pool = [];
+  for (let i = lo; i <= hi; i += 1) pool.push(i);
+  shuffleInPlace(pool);
+  return pool.slice(0, slots);
+};
+
+const getAdaptiveAiCap = (questionCount) => {
+  const n = Math.max(0, Number(questionCount) || 0);
+  if (n <= 4) return 2;
+  if (n <= 5) return 2;
+  if (n <= 7) return 3;
+  if (n <= 8) return 4;
+  return Math.floor(n / 2);
+};
+
+const seedHasImage = (q) => /<img\b/i.test(String(q?.question || ""));
+
+const mapRowToQuestion = (row) => ({
+  id: row.id,
+  question: row.question,
+  options: row.options,
+  correct_option: row.correctOptionIndex,
+  solution: row.solution || "",
+  time_limit_seconds: row.timeLimitSeconds,
+  aiGenerated: Boolean(row.aiGenerated),
+});
+
+async function rebuildQuestionsFromSummary(questionResults, bank, token) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const out = [];
+  for (const row of questionResults) {
+    if (Array.isArray(row.options) && row.options.length >= 2) {
+      out.push(mapRowToQuestion(row));
+      continue;
+    }
+    const b = bank.find((x) => String(x.id) === String(row.id));
+    if (b) {
+      out.push({ ...b });
+      continue;
+    }
+    if (String(row.id).startsWith("aiq_") && token) {
+      try {
+        const r = await fetch(`${API_BASE_URL}/api/journey/ai-quiz/item/${encodeURIComponent(row.id)}`, {
+          headers,
+        });
+        if (r.ok) {
+          const j = await r.json();
+          if (j?.question?.options?.length) {
+            out.push({ ...j.question, aiGenerated: true });
+            continue;
+          }
+        }
+      } catch {
+        /* noop */
+      }
+    }
+    out.push({
+      id: row.id,
+      question: row.question || `<p>${String(row.questionText || "").replace(/</g, "")}</p>`,
+      options: ["(Review unavailable)", "—", "—", "—"],
+      correct_option: 0,
+      solution: row.solution || "",
+      aiGenerated: Boolean(row.aiGenerated),
+    });
+  }
+  return out;
+}
+
+/** One AI slot: try accepted pool, then generate. Used in parallel while the user works earlier questions. */
+async function fetchAiSlotReplacement(lessonId, seed, token) {
+  const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+
+  let replacement = null;
+  try {
+    const pickRes = await fetch(
+      `${API_BASE_URL}/api/journey/ai-quiz/pick?lesson_slug=${encodeURIComponent(lessonId)}`,
+      { headers },
+    );
+    if (pickRes.ok) {
+      const pj = await pickRes.json();
+      if (pj?.question?.options?.length) replacement = pj.question;
+    }
+  } catch {
+    /* noop */
+  }
+
+  if (!replacement) {
+    try {
+      const genRes = await fetch(`${API_BASE_URL}/api/journey/ai-quiz/generate`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ lessonSlug: lessonId, seedQuestion: seed }),
+      });
+      if (genRes.ok) {
+        const gj = await genRes.json();
+        if (gj?.question?.options?.length) replacement = gj.question;
+      }
+    } catch {
+      /* noop */
+    }
+  }
+
+  return replacement;
+}
+
 /** Explicit "prefer not to answer" — not a real option index (options are 0..n-1). */
 const ANSWER_SKIP = -1;
+const MIN_ADAPTIVE_QUESTIONS = 4;
+const MAX_ADAPTIVE_QUESTIONS = 8;
 
 const stripHtml = (input = "") =>
   String(input)
@@ -114,13 +237,21 @@ export default function QuizSection({
   onQuizSessionPersist = null,
 }) {
   const { isMobile } = useResponsive();
-  const quizData = useFetchJson("/content/quiz.json");
+  const quizData = useFetchJson(`${API_BASE_URL}/api/education/quiz`);
   const quizSectionData = useMemo(() => {
     return quizData?.sections?.find((item) => item?.course === lessonId) || null;
   }, [quizData, lessonId]);
 
-  /** Same order as content file — each new run starts from Q1 with no "seen" reshuffle. */
-  const quizQuestions = useMemo(() => quizSectionData?.problems ?? [], [quizSectionData]);
+  const bankProblems = useMemo(() => quizSectionData?.problems ?? [], [quizSectionData]);
+
+  const [quizQuestions, setQuizQuestions] = useState([]);
+  const [preparingQuiz, setPreparingQuiz] = useState(false);
+
+  const restoreSig = useMemo(() => {
+    const pr = initialCompletedSummary?.questionResults;
+    if (!Array.isArray(pr) || !pr.length) return "";
+    return `${pr.length}:${pr.map((r) => `${r.id}`).join(",")}`;
+  }, [initialCompletedSummary]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -134,6 +265,41 @@ export default function QuizSection({
   const [hasNotified, setHasNotified] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [timeExpiredMap, setTimeExpiredMap] = useState({});
+  const [aiRatedIds, setAiRatedIds] = useState({});
+  const [aiRatingDrafts, setAiRatingDrafts] = useState({});
+
+  const checkedCount = useMemo(() => {
+    let c = 0;
+    for (const q of quizQuestions) {
+      if (checkedMap[q.id]) c += 1;
+    }
+    return c;
+  }, [checkedMap, quizQuestions]);
+
+  const correctCheckedCount = useMemo(() => {
+    let c = 0;
+    for (const q of quizQuestions) {
+      if (!checkedMap[q.id]) continue;
+      const sel = answers[q.id];
+      if (sel === ANSWER_SKIP) continue;
+      if (timeExpiredMap[q.id]) continue;
+      if (sel === q.correct_option) c += 1;
+    }
+    return c;
+  }, [answers, checkedMap, timeExpiredMap, quizQuestions]);
+
+  const shouldContinueAdaptive = useCallback(
+    (count, correct) => {
+      const totalCap = Math.min(MAX_ADAPTIVE_QUESTIONS, quizQuestions.length);
+      if (count < MIN_ADAPTIVE_QUESTIONS) return true;
+      if (count >= totalCap) return false;
+      const rate = count > 0 ? correct / count : 0;
+      if (rate >= 0.8) return count < totalCap;
+      if (rate >= 0.6) return count < Math.min(totalCap, 7);
+      return count < Math.min(totalCap, 6);
+    },
+    [quizQuestions.length],
+  );
 
   /** Per-question wall-clock seconds until submit/timeout (for end-of-quiz coaching). */
   const timingRef = useRef({ starts: {}, commits: {} });
@@ -148,6 +314,8 @@ export default function QuizSection({
   checkedMapRef.current = checkedMap;
   const feedbackMapRef = useRef(feedbackMap);
   feedbackMapRef.current = feedbackMap;
+  const quizQuestionsRef = useRef(quizQuestions);
+  quizQuestionsRef.current = quizQuestions;
 
   const serializeFeedbackMap = useCallback((map) => {
     if (!map || typeof map !== "object") return {};
@@ -156,6 +324,20 @@ export default function QuizSection({
       if (v == null) continue;
       out[String(k)] = v;
     }
+    return out;
+  }, []);
+
+  const serializeAiQuizRatings = useCallback((ratings) => {
+    if (!ratings || typeof ratings !== "object") return {};
+    const allowedIds = new Set(quizQuestionsRef.current.map((q) => String(q.id)));
+    const out = {};
+    Object.entries(ratings).forEach(([qid, value]) => {
+      const sid = String(qid || "").trim();
+      const rv = Number(value);
+      if (!sid || !allowedIds.has(sid) || !Number.isFinite(rv)) return;
+      const safe = Math.max(1, Math.min(5, Math.round(rv)));
+      out[sid] = safe;
+    });
     return out;
   }, []);
 
@@ -173,14 +355,8 @@ export default function QuizSection({
     [],
   );
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      typesetMath();
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [currentIndex, quizQuestions, answers, checkedMap, feedbackMap, summary, quizFinished]);
-
-  useEffect(() => {
+  /** Layout: clear finished/summary state before persist effect runs with a new `lessonId`. */
+  useLayoutEffect(() => {
     clearSeenQuestionsCache(lessonId);
     lastSeedSigRef.current = null;
     if (latePersistTimeoutRef.current) {
@@ -198,9 +374,116 @@ export default function QuizSection({
     setQuizFinished(false);
     setHasNotified(false);
     setTimeExpiredMap({});
+    setQuizQuestions([]);
+    setAiRatedIds({});
+    setAiRatingDrafts({});
     timingRef.current = { starts: {}, commits: {} };
     expiryHandledRef.current = {};
   }, [lessonId, resetKey]);
+
+  useLayoutEffect(() => {
+    if (quizData === null) return;
+
+    if (!bankProblems.length) {
+      setQuizQuestions([]);
+      setPreparingQuiz(false);
+      return;
+    }
+
+    if (
+      !restoreSig &&
+      !initialCompletedSummary &&
+      quizQuestionsRef.current.length > 0 &&
+      (quizFinished || summary)
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const runRestore = async () => {
+      const token = getAuthToken();
+      const pr = initialCompletedSummary?.questionResults || [];
+      try {
+        const rebuilt = await rebuildQuestionsFromSummary(pr, bankProblems, token);
+        if (cancelled) return;
+        setQuizQuestions(rebuilt);
+      } catch {
+        if (!cancelled) {
+          const fb = [...bankProblems];
+          shuffleInPlace(fb);
+          setQuizQuestions(fb);
+        }
+      } finally {
+        if (!cancelled) setPreparingQuiz(false);
+      }
+    };
+
+    if (restoreSig) {
+      setPreparingQuiz(true);
+      void runRestore();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const token = getAuthToken();
+    const list = shuffleInPlace([...bankProblems]).slice(0, MAX_ADAPTIVE_QUESTIONS).map((q) => ({ ...q }));
+    const nextList = list;
+
+    const aiTargets = [];
+    if (token) {
+      const aiCap = getAdaptiveAiCap(nextList.length);
+      const aiSlots = Math.max(0, aiCap);
+      for (const i of pickMiddleAiIndices(nextList.length, aiSlots)) {
+        const seed = nextList[i];
+        if (!seed || seedHasImage(seed)) continue;
+        aiTargets.push({ index: i, seedId: seed.id, seed: { ...seed } });
+      }
+    }
+
+    setQuizQuestions(nextList);
+    setPreparingQuiz(false);
+
+    for (const t of aiTargets) {
+      void (async () => {
+        const replacement = await fetchAiSlotReplacement(lessonId, t.seed, token);
+        if (cancelled) return;
+        setQuizQuestions((prev) => {
+          const cur = prev[t.index];
+          if (!cur || String(cur.id) !== String(t.seedId)) return prev;
+          if (answersRef.current[t.seedId] !== undefined) return prev;
+          if (checkedMapRef.current[t.seedId]) return prev;
+          if (!replacement?.options?.length) return prev;
+          const tl = replacement.time_limit_seconds ?? t.seed.time_limit_seconds;
+          return prev.map((q, idx) =>
+            idx === t.index
+              ? {
+                  ...replacement,
+                  id: replacement.id,
+                  aiGenerated: true,
+                  time_limit_seconds:
+                    tl != null && Number(tl) > 0 ? Number(tl) : t.seed.time_limit_seconds,
+                }
+              : q,
+          );
+        });
+      })();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    quizData,
+    bankProblems,
+    lessonId,
+    resetKey,
+    restoreSig,
+    initialCompletedSummary,
+    quizFinished,
+    summary,
+  ]);
 
   useEffect(() => {
     if (!initialCompletedSummary || quizQuestions.length === 0) return;
@@ -221,6 +504,8 @@ export default function QuizSection({
     const defLim = Math.max(1, Number(quizSectionData?.default_time_limit_seconds) || 90);
     const commits = {};
     const expiryHandled = {};
+    const rawAiRatings = s.aiQuizRatings && typeof s.aiQuizRatings === "object" ? s.aiQuizRatings : {};
+    const nextAiRatings = {};
 
     for (const row of pr) {
       if (row?.id === undefined || row?.id === null) continue;
@@ -238,6 +523,10 @@ export default function QuizSection({
 
       const qq = quizQuestions.find((q) => q.id === qid || String(q.id) === String(qid));
       const lim = qq ? Math.max(1, Number(qq.time_limit_seconds) || defLim) : defLim;
+      const restoredRating = Number(rawAiRatings[String(qid)]);
+      if (Number.isFinite(restoredRating)) {
+        nextAiRatings[qid] = Math.max(1, Math.min(5, Math.round(restoredRating)));
+      }
       if (typeof row.timeToAnswerSeconds === "number") {
         commits[qid] = row.timeToAnswerSeconds;
       } else if (row.isTimedOut) {
@@ -253,6 +542,7 @@ export default function QuizSection({
     setAnswers(nextAnswers);
     setCheckedMap(nextChecked);
     setTimeExpiredMap(nextExpired);
+    setAiRatedIds(nextAiRatings);
 
     const rawFb = s.perQuestionFeedback;
     if (rawFb && typeof rawFb === "object") {
@@ -271,9 +561,11 @@ export default function QuizSection({
       setRemainingSeconds(ce0 != null ? Math.max(0, lim0 - ce0) : 0);
     }
 
-  }, [lessonId, resetKey, initialCompletedSummary, quizQuestions.length, quizSectionData]);
+  }, [lessonId, resetKey, initialCompletedSummary, quizQuestions, quizSectionData]);
 
-  const currentQuestion = quizQuestions[currentIndex] || null;
+  const visibleQuestionCount = quizFinished && summary?.total ? Math.max(1, Math.min(summary.total, quizQuestions.length)) : quizQuestions.length;
+  const visibleQuestions = quizQuestions.slice(0, visibleQuestionCount);
+  const currentQuestion = visibleQuestions[currentIndex] || null;
   const currentQuestionId = currentQuestion?.id;
   const fallbackTimeLimit = Number(quizSectionData?.default_time_limit_seconds) || 90;
   const currentQuestionTimeLimit = Number(currentQuestion?.time_limit_seconds) || fallbackTimeLimit;
@@ -304,6 +596,56 @@ export default function QuizSection({
     },
     [currentIndex, currentQuestion?.id, lessonId],
   );
+
+  useEffect(() => {
+    if (!quizFinished) return;
+    setCurrentIndex((prev) => Math.max(0, Math.min(prev, Math.max(0, visibleQuestionCount - 1))));
+  }, [quizFinished, visibleQuestionCount]);
+
+  const submitAiQuestionVote = useCallback(
+    async (rating) => {
+      const id = currentQuestion?.id;
+      if (!currentQuestion?.aiGenerated || id === undefined || id === null) return;
+      if (aiRatedIds[id]) return;
+      const safeRating = Math.max(1, Math.min(5, Number(rating) || 0));
+      if (!safeRating) return;
+      setAiRatedIds((prev) => ({ ...prev, [id]: safeRating }));
+      try {
+        const token = getAuthToken();
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers.Authorization = `Bearer ${token}`;
+        await fetch(`${API_BASE_URL}/api/journey/ai-quiz/${encodeURIComponent(String(id))}/rate`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ rating: safeRating }),
+        });
+      } catch {
+        /* keep local rating state; server may be offline */
+      }
+    },
+    [aiRatedIds, currentQuestion?.aiGenerated, currentQuestion?.id],
+  );
+
+  useEffect(() => {
+    if (!quizFinished || !summary?.total) return;
+    onQuizSessionPersist?.({
+      lessonSlug: lessonId,
+      score: summary.score,
+      total: summary.total,
+      percentage: summary.percentage,
+      lastResult: summary,
+      perQuestionFeedback: serializeFeedbackMap(feedbackMapRef.current),
+      aiQuizRatings: serializeAiQuizRatings(aiRatedIds),
+    });
+  }, [
+    aiRatedIds,
+    lessonId,
+    onQuizSessionPersist,
+    quizFinished,
+    serializeAiQuizRatings,
+    serializeFeedbackMap,
+    summary,
+  ]);
 
   useEffect(() => {
     if (!currentQuestion || quizFinished) return;
@@ -597,7 +939,7 @@ export default function QuizSection({
   };
 
   const goToNextQuestion = () => {
-    if (currentIndex >= quizQuestions.length - 1) return;
+    if (currentIndex >= visibleQuestions.length - 1) return;
     emitJourneyAction("quiz.next_question");
     setSubmitNotice("");
     setCurrentIndex((prev) => prev + 1);
@@ -610,8 +952,10 @@ export default function QuizSection({
     setCurrentIndex((prev) => prev - 1);
   };
 
-  const buildSummary = () => {
-    const questionResults = quizQuestions.map((q, idx) => {
+  const buildSummary = (effectiveTotal = quizQuestions.length) => {
+    const clampedTotal = Math.max(0, Math.min(Number(effectiveTotal) || 0, quizQuestions.length));
+    const scopedQuestions = quizQuestions.slice(0, clampedTotal);
+    const questionResults = scopedQuestions.map((q, idx) => {
       const selectedOptionIndex = answers[q.id];
       const isSkipped = selectedOptionIndex === ANSWER_SKIP;
       const isAnswered = selectedOptionIndex !== undefined;
@@ -637,6 +981,9 @@ export default function QuizSection({
         question: q.question,
         questionText: stripHtml(q.question || `Question ${idx + 1}`),
         solution: q.solution,
+        options: q.options,
+        timeLimitSeconds: q.time_limit_seconds,
+        aiGenerated: Boolean(q.aiGenerated),
         isTimedOut,
         isSkipped,
         timeToAnswerSeconds:
@@ -663,13 +1010,16 @@ export default function QuizSection({
   };
 
   const saveAnswersToDatabase = async (questionResults) => {
-    const answersToSave = questionResults.map((item) => ({
+    const bankOnly = (questionResults || []).filter((item) => !String(item.id).startsWith("aiq_"));
+    const answersToSave = bankOnly.map((item) => ({
       course_slug: lessonId,
-      question_id: item.id,
+      question_id: typeof item.id === "number" ? item.id : parseInt(String(item.id), 10),
       user_answer: item.isSkipped ? -2 : item.selectedOptionIndex !== undefined ? item.selectedOptionIndex : -1,
       correct_answer: item.correctOptionIndex,
       score: item.isCorrect ? 5 : 0,
-    }));
+    })).filter((row) => Number.isFinite(row.question_id));
+
+    if (!answersToSave.length) return;
 
     try {
       await fetchInstance("/api/grade/save-answers", "POST", { answers: answersToSave });
@@ -688,7 +1038,8 @@ export default function QuizSection({
 
     setSubmitNotice("");
     emitJourneyAction("quiz.finish");
-    const result = buildSummary();
+    const effectiveTotal = Math.max(checkedCount, currentIndex + 1);
+    const result = buildSummary(effectiveTotal);
     setSummary(result);
     setQuizFinished(true);
 
@@ -708,6 +1059,7 @@ export default function QuizSection({
         percentage: result.percentage,
         lastResult: result,
         perQuestionFeedback: serializeFeedbackMap(feedbackMapRef.current),
+        aiQuizRatings: serializeAiQuizRatings(aiRatedIds),
       });
     };
     queueMicrotask(persistOnce);
@@ -724,6 +1076,14 @@ export default function QuizSection({
     return (
       <div className="dlp-qz-root">
         <div className="dlp-qz-card dlp-qz-card--message">Loading quiz…</div>
+      </div>
+    );
+  }
+
+  if (preparingQuiz) {
+    return (
+      <div className="dlp-qz-root">
+        <div className="dlp-qz-card dlp-qz-card--message">Preparing adaptive quiz…</div>
       </div>
     );
   }
@@ -751,34 +1111,31 @@ export default function QuizSection({
       ? Math.max(0, limitForTimer - committedElapsed)
       : 0
     : remainingSeconds;
+  const reviewTotal = summary?.total || Math.max(checkedCount, currentIndex + 1, 1);
+  const reachedAdaptiveEndNow =
+    !quizFinished &&
+    currentChecked &&
+    (currentIndex === quizQuestions.length - 1 || !shouldContinueAdaptive(checkedCount, correctCheckedCount));
+  const progressPercent = quizFinished
+    ? Math.max(6, Math.min(100, Math.round(((currentIndex + 1) / Math.max(1, reviewTotal)) * 100)))
+    : reachedAdaptiveEndNow
+      ? 100
+    : Math.max(
+        6,
+        Math.min(
+          94,
+          Math.round(
+            ((Math.max(checkedCount, currentIndex) + 1) / Math.max(1, Math.min(MAX_ADAPTIVE_QUESTIONS, quizQuestions.length))) * 100,
+          ),
+        ),
+      );
 
   return (
     <div className={`dlp-qz-root${isMobile ? " dlp-qz-root--narrow" : ""}`}>
       <div className={`dlp-qz-card${isMobile ? " dlp-qz-card--narrow" : ""}`}>
-        <div
-          style={{
-            marginBottom: 16,
-            padding: "10px 12px",
-            borderRadius: 12,
-            border: "1px solid rgba(79,70,229,0.2)",
-            background: "linear-gradient(135deg, rgba(79,70,229,0.08), rgba(37,99,235,0.06))",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 10,
-          }}
-        >
-          <strong style={{ fontSize: 15, color: "#3730a3" }}>Adaptive Quiz Session</strong>
-          <span
-            style={{
-              fontSize: 12,
-              color: "#475569",
-              background: "rgba(255,255,255,0.75)",
-              border: "1px solid rgba(79,70,229,0.18)",
-              borderRadius: 999,
-              padding: "4px 10px",
-            }}
-          >
+        <div className="dlp-qz-session-head">
+          <strong className="dlp-qz-session-title">Adaptive Quiz Session</strong>
+          <span className="dlp-qz-session-badge">
             {summary ? `Score: ${summary.score}/${summary.total}` : "Questions adapt to your answers"}
           </span>
         </div>
@@ -802,27 +1159,24 @@ export default function QuizSection({
         </div>
 
         <div style={{ marginBottom: 16 }}>
-          <div
-            style={{
-              marginBottom: 8,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "4px 10px",
-              borderRadius: 999,
-              border: "1px solid rgba(79,70,229,0.22)",
-              background: "rgba(79,70,229,0.08)",
-              color: "#3730a3",
-              fontSize: 12,
-              fontWeight: 700,
-            }}
-          >
-            Question {currentIndex + 1} of {quizQuestions.length}
+          <div className="dlp-qz-progress-block" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
+            <div className="dlp-qz-progress-head">
+              <span className="dlp-qz-progress-label">Your progress</span>
+              <span className="dlp-qz-progress-value">{progressPercent}%</span>
+            </div>
+            <div className="dlp-qz-progress-track">
+              <span className="dlp-qz-progress-fill" style={{ width: `${progressPercent}%` }} />
+            </div>
           </div>
-          <div
-            className="quiz-question-html q-title"
-            dangerouslySetInnerHTML={{ __html: currentQuestion?.question || "" }}
-          />
+          <div className="dlp-qz-question-chip">
+            Question {currentIndex + 1}
+            {currentQuestion?.aiGenerated ? (
+              <span className="dlp-qz-ai-chip" title="This item was generated or pooled from AI variants for extra practice.">
+                AI-generated
+              </span>
+            ) : null}
+          </div>
+          <MathHtml className="quiz-question-html q-title" html={currentQuestion?.question || ""} />
         </div>
 
         <div className={`dlp-qz-options-grid${isMobile ? " dlp-qz-options-grid--1col" : ""}`}>
@@ -850,7 +1204,7 @@ export default function QuizSection({
                 }
               >
                 <strong className="dlp-qz-option-letter">{String.fromCharCode(65 + idx)}.</strong>
-                <span className="dlp-qz-option-text">{option}</span>
+                <MathHtml tag="span" className="dlp-qz-option-text" html={option} />
                 {isCorrectOption ? <span className="dlp-qz-option-badge dlp-qz-option-badge--ok">[Correct]</span> : null}
                 {isWrongSelected ? (
                   <span className="dlp-qz-option-badge dlp-qz-option-badge--bad">[Incorrect]</span>
@@ -880,7 +1234,7 @@ export default function QuizSection({
               </button>
             </div>
             <div className="dlp-qz-nav-col dlp-qz-nav-col--end">
-              {currentIndex < quizQuestions.length - 1 ? (
+              {currentIndex < visibleQuestions.length - 1 ? (
                 <button type="button" className="dlp-qz-nav-btn dlp-qz-nav-btn--next" onClick={goToNextQuestion}>
                   Next Question
                 </button>
@@ -922,13 +1276,17 @@ export default function QuizSection({
               </div>
             ) : null}
 
-            {currentChecked && !quizFinished && currentIndex === quizQuestions.length - 1 ? (
+            {currentChecked &&
+            !quizFinished &&
+            (currentIndex === quizQuestions.length - 1 || !shouldContinueAdaptive(checkedCount, correctCheckedCount)) ? (
               <button type="button" className="dlp-qz-nav-btn dlp-qz-nav-btn--finish" onClick={handleFinishQuiz}>
                 Finish Quiz
               </button>
             ) : null}
 
-            {(currentChecked || quizFinished) && currentIndex < quizQuestions.length - 1 ? (
+            {(currentChecked || quizFinished) &&
+            currentIndex < visibleQuestions.length - 1 &&
+            (quizFinished || shouldContinueAdaptive(checkedCount, correctCheckedCount)) ? (
               <button type="button" className="dlp-qz-nav-btn dlp-qz-nav-btn--next" onClick={goToNextQuestion}>
                 Next Question
               </button>
@@ -1005,6 +1363,65 @@ export default function QuizSection({
             ) : null}
             {!currentFeedbackLoading && currentFeedbackEntry?.kind === "text" ? (
               <p style={{ margin: "0 0 10px", whiteSpace: "pre-wrap", lineHeight: 1.55 }}>{currentFeedbackEntry.value}</p>
+            ) : null}
+
+            {currentQuestion?.aiGenerated && currentQuestionId !== undefined ? (
+              <div
+                style={{
+                  marginTop: 14,
+                  paddingTop: 12,
+                  borderTop: "1px solid rgba(15,23,42,0.12)",
+                }}
+              >
+                <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700, color: "#334155" }}>
+                  Was this AI-generated question clear and fair?
+                </p>
+                {aiRatedIds[currentQuestionId] ? (
+                  <p style={{ margin: 0, fontSize: 12, color: "#475569" }}>
+                    Thanks — your feedback improves the question pool. Your rating: {aiRatedIds[currentQuestionId]}/5
+                    {" "}
+                    {"★".repeat(aiRatedIds[currentQuestionId])}
+                  </p>
+                ) : (
+                  <div className="question-ai-rating">
+                    <div className="question-ai-rating-pick" data-selected-rating={String(aiRatingDrafts[currentQuestionId] || 0)}>
+                      <div className="question-ai-stars question-ai-stars--graphic">
+                        {[1, 2, 3, 4, 5].map((star) => {
+                          const draft = aiRatingDrafts[currentQuestionId] || 0;
+                          return (
+                            <button
+                              key={star}
+                              type="button"
+                              className={`question-ai-star-icon-btn${star <= draft ? " question-ai-star-icon-btn--active" : ""}`}
+                              onClick={() =>
+                                setAiRatingDrafts((prev) => ({
+                                  ...prev,
+                                  [currentQuestionId]: star,
+                                }))
+                              }
+                              aria-label={`Choose ${star} star${star > 1 ? "s" : ""}`}
+                            >
+                              <span aria-hidden>★</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <button
+                        type="button"
+                        className="dlp-orch1-btn dlp-orch1-btn--primary question-ai-submit-btn"
+                        onClick={() => {
+                          const draft = aiRatingDrafts[currentQuestionId] || 0;
+                          if (!draft) return;
+                          void submitAiQuestionVote(draft);
+                        }}
+                        disabled={!aiRatingDrafts[currentQuestionId]}
+                      >
+                        Submit rating
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             ) : null}
           </div>
         ) : null}

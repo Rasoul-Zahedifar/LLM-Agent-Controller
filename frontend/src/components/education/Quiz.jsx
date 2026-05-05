@@ -6,45 +6,8 @@ import useFetchJson from '../../hooks/useFetchJson';
 import { PageDataContext } from '../../PageDataContext';
 import fetchInstance from '../../api/fetchInstance';
 import { API_BASE_URL, STORAGE_KEYS } from '../../constants/constants';
+import MathHtml from '../common/MathHtml';
 import "./style/Sections.css";
-// --------------------------------------------------
-// MathJax helpers (load once + typeset on change)
-// --------------------------------------------------
-const ensureMathJax = () => {
-  const alreadyProvided =
-    document.getElementById("MathJax-script") ||
-    document.getElementById("mathjax-script") ||
-    window.MathJax?.typesetPromise;
-  if (alreadyProvided) {
-    return;
-  }
-  if (!window.MathJax) {
-    window.MathJax = {
-      tex: {
-        // Inline: \( ... \)  or  $ ... $
-        inlineMath: [['$', '$'], ['\\(', '\\)']],
-        // Display: \[ ... \]  or  $$ ... $$
-        displayMath: [['$$', '$$'], ['\\[', '\\]']],
-      },
-      options: {
-        // Skip inside code blocks, etc.
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
-      },
-    };
-  }
-  const script = document.createElement('script');
-  script.id = 'mathjax-script';
-  script.async = true;
-  script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
-  document.head.appendChild(script);
-};
-
-const typesetMath = () => {
-  if (window.MathJax && window.MathJax.typesetPromise) {
-    window.MathJax.typesetPromise();
-  }
-};
-
 const stripHtml = (input = '') =>
   String(input)
     .replace(/<[^>]*>/g, ' ')
@@ -105,27 +68,13 @@ const Quiz = ({
   const [submitNotice, setSubmitNotice] = useState("");
   const [openSolution, setOpenSolution] = useState({}); // accordion per question
   const smartFeedbackAbortRef = useRef(null);
-  const data = useFetchJson('/content/quiz.json');
+  const data = useFetchJson(`${API_BASE_URL}/api/education/quiz`);
 
   const quizQuestions = useMemo(() => {
      return data?.sections?.find(item => item?.course === slug)?.problems ?? []
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
   const isQuizDataLoading = data === null;
-
-  // Load MathJax once
-  useEffect(() => {
-    ensureMathJax();
-  }, []);
-  
-  // Typeset whenever DOM math changes
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      typesetMath();
-    }, 100);
-
-    return () => clearTimeout(timer);
-  }, [answers, score, openSolution, submitted, quizQuestions]);
 
   useEffect(() => {
     if (data && !justShowContents) {
@@ -395,14 +344,7 @@ const Quiz = ({
               Question {idx + 1} of {quizQuestions.length}
             </div>
             {/* Render question text (HTML + LaTeX) */}
-            {q.question ? (
-              <div
-                className="quiz-question-html q-title"
-                dangerouslySetInnerHTML={{ __html: q.question }}
-              />
-            ) : (
-              <h3>{q.question}</h3>
-            )}
+            {q.question ? <MathHtml className="quiz-question-html q-title" html={q.question} /> : <h3>{q.question}</h3>}
 
             {/* Options */}
             <div className="quiz-options">
@@ -420,7 +362,7 @@ const Quiz = ({
                       onChange={() => !submitted && setAnswers({ ...answers, [q.id]: idx })}
                       disabled={submitted} // lock after submit
                     />
-                    {opt}
+                    <MathHtml tag="span" className="quiz-option-html" html={opt} />
                     {submitted && isCorrect && (
                       <span className="indicator ok" aria-label="correct">[Correct]</span>
                     )}
@@ -451,12 +393,7 @@ const Quiz = ({
             {submitted && (
               <div className={`collapse ${openSolution[q.id] ? 'open' : ''}`}>
                 <div className="solution-wrapper">
-                  <div
-                    className="solution-inner"
-                    dangerouslySetInnerHTML={{
-                      __html: q.solution || '<p>No answer provided yet.</p>',
-                    }}
-                  />
+                  <MathHtml className="solution-inner" html={q.solution || "<p>No answer provided yet.</p>"} />
                 </div>
               </div>
             )}
