@@ -31,6 +31,7 @@ export const COURSE_FILES = {
   'routh-hurwitz': '/content/routh-hurwitz.json',
   'steady-state-error': '/content/steady-state-error.json',
   'root-locus': '/content/root-locus.json',
+  'root-locus-compensation': '/content/root-locus-compensators.json',
   'stability-concept': '/content/stability-concept.json',
   'characteristic-equation': '/content/characteristic-equation.json',
   'linearization': '/content/linearization.json',
@@ -38,7 +39,8 @@ export const COURSE_FILES = {
   'time-response-foundations': '/content/time-response-foundation.json',
   'first-order-response': '/content/first-order-response.json',
   'second-order-response': '/content/second-order-response.json',
-  'higher-order-response': '/content/higher-order-response.json'
+  'higher-order-response': '/content/higher-order-response.json',
+  'pid-controls': '/content/pid.json',
 }
 
 export const TITLES = {
@@ -64,7 +66,8 @@ export const TITLES = {
   'time-response-foundations': 'Time-Response Analysis and System Stability Foundations',
   'first-order-response': 'First-order System Response',
   'second-order-response': 'Second-order System Response',
-  'higher-order-response': ''
+  'higher-order-response': '',
+  'root-locus-compensation': 'Lead, Lag, and Lag-Lead Compensator Design'
 };
 
 // DeltaLearningPath Config Constants
@@ -89,6 +92,8 @@ import timeResponseVideo from "../assets/static/timeResponse/timeResponse.mp4"
 import firstOrderResponseVideo from "../assets/static/firstOrderResponse/firstOrderResponse.mp4"
 import secondOrderResponseVideo from "../assets/static/secondOrderResponse/secondOrderResponse.mp4"
 import higherOrderResponseVideo from "../assets/static/higherOrderResponse/higherOrderResponse.mp4"
+import pidControllers from "../assets/static/pid/pidControllers.mp4"
+import rootLocusCompensator from "../assets/static/rootLocusCompensator/rootLocusCompensator.mp4"
 
 
 export const VIDEO_URLS = {
@@ -113,6 +118,8 @@ export const VIDEO_URLS = {
   "first-order-response": { videoURL: firstOrderResponseVideo, voiceGender: "male" },
   "second-order-response": { videoURL: secondOrderResponseVideo, voiceGender: "male" },
   "higher-order-response": { videoURL: higherOrderResponseVideo, voiceGender: "male" },
+  "pid-controls": { videoURL: pidControllers, voiceGender: "male" },
+  "root-locus-compensation": { videoURL: rootLocusCompensator, voiceGender: "male" },
 };
 
 export const SHELL = {
