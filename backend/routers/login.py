@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Depends, status, UploadFile, File, Response, Form 
 from sqlalchemy.orm import Session 
-from sqlalchemy import text
+from sqlalchemy import text, func, or_
 from common.utils.database import engine, get_db, Base 
 import models.schemas as schemas 
 import models.models as models 
@@ -19,7 +19,7 @@ Base.metadata.create_all(bind=engine)
 
 
 def migrate_users_table():
-    """Ensure users table has role/pin columns."""
+    """Ensure users table has required columns."""
     try:
         with engine.begin() as conn:
             table_exists = conn.execute(
@@ -40,6 +40,8 @@ def migrate_users_table():
                 conn.execute(text("ALTER TABLE users ADD COLUMN avatar_3d_male TEXT DEFAULT 'male_avatar_num1'"))
             if "avatar_3d_female" not in column_names:
                 conn.execute(text("ALTER TABLE users ADD COLUMN avatar_3d_female TEXT DEFAULT 'female_avatar_num1'"))
+            if "email" not in column_names:
+                conn.execute(text("ALTER TABLE users ADD COLUMN email TEXT"))
     except Exception as exc:
         print(f"⚠️ Failed to migrate users role/pin columns: {exc}")
 
@@ -78,12 +80,19 @@ def get_current_admin(credentials: HTTPAuthorizationCredentials = Depends(securi
 
 @router.post("/register", response_model=schemas.User)
 def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
-    db_user = db.query(models.User).filter(models.User.username == user.username).first()
+    username = user.username.strip()
+    email = str(user.email).strip().lower()
+
+    db_user = db.query(models.User).filter(models.User.username == username).first()
     if db_user:
         raise HTTPException(status_code=400, detail="Username already registered")
 
+    db_user_by_email = db.query(models.User).filter(func.lower(models.User.email) == email).first()
+    if db_user_by_email:
+        raise HTTPException(status_code=400, detail="Email already registered")
+
     hashed_password = auth.get_password_hash(user.password)
-    new_user = models.User(username=user.username, hashed_password=hashed_password)
+    new_user = models.User(username=username, email=email, hashed_password=hashed_password)
 
     db.add(new_user)
     db.commit()
@@ -93,13 +102,20 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=schemas.Token)
-def login(user: schemas.UserCreate, db: Session = Depends(get_db)):
-    db_user = db.query(models.User).filter(models.User.username == user.username).first()
+def login(user: schemas.LoginRequest, db: Session = Depends(get_db)):
+    identifier = user.identifier.strip()
+    identifier_lower = identifier.lower()
+    db_user = db.query(models.User).filter(
+        or_(
+            models.User.username == identifier,
+            func.lower(models.User.email) == identifier_lower,
+        )
+    ).first()
 
     if not db_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
+            detail="Incorrect username/email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -114,14 +130,14 @@ def login(user: schemas.UserCreate, db: Session = Depends(get_db)):
     if not auth.verify_password(user.password, db_user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
+            detail="Incorrect username/email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
 
     access_token_expires = timedelta(minutes=auth.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = auth.create_access_token(
-        data={"sub": user.username},
+        data={"sub": db_user.username},
         expires_delta=access_token_expires
     )
 
@@ -141,6 +157,7 @@ def get_user_profile(db: Session = Depends(get_db), current_user: str = Depends(
     user_data = {
         "id": db_user.id,
         "username": db_user.username,
+        "email": db_user.email,
         "is_teacher": bool(db_user.is_teacher),
         "pinned_courses": _normalize_string_list(db_user.pinned_courses),
         "grade_level": db_user.grade_level,
@@ -209,6 +226,7 @@ def update_user_profile(
     user_data = {
         "id": db_user.id,
         "username": db_user.username,
+        "email": db_user.email,
         "is_teacher": bool(db_user.is_teacher),
         "pinned_courses": _normalize_string_list(db_user.pinned_courses),
         "grade_level": db_user.grade_level,

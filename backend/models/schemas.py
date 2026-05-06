@@ -1,7 +1,7 @@
 # backend/models/schemas.py
 from datetime import datetime
 from langchain_openai import ChatOpenAI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from typing import Optional, List, Dict, Any
 from typing_extensions import TypedDict
 
@@ -20,10 +20,16 @@ class UserBase(BaseModel):
     username: str
 
 class UserCreate(UserBase):
+    email: EmailStr
+    password: str
+
+class LoginRequest(BaseModel):
+    identifier: str
     password: str
 
 class User(UserBase):
     id: int
+    email: Optional[EmailStr] = None
     is_teacher: Optional[bool] = False
     pinned_courses: Optional[List[str]] = None
     grade_level: Optional[Dict[str, Any]] = None

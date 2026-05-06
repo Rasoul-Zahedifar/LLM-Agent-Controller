@@ -127,6 +127,12 @@
   gap: 8px;
 }
 
+.user-email-inline {
+  color: rgba(186, 230, 253, 0.85);
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .user-details {
   display: flex;
   gap: 16px;

@@ -1,0 +1,27 @@
+{
+  "topic": "System Characteristics",
+  "slug": "system-characteristics",
+  "title": "Control System Flashcards",
+  "cards": [
+    {
+      "question": "What does the power of the denominator in the transfer function represent?",
+      "answer": "It determines the order of the system."
+    },
+    {
+      "question": "How is the type of a system determined?",
+      "answer": "By the number of integrator poles (poles at the origin)."
+    },
+    {
+      "question": "What does the natural frequency (wn) represent?",
+      "answer": "The inherent oscillation speed of the system in the absence of damping."
+    },
+    {
+      "question": "What role does the damping ratio (zeta) play in the transient response?",
+      "answer": "It determines oscillation and overshoot. A larger zeta usually means less oscillation."
+    },
+    {
+      "question": "Why do dominant poles matter in time response?",
+      "answer": "They primarily shape transient behavior such as speed, damping, and oscillation."
+    }
+  ]
+}

@@ -7,7 +7,9 @@ import OnboardingFlow from '../../onboarding/OnboardingFlow';
 import { API_BASE_URL, STORAGE_KEYS, ROUTES } from '../../../constants/constants';
 
 const Login = () => {
+  const [identifier, setIdentifier] = useState('');
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -22,10 +24,23 @@ const Login = () => {
 
     try {
       const endpoint = isRegister ? '/register' : '/login';
-      const response = await axios.post(`${API_BASE_URL}/api${endpoint}`, { username, password });
+      const payload = isRegister
+        ? {
+            username: username.trim(),
+            email: email.trim(),
+            password,
+          }
+        : {
+            identifier: identifier.trim(),
+            password,
+          };
+      const response = await axios.post(`${API_BASE_URL}/api${endpoint}`, payload);
       
       if (isRegister) {
         alert('User registered successfully! Now login.');
+        setUsername('');
+        setEmail('');
+        setPassword('');
         setIsRegister(false);
       } else {
         const token = response.data.access_token;
@@ -96,14 +111,35 @@ const Login = () => {
         <div className="login-card">
           <h2 className="login-title">{isRegister ? 'Register' : 'Login'}</h2>
           <form onSubmit={handleSubmit} className="login-form">
-            <input
-              type="text"
-              placeholder="Username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-              className="login-input"
-            />
+            {isRegister ? (
+              <>
+                <input
+                  type="text"
+                  placeholder="Username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  className="login-input"
+                />
+                <input
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="login-input"
+                />
+              </>
+            ) : (
+              <input
+                type="text"
+                placeholder="Username or Email"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                required
+                className="login-input"
+              />
+            )}
             <input
               type="password"
               placeholder="Password"

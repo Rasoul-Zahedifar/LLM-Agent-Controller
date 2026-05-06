@@ -1,0 +1,27 @@
+{
+    "topic": "PID Controller Effects",
+    "slug": "pid-controller-effects",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is a PID controller?",
+        "answer": "A PID controller combines proportional, integral, and derivative actions to improve system performance."
+      },
+      {
+        "question": "What is the effect of the proportional term in PID control?",
+        "answer": "It reduces rise time and decreases steady-state error but may increase overshoot."
+      },
+      {
+        "question": "What is the effect of the integral term in PID control?",
+        "answer": "It eliminates steady-state error but can increase overshoot and settling time."
+      },
+      {
+        "question": "What is the effect of the derivative term in PID control?",
+        "answer": "It improves damping, reduces overshoot, and improves system stability."
+      },
+      {
+        "question": "Why is PID control widely used in practice?",
+        "answer": "Because it provides a good balance between simplicity and effective control of dynamic systems."
+      }
+    ]
+  }

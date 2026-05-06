@@ -11,15 +11,48 @@ import {
   isLessonActive,
   getFirstActiveLesson,
 } from "./config/lessonConfig";
+import {
+  REPORT_RESTORE_CONTEXT_KEY,
+  REPORT_RESTORE_FLAG,
+  REPORT_RESTORE_LESSON_KEY,
+  REPORT_RESTORE_RETURN_URL_KEY,
+  REPORT_SNAPSHOT_PREFIX,
+} from "./config/lessonStudyLinks";
 import { VIDEO_URLS } from "./config/videoConfig";
 import { suggestedVideos } from "./config/suggestedVideoConfig";
 import { STORAGE_KEYS, DEFAULT_MALE_AVATAR, DEFAULT_FEMALE_AVATAR } from "../../../constants/constants";
 
 import Sidebar from "./components/Sidebar";
-import SectionRenderer from "./components/SectionRenderer";
+import JourneyLessonOrchestrator from "./components/JourneyLessonOrchestrator";
 import LockedLessonModal from "./components/LockedLessonModal";
 import ControllerDrawer from "./components/ControllerDrawer";
 import { PageDataContext } from "../../../PageDataContext";
+const JOURNEY_ACTION_EVENT = "journey:action";
+const JOURNEY_LAST_VIEW_KEY = "dlp_journey_last_view_v1";
+
+function readJourneyLastView() {
+  try {
+    const raw = sessionStorage.getItem(JOURNEY_LAST_VIEW_KEY) || "";
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const lessonId = String(parsed?.lessonId || "").trim();
+    const section = String(parsed?.section || "").trim();
+    const subPart = String(parsed?.subPart || "").trim();
+    if (!lessonId) return null;
+    return { lessonId, section, subPart };
+  } catch {
+    return null;
+  }
+}
+
+function writeJourneyLastView(value) {
+  try {
+    if (!value?.lessonId) return;
+    sessionStorage.setItem(JOURNEY_LAST_VIEW_KEY, JSON.stringify(value));
+  } catch {
+    // no-op
+  }
+}
 
 // Custom hook for responsive design
 const useResponsive = () => {
@@ -53,6 +86,8 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
 
   const [quizScores, setQuizScores] = useState({});
+  /** Full adaptive quiz snapshots from DB (`journey_quiz_attempts`), keyed by lesson id. */
+  const [journeyQuizAttempts, setJourneyQuizAttempts] = useState({});
   const [quizScoresLoaded, setQuizScoresLoaded] = useState(false);
 
   const [lockedLessons, setLockedLessons] = useState({});
@@ -70,6 +105,27 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   const [showResetAllModal, setShowResetAllModal] = useState(false);
   const [isControllerDrawerOpen, setIsControllerDrawerOpen] = useState(false);
   const [currentVideoTime, setCurrentVideoTime] = useState(0);
+  const [lessonSubPart, setLessonSubPart] = useState("video");
+  const [journeyQuizLocked, setJourneyQuizLocked] = useState(false);
+  const pendingReportRestoreLessonRef = useRef("");
+  /** When switching lessons intentionally (e.g. locked-lesson modal → quiz), avoid resetting guided step to video. */
+  const pendingGuidedSubPartAfterLessonChangeRef = useRef(null);
+  const pendingRestoreUrlCleanupRef = useRef(false);
+  const emitJourneyAction = useCallback((action, meta = {}) => {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(
+      new CustomEvent(JOURNEY_ACTION_EVENT, {
+        detail: {
+          action,
+          meta: {
+            lessonId: activeLesson || "",
+            section,
+            ...meta,
+          },
+        },
+      }),
+    );
+  }, [activeLesson, section]);
 
   // Use existing PageDataContext for sharing context with chatbot/controller
   const { setPageData } = useContext(PageDataContext);
@@ -114,16 +170,139 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     }
   }, [searchParams, navigate]);
 
+  useEffect(() => {
+    if (!lessonsLoaded || !lessons.length) return;
+    const lessonValues = searchParams.getAll("lesson");
+    const restoreValues = searchParams.getAll("restoreReport");
+    const queryLesson = lessonValues.length ? lessonValues[lessonValues.length - 1] : "";
+    const queryWantsRestore = restoreValues.length
+      ? restoreValues[restoreValues.length - 1] === "1"
+      : false;
+    const hasRestoreFlag = (() => {
+      try {
+        return sessionStorage.getItem(REPORT_RESTORE_FLAG) === "1";
+      } catch {
+        return false;
+      }
+    })();
+    const wantsReportRestore = queryWantsRestore || hasRestoreFlag;
+    if (!wantsReportRestore) return;
+
+    let fromContext = "";
+    try {
+      const raw = sessionStorage.getItem(REPORT_RESTORE_CONTEXT_KEY) || "";
+      if (raw) {
+        const ctx = JSON.parse(raw);
+        fromContext = String(ctx?.lessonId || "").trim();
+      }
+    } catch {
+      fromContext = "";
+    }
+
+    const fromQuery = queryLesson || "";
+    let fromStorage = "";
+    try {
+      fromStorage = sessionStorage.getItem(REPORT_RESTORE_LESSON_KEY) || "";
+    } catch {
+      fromStorage = "";
+    }
+    // If URL explicitly provides a lesson, it must win over any stale session context.
+    const candidateIds = [fromQuery, fromContext, fromStorage].filter(Boolean);
+    const targetLessonId = candidateIds.find((id) => lessons.some((l) => l.id === id)) || "";
+    if (!targetLessonId) return;
+
+    // If DB progress is still loading/stale, seed restore data from local report snapshot for this lesson.
+    try {
+      const raw = sessionStorage.getItem(`${REPORT_SNAPSHOT_PREFIX}${targetLessonId}`) || "";
+      if (raw) {
+        const snap = JSON.parse(raw);
+        const snapScore = snap?.lastScore;
+        if (snapScore && Number(snapScore.total) > 0) {
+          const score = Number(snapScore.score) || 0;
+          const total = Number(snapScore.total) || 0;
+          const percentage =
+            typeof snapScore.percentage === "number"
+              ? snapScore.percentage
+              : total > 0
+                ? (score / total) * 100
+                : 0;
+          const snapLastResult = snap?.lastResult ?? null;
+          const snapAiReport = snap?.aiQuizReport ?? null;
+
+          setQuizScores((prev) => ({
+            ...prev,
+            [targetLessonId]: {
+              ...(prev[targetLessonId] || {}),
+              score,
+              total,
+              percentage,
+              retryPending: false,
+              lastResult: snapLastResult,
+              aiQuizReport: snapAiReport,
+            },
+          }));
+
+          setJourneyQuizAttempts((prev) => ({
+            ...prev,
+            [targetLessonId]: {
+              ...(prev[targetLessonId] || {}),
+              score,
+              total,
+              percentage,
+              lastResult: snapLastResult,
+              aiQuizReport: snapAiReport,
+            },
+          }));
+        }
+      }
+    } catch {
+      // no-op
+    }
+
+    pendingReportRestoreLessonRef.current = targetLessonId;
+    hasAutoNavigatedToLastUnlocked.current = true;
+    setActiveLesson(targetLessonId);
+    setSection("quiz");
+    setLessonSubPart("report");
+    pendingRestoreUrlCleanupRef.current = true;
+    // Consume restore state once so stale values can never hijack later navigation.
+    try {
+      sessionStorage.removeItem(REPORT_RESTORE_FLAG);
+      sessionStorage.removeItem(REPORT_RESTORE_LESSON_KEY);
+      sessionStorage.removeItem(REPORT_RESTORE_CONTEXT_KEY);
+      sessionStorage.removeItem(REPORT_RESTORE_RETURN_URL_KEY);
+    } catch {
+      // no-op
+    }
+  }, [lessonsLoaded, lessons, searchParams, navigate]);
+
+  useEffect(() => {
+    if (!pendingRestoreUrlCleanupRef.current) return;
+    if (!activeLesson || lessonSubPart !== "report") return;
+    pendingRestoreUrlCleanupRef.current = false;
+    navigate("/learning", { replace: true });
+  }, [activeLesson, lessonSubPart, navigate]);
+
   // Keep active lesson valid if lessons list changes.
   useEffect(() => {
     if (!lessons.length) return;
+    const restoreValues = searchParams.getAll("restoreReport");
+    const lessonValues = searchParams.getAll("lesson");
+    const wantsRestoreFromQuery = restoreValues.length
+      ? restoreValues[restoreValues.length - 1] === "1"
+      : false;
+    const restoreLessonFromQuery = lessonValues.length ? lessonValues[lessonValues.length - 1] : "";
+
+    // During report-restore deep links, avoid overriding the target lesson with first active.
+    if (wantsRestoreFromQuery && restoreLessonFromQuery) return;
+
     const isCurrentLessonValid = lessons.some((l) => l.id === activeLesson);
     if (isCurrentLessonValid) return;
 
     const firstActiveLesson = getFirstActiveLesson(lessons);
     setActiveLesson(firstActiveLesson?.id || lessons[0].id);
     setSection("video");
-  }, [lessons, activeLesson]);
+  }, [lessons, activeLesson, searchParams]);
 
   // Load journey progress from database once lessons are ready.
   useEffect(() => {
@@ -134,9 +313,11 @@ export default function DeltaLearningShell({ backTo = "/" }) {
         const response = await fetchInstance('/api/journey/progress');
         const incomingQuizScores = response?.quiz_scores || {};
         const incomingLocks = response?.locked_lessons || {};
+        const incomingAttempts = response?.journey_quiz_attempts || {};
 
         // Set quiz scores
         setQuizScores(incomingQuizScores);
+        setJourneyQuizAttempts(incomingAttempts);
         setQuizScoresLoaded(true);
 
         // Always derive locks from quiz progression logic:
@@ -157,6 +338,7 @@ export default function DeltaLearningShell({ backTo = "/" }) {
       } catch (error) {
         console.error('Failed to load progress:', error);
         setQuizScores({});
+        setJourneyQuizAttempts({});
         setQuizScoresLoaded(true);
         const locks = buildInitialLocks(lessons);
         setLockedLessons(locks);
@@ -258,14 +440,31 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   useEffect(() => {
     if (!lessonsLoaded || !lockedLessonsLoaded || lessons.length === 0) return;
     if (hasAutoNavigatedToLastUnlocked.current) return;
+    if (pendingReportRestoreLessonRef.current) return;
+
+    const savedView = readJourneyLastView();
+    const savedLesson = savedView?.lessonId
+      ? lessons.find((l) => l.id === savedView.lessonId)
+      : null;
+    const canRestoreSavedLesson =
+      Boolean(savedLesson) && isLessonActive(savedLesson) && !lockedLessons[savedLesson.id];
 
     const lastUnlocked = getLastUnlockedLesson();
     const firstActive = getFirstActiveLesson(lessons);
-    const targetLesson = lastUnlocked || firstActive;
+    const targetLesson = canRestoreSavedLesson ? savedLesson : (lastUnlocked || firstActive);
 
     if (targetLesson?.id && targetLesson.id !== activeLesson) {
       setActiveLesson(targetLesson.id);
+    }
+
+    if (canRestoreSavedLesson && savedView) {
+      const allowedSections = new Set(["video", "notes", "qb", "quiz", "suggested"]);
+      const allowedSubParts = new Set(["video", "examples", "quiz", "report"]);
+      setSection(allowedSections.has(savedView.section) ? savedView.section : "video");
+      setLessonSubPart(allowedSubParts.has(savedView.subPart) ? savedView.subPart : "video");
+    } else if (targetLesson?.id && targetLesson.id !== activeLesson) {
       setSection("video");
+      setLessonSubPart("video");
     }
 
     hasAutoNavigatedToLastUnlocked.current = true;
@@ -275,14 +474,149 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     lessons,
     activeLesson,
     getLastUnlockedLesson,
+    lockedLessons,
   ]);
 
-  const handleQuizComplete = useCallback((lessonId, score, total) => {
+  useEffect(() => {
+    if (!activeLesson) return;
+    writeJourneyLastView({ lessonId: activeLesson, section, subPart: lessonSubPart, ts: Date.now() });
+  }, [activeLesson, section, lessonSubPart]);
+
+  const patchJourneyLessonQuizScores = useCallback((lessonId, patch) => {
+    if (!lessonId || !patch) return;
+    setQuizScores((prev) => {
+      const cur = { ...(prev[lessonId] || {}) };
+      if (patch.clearQuizReportDetails) {
+        const next = { ...cur };
+        delete next.lastResult;
+        delete next.aiQuizReport;
+        delete next.completedAt;
+        next.retryPending = true;
+        return { ...prev, [lessonId]: next };
+      }
+      const { clearQuizReportDetails: _ignored, ...restPatch } = patch;
+      void _ignored;
+      return { ...prev, [lessonId]: { ...cur, ...restPatch } };
+    });
+  }, []);
+
+  const mergeAttemptIntoLocal = useCallback((lessonSlug, attempt) => {
+    if (!lessonSlug || !attempt) return;
+    setJourneyQuizAttempts((prev) => ({ ...prev, [lessonSlug]: attempt }));
+  }, []);
+
+  const persistJourneyQuizFull = useCallback(async (body) => {
+    try {
+      const res = await fetchInstance("/api/journey/quiz-attempt", "PUT", body);
+      const att = res?.attempt;
+      const slug = body.lessonSlug || body.lesson_slug;
+      if (slug && att) mergeAttemptIntoLocal(slug, att);
+    } catch (e) {
+      console.error("Failed to persist journey quiz attempt:", e);
+    }
+  }, [mergeAttemptIntoLocal]);
+
+  const persistJourneyQuizAi = useCallback(
+    async (lessonSlug, aiQuizReport, _retryCount = 0) => {
+      if (!lessonSlug) return;
+      try {
+        const res = await fetchInstance("/api/journey/quiz-attempt", "PUT", {
+          partial: "ai",
+          lessonSlug,
+          aiQuizReport,
+        });
+        const att = res?.attempt;
+        if (att) mergeAttemptIntoLocal(lessonSlug, att);
+      } catch (e) {
+        const status = Number(e?.status || e?.response?.status || 0);
+        const detail = String(e?.body?.detail || e?.response?.data?.detail || "");
+        const missingAttempt =
+          status === 404 &&
+          /No quiz attempt to attach AI report to/i.test(detail);
+
+        // Race condition: AI report may arrive before full attempt row is persisted.
+        // If we already have a local quiz summary, create the attempt row immediately with AI included.
+        if (missingAttempt) {
+          const localAttempt = journeyQuizAttempts?.[lessonSlug];
+          const localScore = quizScores?.[lessonSlug];
+          const score = Number(localAttempt?.score ?? localScore?.score);
+          const total = Number(localAttempt?.total ?? localScore?.total);
+          const percentage = Number(localAttempt?.percentage ?? localScore?.percentage);
+          const lastResult = localAttempt?.lastResult ?? localScore?.lastResult;
+          const perQuestionFeedback =
+            localAttempt?.perQuestionFeedback ?? localScore?.perQuestionFeedback ?? {};
+
+          if (lastResult && Number.isFinite(total) && total > 0) {
+            try {
+              const upsertRes = await fetchInstance("/api/journey/quiz-attempt", "PUT", {
+                lessonSlug,
+                score: Number.isFinite(score) ? score : lastResult?.score ?? 0,
+                total,
+                percentage: Number.isFinite(percentage)
+                  ? percentage
+                  : (100 * (Number.isFinite(score) ? score : 0)) / total,
+                lastResult,
+                perQuestionFeedback,
+                aiQuizReport,
+              });
+              const att = upsertRes?.attempt;
+              if (att) mergeAttemptIntoLocal(lessonSlug, att);
+              return;
+            } catch {
+              // Fall through to bounded retries.
+            }
+          }
+
+          if (_retryCount < 2) {
+            window.setTimeout(() => {
+              persistJourneyQuizAi(lessonSlug, aiQuizReport, _retryCount + 1);
+            }, 700 + _retryCount * 500);
+            return;
+          }
+        }
+        if (!missingAttempt) {
+          console.error("Failed to persist journey AI coach report:", e);
+        }
+      }
+    },
+    [mergeAttemptIntoLocal, journeyQuizAttempts, quizScores],
+  );
+
+  const deleteJourneyQuizAttemptRow = useCallback(async (lessonSlug) => {
+    if (!lessonSlug) return;
+    try {
+      await fetchInstance(`/api/journey/quiz-attempt/${encodeURIComponent(lessonSlug)}`, "DELETE");
+      setJourneyQuizAttempts((prev) => {
+        const next = { ...prev };
+        delete next[lessonSlug];
+        return next;
+      });
+    } catch (e) {
+      console.error("Failed to delete journey quiz attempt:", e);
+    }
+  }, []);
+
+  const handleJourneyQuizRetryPersist = useCallback(
+    async (lessonId) => {
+      await deleteJourneyQuizAttemptRow(lessonId);
+      patchJourneyLessonQuizScores(lessonId, { clearQuizReportDetails: true });
+    },
+    [deleteJourneyQuizAttemptRow, patchJourneyLessonQuizScores],
+  );
+
+  const handleQuizComplete = useCallback((lessonId, score, total, result) => {
     const percentage = total > 0 ? (score / total) * 100 : 0;
 
     setQuizScores((prev) => ({
       ...prev,
-      [lessonId]: { score, total, percentage },
+      [lessonId]: {
+        ...(prev[lessonId] || {}),
+        score,
+        total,
+        percentage,
+        retryPending: false,
+        ...(result ? { lastResult: result, perQuestionFeedback: result.perQuestionFeedback || {} } : {}),
+      },
     }));
 
     if (percentage < 70) return;
@@ -319,39 +653,13 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     });
   }, [lessons]);
 
-  // Reset a single lesson
-  const handleQuizReset = useCallback((lessonId) => {
-    const idx = lessons.findIndex((l) => l.id === lessonId);
-    if (idx === -1) return;
-
-    setQuizScores((prev) => {
-      const n = { ...prev };
-      delete n[lessonId];
-      return n;
-    });
-
-    setLockedLessons((prev) => {
-      const updated = { ...prev };
-      // lock all later active lessons again
-      for (let i = idx + 1; i < lessons.length; i++) {
-        const candidate = lessons[i];
-        updated[candidate.id] = true;
-      }
-      return updated;
-    });
-
-    setQuizResetKeys((prev) => ({
-      ...prev,
-      [lessonId]: (prev[lessonId] || 0) + 1,
-    }));
-  }, [lessons]);
-
   // Lesson click
   const handleSelectLesson = useCallback((lessonId /*, index */) => {
     const targetLesson = lessons.find((l) => l.id === lessonId);
     if (!targetLesson) return;
 
     if (!isLessonActive(targetLesson)) {
+      emitJourneyAction("lesson.select.inactive", { targetLessonId: lessonId });
       setLockedModalMode("inactive");
       setLockedTargetLessonId(lessonId);
       setLockedModalOpen(true);
@@ -359,38 +667,72 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     }
 
     if (lockedLessons[lessonId]) {
+      emitJourneyAction("lesson.select.locked", { targetLessonId: lessonId });
       setLockedModalMode("locked");
       setLockedTargetLessonId(lessonId);
       setLockedModalOpen(true);
       return;
     }
 
+    emitJourneyAction("lesson.select", { targetLessonId: lessonId });
     setActiveLesson(lessonId);
     setSection("video");
-  }, [lockedLessons, lessons]);
+    // Same-tick as lesson change: avoid one frame with previous step (e.g. report) on a lesson with no report.
+    setLessonSubPart("video");
+  }, [emitJourneyAction, lockedLessons, lessons]);
 
   const handleGoToQuizFromModal = () => {
     setLockedModalOpen(false);
     setLockedModalMode("locked");
     const lastUnlocked = getLastUnlockedLesson();
     if (lastUnlocked) {
+      emitJourneyAction("modal.goto_quiz", { targetLessonId: lastUnlocked.id });
+      if (lastUnlocked.id !== activeLesson) {
+        pendingGuidedSubPartAfterLessonChangeRef.current = "quiz";
+      }
       setActiveLesson(lastUnlocked.id);
+      setLessonSubPart("quiz");
       setSection("quiz");
     }
   };
 
   // Reset All
   const reallyResetAll = () => {
-    setShowResetAllModal(false);
-    setQuizScores({});
-    const locks = buildInitialLocks(lessons);
-    setLockedLessons(locks);
-    // Save reset state to database
-    saveProgress({ locked_lessons: locks, quiz_scores: {} });
-    const firstActive = getFirstActiveLesson(lessons);
-    setActiveLesson(firstActive?.id || lessons[0]?.id || "");
-    setSection("video");
-    setQuizResetKeys({});
+    const executeReset = async () => {
+      setShowResetAllModal(false);
+      setQuizScores({});
+      setJourneyQuizAttempts({});
+      const locks = buildInitialLocks(lessons);
+      setLockedLessons(locks);
+
+      try {
+        await fetchInstance("/api/journey/reset-all-progress", "POST", { locked_lessons: locks });
+      } catch (error) {
+        console.error("Failed to reset server journey progress:", error);
+        saveProgress({ locked_lessons: locks, quiz_scores: {} });
+      }
+
+      try {
+        const localKeys = Object.keys(localStorage || {});
+        localKeys
+          .filter((key) => key.startsWith("dlp_seen_questions_"))
+          .forEach((key) => localStorage.removeItem(key));
+      } catch {
+        // no-op
+      }
+      try {
+        sessionStorage.removeItem(JOURNEY_LAST_VIEW_KEY);
+      } catch {
+        // no-op
+      }
+
+      const firstActive = getFirstActiveLesson(lessons);
+      setActiveLesson(firstActive?.id || lessons[0]?.id || "");
+      setSection("video");
+      setQuizResetKeys({});
+    };
+
+    executeReset();
   };
 
   const activeLessonScore = useMemo(
@@ -398,10 +740,102 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     [quizScores, lesson]
   );
   const lastUnlockedLesson = useMemo(() => getLastUnlockedLesson(), [getLastUnlockedLesson]);
+  const lessonMergedCacheRef = useRef({ key: "", value: null });
+  const activeLessonMergedProgress = useMemo(() => {
+    if (!lesson?.id) {
+      lessonMergedCacheRef.current = { key: "", value: null };
+      return null;
+    }
+    const lid = lesson.id;
+    const s = quizScores[lid] || {};
+    const a = journeyQuizAttempts[lid];
+    if (!a && !(Number(s.total) > 0)) {
+      lessonMergedCacheRef.current = { key: `empty:${lid}`, value: null };
+      return null;
+    }
+    const key = `${lid}|${JSON.stringify(s)}|${JSON.stringify(a ?? null)}`;
+    const prev = lessonMergedCacheRef.current;
+    if (prev.key === key && prev.value) return prev.value;
+    const value = {
+      ...s,
+      ...a,
+      lastResult: a?.lastResult ?? s.lastResult ?? null,
+      perQuestionFeedback: a?.perQuestionFeedback ?? s.perQuestionFeedback,
+      aiQuizReport: a?.aiQuizReport ?? s.aiQuizReport ?? null,
+    };
+    lessonMergedCacheRef.current = { key, value };
+    return value;
+  }, [lesson?.id, quizScores, journeyQuizAttempts]);
+
+  const guidedSubParts = useMemo(() => {
+    const lid = lesson?.id || "";
+    const hasAttempt = Boolean(lid && journeyQuizAttempts[lid]?.lastResult);
+    const hasQuizReport = Boolean(
+      lid &&
+        !quizScores[lid]?.retryPending &&
+        (hasAttempt || (quizScores[lid] && Number(quizScores[lid].total) > 0)),
+    );
+    return [
+      { key: "video", label: "Video" },
+      { key: "examples", label: "Examples" },
+      { key: "quiz", label: "Quiz" },
+      {
+        key: "report",
+        label: "Quiz report",
+        disabled: !hasQuizReport || journeyQuizLocked,
+      },
+    ];
+  }, [journeyQuizLocked, lesson?.id, quizScores, journeyQuizAttempts]);
+  // Lock only while the adaptive quiz is in progress (not on post-quiz report / review).
+  const isQuizLockedAgent = journeyQuizLocked;
   const lockedTargetLesson = useMemo(
     () => lessons.find((l) => l.id === lockedTargetLessonId) || null,
     [lessons, lockedTargetLessonId]
   );
+
+  useEffect(() => {
+    if (isQuizLockedAgent && isControllerDrawerOpen) {
+      setIsControllerDrawerOpen(false);
+    }
+  }, [isQuizLockedAgent, isControllerDrawerOpen]);
+
+  /** Reset Learning Steps to Video when active lesson changes. */
+  const prevActiveLessonForSubPartRef = useRef("");
+  useEffect(() => {
+    const prev = prevActiveLessonForSubPartRef.current;
+    prevActiveLessonForSubPartRef.current = activeLesson;
+    if (
+      pendingReportRestoreLessonRef.current &&
+      pendingReportRestoreLessonRef.current === activeLesson
+    ) {
+      setLessonSubPart("report");
+      pendingReportRestoreLessonRef.current = "";
+      return;
+    }
+    if (prev && prev !== activeLesson) {
+      const forced = pendingGuidedSubPartAfterLessonChangeRef.current;
+      if (forced) {
+        pendingGuidedSubPartAfterLessonChangeRef.current = null;
+        setLessonSubPart(forced);
+      } else {
+        setLessonSubPart("video");
+      }
+    }
+  }, [activeLesson]);
+
+  const handleMoveToNextLesson = useCallback(() => {
+    const idx = lessons.findIndex((l) => l.id === activeLesson);
+    if (idx === -1) return;
+    for (let i = idx + 1; i < lessons.length; i++) {
+      const candidate = lessons[i];
+      if (isLessonActive(candidate) && !lockedLessons[candidate.id]) {
+        setActiveLesson(candidate.id);
+        setSection("video");
+        setLessonSubPart("video");
+        return;
+      }
+    }
+  }, [activeLesson, lessons, lockedLessons]);
 
   if (!lesson) {
     return (
@@ -457,10 +891,20 @@ export default function DeltaLearningShell({ backTo = "/" }) {
             scores={quizScores}
             onSelectLesson={handleSelectLesson}
             section={section}
-            onSectionChange={setSection}
+            onSectionChange={(nextSection) => {
+              emitJourneyAction("section.change", { nextSection });
+              setSection(nextSection);
+            }}
+            guidedSubParts={guidedSubParts}
+            activeGuidedSubPart={lessonSubPart}
+            onGuidedSubPartChange={(partKey) => {
+              emitJourneyAction("guided_subpart.change", { partKey });
+              setLessonSubPart(partKey);
+            }}
             onResetAll={() => setShowResetAllModal(true)}
             onClose={() => setSidebarOpen(false)}
             isMobile={isMobile}
+            isNavigationLocked={isQuizLockedAgent}
           />
         </div>
       )}
@@ -489,10 +933,20 @@ export default function DeltaLearningShell({ backTo = "/" }) {
             scores={quizScores}
             onSelectLesson={handleSelectLesson}
             section={section}
-            onSectionChange={setSection}
+            onSectionChange={(nextSection) => {
+              emitJourneyAction("section.change", { nextSection });
+              setSection(nextSection);
+            }}
+            guidedSubParts={guidedSubParts}
+            activeGuidedSubPart={lessonSubPart}
+            onGuidedSubPartChange={(partKey) => {
+              emitJourneyAction("guided_subpart.change", { partKey });
+              setLessonSubPart(partKey);
+            }}
             onResetAll={() => setShowResetAllModal(true)}
             onClose={() => setSidebarOpen(false)}
             isMobile={isMobile}
+            isNavigationLocked={isQuizLockedAgent}
           />
         </div>
       )}
@@ -533,16 +987,20 @@ export default function DeltaLearningShell({ backTo = "/" }) {
               </button>
             )}
             <button
-              onClick={() => navigate(backTo)}
+              onClick={() => {
+                if (!isQuizLockedAgent) navigate(backTo);
+              }}
+              disabled={isQuizLockedAgent}
               style={{
                 padding: "8px 14px",
                 borderRadius: "8px",
                 background: "rgba(255,255,255,0.18)",
                 border: "1px solid rgba(255,255,255,0.4)",
-                cursor: "pointer",
+                cursor: isQuizLockedAgent ? "not-allowed" : "pointer",
                 color: "#fff",
                 fontWeight: 600,
                 fontSize: isMobile ? "14px" : "16px",
+                opacity: isQuizLockedAgent ? 0.65 : 1,
               }}
             >
               ← Back
@@ -574,11 +1032,14 @@ export default function DeltaLearningShell({ backTo = "/" }) {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <button
-              onClick={() => setIsControllerDrawerOpen(true)}
+              onClick={() => {
+                if (!isQuizLockedAgent) setIsControllerDrawerOpen(true);
+              }}
+              disabled={isQuizLockedAgent}
               style={{
                 padding: "8px 14px",
                 borderRadius: "8px",
-                background: "rgba(255,255,255,0.18)",
+                background: isQuizLockedAgent ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.18)",
                 border: "1px solid rgba(255,255,255,0.4)",
                 cursor: "pointer",
                 color: "#fff",
@@ -588,37 +1049,48 @@ export default function DeltaLearningShell({ backTo = "/" }) {
                 alignItems: "center",
                 gap: "6px",
                 transition: "all 0.2s ease",
+                opacity: isQuizLockedAgent ? 0.6 : 1,
               }}
               onMouseEnter={(e) => {
+                if (isQuizLockedAgent) return;
                 e.currentTarget.style.background = "rgba(255,255,255,0.28)";
                 e.currentTarget.style.transform = "translateY(-1px)";
               }}
               onMouseLeave={(e) => {
+                if (isQuizLockedAgent) return;
                 e.currentTarget.style.background = "rgba(255,255,255,0.18)";
                 e.currentTarget.style.transform = "translateY(0)";
               }}
-              title="Ask the AI Agent for help"
+              title={isQuizLockedAgent ? "AI is disabled during quiz step" : "Ask the AI Agent for help"}
             >
               <span style={{ fontSize: "18px" }}>🤖</span>
-              {!isMobile && <span>Ask AI</span>}
+              {!isMobile && <span>{isQuizLockedAgent ? "AI Locked" : "Ask AI"}</span>}
             </button>
           </div>
         </div>
 
         {/* Main content */}
         <div style={{ flex: 1, overflow: "hidden" }}>
-          <SectionRenderer
-            section={section}
-            lessons={lessons}
+          <JourneyLessonOrchestrator
+            key={lesson.id}
             lessonId={lesson.id}
             videoURL={VIDEO_URLS[lesson.id]?.videoURL}
             voiceGender={VIDEO_URLS[lesson.id]?.voiceGender || "male"}
-            suggested={suggestedVideos[lesson.id]}
-            quizResetKeys={quizResetKeys}
+            quizResetBase={quizResetKeys?.[lesson.id] || 0}
             onQuizComplete={handleQuizComplete}
-            onQuizReset={handleQuizReset}
+            persistJourneyQuizFull={persistJourneyQuizFull}
+            persistJourneyQuizAi={persistJourneyQuizAi}
+            onJourneyQuizRetryPersist={handleJourneyQuizRetryPersist}
             onVideoTimeUpdate={setCurrentVideoTime}
             shouldPauseVideo={isControllerDrawerOpen}
+            onMoveToNextLesson={handleMoveToNextLesson}
+            onStageSectionChange={(nextSection) => {
+              setSection(nextSection);
+            }}
+            requestedSubPart={lessonSubPart}
+            onSubPartChanged={setLessonSubPart}
+            onQuizLockChange={setJourneyQuizLocked}
+            progressQuizSummary={activeLessonMergedProgress}
           />
         </div>
       </div>

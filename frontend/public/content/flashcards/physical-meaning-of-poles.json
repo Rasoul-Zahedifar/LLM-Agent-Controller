@@ -1,0 +1,27 @@
+{
+    "topic": "Physical Meaning of Poles",
+    "slug": "physical-meaning-of-poles",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What do the poles of a transfer function represent physically?",
+        "answer": "Poles represent the natural modes of the system that govern its time response."
+      },
+      {
+        "question": "How do poles relate to the system's natural response?",
+        "answer": "The natural response is a combination of exponential terms determined by the pole locations."
+      },
+      {
+        "question": "What is the significance of the real part of a pole?",
+        "answer": "The real part determines the rate of exponential decay or growth, thus affecting stability and speed of response."
+      },
+      {
+        "question": "What does the imaginary part of a pole indicate?",
+        "answer": "The imaginary part determines the oscillation frequency of the system response."
+      },
+      {
+        "question": "What is the effect of poles located on the right-half of the complex plane?",
+        "answer": "They lead to exponentially growing responses, making the system unstable."
+      }
+    ]
+  }

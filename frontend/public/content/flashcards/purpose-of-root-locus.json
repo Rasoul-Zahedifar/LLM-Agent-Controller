@@ -1,0 +1,27 @@
+{
+    "topic": "Purpose of Root Locus",
+    "slug": "purpose-of-root-locus",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is the root locus method used for?",
+        "answer": "It is used to analyze how the closed-loop pole locations change as a system parameter (usually gain) varies."
+      },
+      {
+        "question": "Why is root locus important in control system design?",
+        "answer": "It helps predict stability and transient response as controller gain changes."
+      },
+      {
+        "question": "What does each point on the root locus represent?",
+        "answer": "Each point represents a possible location of closed-loop poles for a specific gain value."
+      },
+      {
+        "question": "What condition defines the root locus?",
+        "answer": "The root locus consists of all points in the s-plane where the open-loop transfer function phase equals (2k+1)π."
+      },
+      {
+        "question": "How does root locus help in controller tuning?",
+        "answer": "It allows designers to choose a gain that places closed-loop poles in desired locations for stability and performance."
+      }
+    ]
+  }

@@ -1,0 +1,27 @@
+{
+    "topic": "First vs Second-Order Systems",
+    "slug": "first-vs-second-order-systems",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What defines a first-order system?",
+        "answer": "A system whose transfer function has a first-degree denominator polynomial in s."
+      },
+      {
+        "question": "What characterizes the response of a first-order system?",
+        "answer": "It has an exponential response without oscillation and is determined by a single time constant."
+      },
+      {
+        "question": "What defines a second-order system?",
+        "answer": "A system whose transfer function has a second-degree denominator polynomial in s."
+      },
+      {
+        "question": "What is the main difference in transient response between first and second-order systems?",
+        "answer": "Second-order systems can exhibit oscillations and overshoot, while first-order systems cannot."
+      },
+      {
+        "question": "What parameters uniquely characterize a standard second-order system?",
+        "answer": "Natural frequency (ωn) and damping ratio (ζ)."
+      }
+    ]
+  }

@@ -1,0 +1,27 @@
+{
+    "topic": "Stability-Performance Trade-off",
+    "slug": "stability-performance-trade-off",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is the stability-performance trade-off in control systems?",
+        "answer": "It refers to the compromise between achieving high performance (fast response, low error) and maintaining system stability and robustness."
+      },
+      {
+        "question": "How does increasing controller gain affect performance?",
+        "answer": "Increasing gain can improve response speed and reduce steady-state error, but may reduce stability margins."
+      },
+      {
+        "question": "Why can improving performance lead to instability?",
+        "answer": "Because aggressive control actions may amplify noise and cause excessive overshoot or oscillations."
+      },
+      {
+        "question": "What is a typical design goal in control systems?",
+        "answer": "To achieve an acceptable balance between fast response, low overshoot, and sufficient stability margin."
+      },
+      {
+        "question": "How is the trade-off reflected in pole placement?",
+        "answer": "Moving poles further left improves speed but may reduce damping and robustness if not properly designed."
+      }
+    ]
+  }

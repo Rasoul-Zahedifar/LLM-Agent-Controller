@@ -1,0 +1,27 @@
+{
+    "topic": "Derivative (D) Control",
+    "slug": "derivative-d-control",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is derivative (D) control?",
+        "answer": "Derivative control is a strategy where the control input is proportional to the rate of change of the error."
+      },
+      {
+        "question": "What is the mathematical form of D control?",
+        "answer": "u(t) = Kd * de(t)/dt, where Kd is the derivative gain."
+      },
+      {
+        "question": "What is the main effect of derivative control on system response?",
+        "answer": "It improves damping and reduces overshoot by anticipating future error behavior."
+      },
+      {
+        "question": "What is a drawback of derivative control?",
+        "answer": "It is sensitive to noise because differentiation amplifies high-frequency components."
+      },
+      {
+        "question": "Why is derivative control considered predictive?",
+        "answer": "Because it reacts to the rate of change of error, it anticipates future system behavior."
+      }
+    ]
+  }
