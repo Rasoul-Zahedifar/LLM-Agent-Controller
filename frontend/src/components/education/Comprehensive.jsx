@@ -27,6 +27,7 @@ import secondOrderResponseVideo from "../../assets/static/secondOrderResponse/se
 import higherOrderResponseVideo from "../../assets/static/higherOrderResponse/higherOrderResponse.mp4"
 import pidControllers from "../../assets/static/pid/pidControllers.mp4"
 import rootLocusCompensator from "../../assets/static/rootLocusCompensator/rootLocusCompensator.mp4"
+import frequencyResponseDesign from "../../assets/static/frequencyResponseDesign/frequencyResponseDesign.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -104,6 +105,9 @@ const video_urls = {
     },
     "root-locus-compensation": {
         "videoURL": rootLocusCompensator
+    },
+    "frequency-response-design": {
+        "videoURL": frequencyResponseDesign
     }
 };
 
@@ -120,7 +124,8 @@ const titles = {
     'first-order-response': 'First-order System Response',
     'second-order-response': 'Second-order System Response',
     'higher-order-response': 'Higher-order Systems Response',
-    'pid-controls': 'PID Controls'
+    'pid-controls': 'PID Controls',
+    'frequency-response-design': 'Frequency Response Design'
 };
 
 const suggestedVideos = {
@@ -212,6 +217,10 @@ const suggestedVideos = {
     'root-locus-compensation': [
         {title: "Designing a Lag Compensator with Root Locus", videoId: "vXwOzDs5xKY"},
         {title: "Designing a Lead Compensator with Root Locus", videoId: "NMpmb0ihoFo"}
+    ],
+    'frequency-response-design': [
+        {title: "Designing a Lead Compensator with Bode Plot", videoId: "rH44ttR3G4Q"},
+        {title: "ECE320 Lecture 9-2: Frequency Response Design - Lag Compensator", videoId: "HTMDsm4lhV0"}
     ]
     
 };

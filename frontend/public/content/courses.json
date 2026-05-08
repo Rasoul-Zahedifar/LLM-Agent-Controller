@@ -138,6 +138,12 @@
     "active": true
   },
   {
+    "title": "Frequency-Response Compensator Design",
+    "description": "Reshape open-loop frequency response curves using lead, lag, and lag-lead compensators to meet stability and performance specifications.",
+    "slug": "frequency-response-design",
+    "active": true
+  },
+  {
     "title": "Proportional, Integral, Derivative Controls",
     "description": "Cover P, I, D, PI, PD, and PID control strategies and their effects on system response.",
     "slug": "pid-controls",

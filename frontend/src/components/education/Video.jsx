@@ -26,6 +26,7 @@ import secondOrderResponseVideo from "../../assets/static/secondOrderResponse/se
 import higherOrderResponseVideo from "../../assets/static/higherOrderResponse/higherOrderResponse.mp4"
 import pidControllers from "../../assets/static/pid/pidControllers.mp4"
 import rootLocusCompensator from "../../assets/static/rootLocusCompensator/rootLocusCompensator.mp4"
+import frequencyResponseDesign from "../../assets/static/frequencyResponseDesign/frequencyResponseDesign.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -55,7 +56,8 @@ const video_urls = {
     "second-order-response": { videoURL: secondOrderResponseVideo, voiceGender: "female" },
     "higher-order-response": { videoURL: higherOrderResponseVideo, voiceGender: "female" },
     "pid-controls": {videoURL: pidControllers, voiceGender: "female"},
-    "root-locus-compensation": {videoURL: rootLocusCompensator, voiceGender: "female"}
+    "root-locus-compensation": {videoURL: rootLocusCompensator, voiceGender: "female"},
+    "frequency-response-design": {videoURL: frequencyResponseDesign, voiceGender: "female"}
 }
 
 

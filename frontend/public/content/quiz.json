@@ -756,6 +756,35 @@
           "correct_option": 1
         }
       ]
+    },
+    {
+      "course": "frequency-response-design",
+      "problems": [
+        {
+          "id": 1,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Lead Compensator Frequency-Response Characteristics\n  <div class=\"box\">\n      <p>A control engineer is designing a <strong>lead compensator</strong> of the form:</p>\n      \\[\n        G_c(s) = K_c \\alpha \\frac{Ts+1}{\\alpha Ts+1}\n      \\]\n      <p>to improve the transient response of a stable system. Which of the following statements correctly describes the design parameters and the resulting effect on the system's frequency-response?</p>\n  </div>\n</div>\n",
+          "options": [
+            "The attenuation factor \\(\\alpha\\) must be greater than 1, and the compensator is used to decrease bandwidth to filter high-frequency noise.",
+            "The maximum phase lead \\(\\phi_m\\) occurs at the geometric mean of the corner frequencies, \\(\\omega_m = \\frac{1}{\\sqrt{\\alpha}T}\\), and the compensator increases the gain crossover frequency.",
+            "The zero of the lead compensator is placed far to the left of the pole on the negative real axis to maximize phase-lead at low frequencies.",
+            "Adding a lead compensator shifts the gain crossover frequency to the left, which increases the phase margin without requiring additional gain."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Understanding Lead Compensation Parameters</h2>\n    <p>\n      In lead compensation, the attenuation factor \\(\\alpha\\) is always between 0 and 1 (\\(0 < \\alpha < 1\\)). This configuration ensures the zero (\\(1/T\\)) is always located to the right of the pole (\\(1/\\alpha T\\)) in the complex plane.\n    </p>\n\n    <h2>Step 2 — Frequency of Maximum Phase Lead</h2>\n    <p>\n      The maximum phase-lead angle \\(\\phi_m\\) occurs at the geometric mean of the two corner frequencies. This is calculated as:\n      \\[\n        \\omega_m = \\frac{1}{\\sqrt{\\alpha}T}\n      \\]\n \n    </p>\n\n    <h2>Step 3 — System Impact</h2>\n    <p>\n      Physically, a lead compensator acts as a high-pass filter. By adding positive phase, it reshapes the open-loop curve to provide a larger phase margin. This process typically shifts the gain crossover frequency to the right, which increases the system's bandwidth and speed of response.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>Maximum phase lead occurs at the geometric mean and increases crossover frequency.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 1
+        },
+        {
+          "id": 2,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Critical Steps in Lag Compensator Design\n  <div class=\"box\">\n      <p>When applying the frequency-response approach to design a <strong>lag compensator</strong> for a system with satisfactory transient response but poor steady-state accuracy, which of the following is a critical step in the procedure?</p>\n  </div>\n</div>\n",
+          "options": [
+            "Choosing the compensator zero to be approximately one decade above the new gain crossover frequency to maximize speed.",
+            "Setting the attenuation factor \\(\\beta\\) to be less than 1 so that high-frequency gain is increased to reduce settling time.",
+            "Ensuring the compensator zero is placed approximately one decade below the new gain crossover frequency to minimize negative impact on phase margin.",
+            "Adjusting the open-loop gain such that the static velocity error constant \\(K_v\\) is reduced by a factor of \\(\\beta\\) to ensure stability."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Design Objective of Lag Compensation</h2>\n    <p>\n      The primary function of a lag compensator is to provide high gain at low frequencies (improving steady-state accuracy) while providing attenuation in the high-frequency range to ensure sufficient phase margin.\n    </p>\n\n    <h2>Step 2 — Placement of Corner Frequencies</h2>\n    <p>\n      To prevent the phase lag of the compensator from destabilizing the system (reducing the phase margin at the crossover), the pole and zero must be located substantially lower than the new gain crossover frequency.\n    </p>\n\n    <h2>Step 3 — The \"One Decade\" Rule</h2>\n    <p>\n      The standard design procedure is to choose the corner frequency \\(\\omega = 1/T\\) (the zero) to be approximately 1 decade below the new gain crossover frequency. This ensures that the phase lag contribution at the crossover frequency is kept small, typically between \\(5^\\circ\\) and \\(12^\\circ\\).\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>3</strong> &nbsp;—&nbsp; <em>Place the zero approximately one decade below the new crossover frequency.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 2
+        }
+      ]
     }
 
 
