@@ -18,6 +18,14 @@ export default function VideoPlayer({
     onPlayStateChange=undefined,
 }) {
     const { register, videoState, controller } = useVideoController();
+    const safeDuration =
+        Number.isFinite(videoState.duration) && videoState.duration > 0
+            ? videoState.duration
+            : 0;
+    const safeCurrentTime =
+        Number.isFinite(videoState.currentTime) && videoState.currentTime >= 0
+            ? videoState.currentTime
+            : 0;
 
     useEffect(()=>{
         if(setCurrentTime) setCurrentTime(videoState.currentTime);
@@ -60,13 +68,13 @@ export default function VideoPlayer({
                 
                     <div className="progress-container">
                         <progress
-                            value={videoState.currentTime}
-                            max={videoState.duration}
+                            value={safeCurrentTime}
+                            max={safeDuration}
                             className="video-progress"
                         ></progress>
                         <input
-                            value={videoState.currentTime}
-                            max={videoState.duration}
+                            value={safeCurrentTime}
+                            max={safeDuration}
                             type="range"
                             className="video-range"
                             {...register("timeSlider")}

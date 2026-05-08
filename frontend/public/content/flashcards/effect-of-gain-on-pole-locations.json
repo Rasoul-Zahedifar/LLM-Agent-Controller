@@ -1,0 +1,27 @@
+{
+    "topic": "Effect of Gain on Pole Locations",
+    "slug": "effect-of-gain-on-pole-locations",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "How does varying gain affect closed-loop pole locations?",
+        "answer": "Changing the gain moves the closed-loop poles along the root locus in the complex plane."
+      },
+      {
+        "question": "What is the general effect of increasing gain on system dynamics?",
+        "answer": "Increasing gain often moves poles toward the imaginary axis, which can increase oscillations and reduce damping."
+      },
+      {
+        "question": "Can increasing gain always improve system performance?",
+        "answer": "No, while it may improve speed of response, it can also reduce stability margins and lead to instability."
+      },
+      {
+        "question": "How is stability affected by pole movement due to gain changes?",
+        "answer": "If poles move into the right-half plane as gain increases, the system becomes unstable."
+      },
+      {
+        "question": "What does root locus show about gain and pole movement?",
+        "answer": "It shows the trajectory of closed-loop poles as gain varies from zero to infinity."
+      }
+    ]
+  }

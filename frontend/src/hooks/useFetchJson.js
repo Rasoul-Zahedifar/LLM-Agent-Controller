@@ -6,6 +6,7 @@ export default function useFetchJson(url) {
     const [data, setData] = useState(null);
 
     useEffect(() => {
+        if (!url) return;
         fetch(url)
         .then(response => {
             if (!response.ok) {
@@ -15,7 +16,7 @@ export default function useFetchJson(url) {
         })
         .then(data => setData(data))
         .catch(error => console.error('There has been a problem with your fetch operation:', error));
-    }, []);
+    }, [url]);
 
     return data
 }

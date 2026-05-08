@@ -1,0 +1,27 @@
+{
+    "topic": "Resonance",
+    "slug": "resonance",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is resonance in control systems?",
+        "answer": "Resonance occurs when a system exhibits a peak in its frequency response at a specific frequency due to lightly damped dynamics."
+      },
+      {
+        "question": "What causes resonance in a system?",
+        "answer": "Resonance is caused by low damping in the presence of complex conjugate poles."
+      },
+      {
+        "question": "What is the effect of damping ratio on resonance?",
+        "answer": "Lower damping ratios lead to higher resonance peaks, while higher damping reduces or eliminates resonance."
+      },
+      {
+        "question": "What is the resonance peak?",
+        "answer": "It is the maximum magnitude of the frequency response at the resonant frequency."
+      },
+      {
+        "question": "Why is resonance important in control design?",
+        "answer": "Because it can lead to excessive oscillations and poor robustness if not properly controlled."
+      }
+    ]
+  }

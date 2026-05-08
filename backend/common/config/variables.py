@@ -78,7 +78,8 @@ file_path = ""
 
 out_dir = ""
 
-should_print_history = True
+# Verbose message dumps (input/output) to stdout; enable only when debugging.
+should_print_history = False
 
 # memory = ConversationBufferMemory(return_messages=True)
 

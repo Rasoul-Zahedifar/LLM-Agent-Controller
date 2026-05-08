@@ -1,0 +1,27 @@
+{
+    "topic": "Rise Time, Settling Time & Overshoot",
+    "slug": "rise-time-settling-time-overshoot",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is rise time in a control system response?",
+        "answer": "Rise time is the time required for the system output to go from a lower percentage (typically 10%) to a higher percentage (typically 90%) of its final value."
+      },
+      {
+        "question": "What is settling time?",
+        "answer": "Settling time is the time required for the system output to remain within a specified tolerance band (commonly ±2% or ±5%) around the final value."
+      },
+      {
+        "question": "What is overshoot in a transient response?",
+        "answer": "Overshoot is the amount by which the system output exceeds its final steady-state value during the transient response."
+      },
+      {
+        "question": "How does damping ratio affect overshoot?",
+        "answer": "A lower damping ratio results in higher overshoot, while a higher damping ratio reduces or eliminates overshoot."
+      },
+      {
+        "question": "What is the relationship between pole locations and settling time?",
+        "answer": "Poles farther to the left in the s-plane result in faster decay and thus shorter settling time."
+      }
+    ]
+  }

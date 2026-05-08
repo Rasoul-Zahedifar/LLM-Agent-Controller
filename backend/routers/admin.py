@@ -2,7 +2,9 @@
 
 from fastapi import APIRouter, HTTPException, Depends, status
 from sqlalchemy.orm import Session
-from common.utils.database import get_db
+from sqlalchemy import func
+from common.utils.database import get_db, SessionLocal
+from common import education_content
 import models.models as models
 import models.schemas as schemas
 import common.utils.auth as auth
@@ -34,6 +36,15 @@ def _load_json_file(path: str, default):
 
 
 def _build_question_counts_by_course():
+    db = SessionLocal()
+    try:
+        if db.query(models.EducationQuizProblem).first():
+            return education_content.quiz_question_counts(db)
+    except Exception:
+        pass
+    finally:
+        db.close()
+
     quiz_data = _load_json_file(_content_file_path('quiz.json'), {})
     sections = quiz_data.get('sections', []) if isinstance(quiz_data, dict) else []
     question_counts = {}
@@ -155,6 +166,7 @@ def get_all_users(
             {
                 "id": user.id,
                 "username": user.username,
+                "email": user.email,
                 "is_active": user.is_active,
                 "is_teacher": bool(user.is_teacher),
                 "score": user.score,
@@ -186,6 +198,7 @@ def delete_user(
         # Delete related data first (cascade delete)
         # Delete quiz answers
         db.query(models.QuizAnswer).filter(models.QuizAnswer.username == user.username).delete()
+        db.query(models.JourneyQuizAttempt).filter(models.JourneyQuizAttempt.username == user.username).delete()
 
         # Delete chat messages
         db.query(models.ChatMessage).filter(models.ChatMessage.username == user.username).delete()
@@ -330,15 +343,11 @@ def get_journey_lessons(
 @router.post("/question-bank/add")
 def admin_add_question_to_bank(
     question_data: dict,
+    db: Session = Depends(get_db),
     admin_token: str = Depends(get_current_admin)
 ):
-    """Admin add a question to the question bank (stored in JSON file)"""
+    """Add a daily MCQ row (stored in SQLite)."""
     try:
-        import json
-        import os
-        from datetime import datetime
-
-        # Validate required fields
         if not question_data.get('question', '').strip():
             raise HTTPException(status_code=400, detail="Question text is required")
 
@@ -351,99 +360,56 @@ def admin_add_question_to_bank(
         if correct_answer not in [0, 1, 2, 3]:
             raise HTTPException(status_code=400, detail="Invalid correct answer")
 
-        # Valid categories based on journey lessons/courses.
         valid_categories = get_valid_question_categories()
         default_category = valid_categories[0]
         category = str(question_data.get('category', default_category)).strip()
         if category not in valid_categories:
             raise HTTPException(status_code=400, detail=f"Invalid category. Must be one of: {', '.join(valid_categories)}")
 
-        # Validate score
         score = int(question_data.get('score', 10))
         if score < 1 or score > 100:
             raise HTTPException(status_code=400, detail="Score must be between 1 and 100")
 
-        # Path to question bank JSON file
-        question_bank_path = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend', 'public', 'content', 'question-bank.json')
-
-        # Load existing question bank or create empty one
-        if os.path.exists(question_bank_path):
-            try:
-                with open(question_bank_path, 'r', encoding='utf-8') as f:
-                    question_bank = json.load(f)
-            except (json.JSONDecodeError, FileNotFoundError):
-                question_bank = {"questions": []}
-        else:
-            question_bank = {"questions": []}
-
-        # Generate new ID (max existing ID + 1)
-        existing_ids = [q.get('id', 0) for q in question_bank.get('questions', [])]
-        new_id = max(existing_ids) + 1 if existing_ids else 1
-
-        # Create new question
-        new_question = {
-            "id": new_id,
-            "question": question_data['question'].strip(),
-            "options": [
-                question_data['optionA'].strip(),
-                question_data['optionB'].strip(),
-                question_data['optionC'].strip(),
-                question_data['optionD'].strip()
-            ],
-            "correct_answer": correct_answer,
-            "score": score,
-            "category": category,
-            "created_at": datetime.now().isoformat(),
-            "updated_at": datetime.now().isoformat()
-        }
-
-        # Add to question bank
-        question_bank['questions'].append(new_question)
-
-        # Save to file
-        os.makedirs(os.path.dirname(question_bank_path), exist_ok=True)
-        with open(question_bank_path, 'w', encoding='utf-8') as f:
-            json.dump(question_bank, f, indent=2, ensure_ascii=False)
-
+        row = education_content.admin_create_daily(
+            db,
+            {
+                "question": question_data['question'].strip(),
+                "optionA": question_data['optionA'].strip(),
+                "optionB": question_data['optionB'].strip(),
+                "optionC": question_data['optionC'].strip(),
+                "optionD": question_data['optionD'].strip(),
+                "correct_answer": correct_answer,
+                "score": score,
+                "lesson_slug": category,
+            },
+        )
         return {
             "message": "Question added to bank successfully",
             "question": {
-                "id": new_question["id"],
-                "question": new_question["question"],
-                "category": new_question["category"],
-                "correct_answer": new_question["correct_answer"],
-                "score": new_question["score"]
+                "id": row.id,
+                "question": row.question,
+                "category": row.lesson_slug,
+                "correct_answer": row.correct_answer,
+                "score": row.score
             }
         }
 
     except HTTPException:
         raise
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
+        db.rollback()
         raise HTTPException(status_code=500, detail=f"Error adding question to bank: {str(e)}")
 
 @router.get("/question-bank/list")
 def admin_list_question_bank(
+    db: Session = Depends(get_db),
     admin_token: str = Depends(get_current_admin)
 ):
-    """Get list of all questions in the question bank"""
+    """List all daily MCQ questions from the database."""
     try:
-        import json
-        import os
-
-        # Path to question bank JSON file
-        question_bank_path = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend', 'public', 'content', 'question-bank.json')
-
-        # Load question bank
-        if os.path.exists(question_bank_path):
-            try:
-                with open(question_bank_path, 'r', encoding='utf-8') as f:
-                    question_bank = json.load(f)
-                return {"questions": question_bank.get('questions', [])}
-            except (json.JSONDecodeError, FileNotFoundError):
-                return {"questions": []}
-        else:
-            return {"questions": []}
-
+        return education_content.daily_question_bank_dict(db)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error loading question bank: {str(e)}")
 
@@ -451,130 +417,82 @@ def admin_list_question_bank(
 def admin_update_question_bank(
     question_id: int,
     question_data: dict,
+    db: Session = Depends(get_db),
     admin_token: str = Depends(get_current_admin)
 ):
-    """Update a question in the question bank"""
+    """Update a daily MCQ question."""
     try:
-        import json
-        import os
-        from datetime import datetime
+        if not question_data.get('question', '').strip():
+            raise HTTPException(status_code=400, detail="Question text is required")
 
-        # Path to question bank JSON file
-        question_bank_path = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend', 'public', 'content', 'question-bank.json')
+        options = ['optionA', 'optionB', 'optionC', 'optionD']
+        for option in options:
+            if not question_data.get(option, '').strip():
+                raise HTTPException(status_code=400, detail=f"Option {option[-1].upper()} is required")
 
-        # Load question bank
-        if not os.path.exists(question_bank_path):
-            raise HTTPException(status_code=404, detail="Question bank not found")
+        correct_answer = int(question_data.get('correctAnswer', '0'))
+        if correct_answer not in [0, 1, 2, 3]:
+            raise HTTPException(status_code=400, detail="Invalid correct answer")
 
-        with open(question_bank_path, 'r', encoding='utf-8') as f:
-            question_bank = json.load(f)
+        score = int(question_data.get('score', 10))
+        if score < 1 or score > 100:
+            raise HTTPException(status_code=400, detail="Score must be between 1 and 100")
 
-        # Find and update question
-        question_found = False
-        for question in question_bank.get('questions', []):
-            if question['id'] == question_id:
-                # Validate required fields
-                if not question_data.get('question', '').strip():
-                    raise HTTPException(status_code=400, detail="Question text is required")
+        valid_categories = get_valid_question_categories()
+        default_category = valid_categories[0]
+        category = str(question_data.get('category', default_category)).strip()
 
-                options = ['optionA', 'optionB', 'optionC', 'optionD']
-                for option in options:
-                    if not question_data.get(option, '').strip():
-                        raise HTTPException(status_code=400, detail=f"Option {option[-1].upper()} is required")
-
-                correct_answer = int(question_data.get('correctAnswer', '0'))
-                if correct_answer not in [0, 1, 2, 3]:
-                    raise HTTPException(status_code=400, detail="Invalid correct answer")
-
-                # Validate score
-                score = int(question_data.get('score', 10))
-                if score < 1 or score > 100:
-                    raise HTTPException(status_code=400, detail="Score must be between 1 and 100")
-
-                # Valid categories based on journey lessons/courses.
-                valid_categories = get_valid_question_categories()
-                default_category = valid_categories[0]
-                category = str(question_data.get('category', default_category)).strip()
-
-                # Keep old category editable if it no longer exists in the current course list.
-                existing_category = str(question.get('category') or '').strip()
-                allowed_categories = valid_categories.copy()
-                if existing_category and existing_category not in allowed_categories:
-                    allowed_categories.append(existing_category)
-
-                if category not in allowed_categories:
-                    raise HTTPException(status_code=400, detail=f"Invalid category. Must be one of: {', '.join(valid_categories)}")
-
-                # Update question
-                question['question'] = question_data['question'].strip()
-                question['options'] = [
-                    question_data['optionA'].strip(),
-                    question_data['optionB'].strip(),
-                    question_data['optionC'].strip(),
-                    question_data['optionD'].strip()
-                ]
-                question['correct_answer'] = correct_answer
-                question['score'] = score
-                question['category'] = category
-                question['updated_at'] = datetime.now().isoformat()
-
-                question_found = True
-                break
-
-        if not question_found:
+        existing = db.query(models.DailyMcqQuestion).filter(models.DailyMcqQuestion.id == question_id).first()
+        if not existing:
             raise HTTPException(status_code=404, detail="Question not found")
+        existing_category = str(existing.lesson_slug)
+        allowed_categories = valid_categories.copy()
+        if existing_category and existing_category not in allowed_categories:
+            allowed_categories.append(existing_category)
 
-        # Save updated question bank
-        with open(question_bank_path, 'w', encoding='utf-8') as f:
-            json.dump(question_bank, f, indent=2, ensure_ascii=False)
+        if category not in allowed_categories:
+            raise HTTPException(status_code=400, detail=f"Invalid category. Must be one of: {', '.join(valid_categories)}")
 
+        education_content.admin_update_daily(
+            db,
+            question_id,
+            {
+                "question": question_data['question'].strip(),
+                "optionA": question_data['optionA'].strip(),
+                "optionB": question_data['optionB'].strip(),
+                "optionC": question_data['optionC'].strip(),
+                "optionD": question_data['optionD'].strip(),
+                "correct_answer": correct_answer,
+                "score": score,
+                "lesson_slug": category,
+            },
+        )
         return {"message": "Question updated successfully"}
 
     except HTTPException:
         raise
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Question not found")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
+        db.rollback()
         raise HTTPException(status_code=500, detail=f"Error updating question: {str(e)}")
 
 @router.delete("/question-bank/delete/{question_id}")
 def admin_delete_question_bank(
     question_id: int,
+    db: Session = Depends(get_db),
     admin_token: str = Depends(get_current_admin)
 ):
-    """Delete a question from the question bank"""
+    """Delete a daily MCQ question."""
     try:
-        import json
-        import os
-
-        # Path to question bank JSON file
-        question_bank_path = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend', 'public', 'content', 'question-bank.json')
-
-        # Load question bank
-        if not os.path.exists(question_bank_path):
-            raise HTTPException(status_code=404, detail="Question bank not found")
-
-        with open(question_bank_path, 'r', encoding='utf-8') as f:
-            question_bank = json.load(f)
-
-        # Find and remove question
-        original_length = len(question_bank.get('questions', []))
-        question_bank['questions'] = [q for q in question_bank.get('questions', []) if q['id'] != question_id]
-
-        if len(question_bank['questions']) == original_length:
-            raise HTTPException(status_code=404, detail="Question not found")
-
-        # Reorder IDs starting from 1
-        for i, question in enumerate(question_bank['questions'], 1):
-            question['id'] = i
-
-        # Save updated question bank
-        with open(question_bank_path, 'w', encoding='utf-8') as f:
-            json.dump(question_bank, f, indent=2, ensure_ascii=False)
-
+        education_content.admin_delete_daily(db, question_id)
         return {"message": "Question deleted successfully"}
-
-    except HTTPException:
-        raise
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Question not found")
     except Exception as e:
+        db.rollback()
         raise HTTPException(status_code=500, detail=f"Error deleting question: {str(e)}")
 
 # Journey lessons are now static - CRUD operations not needed
@@ -587,21 +505,25 @@ def get_quiz_statistics(
 ):
     """Get quiz statistics for all questions"""
     try:
-        # Load quiz data from JSON file to get correct answers
         import os
-        quiz_file_path = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend', 'public', 'content', 'quiz.json')
-        with open(quiz_file_path, 'r', encoding='utf-8') as f:
-            quiz_data = json.load(f)
 
-        # Create a mapping of course_slug -> question_id -> correct_option
         correct_answers_map = {}
-        for section in quiz_data['sections']:
-            course_slug = section['course']
-            if course_slug not in correct_answers_map:
-                correct_answers_map[course_slug] = {}
-            for problem in section['problems']:
-                question_id = problem['id']
-                correct_answers_map[course_slug][question_id] = problem['correct_option']
+        if db.query(models.EducationQuizProblem).first():
+            correct_answers_map = education_content.quiz_correct_options_map(db)
+        else:
+            quiz_file_path = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend', 'public', 'content', 'quiz.json')
+            with open(quiz_file_path, 'r', encoding='utf-8') as f:
+                quiz_data = json.load(f)
+            for section in quiz_data.get('sections') or []:
+                if not isinstance(section, dict):
+                    continue
+                course_slug = section.get('course')
+                if not course_slug:
+                    continue
+                correct_answers_map.setdefault(course_slug, {})
+                for problem in section.get('problems') or []:
+                    if isinstance(problem, dict) and 'id' in problem:
+                        correct_answers_map[course_slug][problem['id']] = problem.get('correct_option', 0)
 
         # Get all quiz answers
         quiz_answers = db.query(models.QuizAnswer).all()
@@ -733,15 +655,23 @@ def admin_register_user(
 ):
     """Admin register a new user"""
     try:
+        username = user_data.username.strip()
+        email = str(user_data.email).strip().lower()
+
         # Check if username already exists
-        db_user = db.query(models.User).filter(models.User.username == user_data.username).first()
+        db_user = db.query(models.User).filter(models.User.username == username).first()
         if db_user:
             raise HTTPException(status_code=400, detail="Username already registered")
+
+        db_user_by_email = db.query(models.User).filter(func.lower(models.User.email) == email).first()
+        if db_user_by_email:
+            raise HTTPException(status_code=400, detail="Email already registered")
 
         # Create new user
         hashed_password = auth.get_password_hash(user_data.password)
         new_user = models.User(
-            username=user_data.username,
+            username=username,
+            email=email,
             hashed_password=hashed_password
         )
 
@@ -752,6 +682,7 @@ def admin_register_user(
         return {
             "id": new_user.id,
             "username": new_user.username,
+            "email": new_user.email,
             "message": "User registered successfully"
         }
     except HTTPException:
@@ -913,6 +844,17 @@ def admin_edit_user(
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
 
+        if 'email' in user_data:
+            normalized_email = str(user_data.get('email') or '').strip().lower()
+            if normalized_email:
+                existing_user = db.query(models.User).filter(
+                    models.User.id != user_id,
+                    func.lower(models.User.email) == normalized_email
+                ).first()
+                if existing_user:
+                    raise HTTPException(status_code=400, detail="Email already registered")
+            user_data['email'] = normalized_email or None
+
         # Update user fields
         for field, value in user_data.items():
             if field in ['username', 'email', 'score', 'locked_lessons', 'interests', 'courses', 'is_teacher']:
@@ -963,6 +905,7 @@ def admin_delete_user(
         # Delete related records first to avoid foreign key constraint errors
         # Delete quiz answers
         db.query(models.QuizAnswer).filter(models.QuizAnswer.username == user.username).delete()
+        db.query(models.JourneyQuizAttempt).filter(models.JourneyQuizAttempt.username == user.username).delete()
 
         # Delete chat messages
         db.query(models.ChatMessage).filter(models.ChatMessage.username == user.username).delete()
@@ -1131,6 +1074,11 @@ def admin_reset_user_lesson(
             del new_quiz_scores[course_slug]
             user.quiz_scores = new_quiz_scores
 
+        db.query(models.JourneyQuizAttempt).filter(
+            models.JourneyQuizAttempt.username == user.username,
+            models.JourneyQuizAttempt.lesson_slug == course_slug,
+        ).delete()
+
         db.commit()
 
         return {
@@ -1197,6 +1145,7 @@ def get_user_details(
         return {
             "id": user.id,
             "username": user.username,
+            "email": user.email,
             "is_teacher": bool(user.is_teacher),
             "grade_level": user.grade_level,
             "courses": user.courses,
