@@ -785,6 +785,35 @@
           "correct_option": 2
         }
       ]
+    },
+    {
+      "course": "state-vs-transfer",
+      "problems": [
+        {
+          "id": 1,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Identifying Matrix Elements in Observable Canonical Form\n  <div class=\"box\">\n      <p>Consider an \\(n^{th}\\)-order system defined by the transfer function:</p>\n      \\[\n        \\frac{Y(s)}{U(s)} = \\frac{b_{0}s^{n} + b_{1}s^{n-1} + \\dots + b_{n-1}s + b_{n}}{s^{n} + a_{1}s^{n-1} + \\dots + a_{n-1}s + a_{n}}\n      \\]\n      <p>When this system is derived in the <strong>Observable Canonical Form</strong>, which of the following correctly describes the elements of the input matrix \\( \\mathbf{B} \\)?</p>\n  </div>\n</div>\n",
+          "options": [
+            "A column vector consisting of \\( [0, 0, \\dots, 0, 1]^T \\).",
+            "A column vector where the \\( i^{th} \\) element is given by \\( b_{n-i+1} - a_{n-i+1}b_0 \\).",
+            "A row vector containing the numerator coefficients \\( [b_n, b_{n-1}, \\dots, b_1] \\).",
+            "A column vector where the \\( i^{th} \\) element is given by \\( b_i - a_i b_0 \\) for \\( i=1 \\) to \\( n \\)."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Recall the Observable Canonical Form Derivation</h2>\n    <p>\n      The observable canonical form is derived by modifying the transfer function into a set of first-order differential equations where the state matrix \\( \\mathbf{A} \\) is the transpose of the controllable form's state matrix.\n    </p>\n\n    <h2>Step 2 — Identify the Input Matrix (B)</h2>\n    <p>\n      According to the derivation in Problem A-9-2, the state variables are defined such that the numerator coefficients and the feedforward term \\( b_0 \\) appear directly in the input vector. Specifically, the input matrix \\( \\mathbf{B} \\) is defined as:\n      \\[\n        \\mathbf{B} = \\begin{bmatrix} b_n - a_n b_0 \\\\ b_{n-1} - a_{n-1} b_0 \\\\ \\vdots \\\\ b_1 - a_1 b_0 \\end{bmatrix}\n      \\]\n      The \\( i^{th} \\) element (starting from the top row \\( \\dot{x}_1 \\)) corresponds to the constant terms \\( (b_n - a_n b_0) \\) through the first-order terms \\( (b_1 - a_1 b_0) \\).\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>A column vector where the element is numerator coefficient minus denominator coefficient times feedthrough.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 1
+        },
+        {
+          "id": 2,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Jordan Canonical Form and System Decoupling\n  <div class=\"box\">\n      <p>A control system has a transfer function with a triple pole at \\( s = -p_1 \\) and other distinct poles. When representing this system in the <strong>Jordan Canonical Form</strong>, what is a defining characteristic of the resulting state-space representation?</p>\n  </div>\n</div>\n",
+          "options": [
+            "The state matrix \\( \\mathbf{A} \\) becomes purely diagonal, resulting in completely uncoupled scalar state equations.",
+            "The super-diagonal of the state matrix \\( \\mathbf{A} \\) contains 1s above the repeated eigenvalues, and the state equations for those variables remain coupled.",
+            "The output matrix \\( \\mathbf{C} \\) must contain only 1s and 0s to ensure the system is observable.",
+            "The transformation matrix \\( \\mathbf{P} \\) required to reach this form is always the controllability matrix \\( \\mathbf{M} \\)."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Characteristics of Jordan Form</h2>\n    <p>\n      When a system has repeated roots (multiple eigenvalues), a purely diagonal matrix cannot be obtained. Instead, the system is represented in Jordan Canonical Form.\n    </p>\n\n    <h2>Step 2 — Identify Coupling and Matrix Structure</h2>\n    <p>\n      For a triple pole at \\( s = -p_1 \\), the Jordan block in the state matrix \\( \\mathbf{A} \\) is defined with the eigenvalue on the diagonal and 1s on the super-diagonal:\n      \\[\n        \\begin{bmatrix} -p_1 & 1 & 0 \\\\ 0 & -p_1 & 1 \\\\ 0 & 0 & -p_1 \\end{bmatrix}\n      \\]\n      Because of these 1s, the derivative of a state variable (e.g., \\( \\dot{x}_1 \\)) depends on the next state variable (\\( x_2 \\)), meaning these specific equations remain coupled rather than completely decoupled as they would be in distinct-pole diagonal form.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>1s are added to the super-diagonal for repeated roots, keeping those state equations coupled.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 1
+        }
+      ]
     }
 
 

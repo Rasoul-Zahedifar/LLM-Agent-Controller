@@ -42,6 +42,7 @@ export const COURSE_FILES = {
   'higher-order-response': '/content/higher-order-response.json',
   'frequency-response-design': '/content/frequency-response-design.json',
   'pid-controls': '/content/pid.json',
+  'state-vs-transfer': '/content/state-vs-transfer-function.json'
 }
 
 export const TITLES = {
@@ -69,7 +70,8 @@ export const TITLES = {
   'second-order-response': 'Second-order System Response',
   'higher-order-response': '',
   'root-locus-compensation': 'Lead, Lag, and Lag-Lead Compensator Design',
-  'frequency-response-design': 'Frequency Response Design'
+  'frequency-response-design': 'Frequency Response Design',
+  'state-vs-transfer': 'State vs Transfer Function'
 };
 
 // DeltaLearningPath Config Constants
@@ -97,6 +99,7 @@ import higherOrderResponseVideo from "../assets/static/higherOrderResponse/highe
 import pidControllers from "../assets/static/pid/pidControllers.mp4"
 import rootLocusCompensator from "../assets/static/rootLocusCompensator/rootLocusCompensator.mp4"
 import frequencyResponseDesign from "../assets/static/frequencyResponseDesign/frequencyResponseDesign.mp4"
+import stateVsTransfer from "../assets/static/stateTransferfunction/stateVsTransfer.mp4"
 
 
 export const VIDEO_URLS = {
@@ -123,7 +126,8 @@ export const VIDEO_URLS = {
   "higher-order-response": { videoURL: higherOrderResponseVideo, voiceGender: "male" },
   "pid-controls": { videoURL: pidControllers, voiceGender: "male" },
   "root-locus-compensation": { videoURL: rootLocusCompensator, voiceGender: "male" },
-  "frequency-response-design": {videoURL: frequencyResponseDesign, voiceGender: "female"}
+  "frequency-response-design": {videoURL: frequencyResponseDesign, voiceGender: "female"},
+  "state-vs-transfer": {videoURL:stateVsTransfer , voiceGender: "male"}
 };
 
 export const SHELL = {

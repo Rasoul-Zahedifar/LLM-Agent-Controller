@@ -28,6 +28,7 @@ import higherOrderResponseVideo from "../../assets/static/higherOrderResponse/hi
 import pidControllers from "../../assets/static/pid/pidControllers.mp4"
 import rootLocusCompensator from "../../assets/static/rootLocusCompensator/rootLocusCompensator.mp4"
 import frequencyResponseDesign from "../../assets/static/frequencyResponseDesign/frequencyResponseDesign.mp4"
+import stateVsTransfer from "../../assets/static/stateTransferfunction/stateVsTransfer.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -108,6 +109,9 @@ const video_urls = {
     },
     "frequency-response-design": {
         "videoURL": frequencyResponseDesign
+    },
+    'state-vs-transfer': {
+        "videoURL": stateVsTransfer
     }
 };
 
@@ -125,7 +129,8 @@ const titles = {
     'second-order-response': 'Second-order System Response',
     'higher-order-response': 'Higher-order Systems Response',
     'pid-controls': 'PID Controls',
-    'frequency-response-design': 'Frequency Response Design'
+    'frequency-response-design': 'Frequency Response Design',
+    'state-vs-transfer': 'State vs Transfer Function'
 };
 
 const suggestedVideos = {
