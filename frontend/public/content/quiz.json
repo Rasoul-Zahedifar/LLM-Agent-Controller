@@ -814,6 +814,36 @@
           "correct_option": 1
         }
       ]
+    },
+
+    {
+      "course": "observability-controllability",
+      "problems": [
+        {
+          "id": 1,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Necessary and Sufficient Conditions for Complete State Controllability\n  <div class=\"box\">\n      <p>A continuous-time control system is defined by the state equation \\(\\dot{x} = Ax + Bu\\), where:</p>\n      \\[\n        A = \\begin{bmatrix} 1 & 1 \\\\ 0 & -1 \\end{bmatrix}, \\quad B = \\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix}\n      \\]\n      <p>According to the rank condition for complete state controllability, which of the following statements is correct regarding this system?</p>\n  </div>\n</div>\n",
+          "options": [
+            "The system is completely state controllable because the eigenvalues of \\( A \\) are distinct.",
+            "The controllability matrix \\( CM = [B \\quad AB] \\) has a rank of 2, making the system controllable.",
+            "The system is not completely state controllable because the controllability matrix \\( CM = \\begin{bmatrix} 1 & 1 \\\\ 0 & 0 \\end{bmatrix} \\) is singular, resulting in a rank of 1.",
+            "The system is stabilizable because all eigenvalues of the \\( A \\) matrix have negative real parts."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Construct the Controllability Matrix (CM)</h2>\n    <p>\n      The controllability matrix is defined as \\( CM = [B \\quad AB] \\). For the given system matrices:\n      \\[\n        AB = \\begin{bmatrix} 1 & 1 \\\\ 0 & -1 \\end{bmatrix} \\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix} = \\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix}\n      \\]\n      Thus, the controllability matrix is:\n      \\[\n        CM = \\begin{bmatrix} 1 & 1 \\\\ 0 & 0 \\end{bmatrix}\n      \\]\n    </p>\n\n    <h2>Step 2 — Determine the Rank</h2>\n    <p>\n      A system of order \\( n=2 \\) is completely state controllable if and only if the rank of \\( CM \\) is equal to \\( n \\). In this case, the rows of \\( CM \\) are linearly dependent (the second row is all zeros), so the rank is 1. Since \\( 1 < 2 \\), the system is not completely state controllable.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>3</strong> &nbsp;—&nbsp; <em>The controllability matrix is singular and its rank is 1, so the system is uncontrollable.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 2
+        },
+        {
+          "id": 2,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Observability Conditions and Diagonal Form\n  <div class=\"box\">\n      <p>You are analyzing the observability of a system \\( S_1 \\) where the state matrix \\( A \\) is given in diagonal form and \\( C \\) is the output matrix:</p>\n      \\[\n        A = \\begin{bmatrix} -1 & 0 \\\\ 0 & -2 \\end{bmatrix}, \\quad C = \\begin{bmatrix} 0 & 1 \\end{bmatrix}\n      \\]\n      <p>Which of the following correctly describes the observability of this system based on its structure?</p>\n  </div>\n</div>\n",
+          "options": [
+            "The system is completely observable because the eigenvalues are distinct and negative.",
+            "The system is not completely observable because the first column of the output matrix \\( C \\) consists of all zero elements.",
+            "The system is completely observable because the rank of the observability matrix \\( OM = \\begin{bmatrix} C \\\\ CA \\end{bmatrix} \\) is equal to 2.",
+            "According to the Principle of Duality, the system is observable because its dual system is detectable."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Apply the Condition for Diagonal Systems</h2>\n    <p>\n      For a system where the state matrix \\( A \\) is already diagonalized, the necessary and sufficient condition for complete observability is that no column of the output matrix \\( C \\) contains only zero elements.\n    </p>\n\n    <h2>Step 2 — Identify the Zero Column</h2>\n    <p>\n      In the given matrix \\( C = \\begin{bmatrix} 0 & 1 \\end{bmatrix} \\), the first column is zero. This implies that the initial state variable \\( x_1(0) \\) does not appear in the output equation \\( y = Cx \\) and cannot be uniquely determined by observing the output \\( y(t) \\).\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>The system is unobservable because the first column of the matrix C is zero.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 1
+        }
+      ]
     }
 
 

@@ -28,6 +28,7 @@ import pidControllers from "../../assets/static/pid/pidControllers.mp4"
 import rootLocusCompensator from "../../assets/static/rootLocusCompensator/rootLocusCompensator.mp4"
 import frequencyResponseDesign from "../../assets/static/frequencyResponseDesign/frequencyResponseDesign.mp4"
 import stateVsTransfer from "../../assets/static/stateTransferfunction/stateVsTransfer.mp4"
+import observability from "../../assets/static/observability/observability.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -59,7 +60,8 @@ const video_urls = {
   'pid-controls': {videoURL: pidControllers, voiceGender: 'female'},
   'root-locus-compensation': {videoURL: rootLocusCompensator, voiceGender: 'female'},
   'frequency-response-design': {videoURL: frequencyResponseDesign, voiceGender: 'female'},
-  'state-vs-transfer': {videoURL: stateVsTransfer, voiceGender: 'male'}
+  'state-vs-transfer': {videoURL: stateVsTransfer, voiceGender: 'male'},
+  'observability-controllability': {videoURL: observability, voiceGender: 'male'}
 }
 
 

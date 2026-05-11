@@ -29,6 +29,7 @@ import pidControllers from "../../assets/static/pid/pidControllers.mp4"
 import rootLocusCompensator from "../../assets/static/rootLocusCompensator/rootLocusCompensator.mp4"
 import frequencyResponseDesign from "../../assets/static/frequencyResponseDesign/frequencyResponseDesign.mp4"
 import stateVsTransfer from "../../assets/static/stateTransferfunction/stateVsTransfer.mp4"
+import observability from "../../assets/static/observability/observability.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -112,6 +113,9 @@ const video_urls = {
     },
     'state-vs-transfer': {
         "videoURL": stateVsTransfer
+    },
+    'observability-controllability': {
+        "videoURL": observability
     }
 };
 
@@ -130,7 +134,8 @@ const titles = {
     'higher-order-response': 'Higher-order Systems Response',
     'pid-controls': 'PID Controls',
     'frequency-response-design': 'Frequency Response Design',
-    'state-vs-transfer': 'State vs Transfer Function'
+    'state-vs-transfer': 'State vs Transfer Function',
+    'observability-controllability': 'Observability and Controllability'
 };
 
 const suggestedVideos = {
@@ -226,6 +231,10 @@ const suggestedVideos = {
     'frequency-response-design': [
         {title: "Designing a Lead Compensator with Bode Plot", videoId: "rH44ttR3G4Q"},
         {title: "ECE320 Lecture 9-2: Frequency Response Design - Lag Compensator", videoId: "HTMDsm4lhV0"}
+    ],
+    'observability-controllability': [
+        {title: "A Conceptual Approach to Controllability and Observability | State Space, Part 3", videoId: "BYvTEfNAi38&t=168s"},
+        {title: "1. Controllability and Observability by Kalman's Test in State Space Analysis", videoId: "X0kKIkycwiI"}
     ]
     
 };

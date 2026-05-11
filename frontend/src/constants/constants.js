@@ -42,7 +42,8 @@ export const COURSE_FILES = {
   'higher-order-response': '/content/higher-order-response.json',
   'frequency-response-design': '/content/frequency-response-design.json',
   'pid-controls': '/content/pid.json',
-  'state-vs-transfer': '/content/state-vs-transfer-function.json'
+  'state-vs-transfer': '/content/state-vs-transfer-function.json',
+  'observability-controllability': '/content/observability.json'
 }
 
 export const TITLES = {
@@ -71,7 +72,8 @@ export const TITLES = {
   'higher-order-response': '',
   'root-locus-compensation': 'Lead, Lag, and Lag-Lead Compensator Design',
   'frequency-response-design': 'Frequency Response Design',
-  'state-vs-transfer': 'State vs Transfer Function'
+  'state-vs-transfer': 'State vs Transfer Function',
+  'observability-controllability': 'Observability and Controllability'
 };
 
 // DeltaLearningPath Config Constants
@@ -100,10 +102,11 @@ import pidControllers from "../assets/static/pid/pidControllers.mp4"
 import rootLocusCompensator from "../assets/static/rootLocusCompensator/rootLocusCompensator.mp4"
 import frequencyResponseDesign from "../assets/static/frequencyResponseDesign/frequencyResponseDesign.mp4"
 import stateVsTransfer from "../assets/static/stateTransferfunction/stateVsTransfer.mp4"
+import observability from "../assets/static/observability/observability.mp4"
 
 
 export const VIDEO_URLS = {
-  ackermann: { videoURL: ackermannVideo, voiceGender: "male" },
+  "ackermann": { videoURL: ackermannVideo, voiceGender: "male" },
   "pole-placement": { videoURL: polePlacementVideo, voiceGender: "male" },
   "bode-plot": { videoURL: bodePlotVideo, voiceGender: "male" },
   "nyquist": { videoURL: nyquistVideo, voiceGender: "male" },
@@ -127,7 +130,8 @@ export const VIDEO_URLS = {
   "pid-controls": { videoURL: pidControllers, voiceGender: "male" },
   "root-locus-compensation": { videoURL: rootLocusCompensator, voiceGender: "male" },
   "frequency-response-design": {videoURL: frequencyResponseDesign, voiceGender: "female"},
-  "state-vs-transfer": {videoURL:stateVsTransfer , voiceGender: "male"}
+  "state-vs-transfer": {videoURL: stateVsTransfer , voiceGender: "male"},
+  "observability-controllability": {videoURL: observability, voiceGender: "male"}
 };
 
 export const SHELL = {
