@@ -156,6 +156,12 @@
     "active": true
   },
   {
+    "title": "Pole Placement",
+    "description": "Place closed-loop poles to meet performance specs and ensure stability via state-space methods.",
+    "slug": "pole-placement",
+    "active": true
+  },
+  {
     "title": "Time Response from State Equations",
     "description": "Compute system output directly from state equations.",
     "slug": "state-time-response",
@@ -165,12 +171,6 @@
     "title": "Ackermann's Formulas",
     "description": "Design full-state feedback controllers using Ackermann's approach for controllable linear systems.",
     "slug": "ackermann",
-    "active": true
-  },
-  {
-    "title": "Pole Placement",
-    "description": "Place closed-loop poles to meet performance specs and ensure stability via state-space methods.",
-    "slug": "pole-placement",
     "active": true
   },
   {

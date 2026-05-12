@@ -3,7 +3,6 @@ import { useParams, Link } from 'react-router-dom';
 import VideoPlayer from '../video/VideoPlayer';
 import Avatar from '../avatar/avatar';
 import ackermannVideo from "../../assets/static/ackermann/ackermann.mp4";
-import polePlacementVideo from "../../assets/static/polePlacement/polePlacement.mp4";
 import bodePlotVideo from "../../assets/static/bodePlot/bodePlot.mp4";
 import nyquistVideo from "../../assets/static/nyquist/nyquist.mp4";
 import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem/whatIsAControlSystem.mp4";
@@ -29,6 +28,7 @@ import rootLocusCompensator from "../../assets/static/rootLocusCompensator/rootL
 import frequencyResponseDesign from "../../assets/static/frequencyResponseDesign/frequencyResponseDesign.mp4"
 import stateVsTransfer from "../../assets/static/stateTransferfunction/stateVsTransfer.mp4"
 import observability from "../../assets/static/observability/observability.mp4"
+import polePlacement from "../../assets/static/polePlacement/polePlacement.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -36,7 +36,6 @@ import "./style/Sections.css";
 // Video entries with voice gender for avatar model selection
 const video_urls = {
   'ackermann': { videoURL: ackermannVideo, voiceGender: 'female' },
-  'pole-placement': { videoURL: polePlacementVideo, voiceGender: 'male' },
   'bode-plot': { videoURL: bodePlotVideo, voiceGender: 'female' },
   'nyquist': { videoURL: nyquistVideo, voiceGender: 'female' },
   'relative-stability': { videoURL: relativeStabilityVideo, voiceGender: 'female' },
@@ -61,7 +60,8 @@ const video_urls = {
   'root-locus-compensation': {videoURL: rootLocusCompensator, voiceGender: 'female'},
   'frequency-response-design': {videoURL: frequencyResponseDesign, voiceGender: 'female'},
   'state-vs-transfer': {videoURL: stateVsTransfer, voiceGender: 'male'},
-  'observability-controllability': {videoURL: observability, voiceGender: 'male'}
+  'observability-controllability': {videoURL: observability, voiceGender: 'male'},
+  'pole-placement': {videoURL: polePlacement, voiceGender: 'male'}
 }
 
 

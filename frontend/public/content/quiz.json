@@ -28,33 +28,6 @@
         }
     ]
     },
-    {"course": "pole-placement",
-    "problems": [
-        {
-            "id": 1,
-            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Root Locus Design for a Second-Order System\n</h2>  <div class=\"box\">\n    <p>Unity-feedback with</p>\n    \\[\n      G(s)H(s) = \\frac{K}{s(s+3)}.\n    \\]\n    <h2>Tasks</h2>\n    <ol>\n      <li><b>System Parameters:</b> Identify open-loop poles/zeros and number of branches.</li>\n      <li><b>Root Locus Structure:</b> Determine on which parts of the real axis the root locus lies.</li>\n      <li><b>Desired Performance:</b> Design for \\(\\zeta=0.6\\) and \\(T_s\\approx2.67\\,\\text{s}\\) (2% criterion).</li>\n      <li><b>Desired Poles:</b> Compute \\(\\omega_n\\) and desired complex poles.</li>\n      <li><b>Angle Condition:</b> Verify \\(\\angle G(s)=(2k+1)180^\\circ\\) at the desired poles.</li>\n      <li><b>Magnitude Condition:</b> Compute the gain using \\(K=|s|\\,|s+3|\\).</li>\n    </ol>\n    <p class=\"note\">You may verify with MATLAB/Octave <code>rlocus</code>.</p>\n  </div>\n</div>\n",
-            "options": [
-              "ω_n ≈ 2.50 rad/s; poles s ≈ -1.5 ± j2.0; K ≈ 6.25.",
-              "ω_n ≈ 3.33 rad/s; poles s ≈ -2 ± j2.67; K ≈ 11.1.",
-              "ω_n ≈ 2.50 rad/s; poles s ≈ -1.5 ± j2.0; K ≈ 5.00.",
-              "ω_n ≈ 2.67 rad/s; poles s ≈ -1.6 ± j2.0; K ≈ 6.25."
-            ],
-            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s)H(s)=\\dfrac{K}{s(s+3)} \\)</div>\n\n    <h3>1) System Parameters</h3>\n    <ul>\n      <li>Poles: \\(0, -3\\) (\\(n=2\\)); zeros: none (\\(m=0\\)); branches: \\(n-m=2\\).</li>\n    </ul>\n\n    <h3>2) Root Locus Structure</h3>\n    <p>On the real axis the locus lies over \\((-3,0)\\) and extends to \\(( -\\infty,-3)\\); branches go to infinity (no finite zeros).</p>\n\n    <h3>3) Specs to Poles</h3>\n    <p>With \\(T_s\\approx\\tfrac{4}{\\zeta\\omega_n}\\) and \\(\\zeta=0.6,\\ T_s=2.67\\,\\text{s}\\):\n    \\[\\omega_n=\\frac{4}{0.6\\cdot2.67}\\approx2.50\\,\\text{rad/s},\\quad\n      s_{1,2}=-\\zeta\\omega_n\\pm j\\,\\omega_n\\sqrt{1-\\zeta^2}= -1.5\\pm j2.0.\\]</p>\n\n    <h3>4) Angle Condition</h3>\n    <p>For \\(s=-1.5+j2.0\\):\n    \\[\\angle(s)=\\tan^{-1}\\!(\\tfrac{2}{-1.5})=126.87^\\circ,\\ \\angle(s+3)=\\tan^{-1}\\!(\\tfrac{2}{1.5})=53.13^\\circ\\Rightarrow \\angle G(s)=-(126.87+53.13)=-180^\\circ,\\]\n    satisfied.</p>\n\n    <h3>5) Magnitude Condition (Gain)</h3>\n    <p>\n      \\(|s|=\\sqrt{1.5^2+2^2}=2.5,\\ |s+3|=2.5\\Rightarrow K=|s|\\,|s+3|=2.5\\times2.5=\\boxed{6.25}.\\)\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>ω_n ≈ 2.50, poles −1.5 ± j2.0, K ≈ 6.25</em></div>\n  </div>\n</section>\n",
-            "correct_option": 0
-          },
-          {
-            "id": 2,
-            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 2:</strong> Step-by-Step Root Locus Analysis (Third-Order)\n</h2>  <div class=\"box\">\n     <p>Unity-feedback with</p>\n    \\[\n      G(s)H(s) = \\frac{K}{s(s+3)(s+6)}.\n    \\]\n    <h2>Tasks</h2>\n    <ol>\n      <li><b>System Parameters:</b> list poles/zeros and number of branches.</li>\n      <li><b>Real-Axis Segments:</b> identify which intervals belong to the root locus.</li>\n      <li><b>Asymptotes:</b> compute centroid \\(\\sigma_a\\) and angles \\(\\phi_a\\).</li>\n      <li><b>Breakaway Points:</b> from \\(K=-s(s+3)(s+6)\\) solve \\(\\tfrac{dK}{ds}=0\\).</li>\n      <li><b>Imaginary-Axis Crossing:</b> find crossing frequency and corresponding \\(K\\); give stability range of \\(K\\).</li>\n      <li><b>Pole Placement (\\(\\zeta=0.64\\)):</b> estimate desired pole locations and gain using \\(K=|s||s+3||s+6|\\).</li>\n    </ol>\n  </div>\n</div>\n",
-            "options": [
-              "σ_a = -9; asymptote angles 0°, 120°, 240°; imaginary-axis crossing at K = 70; stable for K < 70.",
-              "σ_a = -3; asymptote angles 60°, 180°, 300°; breakaway at s = −3 ± √3 with only s ≈ −1.268 valid; imaginary-axis crossing at ω = 3√2 with K = 162; stable for 0 < K < 162.",
-              "σ_a = -3; asymptote angles 90°, 180°, 270°; breakaway at s = −2 ± √2; stable for 0 < K < 70.",
-              "σ_a = -2; asymptote angles 60°, 180°, 300°; imaginary-axis crossing at K = 162 and system stable for K > 162."
-            ],
-            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s)H(s)=\\dfrac{K}{s(s+3)(s+6)} \\)</div>\n\n    <h3>1) System Parameters</h3>\n    <ul>\n      <li>Poles: \\(0, -3, -6\\) (\\(n=3\\)); zeros: none (\\(m=0\\)); branches: \\(3\\).</li>\n    </ul>\n\n    <h3>2) Real-Axis Segments</h3>\n    <p>On-locus where an odd number of poles/zeros lie to the right: <b>on</b> \\((-3,0)\\) and \\((-\\infty,-6)\\); <b>off</b> \\((-6,-3)\\), \\((0,\\infty)\\).</p>\n\n    <h3>3) Asymptotes</h3>\n    <p>Centroid \\(\\sigma_a=\\dfrac{\\sum p_i - \\sum z_i}{n-m}=\\dfrac{0-3-6}{3}=-3\\). Angles \\(\\phi_a=\\dfrac{(2k+1)180^\\circ}{3}\\Rightarrow 60^\\circ,180^\\circ,300^\\circ.\\)</p>\n\n    <h3>4) Breakaway Points</h3>\n    <p>\\(K=-s(s+3)(s+6)=-(s^3+9s^2+18s)\\Rightarrow \\tfrac{dK}{ds}=-(3s^2+18s+18)=0\\) gives \\(s^2+6s+6=0\\Rightarrow s=-3\\pm\\sqrt{3}\\). Only \\(s\\approx-1.268\\) lies on an on-locus segment; \\(s\\approx-4.732\\) does not.</p>\n\n    <h3>5) Imaginary-Axis Crossing & Stability</h3>\n    <p>Closed-loop characteristic: \\(s^3+9s^2+18s+K=0\\). Routh array yields stability for \\(0<K<162\\). At \\(K=162\\), crossing occurs at \\(s=\\pm j\\,3\\sqrt{2}\\) (i.e., \\(\\omega=3\\sqrt{2}\\)).</p>\n\n    <h3>6) Pole Placement for \\(\\zeta=0.64\\) (estimate)</h3>\n    <p>Constant-\\(\\zeta\\) line angle \\(\\beta=\\cos^{-1}(0.64)\\approx50.3^\\circ\\). Intersect this with the root locus to select \\(s\\approx-\\zeta\\omega_n\\pm j\\,\\omega_n\\sqrt{1-\\zeta^2}\\) and set \\(K=|s|\\,|s+3|\\,|s+6|\\) accordingly (numerical selection depends on chosen point on the locus).</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>B</strong> — <em>σ_a = −3; angles 60°, 180°, 300°; valid breakaway at s ≈ −1.268; crossing at ω = 3√2 with K = 162; stable for 0 &lt; K &lt; 162</em></div>\n  </div>\n</section>\n",
-            "correct_option": 1
-          }
-    ]},
     {"course": "bode-plot",
     "problems": [
           {
@@ -842,6 +815,35 @@
           ],
           "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Apply the Condition for Diagonal Systems</h2>\n    <p>\n      For a system where the state matrix \\( A \\) is already diagonalized, the necessary and sufficient condition for complete observability is that no column of the output matrix \\( C \\) contains only zero elements.\n    </p>\n\n    <h2>Step 2 — Identify the Zero Column</h2>\n    <p>\n      In the given matrix \\( C = \\begin{bmatrix} 0 & 1 \\end{bmatrix} \\), the first column is zero. This implies that the initial state variable \\( x_1(0) \\) does not appear in the output equation \\( y = Cx \\) and cannot be uniquely determined by observing the output \\( y(t) \\).\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>The system is unobservable because the first column of the matrix C is zero.</em></div>\n  </div>\n</section>\n",
           "correct_option": 1
+        }
+      ]
+    },
+    {
+      "course": "pole-placement",
+      "problems": [
+        {
+          "id": 1,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Necessary and Sufficient Condition for Arbitrary Pole Placement\n  <div class=\"box\">\n      <p>Consider a continuous-time system defined by the state equation \\(\\dot{x} = Ax + Bu\\). You are tasked with designing a state-feedback controller \\(u = -Kx\\) to place all closed-loop poles at specific, arbitrarily chosen locations in the \\(s\\)-plane.</p>\n      <p>Under what fundamental condition is it possible to determine a gain matrix \\(K\\) that achieves this for any desired pole locations?</p>\n  </div>\n</div>\n",
+          "options": [
+            "The system matrix \\(A\\) must be asymptotically stable (all eigenvalues in the left-half \\(s\\)-plane).",
+            "The system must be completely state controllable, such that the controllability matrix \\(M = [B \\quad AB \\quad \\dots \\quad A^{n-1}B]\\) has rank \\(n\\).",
+            "The system must be completely observable, allowing for the estimation of all state variables.",
+            "The input coupling matrix \\(B\\) must be an \\(n \\times n\\) non-singular matrix."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Understand the Requirement for Pole Placement</h2>\n    <p>\n      The problem of arbitrary pole placement involves finding a state-feedback gain matrix \\(K\\) such that the eigenvalues of the closed-loop matrix \\(A - BK\\) match a set of desired values. \n    </p>\n\n    <h2>Step 2 — Identify the Necessary and Sufficient Condition</h2>\n    <p>\n      It is proven that arbitrary pole placement for a given system is possible if and only if the system is <b>completely state controllable</b>. This ensures that the control signal \\(u\\) can influence all \\(n\\) modes of the system, allowing every eigenvalue of the matrix \\(A - BK\\) to be moved to any desired location.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>Arbitrary pole placement requires the system to be completely state controllable.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 1
+        },
+        {
+          "id": 2,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Selecting Methods for Determining Gain Matrix K\n  <div class=\"box\">\n      <p>You are designing a controller for a fourth-order system (\\(n=4\\)) that is completely state controllable. You have the desired closed-loop characteristic equation and need to calculate the state-feedback gain matrix \\(K\\).</p>\n      <p>According to the design considerations for higher-order systems, which method is most suitable for computer-aided design to avoid explicit state transformations?</p>\n  </div>\n</div>\n",
+          "options": [
+            "The Direct Substitution Method, by equating coefficients of \\(|sI - A + BK|\\) to the desired polynomial.",
+            "The Root-Locus Method, by manually tracking the movement of dominant poles.",
+            "Ackermann's Formula, given by \\(K = [0 \\dots 0 \\quad 1] [B \\quad AB \\quad \\dots \\quad A^{n-1}B]^{-1} \\phi(A)\\).",
+            "The Log-Magnitude-versus-Phase (Nichols Chart) approach."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Evaluate Determination Methods</h2>\n    <p>\n      There are three primary methods to determine the gain matrix \\(K\\): Direct Substitution, Transformation Matrix (\\(T\\)), and Ackermann's Formula.\n    </p>\n\n    <h2>Step 2 — Identify Suitability for Higher-Order Systems</h2>\n    <p>\n      The <b>Direct Substitution Method</b> becomes very tedious for systems of order \\(n \\ge 4\\). <b>Ackermann's Formula</b> is specifically noted as being highly suitable for computer-aided design and higher-order systems because it avoids the need for explicit state transformations to controllable canonical form.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>3</strong> &nbsp;—&nbsp; <em>Ackermann's Formula is best suited for computer-aided design of higher-order systems.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 2
         }
       ]
     }

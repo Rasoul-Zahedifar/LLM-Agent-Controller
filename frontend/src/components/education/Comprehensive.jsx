@@ -4,7 +4,6 @@ import { Link, useParams } from "react-router-dom";
 import Notes from "./Notes";
 import VideoPlayer from "../video/VideoPlayer";
 import ackermannVideo from "../../assets/static/ackermann/ackermann.mp4";
-import polePlacementVideo from "../../assets/static/polePlacement/polePlacement.mp4";
 import bodePlotVideo from "../../assets/static/bodePlot/bodePlot.mp4";
 import nyquistVideo from "../../assets/static/nyquist/nyquist.mp4";
 import whatIsAControlSystemVideo from "../../assets/static/whatIsAControlSystem/whatIsAControlSystem.mp4";
@@ -30,6 +29,7 @@ import rootLocusCompensator from "../../assets/static/rootLocusCompensator/rootL
 import frequencyResponseDesign from "../../assets/static/frequencyResponseDesign/frequencyResponseDesign.mp4"
 import stateVsTransfer from "../../assets/static/stateTransferfunction/stateVsTransfer.mp4"
 import observability from "../../assets/static/observability/observability.mp4"
+import polePlacement from "../../assets/static/polePlacement/polePlacement.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -38,9 +38,6 @@ import "./style/Sections.css";
 const video_urls = {
     "ackermann": {
         "videoURL": ackermannVideo
-    },
-    "pole-placement": {
-        "videoURL": polePlacementVideo
     },
     "bode-plot": { 
         "videoURL": bodePlotVideo
@@ -116,12 +113,14 @@ const video_urls = {
     },
     'observability-controllability': {
         "videoURL": observability
+    },
+    "pole-placement": {
+        "videoURL": polePlacement
     }
 };
 
 const titles = {
     'ackermann': "Ackermann's Formulas Notes",
-    'pole-placement': 'Pole Placement',
     'bode-plot': 'Bode Plots and Frequency Response',
     'nyquist': 'Nyquist Plot & Stability Criterion',
     'characteristic-equation': 'Characteristic Equation',
@@ -135,7 +134,8 @@ const titles = {
     'pid-controls': 'PID Controls',
     'frequency-response-design': 'Frequency Response Design',
     'state-vs-transfer': 'State vs Transfer Function',
-    'observability-controllability': 'Observability and Controllability'
+    'observability-controllability': 'Observability and Controllability',
+    'pole-placement': 'Pole Placement',
 };
 
 const suggestedVideos = {
@@ -143,11 +143,6 @@ const suggestedVideos = {
         { title: "State space feedback 4 - Ackermann's approach to pole placement", videoId: "0mI9So8fTdk" },
         { title: "L29C: Ackermann's Formula", videoId: "9x55qQkF4Hg" },
         { title: "Unit4_4-Pole Placement Using Ackermanns Formula Method", videoId: "28EDyyb96pQ" }
-    ],
-    'pole-placement': [
-        { title: "What is Pole Placement (Full State Feedback) | State Space, Part 2", videoId: "FXSpHy8LvmY" },
-        { title: "Pole Placement (Lectures on Control Systems)", videoId: "RBKesSfhA7o" },
-        { title: "Controller Design Using Pole Placement", videoId: "LYWYxdPwBNI" }
     ],
     'bode-plot': [ 
         { title: "Control System Lectures - Bode Plots, Introduction", videoId: "_eh1conN6YM" },
@@ -235,7 +230,12 @@ const suggestedVideos = {
     'observability-controllability': [
         {title: "A Conceptual Approach to Controllability and Observability | State Space, Part 3", videoId: "BYvTEfNAi38&t=168s"},
         {title: "1. Controllability and Observability by Kalman's Test in State Space Analysis", videoId: "X0kKIkycwiI"}
-    ]
+    ],
+    'pole-placement': [
+        { title: "What is Pole Placement (Full State Feedback) | State Space, Part 2", videoId: "FXSpHy8LvmY" },
+        { title: "Pole Placement (Lectures on Control Systems)", videoId: "RBKesSfhA7o" },
+        { title: "Controller Design Using Pole Placement", videoId: "LYWYxdPwBNI" }
+    ],
     
 };
 

@@ -17,7 +17,6 @@ export const SHAKE_THRESHOLD = 10;
 export const COURSE_FILES = {
   'ackermann': '/content/ackermann.json',
   'step-response': '/content/step-response.json',
-  'pole-placement': '/content/pole-placement.json',
   'bode-plot':'/content/bode-plot.json',
   'nyquist':'/content/nyquist.json',
   'relative-stability':'/content/relative-stability.json',
@@ -43,13 +42,13 @@ export const COURSE_FILES = {
   'frequency-response-design': '/content/frequency-response-design.json',
   'pid-controls': '/content/pid.json',
   'state-vs-transfer': '/content/state-vs-transfer-function.json',
-  'observability-controllability': '/content/observability.json'
+  'observability-controllability': '/content/observability.json',
+  'pole-placement': '/content/pole-placement.json',
 }
 
 export const TITLES = {
   'ackermann': "Ackermann's Formulas Notes",
   'step-response': 'Step Response Notes',
-  'pole-placement': 'Pole Placement',
   'bode-plot': 'Bode Plot',
   'nyquist': 'Nyquist',
   'relative-stability': 'Relative Stability',
@@ -73,12 +72,12 @@ export const TITLES = {
   'root-locus-compensation': 'Lead, Lag, and Lag-Lead Compensator Design',
   'frequency-response-design': 'Frequency Response Design',
   'state-vs-transfer': 'State vs Transfer Function',
-  'observability-controllability': 'Observability and Controllability'
+  'observability-controllability': 'Observability and Controllability',
+  'pole-placement': 'Pole Placement',
 };
 
 // DeltaLearningPath Config Constants
 import ackermannVideo from "../assets/static/ackermann/ackermann.mp4";
-import polePlacementVideo from "../assets/static/polePlacement/polePlacement.mp4";
 import bodePlotVideo from "../assets/static/bodePlot/bodePlot.mp4"
 import nyquistVideo from "../assets/static/nyquist/nyquist.mp4"
 import whatIsAControlSystemVideo from "../assets/static/whatIsAControlSystem/whatIsAControlSystem.mp4";
@@ -103,11 +102,11 @@ import rootLocusCompensator from "../assets/static/rootLocusCompensator/rootLocu
 import frequencyResponseDesign from "../assets/static/frequencyResponseDesign/frequencyResponseDesign.mp4"
 import stateVsTransfer from "../assets/static/stateTransferfunction/stateVsTransfer.mp4"
 import observability from "../assets/static/observability/observability.mp4"
+import polePlacement from "../assets/static/polePlacement/polePlacement.mp4"
 
 
 export const VIDEO_URLS = {
   "ackermann": { videoURL: ackermannVideo, voiceGender: "male" },
-  "pole-placement": { videoURL: polePlacementVideo, voiceGender: "male" },
   "bode-plot": { videoURL: bodePlotVideo, voiceGender: "male" },
   "nyquist": { videoURL: nyquistVideo, voiceGender: "male" },
   "relative-stability": { videoURL: relativeStabilityVideo, voiceGender: "male" },
@@ -131,7 +130,8 @@ export const VIDEO_URLS = {
   "root-locus-compensation": { videoURL: rootLocusCompensator, voiceGender: "male" },
   "frequency-response-design": {videoURL: frequencyResponseDesign, voiceGender: "female"},
   "state-vs-transfer": {videoURL: stateVsTransfer , voiceGender: "male"},
-  "observability-controllability": {videoURL: observability, voiceGender: "male"}
+  "observability-controllability": {videoURL: observability, voiceGender: "male"},
+  "pole-placement": {videoURL: polePlacement, voiceGender: "male"}
 };
 
 export const SHELL = {
