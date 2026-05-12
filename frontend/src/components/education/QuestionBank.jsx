@@ -80,19 +80,19 @@ const QuestionBank = ({ justShowContents = false, course_slug = "" }) => {
   }, []);
 
   const questions = useMemo(() => {
-    return data?.sections?.find((item) => item?.course == slug)?.problems ?? [];
+    return data?.sections?.find((item) => item?.course === slug)?.problems ?? [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }, [data, slug]);
 
   useEffect(() => {
     if (data && !justShowContents) {
       pageDataContext.setPageData({
         ...pageDataContext.pageData,
-        data: data?.sections?.find((item) => item?.course == slug) ?? {},
+        data: data?.sections?.find((item) => item?.course === slug) ?? {},
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }, [data, slug]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
