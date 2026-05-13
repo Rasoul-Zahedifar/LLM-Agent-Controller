@@ -162,33 +162,15 @@
     "active": true
   },
   {
-    "title": "Time Response from State Equations",
-    "description": "Compute system output directly from state equations.",
-    "slug": "state-time-response",
-    "active": false
-  },
-  {
     "title": "Ackermann's Formulas",
     "description": "Design full-state feedback controllers using Ackermann's approach for controllable linear systems.",
     "slug": "ackermann",
     "active": true
   },
   {
-    "title": "LQR Controller",
-    "description": "Design a Linear Quadratic Regulator (LQR) controller.",
-    "slug": "lqr-controller",
-    "active": false
-  },
-  {
-    "title": "System Zeros & Transmission Zeros",
-    "description": "Understand zeros' role in shaping response, cancellations, and non-minimum phase effects.",
-    "slug": "system-zeros",
-    "active": false
-  },
-  {
-    "title": "Pole-Zero Map Interpretation",
-    "description": "Plot poles/zeros on the complex plane to connect locations with time- and frequency-domain traits.",
-    "slug": "pole-zero-map",
-    "active": false
-  }
+    "title": "Design of Servo Systems",
+    "description": "Design Type 1 servo systems using pole-placement, including systems with and without integrators, to ensure zero steady-state error.",
+    "slug": "servo-systems",
+    "active": true
+    }
 ]

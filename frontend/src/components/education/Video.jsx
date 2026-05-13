@@ -29,6 +29,7 @@ import frequencyResponseDesign from "../../assets/static/frequencyResponseDesign
 import stateVsTransfer from "../../assets/static/stateTransferfunction/stateVsTransfer.mp4"
 import observability from "../../assets/static/observability/observability.mp4"
 import polePlacement from "../../assets/static/polePlacement/polePlacement.mp4"
+import servo from "../../assets/static/servo/servo.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -61,7 +62,8 @@ const video_urls = {
   'frequency-response-design': {videoURL: frequencyResponseDesign, voiceGender: 'female'},
   'state-vs-transfer': {videoURL: stateVsTransfer, voiceGender: 'male'},
   'observability-controllability': {videoURL: observability, voiceGender: 'male'},
-  'pole-placement': {videoURL: polePlacement, voiceGender: 'male'}
+  'pole-placement': {videoURL: polePlacement, voiceGender: 'male'},
+  'servo-systems': {videoURL: servo, voiceGender: 'male'}
 }
 
 

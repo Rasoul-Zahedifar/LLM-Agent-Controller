@@ -30,6 +30,7 @@ import frequencyResponseDesign from "../../assets/static/frequencyResponseDesign
 import stateVsTransfer from "../../assets/static/stateTransferfunction/stateVsTransfer.mp4"
 import observability from "../../assets/static/observability/observability.mp4"
 import polePlacement from "../../assets/static/polePlacement/polePlacement.mp4"
+import servo from "../../assets/static/servo/servo.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -116,6 +117,9 @@ const video_urls = {
     },
     "pole-placement": {
         "videoURL": polePlacement
+    },
+    "servo-systems": {
+        "videoURL": servo
     }
 };
 
@@ -136,6 +140,7 @@ const titles = {
     'state-vs-transfer': 'State vs Transfer Function',
     'observability-controllability': 'Observability and Controllability',
     'pole-placement': 'Pole Placement',
+    'servo-systems': 'Design of Servo Systems'
 };
 
 const suggestedVideos = {
@@ -236,6 +241,9 @@ const suggestedVideos = {
         { title: "Pole Placement (Lectures on Control Systems)", videoId: "RBKesSfhA7o" },
         { title: "Controller Design Using Pole Placement", videoId: "LYWYxdPwBNI" }
     ],
+    'servo-systems': [
+        {title: "", videoId: ""}
+    ]
     
 };
 
