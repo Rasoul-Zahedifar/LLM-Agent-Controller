@@ -846,6 +846,35 @@
           "correct_option": 2
         }
       ]
+    },
+    {
+      "course": "state-observers",
+      "problems": [
+        {
+          "id": 1,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> The Separation Principle in Observed-State Feedback Design\n  <div class=\"box\">\n      <p>In the design of a regulator system using observed-state feedback, the control signal is defined as \\(u = -K\\tilde{x}\\), where \\(\\tilde{x}\\) is the observed state. According to the Separation Principle, which of the following statements correctly describes the relationship between the controller and observer designs?</p>\n  </div>\n</div>\n",
+          "options": [
+            "The observer poles must be placed at the exact same locations as the closed-loop controller poles to ensure system stability.",
+            "The state-feedback gain matrix \\(K\\) and the observer gain matrix \\(K_e\\) can be determined independently of each other[cite: 1443].",
+            "The system is only stable if the observer poles are at least ten times slower than the controller poles.",
+            "The state-feedback gain matrix \\(K\\) must be recalculated after the observer is added to account for the estimation error."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Define the Separation Principle</h2>\n    <p>\n      The separation principle states that the design of the state-feedback gain matrix \\(K\\) (pole placement) and the design of the observer gain matrix \\(K_e\\) are independent processes[cite: 1443]. \n    </p>\n\n    <h2>Step 2 — Analyze the Characteristic Equation</h2>\n    <p>\n      The closed-loop poles of the combined system consist of the poles due to pole placement (eigenvalues of \\(A - BK\\)) and the poles due to the observer (eigenvalues of \\(A - K_eC\\))[cite: 1443]. Because these two sets of eigenvalues do not interfere with each other in the characteristic equation, the designs do not need to be adjusted when combined[cite: 1443].\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>The state-feedback gain matrix and observer gain matrix are determined independently.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 1
+        },
+        {
+          "id": 2,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Observer Gain Matrix Calculation\n  <div class=\"box\">\n      <p>Consider a second-order plant with matrices \\(A = \\begin{bmatrix} 0 & 1 \\\\ 20.6 & 0 \\end{bmatrix}\\) and \\(C = \\begin{bmatrix} 1 & 0 \\end{bmatrix}\\)[cite: 6, 1448]. It is desired to design a full-order observer with poles located at \\(s = -8, -8\\)[cite: 13, 1449]. What is the resulting observer gain matrix \\(K_e\\)?</p>\n  </div>\n</div>\n",
+          "options": [
+            "\\(K_e = \\begin{bmatrix} 29.6 \\\\ 3.6 \\end{bmatrix}\\)",
+            "\\(K_e = \\begin{bmatrix} 84.6 \\\\ 16 \\end{bmatrix}\\)",
+            "\\(K_e = \\begin{bmatrix} 16 \\\\ 84.6 \\end{bmatrix}\\)",
+            "\\(K_e = \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix}\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Determine the Plant Characteristic Polynomial</h2>\n    <p>\n      The characteristic polynomial for matrix \\(A\\) is \\(|sI - A| = s^2 - 20.6\\), yielding coefficients \\(a_1 = 0\\) and \\(a_2 = -20.6\\) [cite: 430].\n    </p>\n\n    <h2>Step 2 — Determine the Desired Observer Polynomial</h2>\n    <p>\n      With desired poles at \\(s = -8, -8\\), the desired characteristic polynomial is \\((s+8)^2 = s^2 + 16s + 64\\), yielding \\(\\alpha_1 = 16\\) and \\(\\alpha_2 = 64\\) [cite: 432].\n    </p>\n\n    <h2>Step 3 — Calculate the Gain Matrix</h2>\n    <p>\n      Using the observer gain formula for this configuration, the difference in coefficients results in \\(K_e = \\begin{bmatrix} \\alpha_1 - a_1 \\\\ (\\alpha_2 - a_2) + a_1(\\alpha_1 - a_1) \\end{bmatrix}\\) (or similar transformation methods), which for this specific system evaluates to \\(K_e = \\begin{bmatrix} 16 \\\\ 84.6 \\end{bmatrix}\\)[cite: 433].\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>3</strong> &nbsp;—&nbsp; <em>The calculated observer gain matrix is [16; 84.6].</em></div>\n  </div>\n</section>\n",
+          "correct_option": 2
+        }
+      ]
     }
 
 

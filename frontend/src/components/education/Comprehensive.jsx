@@ -31,6 +31,7 @@ import stateVsTransfer from "../../assets/static/stateTransferfunction/stateVsTr
 import observability from "../../assets/static/observability/observability.mp4"
 import polePlacement from "../../assets/static/polePlacement/polePlacement.mp4"
 import servo from "../../assets/static/servo/servo.mp4"
+import stateObserver from "../../assets/static/stateObserver/stateObserver.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -120,6 +121,9 @@ const video_urls = {
     },
     "servo-systems": {
         "videoURL": servo
+    },
+    "state-observers": {
+        "videoURL": stateObserver
     }
 };
 
@@ -140,7 +144,8 @@ const titles = {
     'state-vs-transfer': 'State vs Transfer Function',
     'observability-controllability': 'Observability and Controllability',
     'pole-placement': 'Pole Placement',
-    'servo-systems': 'Design of Servo Systems'
+    'servo-systems': 'Design of Servo Systems',
+    'state-observers': 'State Observer'
 };
 
 const suggestedVideos = {
@@ -243,6 +248,9 @@ const suggestedVideos = {
     ],
     'servo-systems': [
         {title: "", videoId: ""}
+    ],
+    'state-observers': [
+        {title: "An Introduction to State Observers", videoId: "Fj4xO0K19fE"}
     ]
     
 };

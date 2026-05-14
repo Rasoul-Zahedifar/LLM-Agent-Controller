@@ -44,7 +44,8 @@ export const COURSE_FILES = {
   'state-vs-transfer': '/content/state-vs-transfer-function.json',
   'observability-controllability': '/content/observability.json',
   'pole-placement': '/content/pole-placement.json',
-  'servo-systems': '/content/servo.json'
+  'servo-systems': '/content/servo.json',
+  'state-observers': '/content/stateObserver.json'
 }
 
 export const TITLES = {
@@ -75,7 +76,8 @@ export const TITLES = {
   'state-vs-transfer': 'State vs Transfer Function',
   'observability-controllability': 'Observability and Controllability',
   'pole-placement': 'Pole Placement',
-  'servo-systmes': 'Design of Servo Systems'
+  'servo-systmes': 'Design of Servo Systems',
+  'state-observers': 'State Observers'
 };
 
 // DeltaLearningPath Config Constants
@@ -105,6 +107,7 @@ import frequencyResponseDesign from "../assets/static/frequencyResponseDesign/fr
 import stateVsTransfer from "../assets/static/stateTransferfunction/stateVsTransfer.mp4"
 import observability from "../assets/static/observability/observability.mp4"
 import polePlacement from "../assets/static/polePlacement/polePlacement.mp4"
+import stateObserver from "../assets/static/stateObserver/stateObserver.mp4"
 import servo from "../assets/static/servo/servo.mp4"
 
 
@@ -135,7 +138,8 @@ export const VIDEO_URLS = {
   "state-vs-transfer": {videoURL: stateVsTransfer , voiceGender: "male"},
   "observability-controllability": {videoURL: observability, voiceGender: "male"},
   "pole-placement": {videoURL: polePlacement, voiceGender: "male"},
-  "servo-systems": {videoURL: servo, voiceGender: "male"}
+  "servo-systems": {videoURL: servo, voiceGender: "male"},
+  "state-observers": {videoURL: stateObserver, voiceGender: "female"}
 };
 
 export const SHELL = {

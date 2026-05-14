@@ -30,6 +30,7 @@ import stateVsTransfer from "../../assets/static/stateTransferfunction/stateVsTr
 import observability from "../../assets/static/observability/observability.mp4"
 import polePlacement from "../../assets/static/polePlacement/polePlacement.mp4"
 import servo from "../../assets/static/servo/servo.mp4"
+import stateObserver from "../../assets/static/stateObserver/stateObserver.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -63,7 +64,8 @@ const video_urls = {
   'state-vs-transfer': {videoURL: stateVsTransfer, voiceGender: 'male'},
   'observability-controllability': {videoURL: observability, voiceGender: 'male'},
   'pole-placement': {videoURL: polePlacement, voiceGender: 'male'},
-  'servo-systems': {videoURL: servo, voiceGender: 'male'}
+  'servo-systems': {videoURL: servo, voiceGender: 'male'},
+  'state-observers': {videoURL: stateObserver, voiceGender: 'female'}
 }
 
 
