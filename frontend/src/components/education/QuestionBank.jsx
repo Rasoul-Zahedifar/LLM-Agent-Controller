@@ -6,66 +6,8 @@ import useFetchJson from '../../hooks/useFetchJson';
 import { API_BASE_URL } from '../../constants/constants';
 import { PageDataContext } from '../../PageDataContext';
 import MathHtml from '../common/MathHtml';
+import { typesetMathInElement } from '../../utils/mathJaxDom';
 import "./style/Sections.css";
-
-const waitForMathJax = () =>
-  new Promise((resolve) => {
-    const check = () => {
-      if (window.MathJax?.typesetPromise) resolve();
-      else setTimeout(check, 50);
-    };
-    check();
-  });
-
-const typesetMath = async (root) => {
-  await waitForMathJax();
-  try {
-    // typeset only inside our content (faster)
-    if (root) {
-      await window.MathJax.typesetPromise([root]);
-    } else {
-      await window.MathJax.typesetPromise(); // whole doc
-    }
-  } catch (e) {
-    console.error('MathJax typeset error:', e);
-  }
-};
-
-const isMathJaxAlreadyProvided = () =>
-  Boolean(
-    document.getElementById('MathJax-script') ||
-      document.getElementById('mathjax-script') ||
-      window.MathJax?.typesetPromise
-  );
-
-const ensureMathJax = () => {
-  // index.html loads MathJax as id="MathJax-script"; do not overwrite window.MathJax
-  // or inject a second copy - that triggers "Cannot set property Package" during init.
-  if (isMathJaxAlreadyProvided()) {
-    return;
-  }
-
-  if (!window.MathJax) {
-    window.MathJax = {
-      tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']],
-        processEscapes: true,
-      },
-      options: {
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
-      },
-      startup: { typeset: false }, // we call typeset ourselves
-    };
-  }
-
-  const script = document.createElement('script');
-  script.id = 'mathjax-script';
-  script.async = true;
-  script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';
-  script.onload = () => typesetMath(document.body);
-  document.head.appendChild(script);
-};
 
 const QuestionBank = ({ justShowContents = false, course_slug = "" }) => {
   const { slug: slug_2 } = useParams();
@@ -74,10 +16,6 @@ const QuestionBank = ({ justShowContents = false, course_slug = "" }) => {
   const pageDataContext = useContext(PageDataContext);
   const [aiPractice, setAiPractice] = useState(null);
   const [aiRated, setAiRated] = useState({});
-
-  useEffect(() => {
-    ensureMathJax();
-  }, []);
 
   const questions = useMemo(() => {
     return data?.sections?.find((item) => item?.course === slug)?.problems ?? [];
@@ -93,13 +31,6 @@ const QuestionBank = ({ justShowContents = false, course_slug = "" }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, slug]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      typesetMath();
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [questions]);
 
   useEffect(() => {
     let cancelled = false;
@@ -194,9 +125,15 @@ const QuestionBank = ({ justShowContents = false, course_slug = "" }) => {
         <div key={q.id} className={`question-card${q.aiGenerated ? " question-card--ai" : ""}`}>
           <h3>{q.title || `Question ${q.id}`}</h3>
           {q.aiGenerated ? <p className="question-ai-chip">AI-generated variant</p> : null}
-          <MathHtml className="question-html" html={q.question} />
-          {/* Typeset newly revealed math when the details element is toggled */}
-          <details onToggle={(e) => typesetMath(e.currentTarget)}>
+          <MathHtml className="question-html" html={q.question} typesetDeps={[mixedQuestions.length]} />
+          <details
+            onToggle={(e) => {
+              if (!e.currentTarget.open) return;
+              window.requestAnimationFrame(() => {
+                void typesetMathInElement(e.currentTarget);
+              });
+            }}
+          >
             <summary>View Answer</summary>
             <MathHtml className="answer-html" html={q.solution} />
           </details>
@@ -242,4 +179,3 @@ const QuestionBank = ({ justShowContents = false, course_slug = "" }) => {
 };
 
 export default QuestionBank;
-
