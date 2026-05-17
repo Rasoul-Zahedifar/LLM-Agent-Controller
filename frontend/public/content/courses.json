@@ -178,5 +178,11 @@
     "description": "Design subsystems to estimate unmeasurable internal states based on available measurements of output and control signals.",
     "slug": "state-observers",
     "active": true
+  },
+  {
+    "title": "Design of Regulator Systems with Observers",
+    "description": "Combine state-feedback controllers with state observers to form integrated, self-contained regulator systems that drive system states to zero in the presence of disturbances.",
+    "slug": "regulator-systems-with-observers",
+    "active": true
   }
 ]

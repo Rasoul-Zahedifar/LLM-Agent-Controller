@@ -31,6 +31,7 @@ import observability from "../../assets/static/observability/observability.mp4"
 import polePlacement from "../../assets/static/polePlacement/polePlacement.mp4"
 import servo from "../../assets/static/servo/servo.mp4"
 import stateObserver from "../../assets/static/stateObserver/stateObserver.mp4"
+import regulatorSystem from "../../assets/static/regulatorSystems/regulatorSystem.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -65,7 +66,8 @@ const video_urls = {
   'observability-controllability': {videoURL: observability, voiceGender: 'male'},
   'pole-placement': {videoURL: polePlacement, voiceGender: 'male'},
   'servo-systems': {videoURL: servo, voiceGender: 'male'},
-  'state-observers': {videoURL: stateObserver, voiceGender: 'female'}
+  'state-observers': {videoURL: stateObserver, voiceGender: 'female'},
+  'regulator-systems-with-observers': {videoURL: regulatorSystem, voiceGender: 'male'}
 }
 
 

@@ -875,6 +875,37 @@
           "correct_option": 2
         }
       ]
+    },
+    {
+      "course": "regulator-systems-with-observers",
+      "problems": [
+        {
+          "id": 1,
+          "title": "The Separation Principle in Combined Controller-Observer Design",
+          "question": "A continuous-time plant defined by \\(\\dot{\\mathbf{x}} = \\mathbf{A}\\mathbf{x} + \\mathbf{B}u\\) and \\(y = \\mathbf{C}\\mathbf{x}\\) is regulated using observed-state feedback with a control law \\(u = -\\mathbf{K}\\tilde{\\mathbf{x}}\\), where \\(\\tilde{\\mathbf{x}}\\) is the state vector estimated by a full-order observer. According to the <strong>Separation Principle</strong>, what is the mathematical expression for the characteristic equation of the complete closed-loop regulator system?",
+          "options": [
+            "\\(|sI - \\mathbf{A} + \\mathbf{B}\\mathbf{K}| \\cdot |sI - \\mathbf{A} + \\mathbf{K}_e\\mathbf{C}| = 0\\)",
+            "\\(|sI - \\mathbf{A} + \\mathbf{B}\\mathbf{K} - \\mathbf{K}_e\\mathbf{C}| = 0\\)",
+            "\\(|sI - \\mathbf{A}| \\cdot |sI - \\mathbf{B}\\mathbf{K} + \\mathbf{K}_e\\mathbf{C}| = 0\\)",
+            "\\(|sI - \\mathbf{A} + \\mathbf{K}_e\\mathbf{C}\\mathbf{B}\\mathbf{K}| = 0\\)"
+          ],
+          "solution": "<h3>Step-by-Step Explanation</h3>\n<ol>\n  <li><strong>Define System Dynamics:</strong> The actual system state vector evolves as:\n  <p>\\(\\dot{\\mathbf{x}} = \\mathbf{A}\\mathbf{x} - \\mathbf{B}\\mathbf{K}\\tilde{\\mathbf{x}}\\)</p></li>\n  <li><strong>Introduce Estimation Error:</strong> Define the observer estimation error vector as \\(\\mathbf{e}(t) = \\mathbf{x}(t) - \\tilde{\\mathbf{x}}(t)\\). The state update equation can be rewritten by substituting \\(\\tilde{\\mathbf{x}} = \\mathbf{x} - \\mathbf{e}\\):\n  <p>\\(\\dot{\\mathbf{x}} = (\\mathbf{A} - \\mathbf{B}\\mathbf{K})\\mathbf{x} + \\mathbf{B}\\mathbf{K}\\mathbf{e}\\)</p></li>\n  <li><strong>Formulate Error Dynamics:</strong> The full-order observer dynamic equation is given by:\n  <p>\\(\\dot{\\tilde{\\mathbf{x}}} = (\\mathbf{A} - \\mathbf{K}_e\\mathbf{C})\\tilde{\\mathbf{x}} + \\mathbf{B}u + \\mathbf{K}_ey\\)</p>\n  Subtracting this from the plant state equation yields the autonomous error dynamics:\n  <p>\\(\\dot{\\mathbf{e}} = (\\mathbf{A} - \\mathbf{K}_e\\mathbf{C})\\mathbf{e}\\)</p></li>\n  <li><strong>Factor the Block Matrix Determinant:</strong> Combining the state vectors into an augmented state system matrix yields:\n  <p>\\(\\begin{bmatrix} \\dot{\\mathbf{x}} \\\\ \\dot{\\mathbf{e}} \\end{bmatrix} = \\begin{bmatrix} \\mathbf{A} - \\mathbf{B}\\mathbf{K} & \\mathbf{B}\\mathbf{K} \\\\ 0 & \\mathbf{A} - \\mathbf{K}_e\\mathbf{C} \\end{bmatrix} \\begin{bmatrix} \\mathbf{x} \\\\ \\mathbf{e} \\end{bmatrix}\\)</p>\n  Because the block matrix is upper block-triangular, its determinant is computed directly by multiplying the determinants of the diagonal blocks:\n  <p>\\(\\text{det}(sI - \\mathbf{A} + \\mathbf{B}\\mathbf{K}) \\cdot \\text{det}(sI - \\mathbf{A} + \\mathbf{K}_e\\mathbf{C}) = 0\\)</p></li>\n</ol>\n<p>This confirms that pole placement for the controller matrix \\(\\mathbf{K}\\) and the observer matrix \\(\\mathbf{K}_e\\) can be executed entirely independently.</p>\n<p><strong>Correct Option: 2</strong></p>",
+          "correct_option": 1
+        },
+        {
+          "id": 2,
+          "title": "Observer Pole Placement Constraints and Design Iterations",
+          "question": "When designing a regulator system with a minimum-order observer for an \\(n^{\\text{th}}\\)-order plant with \\(m\\) measurable outputs, which condition must be met to ensure rapid mathematical convergence of the estimation error without jeopardizing the stability boundaries of the standalone series observer-controller unit \\(\\frac{U(s)}{-Y(s)}\\)?",
+          "options": [
+            "The observer poles must be placed exactly equal to the dominant plant open-loop poles to guarantee exact parameter matching.",
+            "The observer poles should generally be placed 2 to 5 times faster than the desired closed-loop controller poles, while checking that the resulting controller poles reside firmly in the left-half \\(s\\)-plane.",
+            "The observer poles must contain positive real parts to maximize high-frequency measurement attenuation.",
+            "The observer gain matrix \\(\\mathbf{K}_e\\) must be set to a null matrix to isolate the state estimation error equation from the output equation."
+          ],
+          "solution": "<h3>Step-by-Step Explanation</h3>\n<ol>\n  <li><strong>Error Convergence Target:</strong> The estimation error governed by a minimum-order observer decays according to the characteristic equation \\(|sI - \\mathbf{A}_{bb} + \\mathbf{K}_e\\mathbf{A}_{ab}| = 0\\). To ensure that the controller relies on highly accurate estimated states, the error must vanish quickly. Hence, observer poles are chosen to be 2 to 5 times faster than the controller poles.\n  </li>\n  <li><strong>Observer Crossover Instability Risk:</strong> Placing observer poles too far to the left increases the bandwidth of the observer loop. This structural expansion can pull the standalone controller roots of the transfer function:\n  <p>\\(\\frac{U(s)}{-Y(s)} = -[\\mathbf{\\tilde{C}}(sI - \\mathbf{\\tilde{A}})^{-1}\\mathbf{\\tilde{B}} + \\mathbf{\\tilde{D}}]\\)</p>\n  into the right-half \\(s\\)-plane, yielding an open-loop unstable controller unit.\n  </li>\n  <li><strong>Iterative Strategy:</strong> If a high-speed trial placement causes right-half plane poles in the standalone controller, the design must be revised by shifting the target observer poles slightly to the right (slower bandwidth) until all poles of the standalone controller reside safely in the left-half \\(s\\)-plane.\n  </li>\n</ol>\n<p><strong>Correct Option: 3</strong></p>",
+          "correct_option": 2
+        }
+      ]
     }
 
 

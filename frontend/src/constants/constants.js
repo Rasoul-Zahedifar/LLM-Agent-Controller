@@ -45,7 +45,8 @@ export const COURSE_FILES = {
   'observability-controllability': '/content/observability.json',
   'pole-placement': '/content/pole-placement.json',
   'servo-systems': '/content/servo.json',
-  'state-observers': '/content/stateObserver.json'
+  'state-observers': '/content/stateObserver.json',
+  'regulator-systems-with-observers': '/content/regulator-systems-with-observers.json'
 }
 
 export const TITLES = {
@@ -77,7 +78,8 @@ export const TITLES = {
   'observability-controllability': 'Observability and Controllability',
   'pole-placement': 'Pole Placement',
   'servo-systmes': 'Design of Servo Systems',
-  'state-observers': 'State Observers'
+  'state-observers': 'State Observers',
+  'regulator-systems-with-observers': 'Regulator Systems With Observers'
 };
 
 // DeltaLearningPath Config Constants
@@ -109,6 +111,7 @@ import observability from "../assets/static/observability/observability.mp4"
 import polePlacement from "../assets/static/polePlacement/polePlacement.mp4"
 import stateObserver from "../assets/static/stateObserver/stateObserver.mp4"
 import servo from "../assets/static/servo/servo.mp4"
+import regulatorSystem from "../assets/static/regulatorSystems/regulatorSystem.mp4"
 
 
 export const VIDEO_URLS = {
@@ -139,7 +142,8 @@ export const VIDEO_URLS = {
   "observability-controllability": {videoURL: observability, voiceGender: "male"},
   "pole-placement": {videoURL: polePlacement, voiceGender: "male"},
   "servo-systems": {videoURL: servo, voiceGender: "male"},
-  "state-observers": {videoURL: stateObserver, voiceGender: "female"}
+  "state-observers": {videoURL: stateObserver, voiceGender: "female"},
+  "regulator-systems-with-observers": {videoURL: regulatorSystem, voiceGender: "male"}
 };
 
 export const SHELL = {

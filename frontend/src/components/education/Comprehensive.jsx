@@ -32,6 +32,7 @@ import observability from "../../assets/static/observability/observability.mp4"
 import polePlacement from "../../assets/static/polePlacement/polePlacement.mp4"
 import servo from "../../assets/static/servo/servo.mp4"
 import stateObserver from "../../assets/static/stateObserver/stateObserver.mp4"
+import regulatorSystem from "../../assets/static/regulatorSystems/regulatorSystem.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -124,6 +125,9 @@ const video_urls = {
     },
     "state-observers": {
         "videoURL": stateObserver
+    },
+    "regulator-systems-with-observers": {
+        "videoURL": regulatorSystem
     }
 };
 
@@ -145,7 +149,8 @@ const titles = {
     'observability-controllability': 'Observability and Controllability',
     'pole-placement': 'Pole Placement',
     'servo-systems': 'Design of Servo Systems',
-    'state-observers': 'State Observer'
+    'state-observers': 'State Observer',
+    'regulator-systems-with-observers': 'Regulator Systems With Observers'
 };
 
 const suggestedVideos = {
@@ -250,6 +255,9 @@ const suggestedVideos = {
         {title: "", videoId: ""}
     ],
     'state-observers': [
+        {title: "An Introduction to State Observers", videoId: "Fj4xO0K19fE"}
+    ],
+    'regulator-systems-with-observers': [
         {title: "An Introduction to State Observers", videoId: "Fj4xO0K19fE"}
     ]
     
