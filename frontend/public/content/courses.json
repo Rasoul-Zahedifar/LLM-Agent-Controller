@@ -84,12 +84,6 @@
     "active": true
   },
   {
-    "title": "System Poles & Natural Modes",
-    "description": "Identify eigenvalues that determine stability and transient speed in time-domain behavior.",
-    "slug": "system-poles-modes",
-    "active": false
-  },
-  {
     "title": "Routh-Hurwitz Criterion",
     "description": "Assess stability using the Routh-Hurwitz method for simple cases.",
     "slug": "routh-hurwitz",

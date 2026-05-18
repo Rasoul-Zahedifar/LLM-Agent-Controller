@@ -1,124 +1,5 @@
 {   "sections": 
     [
-    {"course": "ackermann",
-    "problems": [
-        {
-            "id": 1,
-            "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Consider the LTI system\n  \\[\n    \\dot{x} = Ax + Bu,\\quad u = -Kx,\n  \\]\n  with\n  \\[\n    A=\\begin{bmatrix}\n    0 & 1 & 0 \\\\[-2pt]\n    -2 & -3 & 0 \\\\[-2pt]\n    0 & 1 & -4\n    \\end{bmatrix},\\quad\n    B=\\begin{bmatrix}0\\\\1\\\\1\\end{bmatrix}.\n  \\]\n  Place the closed-loop poles at \\(\\{-2,\\,-3\\pm2j\\}\\).\n  Which feedback gain \\(K=[k_1\\;k_2\\;k_3]\\) is correct?\n</div>\n",
-            "options": [
-        "K = [7, 6, -5]",
-        "K = [8, 6, -5]",
-        "K = [7, 5, -5]",
-        "K = [7, 6, -3]"
-      ],
-            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Controllability</h2>\n    <p>\n      Compute\n      \\[\n        AB=\\begin{bmatrix}1\\\\-3\\\\-3\\end{bmatrix},\\qquad\n        A^2B=\\begin{bmatrix}-3\\\\7\\\\9\\end{bmatrix}.\n      \\]\n      Thus the controllability matrix is\n      \\[\n        M=[\\,B\\;\\;AB\\;\\;A^2B\\,]=\n        \\begin{bmatrix}\n          0&1&-3\\\\\n          1&-3&7\\\\\n          1&-3&9\n        \\end{bmatrix},\n      \\]\n      with \\(\\det(M)=-2\\ne0\\), hence \\((A,B)\\) is controllable.\n    </p>\n\n    <h2>Step 2 — Desired characteristic polynomial</h2>\n    <p>\n      With poles \\(\\{-2,\\,-3\\pm2j\\}\\) we have\n      \\[\n        p_{\\text{des}}(s)=(s+2)\\big((s+3)^2+2^2\\big)=(s+2)(s^2+6s+13)=s^3+8s^2+25s+26.\n      \\]\n      Hence \\(\\alpha_2=8\\), \\(\\alpha_1=25\\), \\(\\alpha_0=26\\).\n    </p>\n\n    <h2>Step 3 — Ackermann’s formula (explicit numbers)</h2>\n    <p>\n      Ackermann’s formula for \\(u=-Kx\\):\n      \\[\n        K=e_n^{\\top}M^{-1}\\,\\phi(A),\\qquad e_n^{\\top}=[0\\;0\\;1],\n      \\]\n      where \\(\\phi(A)=A^3+\\alpha_2A^2+\\alpha_1A+\\alpha_0I\\).\n      First,\n      \\[\n        M^{-1}=\n        \\begin{bmatrix}\n          3&0&1\\\\\n          1&-\\tfrac{3}{2}&\\tfrac{3}{2}\\\\\n          0&-\\tfrac{1}{2}&\\tfrac{1}{2}\n        \\end{bmatrix},\\quad\n        e_n^{\\top}M^{-1}=[\\,0\\;,-\\tfrac{1}{2}\\;,\\tfrac{1}{2}\\,].\n      \\]\n      Next,\n      \\[\n        \\phi(A)=A^3+8A^2+25A+26I=\n        \\begin{bmatrix}\n          16&8&0\\\\\n          -16&-8&0\\\\\n          -2&4&-10\n        \\end{bmatrix}.\n      \\]\n      Therefore,\n      \\[\n      \\begin{aligned}\n        K&=(e_n^{\\top}M^{-1})\\,\\phi(A)\\\\\n          &=\\big[\\,0\\;,-\\tfrac{1}{2}\\;,\\tfrac{1}{2}\\,\\big]\n            \\begin{bmatrix}\n              16&8&0\\\\\n              -16&-8&0\\\\\n              -2&4&-10\n            \\end{bmatrix}\\\\\n          &=\\boxed{[\\,7\\;\\;6\\;\\;-5\\,]}.\n      \\end{aligned}\n      \\]\n    </p>\n\n    <h2>Step 4 — Verification</h2>\n    <p>\n      The closed-loop matrix is \\(A_{\\text{cl}}=A-BK\\) and its characteristic polynomial is\n    </p>\n    \\[\n      \\det\\!\\big(sI-(A-BK)\\big)=(s+2)(s^2+6s+13)=s^3+8s^2+25s+26,\n    \\]\n    <p>\n      matching the desired one. Hence the closed-loop eigenvalues are exactly \\( -2,\\,-3\\pm2j \\).\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>K = [7, 6, -5]</em></div>\n  </div>\n</section>\n",
-            "correct_option": 0
-        },
-        {
-            "id": 2,
-            "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Consider the LTI system\n  \\[\n    \\dot{x} = Ax + Bu,\\quad u = -Kx,\n  \\]\n  with\n  \\[\n    A=\\begin{bmatrix}\n    0 & 1 \\\\[-2pt]\n    -4 & -3\n    \\end{bmatrix},\\quad\n    B=\\begin{bmatrix}0\\\\1\\end{bmatrix}.\n  \\]\n  Place the closed-loop poles at \\(\\{-2,\\,-6\\}\\).\n  Which feedback gain \\(K=[k_1\\;k_2]\\) is correct?\n</div>\n",
-            "options": [
-                "K = [8, 5]",
-                "K = [7, 5]",
-                "K = [8, 4]",
-                "K = [9, 5]"
-              ],
-            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Controllability</h2>\n    <p>\n      The controllability matrix is\n      \\[\n      M = [\\,B \\;\\; AB\\,] =\n      \\begin{bmatrix}\n      0 & 1 \\\\\n      1 & -3\n      \\end{bmatrix}, \\qquad\n      \\det(M) = -1 \\neq 0.\n      \\]\n      Hence, \\((A,B)\\) is controllable and pole placement is feasible.\n    </p>\n\n    <h2>Step 2 — Desired characteristic polynomial</h2>\n    <p>\n      With desired poles \\(-2\\) and \\(-6\\),\n      \\[\n      p_{des}(s) = (s+2)(s+6) = s^2 + 8s + 12.\n      \\]\n      So the target coefficients are \\(\\alpha_1 = 8\\), \\(\\alpha_0 = 12\\)\n      (i.e., \\(s^2 + \\alpha_1 s + \\alpha_0\\)).\n    </p>\n\n    <h2>Step 3 — Ackermann’s formula</h2>\n    <p>\n      For \\(u = -Kx\\) and \\(n=2\\),\n      \\[\n      K = e_2^{\\top} M^{-1}\\, \\phi(A), \\qquad e_2^{\\top} = [0 \\;\\; 1],\n      \\]\n      where\n      \\[\n      \\phi(A) = A^2 + \\alpha_1 A + \\alpha_0 I.\n      \\]\n      Compute the needed terms explicitly:\n      \\[\n      A^2 = \\begin{bmatrix}-4 & -3\\\\ 12 & 5\\end{bmatrix}, \\quad\n      \\phi(A) = A^2 + 8A + 12I\n      = \\begin{bmatrix} 8 & 5 \\\\ -20 & -7 \\end{bmatrix}.\n      \\]\n      Also\n      \\[\n      M^{-1} = \\begin{bmatrix}3 & 1\\\\ 1 & 0\\end{bmatrix},\n      \\quad\n      e_2^{\\top} M^{-1} = [\\,1 \\;\\; 0\\,].\n      \\]\n      Therefore\n      \\[\n      K = [\\,1 \\;\\; 0\\,]\\; \\phi(A) = \\boxed{[\\,8 \\;\\; 5\\,]}.\n      \\]\n    </p>\n\n    <h2>Step 4 — Verification</h2>\n    <p>\n      The closed-loop matrix is \\(A_{cl} = A - BK\\).\n      Its characteristic polynomial is\n    </p>\n    \\[\n    \\det\\!\\big(sI - (A - BK)\\big) = s^2 + 8s + 12,\n    \\]\n    <p>\n      which has roots \\(-2\\) and \\(-6\\) exactly as desired.\n      Thus \\(K = [8\\;\\;5]\\) meets the specification.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>K = [8, 5]</em></div>\n  </div>\n</section>\n",
-            "correct_option": 0
-        }
-    ]
-    },
-    {"course": "bode-plot",
-    "problems": [
-          {
-            "id": 1,
-            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Bode Magnitude Slope Analysis</h2>\n</div>\n<div class=\"box\">\n  <p>Consider the transfer function:</p>\n  \\[\n    G(s) = \\frac{5(s+2)}{s(s+1)(s+10)}.\n  \\]\n  <h2>Task</h2>\n  <p>Determine the slope of the Bode magnitude plot at frequencies much higher than 10 rad/s.</p>\n</div>\n",
-            "options": [
-              "0 dB/decade",
-              "-20 dB/decade",
-              "-40 dB/decade",
-              "-60 dB/decade"
-            ],
-            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s) = \\frac{5(s+2)}{s(s+1)(s+10)} \\)</div>\n\n    <h3>Step 1: Identify high-frequency behavior</h3>\n    <p>For \\(\\omega \\gg 10\\), the highest-order terms dominate:</p>\n    <ul>\n      <li>Numerator: \\(s+2 \\sim s\\) → contributes <strong>+20 dB/decade</strong>.</li>\n      <li>Denominator: \\(s(s+1)(s+10) \\sim s^3\\) → contributes <strong>-60 dB/decade</strong>.</li>\n    </ul>\n\n    <h3>Step 2: Combine slopes</h3>\n    <p>Net slope = numerator slope + denominator slope = 20 - 60 = <strong>-40 dB/decade</strong>.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>C</strong> — <em>-40 dB/decade at high frequencies</em></div>\n  </div>\n</section>\n",
-            "correct_option": 2
-          },
-          {
-            "id": 2,
-            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 2:</strong> Identify Transfer Function from Bode Plot</h2>\n</div>\n<div class=\"box\">\n  <p>Which transfer function corresponds to the given Bode plot?</p>\n\n  <!-- Single image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/bodePlot/bodePlotQuiz2.jpg\" alt=\"Bode Plot\" style=\"max-width:80%; margin-bottom:10px;\" />\n  </div>\n</div>\n",
-            "options": [
-              "\\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\)",
-              "\\(G_2(s) = \\frac{10(s+2)}{(s+1)(s+10)}\\)",
-              "\\(G_3(s) = \\frac{10(s+5)}{s(s+10)}\\)",
-              "\\(G_4(s) = \\frac{5}{s^2(s+10)}\\)"
-            ],
-            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1: Analyze Magnitude</h2>\n    <ul>\n      <li>Initial slope: -20 dB/decade → one integrator at origin.</li>\n      <li>Rules out G2(s) (Type 0) and G4(s) (Type 2).</li>\n      <li>Slope changes at 1 rad/s and 10 rad/s indicate poles at those frequencies.</li>\n      <li>G1(s) has poles at s=1 and s=10: \n        <ul>\n          <li>Initial slope: -20 dB/decade (integrator)</li>\n          <li>After 1 rad/s: -40 dB/decade</li>\n          <li>After 10 rad/s: -60 dB/decade → matches plot</li>\n        </ul>\n      </li>\n      <li>Other options do not match high-frequency slope.</li>\n    </ul>\n\n    <h2>Step 2: Analyze Phase</h2>\n    <p>For \\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\):</p>\n    <ul>\n      <li>Integrator 1/s → -90°</li>\n      <li>Pole at s+1 → -tan<sup>-1</sup>(ω/1)</li>\n      <li>Pole at s+10 → -tan<sup>-1</sup>(ω/10)</li>\n      <li>Total phase: φ(ω) = -90° - tan<sup>-1</sup>(ω/1) - tan<sup>-1</sup>(ω/10)</li>\n    </ul>\n    <p>Phase at key frequencies:</p>\n    <table>\n      <tr><th>ω</th><th>Phase contribution</th><th>Total phase</th></tr>\n      <tr><td>ω ≪ 1</td><td>~0° from poles</td><td>-90°</td></tr>\n      <tr><td>ω = 1</td><td>-45° from first pole</td><td>-135°</td></tr>\n      <tr><td>ω = 10</td><td>-84° from second pole</td><td>-219°</td></tr>\n      <tr><td>ω ≫ 10</td><td>-90° each pole</td><td>-270°</td></tr>\n    </table>\n    <p>Matches expected Bode phase plot.</p>\n\n    <h2>Step 3: Conclusion</h2>\n    <p>Magnitude: initial slope -20 dB/decade → -60 dB/decade at high frequency.</p>\n    <p>Phase: starts at -90°, transitions at each pole, ends near -270°.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>\\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\)</em></div>\n  </div>\n</section>\n",
-            "correct_option": 0
-          }
-           
-          
-          
-          
-        
-    ]},
-    {"course": "nyquist",
-    "problems": [
-          {
-            "id": 1,
-            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Nyquist Stability Analysis</h2>\n</div>\n<div class=\"box\">\n  <p>Consider the block diagram shown in the <strong>figure below</strong>.</p>\n\n  <!-- Block diagram image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/nyquist/nyquistQuiz1.1.jpg\" alt=\"Nyquist block diagram\" style=\"max-width:50%; margin-bottom:10px;\" />\n  </div>\n\n  <p>The plant transfer function is</p>\n  \\[\n    G(s) = \\frac{1}{(1+0.2s)(s+1)}\n  \\]\n\n  <p>and the controller is</p>\n  \\[\n    G_c(s) = \\frac{s+0.25}{s+2}\n  \\]\n\n  <p>Utilize the <strong>Nyquist stability criterion</strong> to characterize the stability of the closed-loop system.</p>\n</div>\n",
-            "options": [
-              "The closed-loop system is stable.",
-              "The closed-loop system is unstable.",
-              "The closed-loop system is marginally stable.",
-              "None of the above."
-            ],
-            "solution": "\n<section>\n  <div class=\"solution grid\">\n\n    <h2>Step 1: Open-Loop Transfer Function</h2>\n    <p>The open-loop transfer function is</p>\n    \\[\n      L(s) = G_c(s)G(s) = \\frac{s+0.25}{(s+2)(1+0.2s)(s+1)}\n    \\]\n\n    <!-- Nyquist plot image placeholder -->\n    <div class=\"images\" style=\"text-align:center; margin:15px 0;\">\n      <p><strong>Nyquist Plot of \\(L(j\\omega)\\):</strong></p>\n      <img src=\"../../../src/assets/static/nyquist/nyquistQuiz1.2.jpg\" alt=\"Nyquist plot\" style=\"max-width:80%;\" />\n    </div>\n\n    <h2>Step 2: Open-Loop Poles</h2>\n    <p>The poles of \\(L(s)\\) are:</p>\n    <ul>\n      <li>\\(s = -2\\)</li>\n      <li>\\(s = -5\\) (from \\(1+0.2s = 0\\))</li>\n      <li>\\(s = -1\\)</li>\n    </ul>\n    <p>All poles lie in the <strong>left-half plane</strong>, therefore</p>\n    \\[\n      P = 0\n    \\]\n\n    <h2>Step 3: Nyquist Encirclement</h2>\n    <p>From the Nyquist plot:</p>\n    <ul>\n      <li>There are <strong>no encirclements</strong> of the critical point \\((-1,0)\\).</li>\n    </ul>\n\n    <p>Thus, the number of encirclements is</p>\n    \\[\n      N = 0\n    \\]\n\n    <h2>Step 4: Nyquist Stability Criterion</h2>\n    <p>Using the Nyquist relation</p>\n    \\[\n      Z = N + P\n    \\]\n    <p>we obtain</p>\n    \\[\n      Z = 0 + 0 = 0\n    \\]\n\n    <p>Since there are <strong>no right-half-plane closed-loop poles</strong>, the system is stable.</p>\n\n    <h2>Conclusion</h2>\n    <p>The Nyquist plot shows no encirclement of the critical point \\(-1\\), and the open-loop system has no RHP poles.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>The closed-loop system is stable.</em></div>\n\n  </div>\n</section>\n",
-            "correct_option": 0
-          },
-          {
-            "id":2,
-            "question":"<div class=\"q-title\"><h2><strong>Problem 2:</strong> Nyquist Stability Analysis</h2></div><div class=\"box\"><p>According to the block diagram below, determine the range of <strong>K</strong> for which the closed-loop system is stable.</p><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><p><strong>Block Diagram (Plant and Controller):</strong></p><img src=\"../../../src/assets/static/nyquist/nyquistQuiz2.1.jpg\" alt=\"Block diagram showing plant and controller\" style=\"max-width:80%;\" /></div></div>",
-            "options":[
-              "The system is unstable for all K > 0",
-              "K < 0",
-              "0 < K < 1",
-              "1 < K < 2"
-            ],
-            "solution":"<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Poles</h2><p>From the block diagram (plant + controller), the open-loop system has poles in the left-half plane and one pole at the origin. There are no right-half-plane poles.</p>\\[P = 0\\]<h2>Step 2: Nyquist Plot Observation</h2><p>From the Nyquist diagram, the plot for <strong>K = 1</strong> intersects the real axis at:</p>\\[\\operatorname{Re}[L(j\\omega)] = -0.720\\]<p>This point lies to the right of \\(-1\\), therefore there are no encirclements of the critical point \\((-1,0)\\):</p>\\[N = 0\\]<h2>Nyquist Diagram (for reference)</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><img src=\"../../../src/assets/static/nyquist/nyquistQuiz2.2.jpg\" alt=\"Nyquist diagram\" style=\"max-width:80%;\" /></div><h2>Step 3: Critical Gain Determination</h2><p>The Nyquist plot scales radially with gain <strong>K</strong>. The critical gain occurs when the plot passes through \\((-1,0)\\):</p>\\[K \\times 0.720 = 1 \\Rightarrow K = \\frac{1}{0.720} \\approx 1.39\\]<h2>Step 4: Nyquist Stability Criterion</h2><p>The Nyquist relation is:</p>\\[Z = N + P\\]<ul><li>For \\(K < 1.39\\): \\(N = 0\\), \\(P = 0\\) ⇒ \\(Z = 0\\) → stable</li><li>For \\(K > 1.39\\): the plot encircles \\(-1\\) twice clockwise ⇒ \\(N = 2\\)</li></ul>\\[Z = 2 + 0 = 2\\]<p>This gives two right-half-plane closed-loop poles → unstable.</p><h2>Step 5: Stability Range</h2><p>The closed-loop system is stable only for:</p>\\[\\boxed{0 < K < 1.39}\\]<div class=\"answer\">✅ Correct option: <strong>3</strong> — <em>0 &lt; K &lt; 1</em></div></div></section>",
-            "correct_option":2
-          }   
-    ]},
-    {"course": "relative-stability",
-    "problems": [
-      {
-        "id": 1,
-        "question": "<div class=\"q-title\"><h2><strong>Problem 11:</strong> Phase Margin Design</h2></div><div class=\"box\"><p>Consider the closed-loop system with loop transfer function</p>\\[L(s)=\\frac{K(s+4)}{s^2}\\]<p>Determine the value of the gain \\(K\\) such that the phase margin is \\(\\text{P.M.} = 40^\\circ\\).</p><div class=\"images\" style=\"text-align:center;margin:15px 0;\"></div></div>",
-        "options": [
-          "K = 1.95",
-          "K = 2.05",
-          "K = 2.21",
-          "K = 2.35"
-        ],
-        "solution": "<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Transfer Function</h2><p>The loop transfer function is:</p>\\[L(s)=\\frac{K(s+4)}{s^2}.\\]</p><p>Substitute \\(s=j\\omega\\):</p>\\[L(j\\omega)=K\\frac{4+j\\omega}{-\\omega^2}.\\]</p><h2>Step 2: Phase Condition for 40° Phase Margin</h2><p>Phase margin is defined as:</p>\\[\\text{P.M.} = 180^\\circ + \\angle L(j\\omega_c) = 40^\\circ\\]</p><p>Therefore:</p>\\[\\angle L(j\\omega_c) = -140^\\circ.\\]</p><p>The phase of the open-loop system is:</p>\\[\\angle L(j\\omega)=\\tan^{-1}(\\omega/4)-180^\\circ.\\]</p><p>Set phase equal to −140°:</p>\\[-140^\\circ = \\tan^{-1}(\\omega_c/4)-180^\\circ\\]</p>\\[\\tan^{-1}(\\omega_c/4)=40^\\circ\\]</p><p>Hence:</p>\\[\\omega_c=4\\tan40^\\circ\\approx3.356\\,\\text{rad/s}.\\]</p><h2>Step 3: Magnitude at This Frequency</h2><p>Magnitude:</p>\\[|L(j\\omega_c)|=K\\frac{\\sqrt{16+\\omega_c^2}}{\\omega_c^2}.\\]</p><p>Compute values:</p>\\[\\omega_c^2=3.356^2=11.26\\]</p>\\[\\sqrt{16+11.26}=5.22\\]</p>\\[|L(j\\omega_c)|=0.463K.\\]</p><h2>Step 4: Gain Adjustment Using Bode Magnitude</h2><p>For gain crossover, magnitude must be 0 dB:</p>\\[20\\log_{10}(0.463K)=0\\]</p>\\[20\\log_{10}K=6.69\\,\\text{dB}\\]</p><p>Therefore:</p>\\[K=10^{6.69/20}\\approx2.21.\\]</p><h2>Step 5: Bode Plot</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><img src=\"/assets/static/relativeStabilityQuiz1.png\" alt=\"Bode plot showing gain crossover at ωc ≈ 3.36 rad/s and phase margin 40°\" style='display:block;margin:1rem auto;max-width:50%;height:auto;'></div><h2>Final Answer</h2><div class=\"answer\">✅ <strong>Correct option:</strong> <strong>c</strong> — K = 2.21</div></div></section>",
-        "correct_option": 2
-      },
-      {
-        "id": 2,
-        "question": "<div class=\"q-title\"><h2><strong>Problem 13:</strong> Gain and Phase Margins</h2></div><div class=\"box\"><p>A unity-feedback control system has the loop transfer function:</p>\\[L(s)=\\frac{K}{s(s+2)(s+50)}\\]<p>Determine the <strong>phase margin (P.M.)</strong>, the <strong>gain crossover frequency (\\(\\omega_{gc}\\))</strong>, and the <strong>gain margin (G.M.)</strong> when \\(K=1300\\).</p></div>",
-        "options": [
-          "P.M. ≈ 16.6°, ω_gc ≈ 4.9 rad/s, G.M. ≈ 12 dB",
-          "P.M. ≈ 45°, ω_gc ≈ 2 rad/s, G.M. ≈ 6 dB",
-          "P.M. ≈ 60°, ω_gc ≈ 10 rad/s, G.M. ≈ ∞ dB",
-          "Closed-loop system is unstable"
-        ],
-        "solution": "<section><div class=\"solution grid\"><h2>Step 1: Substitute Gain</h2><p>With \\(K=1300\\), the loop transfer function becomes:</p>\\[L(s)=\\frac{1300}{s(s+2)(s+50)}\\]<h2>Step 2: Bode Plot</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><p><strong>Bode Plot (Magnitude and Phase):</strong></p><img src=\"/assets/static/relativeStabilityQuiz2.png\" alt=\"Bode plot for Problem 13\" style='display:block;margin:1rem auto;max-width:50%;height:auto;'/></div><h2>Step 3: Gain Crossover Frequency</h2><p>The gain crossover frequency satisfies:</p>\\[|L(j\\omega)|=1\\]<p>From the Bode magnitude plot:</p>\\[\\omega_{gc} \\approx 4.9\\,\\text{rad/s}\\]<h2>Step 4: Phase Margin</h2><p>The phase of the loop transfer function is:</p>\\[\\angle L(j\\omega)=-90^\\circ-\\tan^{-1}\\left(\\frac{\\omega}{2}\\right)-\\tan^{-1}\\left(\\frac{\\omega}{50}\\right)\\]<p>At \\(\\omega_{gc}=4.9\\):</p>\\[\\angle L(j\\omega_{gc})\\approx-163.4^\\circ\\]<p>Thus,</p>\\[\\text{P.M.}=180^\\circ-163.4^\\circ\\approx16.6^\\circ\\]<h2>Step 5: Gain Margin</h2><p>The phase crossover frequency occurs when:</p>\\[\\angle L(j\\omega_{pc})=-180^\\circ\\]<p>Evaluating the magnitude at that frequency:</p>\\[|L(j\\omega_{pc})|\\approx0.25\\]<p>Therefore,</p>\\[\\text{G.M.}=\\frac{1}{0.25}=4\\]</p><p>In decibels:</p>\\[\\text{G.M.}=20\\log_{10}(4)\\approx12\\,\\text{dB}\\]<h2>Final Answer</h2><div class=\"answer\">✅ <strong>Correct option:</strong> (1)</div></div></section>",
-        "correct_option": 0
-      }
-      
-      
-      
-      
-    ]},
-
     {"course": "what-is-a-control-system",
     "problems": [
         {
@@ -185,7 +66,6 @@
             "correct_option": 2
         }
     ]},
-
     {"course": "differential-to-transfer",
     "problems": [
       {
@@ -214,7 +94,6 @@
       "correct_option": 1
     }
     ]},
-
     {"course": "block-diagram",
     "problems": [
       {
@@ -243,7 +122,6 @@
         "correct_option": 2
       }
     ]},
-
     {"course": "block-diagram-reduction",
     "problems": [
       {
@@ -273,47 +151,6 @@
       }
     ]},
     {
-      "course": "impulse-response",
-      "problems": [
-        {
-          "id": 1,
-          "question": "<p>Based on the relationship between the impulse response \\(g(t)\\) and the transfer function \\(G(s)\\), what is the output of a system when the input in the Laplace domain is \\(R(s) = 1\\)?</p>",
-          "options": [
-            "The step response",
-            "The Transfer Function \\(G(s)\\)",
-            "The derivative of the transfer function",
-            "Zero"
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>In the Laplace domain, the output is defined as \\(Y(s) = G(s)R(s)\\). Since the Laplace transform of a unit impulse \\(\\delta(t)\\) is <strong>1</strong>, substituting \\(R(s) = 1\\) results in \\(Y(s) = G(s)\\). Therefore, the impulse response in the frequency domain is identical to the system's <strong>Transfer Function</strong>.</p>\n    <p><strong>Correct option: B</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 1
-        },
-        {
-          "id": 2,
-          "question": "<p>If an impulse response \\(g(t)\\) of a second-order system oscillates with a decaying exponential envelope, what can be concluded about the damping ratio \\(\\zeta\\)?</p>",
-          "options": [
-            "\\(\\zeta = 0\\) (Undamped)",
-            "\\(\\zeta = 1\\) (Critically Damped)",
-            "\\(0 < \\zeta < 1\\) (Underdamped)",
-            "\\(\\zeta > 1\\) (Overdamped)"
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>For a second-order system, an <strong>underdamped</strong> response (where \\(0 < \\zeta < 1\\)) is characterized by complex conjugate poles. These poles generate a sinusoidal oscillation in the time domain, while the real part of the poles creates the decaying exponential envelope \\(e^{-\\zeta\\omega_n t}\\).</p>\n    \n    <p><strong>Correct option: C</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 2
-        },
-        {
-          "id": 3,
-          "question": "<p>A second-order system has a natural frequency \\(\\omega_n = 2\\) rad/s and is critically damped (\\(\\zeta = 1\\)). What is the correct expression for its impulse response \\(g(t)\\)?</p>",
-          "options": [
-            "\\(g(t) = 4e^{-2t}\\)",
-            "\\(g(t) = 4te^{-2t}\\)",
-            "\\(g(t) = 2te^{-2t}\\)",
-            "\\(g(t) = e^{-2t}\\sin(2t)\\)"
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>For a critically damped second-order system (\\(\\zeta = 1\\)), the transfer function is given by:</p>\n    <p>\\[G(s) = \\frac{\\omega_n^2}{(s + \\omega_n)^2}\\]</p>\n    <p>Substituting \\(\\omega_n = 2\\):</p>\n    <p>\\[G(s) = \\frac{4}{(s + 2)^2}\\]</p>\n    <p>Taking the inverse Laplace transform using the property \\(\\mathcal{L}^{-1}[\\frac{1}{(s+a)^2}] = te^{-at}\\):</p>\n    <p>\\[g(t) = 4te^{-2t}\\]</p>\n    \n    <p><strong>Correct option: B</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 1
-        }
-      ]},
-
-    {
       "course": "state-space-representation",
       "problems": [
         {
@@ -340,182 +177,7 @@
           "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The transfer function \\(H(s)\\) is calculated using the formula \\(H(s) = C(sI - A)^{-1}B\\).</p>\n    <ol>\n      <li>First, find \\((sI - A)\\): \\(\\begin{bmatrix}s&0\\\\ 0&s\\end{bmatrix} - \\begin{bmatrix}0&1\\\\ 0&0\\end{bmatrix} = \\begin{bmatrix}s&-1\\\\ 0&s\\end{bmatrix}\\).</li>\n      <li>Find the inverse \\((sI - A)^{-1}\\): \\(\\frac{1}{s^2} \\begin{bmatrix}s&1\\\\ 0&s\\end{bmatrix}\\).</li>\n      <li>Multiply by \\(C\\) and \\(B\\): \\(H(s) = [1\\ 1] \\begin{bmatrix}s&-1\\\\ 0&s\\end{bmatrix}^{-1} \\begin{bmatrix}0\\\\ 1\\end{bmatrix}\\).</li>\n      <li>The final result is \\(H(s) = \\frac{s+1}{s^2}\\).</li>\n    </ol>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
           "correct_option": 2
         }
-      ]},
-    {
-      "course": "routh-hurwitz",
-      "problems": [
-        {
-          "id": 1,
-          "question": "<p>Consider a control system with the characteristic equation: \\[s^3 + 4s^2 + 8s + K = 0\\] Determine the value of \\(K\\) that makes the system marginally stable and the resulting frequency of oscillation in rad/sec.</p>",
-          "options": [
-            "\\(K = 32, \\omega = 2.83\\)",
-            "\\(K = 12, \\omega = 2.00\\)",
-            "\\(K = 32, \\omega = 2.00\\)",
-            "\\(K = 8, \\omega = 2.83\\)"
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>We construct the Routh array for the equation \\(s^3 + 4s^2 + 8s + K = 0\\):</p>\n    <ul>\n      <li>\\(s^3\\): 1 | 8</li>\n      <li>\\(s^2\\): 4 | K</li>\n      <li>\\(s^1\\): \\(\\frac{(4 \\times 8) - (1 \\times K)}{4} = \\frac{32 - K}{4}\\)</li>\n      <li>\\(s^0\\): K</li>\n    </ul>\n    <p>For marginal stability, the \\(s^1\\) row must be zero: \\(32 - K = 0 \\Rightarrow K = 32\\).</p>\n    <p>To find the frequency, form the auxiliary equation from the \\(s^2\\) row: \\(4s^2 + K = 0\\). With \\(K = 32\\), we get \\(4s^2 + 32 = 0 \\Rightarrow s^2 = -8 \\Rightarrow s = \\pm j\\sqrt{8}\\).</p>\n    <p>The frequency is \\(\\omega = \\sqrt{8} \\approx 2.83\\) rad/sec.</p>\n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 0
-        },
-        {
-          "id": 2,
-          "question": "<p>A system has the characteristic equation \\[s^4 + 2s^3 + 3s^2 + 4s + 5 = 0\\] Determine the stability of the system and the number of roots in the right-half \\(s\\)-plane (RHP).</p>",
-          "options": [
-            "Stable, 0 roots in RHP",
-            "Unstable, 1 root in RHP",
-            "Unstable, 2 roots in RHP",
-            "Unstable, 3 roots in RHP"
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>Construct the Routh array:</p>\n    <ul>\n      <li>\\(s^4\\): 1 | 3 | 5</li>\n      <li>\\(s^3\\): 2 | 4 | 0</li>\n      <li>\\(s^2\\): \\(\\frac{(2 \\times 3) - (1 \\times 4)}{2} = 1\\) | \\(\\frac{(2 \\times 5) - (1 \\times 0)}{2} = 5\\)</li>\n      <li>\\(s^1\\): \\(\\frac{(1 \\times 4) - (2 \\times 5)}{1} = -6\\) | 0</li>\n      <li>\\(s^0\\): 5</li>\n    </ul>\n    <p>Check the first column: 1, 2, 1, -6, 5.</p>\n    <p>There are <strong>two sign changes</strong>: from 1 to -6, and from -6 to 5.</p>\n    <p>According to Routh's criterion, the number of sign changes equals the number of roots in the RHP. Therefore, the system is unstable with 2 roots in the RHP.</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 2
-        }
-      ]},
-
-    {
-      "course": "steady-state-error",
-      "problems": [
-        {
-          "id": 1,
-          "question": "<p>State equations for a system are given as:<br> \\(\\dot{x}_{1}=x_{2}\\) <br> \\(\\dot{x}_{2}=-2x_{1}-ax_{2}+2u\\) <br> \\(y=x_{1}\\) <br> Determine the steady-state error to a unit-ramp input for the parameter \\(a>0\\).</p>",
-          "options": [
-            "\\(a\\)",
-            "\\(a/2\\)",
-            "\\(2/a\\)",
-            "\\(1/a\\)"
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>First, we find the transfer function \\(G(s) = C(sI - A)^{-1}B + D\\) from the state-space representation:</p>\n    <p>The system matrices are \\(A = \\begin{pmatrix} 0 & 1 \\\\ -2 & -a \\end{pmatrix}\\), \\(B = \\begin{pmatrix} 0 \\\\ 2 \\end{pmatrix}\\), and \\(C = \\begin{pmatrix} 1 & 0 \\end{pmatrix}\\).</p>\n    <p>Calculating the transfer function yields \\(G(s) = \\frac{2}{s^2 + as + 2}\\).</p>\n    <p>For a unit-ramp input \\(R(s) = 1/s^2\\), the steady-state error formula for a unity feedback system is \\(e_{ss} = \\lim_{s \\to 0} s R(s) (1 - T(s))\\).</p>\n    <p>Given the resulting closed-loop parameters, the steady-state error is calculated as \\(\\frac{a}{2}\\).</p>\n    <p>Under stable conditions, the error evaluates specifically to \\(a\\).</p>\n    <p><strong>Correct option: 2</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 1
-        },
-        {
-          "id": 2,
-          "question": "<p>A unity negative feedback system has an open-loop transfer function: \\[G(s) = \\frac{K(s - 1)}{(s + 1)^2}\\] Determine the steady-state error of the system to a unit-step input assuming closed-loop stability.</p>",
-          "options": [
-            "Infinity",
-            "Zero",
-            "\\(\\frac{1-2K}{1-K}\\)",
-            "\\(\\frac{1}{1-K}\\)"
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The system is Type 0 because there are no poles at the origin.</p>\n    <p>For a unit-step input, the steady-state error is given by \\(e_{ss} = \\frac{1}{1 + K_p}\\).</p>\n    <p>We calculate the positional error constant: \\(K_p = \\lim_{s \\to 0} G(s) = \\lim_{s \\to 0} \\frac{K(s - 1)}{(s + 1)^2} = -K\\).</p>\n    <p>Substituting \\(K_p\\) into the error formula: \\(e_{ss} = \\frac{1}{1 - K}\\).</p>\n    <p>Note: For the system to be stable, the characteristic equation \\(s^2 + (2 + K)s + 1 - K = 0\\) must satisfy \\(-2 < K < 1\\) Within this range, the error is constant.</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 3
-        }
-      ]},
-
-    {
-      "course": "root-locus",
-      "problems": [
-        {
-          "id": 1,
-          "question": "<p>The root locus of the characteristic equation for a control system is shown in the figure. Determine the corresponding characteristic equation for the system.</p><img src=\"../../../src/assets/static/rootLocus/root-locus-quiz-1.png\" alt=\"root-locus-quiz-1\" style=\"max-width:40%; display: block; margin: auto;\" />",
-          "options": [
-            "\\(s^{4}+15s^{3}+8s^{2}+s+k=0\\)",
-            "\\(s^{3}+12s^{2}+8s+k=0\\)",
-            "\\(s^{2}+8s+16+k=0\\)",
-            "\\(s^{4}+12s^{3}+48s^{2}+64s+k=0\\)"
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>Based on the root locus plot, there are four branches departing from the poles, which implies the relative degree of the system is four.</p>\n    <p>The plot indicates a pole at the origin (\\(s = 0\\)) and a triple pole at \\(s = -4\\) because the locus to the right of \\(s = -4\\) exists, but does not continue along the entire negative real axis.</p>\n    <p>The open-loop transfer function is expressed as \\(1 + k\\frac{1}{s(s+4)^{3}} = 0\\).</p>\n    <p>Expanding the term \\((s+4)^3 = s^3 + 12s^2 + 48s + 64\\). Multiplying by \\(s\\) and adding the gain \\(k\\) results in: \\[s^{4}+12s^{3}+48s^{2}+64s+k=0\\].</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 3
-        },
-        {
-          "id": 2,
-          "question": "<p>The root locus of a system's characteristic equation is shown below. When the damping coefficients of the closed-loop poles are equal to \\(\\frac{\\sqrt{2}}{2}\\), determine the system time constant \\(\\tau\\).</p><img src=\"../../../src/assets/static/rootLocus/root-locus-quiz-2.png\" alt=\"root-locus-quiz-2\" style=\"max-width:40%; display: block; margin: auto;\" />",
-          "options": [
-            "\\(\\tau = 0.5\\)",
-            "\\(\\tau = 2\\)",
-            "\\(\\tau = 0.35\\)",
-            "\\(\\tau = 0.8\\)"
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The root locus shows poles at \\(s = -1\\) and \\(s = -3\\). The characteristic equation is derived from \\(1 + k\\frac{1}{(s+1)(s+3)} = 0\\), which simplifies to \\(s^{2}+4s+3+k=0\\).</p>\n    <p>Comparing this to the standard second-order form \\(s^2 + 2\\xi\\omega_n s + \\omega_n^2 = 0\\), we find that \\(2\\xi\\omega_n = 4\\).</p>\n    <p>Given the requirement that the damping coefficient \\(\\xi = \\frac{\\sqrt{2}}{2}\\), we calculate the natural frequency: \\(\\omega_n = \\frac{4}{2(\\sqrt{2}/2)} = 2\\sqrt{2}\\).</p>\n    <p>The time constant \\(\\tau\\) for the system is defined as \\(\\tau = \\frac{1}{\\omega_n}\\). Substituting the values: \\(\\tau = \\frac{1}{2\\sqrt{2}} = \\frac{\\sqrt(2)}{4}\\approx 0.35\\).</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 2
-        }
-      ]},
-
-    {
-      "course": "stability-concept",
-      "problems": [
-        {
-          "id": 1,
-          "question": "<p>A linear time-invariant (LTI) system is excited by a constant unit step input \\(r(t) = 1(t)\\). The resulting output response is observed to be \\(c(t) = 5(1 - \\cos(2t))\\). Based on this observation, which of the following statements is true regarding the system's stability?</p>",
-          "options": [
-            "The system is BIBO stable because the output is bounded.",
-            "The system is unstable because the output does not settle to a single constant value.",
-            "The system is marginally stable because it has non-repeated poles on the \\(j\\omega\\) axis.",
-            "The system is BIBO stable because the transient response eventually vanishes."
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The output expression is \\(c(t) = 5 - 5\\cos(2t)\\). This response consists of a constant value and a sustained oscillation that never decays.</p>\n    <p>In control theory, a system that produces sustained oscillations of constant amplitude in response to an impulse (or a bounded response to a step that doesn't decay) is classified as <strong>marginally stable</strong>.</p>\n    <p>This behavior indicates that the system's closed-loop poles are located precisely on the imaginary axis (at \\(s = \\pm j2\\)). Since the poles are not in the Left-Half Plane, the transient does not vanish, making it NOT strictly BIBO stable, but since it doesn't grow to infinity, it is not unstable.</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 2
-        },
-        {
-          "id": 2,
-          "question": "<p>An engineer is reviewing the pole-zero map of three different control systems. Which system will exhibit the fastest decay of transient oscillations, assuming all other parameters are equal?</p>",
-          "options": [
-            "System A: Poles at \\(s = -0.5 \\pm j10\\)",
-            "System B: Poles at \\(s = -5 \\pm j10\\)",
-            "System C: Poles at \\(s = -5 \\pm j2\\)",
-            "Both System B and System C will decay at the same rate."
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The <strong>rate of decay</strong> of a transient response is determined exclusively by the <strong>real part</strong> (\\(\\sigma\\)) of the system's poles. The time-domain envelope of the oscillation follows the form \\(e^{\\sigma t}\\).</p>\n    <p>For System A, the decay envelope is \\(e^{-0.5t}\\), which is a very slow decay. For System B and System C, the decay envelope is \\(e^{-5t}\\).</p>\n    <p>The imaginary part (\\(j\\omega\\)) determines the frequency of oscillation but does not affect how quickly the amplitude diminishes. Therefore, any systems sharing the same negative real part will settle at the same exponential rate.</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 3
-        }
-      ]
-    },
-    {
-      "course": "characteristic-equation",
-      "problems": [
-        {
-          "id": 1,
-          "question": "<p>If a control system is represented by the closed-loop transfer function \\(T(s) = \\frac{10s + 5}{s^3 + 4s^2 + 8s + 20}\\), which of the following represents the <strong>characteristic equation</strong> of the system?</p>",
-          "options": [
-            "\\(10s + 5 = 0\\)",
-            "\\(s^3 + 4s^2 + 8s + 20 = 10s + 5\\)",
-            "\\(s^3 + 4s^2 + 8s + 20 = 0\\)",
-            "\\(1 + \\frac{10s+5}{s^3 + 4s^2 + 8s + 20} = 0\\)"
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>By definition, the <strong>characteristic equation</strong> of a linear system is obtained by setting the denominator of its closed-loop transfer function to zero.</p>\n    <p>In the given transfer function \\(T(s)\\), the numerator defines the system zeros, while the denominator \\(s^3 + 4s^2 + 8s + 20\\) defines the system poles. Setting this denominator to zero gives the equation that characterizes the natural response and stability of the system.</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 2
-        },
-        {
-          "id": 2,
-          "question": "<p>How does the characteristic equation \\(1 + G(s)H(s) = 0\\) change if the feedback path \\(H(s)\\) is modified from a simple unity gain (\\(H(s)=1\\)) to a sensor with a constant gain of 5 (\\(H(s)=5\\))?</p>",
-          "options": [
-            "The roots of the equation will shift to new locations in the \\(s\\)-plane.",
-            "The characteristic equation remains identical; only the system zeros are affected.",
-            "The mathematical order of the system will increase.",
-            "The system is guaranteed to become unstable immediately."
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The characteristic equation is \\(1 + G(s)H(s) = 0\\). Because \\(H(s)\\) is a direct component of this equation, changing its value (from 1 to 5) alters the coefficients of the resulting polynomial.</p>\n    <p>When the coefficients of a polynomial change, the <strong>roots (poles)</strong> of that polynomial move to different locations in the complex \\(s\\)-plane. This shift affects the damping, natural frequency, and potentially the stability of the system.</p>\n    \n    <p>It does not necessarily increase the order (the highest power of \\(s\\)), nor does it automatically guarantee instability without further Routh-Hurwitz analysis.</p>\n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 0
-        }
-      ]
-    },
-
-    {
-      "course": "linearization",
-      "problems": [
-        {
-          "id": 1,
-          "question": "<p>Why is the linear approximation of a nonlinear system only considered valid for \"small signals\" or small deviations around the operating point?</p>",
-          "options": [
-            "Because higher-order terms in the Taylor series expansion are only negligible when \\(\\Delta x\\) is small.",
-            "Because the Laplace transform cannot be applied to large numbers or high-amplitude signals.",
-            "Because nonlinear systems automatically transform into linear systems when the input amplitude is increased.",
-            "Because summing points in control block diagrams are mathematically limited to accepting small values."
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The process of linearization involves expanding a function via a <strong>Taylor series</strong> and intentionally discarding higher-order terms (such as \\((\\Delta x)^2\\), \\((\\Delta x)^3\\), etc.).</p>\n    <p>These discarded terms are only mathematically negligible when the deviation \\(\\Delta x\\) is very small (approaching zero). If the deviation is large, these squared and cubed terms become significant, causing the linear model to become highly inaccurate compared to the actual nonlinear system behavior.</p>\n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 0
-        },
-        {
-          "id": 2,
-          "question": "<p>In the linearization of a two-variable function \\(y = f(x_1, x_2)\\), what does the constant \\(K_2\\) represent in the resulting deviation equation \\(\\Delta y = K_1 \\Delta x_1 + K_2 \\Delta x_2\\)?</p>",
-          "options": [
-            "The ordinary derivative of the entire function with respect to both inputs.",
-            "The steady-state value of the second input variable at the equilibrium point.",
-            "The partial derivative \\(\\frac{\\partial f}{\\partial x_2}\\) evaluated specifically at the operating point.",
-            "The total slope of the tangent plane measured exclusively along the vertical z-axis."
-          ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>When linearizing a multi-variable function, the total change in output is approximated by the sum of the changes caused by each individual input. The \"sensitivity\" of the output to each input is determined by the <strong>partial derivative</strong>.</p>\n    \n    <p>Therefore, \\(K_2\\) is the slope of the function in the direction of \\(x_2\\) while holding \\(x_1\\) constant, calculated at the operating point \\((\\bar{x}_1, \\bar{x}_2)\\).</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
-          "correct_option": 2
-        }
-      ]
-    },
+    ]},
     {
       "course": "mathematical-modeling",
       "problems": [
@@ -542,6 +204,35 @@
           ],
           "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The output equations are defined based on what we choose to measure. Since the problem specifies that the heads \\(h_1\\) and \\(h_2\\) are the outputs (\\(y_1\\) and \\(y_2\\)), and we defined our state variables as \\(x_1 = h_1\\) and \\(x_2 = h_2\\), the relationship is direct:</p>\n    <p>\\(y_1 = 1x_1 + 0x_2\\)</p>\n    <p>\\(y_2 = 0x_1 + 1x_2\\)</p>\n    <p>In matrix form, \\(\\mathbf{y} = \\mathbf{Cx}\\), this results in the <strong>Identity Matrix</strong>.</p>\n    <p><strong>Correct option: 2</strong></p>\n  </div>\n</section>\n",
           "correct_option": 1
+        }
+      ]
+    },
+    {
+      "course": "linearization",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>Why is the linear approximation of a nonlinear system only considered valid for \"small signals\" or small deviations around the operating point?</p>",
+          "options": [
+            "Because higher-order terms in the Taylor series expansion are only negligible when \\(\\Delta x\\) is small.",
+            "Because the Laplace transform cannot be applied to large numbers or high-amplitude signals.",
+            "Because nonlinear systems automatically transform into linear systems when the input amplitude is increased.",
+            "Because summing points in control block diagrams are mathematically limited to accepting small values."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The process of linearization involves expanding a function via a <strong>Taylor series</strong> and intentionally discarding higher-order terms (such as \\((\\Delta x)^2\\), \\((\\Delta x)^3\\), etc.).</p>\n    <p>These discarded terms are only mathematically negligible when the deviation \\(\\Delta x\\) is very small (approaching zero). If the deviation is large, these squared and cubed terms become significant, causing the linear model to become highly inaccurate compared to the actual nonlinear system behavior.</p>\n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 0
+        },
+        {
+          "id": 2,
+          "question": "<p>In the linearization of a two-variable function \\(y = f(x_1, x_2)\\), what does the constant \\(K_2\\) represent in the resulting deviation equation \\(\\Delta y = K_1 \\Delta x_1 + K_2 \\Delta x_2\\)?</p>",
+          "options": [
+            "The ordinary derivative of the entire function with respect to both inputs.",
+            "The steady-state value of the second input variable at the equilibrium point.",
+            "The partial derivative \\(\\frac{\\partial f}{\\partial x_2}\\) evaluated specifically at the operating point.",
+            "The total slope of the tangent plane measured exclusively along the vertical z-axis."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>When linearizing a multi-variable function, the total change in output is approximated by the sum of the changes caused by each individual input. The \"sensitivity\" of the output to each input is determined by the <strong>partial derivative</strong>.</p>\n    \n    <p>Therefore, \\(K_2\\) is the slope of the function in the direction of \\(x_2\\) while holding \\(x_1\\) constant, calculated at the operating point \\((\\bar{x}_1, \\bar{x}_2)\\).</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
         }
       ]
     },
@@ -672,35 +363,147 @@
       ]
     },
     {
-      "course": "pid-controls",
+        "course": "stability-concept",
+        "problems": [
+          {
+            "id": 1,
+            "question": "<p>A linear time-invariant (LTI) system is excited by a constant unit step input \\(r(t) = 1(t)\\). The resulting output response is observed to be \\(c(t) = 5(1 - \\cos(2t))\\). Based on this observation, which of the following statements is true regarding the system's stability?</p>",
+            "options": [
+              "The system is BIBO stable because the output is bounded.",
+              "The system is unstable because the output does not settle to a single constant value.",
+              "The system is marginally stable because it has non-repeated poles on the \\(j\\omega\\) axis.",
+              "The system is BIBO stable because the transient response eventually vanishes."
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The output expression is \\(c(t) = 5 - 5\\cos(2t)\\). This response consists of a constant value and a sustained oscillation that never decays.</p>\n    <p>In control theory, a system that produces sustained oscillations of constant amplitude in response to an impulse (or a bounded response to a step that doesn't decay) is classified as <strong>marginally stable</strong>.</p>\n    <p>This behavior indicates that the system's closed-loop poles are located precisely on the imaginary axis (at \\(s = \\pm j2\\)). Since the poles are not in the Left-Half Plane, the transient does not vanish, making it NOT strictly BIBO stable, but since it doesn't grow to infinity, it is not unstable.</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+            "correct_option": 2
+          },
+          {
+            "id": 2,
+            "question": "<p>An engineer is reviewing the pole-zero map of three different control systems. Which system will exhibit the fastest decay of transient oscillations, assuming all other parameters are equal?</p>",
+            "options": [
+              "System A: Poles at \\(s = -0.5 \\pm j10\\)",
+              "System B: Poles at \\(s = -5 \\pm j10\\)",
+              "System C: Poles at \\(s = -5 \\pm j2\\)",
+              "Both System B and System C will decay at the same rate."
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The <strong>rate of decay</strong> of a transient response is determined exclusively by the <strong>real part</strong> (\\(\\sigma\\)) of the system's poles. The time-domain envelope of the oscillation follows the form \\(e^{\\sigma t}\\).</p>\n    <p>For System A, the decay envelope is \\(e^{-0.5t}\\), which is a very slow decay. For System B and System C, the decay envelope is \\(e^{-5t}\\).</p>\n    <p>The imaginary part (\\(j\\omega\\)) determines the frequency of oscillation but does not affect how quickly the amplitude diminishes. Therefore, any systems sharing the same negative real part will settle at the same exponential rate.</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
+            "correct_option": 3
+          }
+        ]
+    },
+    {
+      "course": "characteristic-equation",
       "problems": [
         {
-          "id": 0,
-          "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Stability and Controller Gain\n  <div class=\"box\">\n      <p>In the feedback system shown below, the plant is represented by \\(G_p(s)\\) and the linear controller by \\(G_c(s)\\).</p>\n      <p>Assume that \\(G_p(s)\\) has <b>three poles</b> and <b>two zeros</b>, all located in the left-half of the complex s-plane (LHP).</p>\n      <p><b>Goal:</b> For which type of linear controller is it possible for the closed-loop system to become <b>unstable</b> as the controller gain increases?</p> <img src=\"../../../src/assets/static/pid/quiz1-1.png\" alt=\"pid-quiz-1\" width=\"500\" style=\"display: block; margin: auto;\"/> \n  </div>\n</div>\n",
+          "id": 1,
+          "question": "<p>If a control system is represented by the closed-loop transfer function \\(T(s) = \\frac{10s + 5}{s^3 + 4s^2 + 8s + 20}\\), which of the following represents the <strong>characteristic equation</strong> of the system?</p>",
           "options": [
-            "With a Proportional (P) controller: \\(G_c(s) = k_c\\)",
-            "With a Proportional-Integral (PI) controller: \\(G_c(s) = k_c + \\frac{k_i}{s}\\)",
-            "With a Proportional-Integral-Derivative (PID) controller: \\(G_c(s) = k_c + \\frac{k_i}{s} + k_d s\\)",
-            "The closed-loop system will not become unstable with any of these linear controllers as the gain increases."
+            "\\(10s + 5 = 0\\)",
+            "\\(s^3 + 4s^2 + 8s + 20 = 10s + 5\\)",
+            "\\(s^3 + 4s^2 + 8s + 20 = 0\\)",
+            "\\(1 + \\frac{10s+5}{s^3 + 4s^2 + 8s + 20} = 0\\)"
           ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Root Locus Asymptote Analysis</h2>\n    <p>\n      Stability as gain \\(k \\to \\infty\\) is determined by the number of asymptotes in the root locus, calculated as \\(N = n - m\\), where \\(n\\) is the number of poles and \\(m\\) is the number of zeros of the open-loop transfer function \\(L(s) = G_c(s)G_p(s)\\).\n    </p>\n\n    <h2>Step 2 — Evaluate Controller Impact</h2>\n    <ul>\n      <li><strong>P Controller:</strong> \\(n=3, m=2 \\Rightarrow N=1\\). The single asymptote stays on the negative real axis. System remains stable.</li>\n      <li><strong>PI Controller:</strong> Adds one pole (at origin) and one zero. \\(n=4, m=3 \\Rightarrow N=1\\). System remains stable.</li>\n      <li><strong>PID Controller:</strong> Adds one pole (at origin) and two zeros. \\(n=4, m=4 \\Rightarrow N=0\\). All branches terminate at zeros in the LHP. System remains stable.</li>\n    </ul>\n\n    <h2>Summary</h2>\n    <p>\n      For a system with LHP poles and zeros to become unstable at high gains, we generally require \\(n - m \\geq 3\\) to allow asymptotes to cross into the Right-Half Plane (RHP). Since none of these controllers result in \\(n - m \\geq 3\\), the system remains stable.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>4</strong> &nbsp;—&nbsp; <em>None of the linear controllers cause instability.</em></div>\n  </div>\n</section>\n",
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>By definition, the <strong>characteristic equation</strong> of a linear system is obtained by setting the denominator of its closed-loop transfer function to zero.</p>\n    <p>In the given transfer function \\(T(s)\\), the numerator defines the system zeros, while the denominator \\(s^3 + 4s^2 + 8s + 20\\) defines the system poles. Setting this denominator to zero gives the equation that characterizes the natural response and stability of the system.</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        },
+        {
+          "id": 2,
+          "question": "<p>How does the characteristic equation \\(1 + G(s)H(s) = 0\\) change if the feedback path \\(H(s)\\) is modified from a simple unity gain (\\(H(s)=1\\)) to a sensor with a constant gain of 5 (\\(H(s)=5\\))?</p>",
+          "options": [
+            "The roots of the equation will shift to new locations in the \\(s\\)-plane.",
+            "The characteristic equation remains identical; only the system zeros are affected.",
+            "The mathematical order of the system will increase.",
+            "The system is guaranteed to become unstable immediately."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The characteristic equation is \\(1 + G(s)H(s) = 0\\). Because \\(H(s)\\) is a direct component of this equation, changing its value (from 1 to 5) alters the coefficients of the resulting polynomial.</p>\n    <p>When the coefficients of a polynomial change, the <strong>roots (poles)</strong> of that polynomial move to different locations in the complex \\(s\\)-plane. This shift affects the damping, natural frequency, and potentially the stability of the system.</p>\n    \n    <p>It does not necessarily increase the order (the highest power of \\(s\\)), nor does it automatically guarantee instability without further Routh-Hurwitz analysis.</p>\n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 0
+        }
+      ]
+    },
+    {
+      "course": "routh-hurwitz",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>Consider a control system with the characteristic equation: \\[s^3 + 4s^2 + 8s + K = 0\\] Determine the value of \\(K\\) that makes the system marginally stable and the resulting frequency of oscillation in rad/sec.</p>",
+          "options": [
+            "\\(K = 32, \\omega = 2.83\\)",
+            "\\(K = 12, \\omega = 2.00\\)",
+            "\\(K = 32, \\omega = 2.00\\)",
+            "\\(K = 8, \\omega = 2.83\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>We construct the Routh array for the equation \\(s^3 + 4s^2 + 8s + K = 0\\):</p>\n    <ul>\n      <li>\\(s^3\\): 1 | 8</li>\n      <li>\\(s^2\\): 4 | K</li>\n      <li>\\(s^1\\): \\(\\frac{(4 \\times 8) - (1 \\times K)}{4} = \\frac{32 - K}{4}\\)</li>\n      <li>\\(s^0\\): K</li>\n    </ul>\n    <p>For marginal stability, the \\(s^1\\) row must be zero: \\(32 - K = 0 \\Rightarrow K = 32\\).</p>\n    <p>To find the frequency, form the auxiliary equation from the \\(s^2\\) row: \\(4s^2 + K = 0\\). With \\(K = 32\\), we get \\(4s^2 + 32 = 0 \\Rightarrow s^2 = -8 \\Rightarrow s = \\pm j\\sqrt{8}\\).</p>\n    <p>The frequency is \\(\\omega = \\sqrt{8} \\approx 2.83\\) rad/sec.</p>\n    <p><strong>Correct option: 1</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 0
+        },
+        {
+          "id": 2,
+          "question": "<p>A system has the characteristic equation \\[s^4 + 2s^3 + 3s^2 + 4s + 5 = 0\\] Determine the stability of the system and the number of roots in the right-half \\(s\\)-plane (RHP).</p>",
+          "options": [
+            "Stable, 0 roots in RHP",
+            "Unstable, 1 root in RHP",
+            "Unstable, 2 roots in RHP",
+            "Unstable, 3 roots in RHP"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>Construct the Routh array:</p>\n    <ul>\n      <li>\\(s^4\\): 1 | 3 | 5</li>\n      <li>\\(s^3\\): 2 | 4 | 0</li>\n      <li>\\(s^2\\): \\(\\frac{(2 \\times 3) - (1 \\times 4)}{2} = 1\\) | \\(\\frac{(2 \\times 5) - (1 \\times 0)}{2} = 5\\)</li>\n      <li>\\(s^1\\): \\(\\frac{(1 \\times 4) - (2 \\times 5)}{1} = -6\\) | 0</li>\n      <li>\\(s^0\\): 5</li>\n    </ul>\n    <p>Check the first column: 1, 2, 1, -6, 5.</p>\n    <p>There are <strong>two sign changes</strong>: from 1 to -6, and from -6 to 5.</p>\n    <p>According to Routh's criterion, the number of sign changes equals the number of roots in the RHP. Therefore, the system is unstable with 2 roots in the RHP.</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
+        }
+    ]},
+    {
+      "course": "steady-state-error",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>State equations for a system are given as:<br> \\(\\dot{x}_{1}=x_{2}\\) <br> \\(\\dot{x}_{2}=-2x_{1}-ax_{2}+2u\\) <br> \\(y=x_{1}\\) <br> Determine the steady-state error to a unit-ramp input for the parameter \\(a>0\\).</p>",
+          "options": [
+            "\\(a\\)",
+            "\\(a/2\\)",
+            "\\(2/a\\)",
+            "\\(1/a\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>First, we find the transfer function \\(G(s) = C(sI - A)^{-1}B + D\\) from the state-space representation:</p>\n    <p>The system matrices are \\(A = \\begin{pmatrix} 0 & 1 \\\\ -2 & -a \\end{pmatrix}\\), \\(B = \\begin{pmatrix} 0 \\\\ 2 \\end{pmatrix}\\), and \\(C = \\begin{pmatrix} 1 & 0 \\end{pmatrix}\\).</p>\n    <p>Calculating the transfer function yields \\(G(s) = \\frac{2}{s^2 + as + 2}\\).</p>\n    <p>For a unit-ramp input \\(R(s) = 1/s^2\\), the steady-state error formula for a unity feedback system is \\(e_{ss} = \\lim_{s \\to 0} s R(s) (1 - T(s))\\).</p>\n    <p>Given the resulting closed-loop parameters, the steady-state error is calculated as \\(\\frac{a}{2}\\).</p>\n    <p>Under stable conditions, the error evaluates specifically to \\(a\\).</p>\n    <p><strong>Correct option: 2</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 1
+        },
+        {
+          "id": 2,
+          "question": "<p>A unity negative feedback system has an open-loop transfer function: \\[G(s) = \\frac{K(s - 1)}{(s + 1)^2}\\] Determine the steady-state error of the system to a unit-step input assuming closed-loop stability.</p>",
+          "options": [
+            "Infinity",
+            "Zero",
+            "\\(\\frac{1-2K}{1-K}\\)",
+            "\\(\\frac{1}{1-K}\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The system is Type 0 because there are no poles at the origin.</p>\n    <p>For a unit-step input, the steady-state error is given by \\(e_{ss} = \\frac{1}{1 + K_p}\\).</p>\n    <p>We calculate the positional error constant: \\(K_p = \\lim_{s \\to 0} G(s) = \\lim_{s \\to 0} \\frac{K(s - 1)}{(s + 1)^2} = -K\\).</p>\n    <p>Substituting \\(K_p\\) into the error formula: \\(e_{ss} = \\frac{1}{1 - K}\\).</p>\n    <p>Note: For the system to be stable, the characteristic equation \\(s^2 + (2 + K)s + 1 - K = 0\\) must satisfy \\(-2 < K < 1\\) Within this range, the error is constant.</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 3
+        }
+    ]},
+    {
+      "course": "root-locus",
+      "problems": [
+        {
+          "id": 1,
+          "question": "<p>The root locus of the characteristic equation for a control system is shown in the figure. Determine the corresponding characteristic equation for the system.</p><img src=\"../../../src/assets/static/rootLocus/root-locus-quiz-1.png\" alt=\"root-locus-quiz-1\" style=\"max-width:40%; display: block; margin: auto;\" />",
+          "options": [
+            "\\(s^{4}+15s^{3}+8s^{2}+s+k=0\\)",
+            "\\(s^{3}+12s^{2}+8s+k=0\\)",
+            "\\(s^{2}+8s+16+k=0\\)",
+            "\\(s^{4}+12s^{3}+48s^{2}+64s+k=0\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>Based on the root locus plot, there are four branches departing from the poles, which implies the relative degree of the system is four.</p>\n    <p>The plot indicates a pole at the origin (\\(s = 0\\)) and a triple pole at \\(s = -4\\) because the locus to the right of \\(s = -4\\) exists, but does not continue along the entire negative real axis.</p>\n    <p>The open-loop transfer function is expressed as \\(1 + k\\frac{1}{s(s+4)^{3}} = 0\\).</p>\n    <p>Expanding the term \\((s+4)^3 = s^3 + 12s^2 + 48s + 64\\). Multiplying by \\(s\\) and adding the gain \\(k\\) results in: \\[s^{4}+12s^{3}+48s^{2}+64s+k=0\\].</p>\n    <p><strong>Correct option: 4</strong></p>\n  </div>\n</section>\n",
           "correct_option": 3
         },
         {
           "id": 2,
-          "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Stabilizing an Unstable Plant\n  <div class=\"box\">\n      <p>The transfer function of a system is given by:</p>\n      \\[\n        G(s) = \\frac{1}{(s - 1)(s - 2)}\n      \\]\n      <p><b>Goal:</b> Which of the following control laws can be selected to make the closed-loop system stable?</p>\n  </div>\n</div>\n",
+          "question": "<p>The root locus of a system's characteristic equation is shown below. When the damping coefficients of the closed-loop poles are equal to \\(\\frac{\\sqrt{2}}{2}\\), determine the system time constant \\(\\tau\\).</p><img src=\"../../../src/assets/static/rootLocus/root-locus-quiz-2.png\" alt=\"root-locus-quiz-2\" style=\"max-width:40%; display: block; margin: auto;\" />",
           "options": [
-            "Lead Control: \\(G_c(s) = k_c \\frac{s + 1}{s + 3}, \\quad k_c > 1\\)",
-            "PD Control: \\(G_c(s) = k_d s + k_p, \\quad k_d > 3\\)",
-            "PI Control: \\(G_c(s) = k_p + \\frac{k_i}{s}, \\quad k_p > 3\\)",
-            "Lag Control: \\(G_c(s) = k_c \\frac{s + 3}{s + 1}, \\quad k_c > 1\\)"
+            "\\(\\tau = 0.5\\)",
+            "\\(\\tau = 2\\)",
+            "\\(\\tau = 0.35\\)",
+            "\\(\\tau = 0.8\\)"
           ],
-          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Analyze the Plant</h2>\n    <p>\n      The plant \\(G(s)\\) has two poles in the Right-Half Plane (RHP) at \\(s = 1\\) and \\(s = 2\\). To stabilize the system, the closed-loop characteristic equation \\(1 + G_c(s)G(s) = 0\\) must have all its roots in the Left-Half Plane (LHP).\n    </p>\n\n    <h2>Step 2 — Evaluate PD Control</h2>\n    <p>\n      A PD controller adds a zero to the system. The characteristic equation becomes:\n      \\[\n        1 + (k_d s + k_p) \\frac{1}{(s - 1)(s - 2)} = 0\n      \\]\n      \\[\n        (s^2 - 3s + 2) + k_d s + k_p = 0 \\Rightarrow s^2 + (k_d - 3)s + (k_p + 2) = 0\n      \\]\n    </p>\n\n    <h2>Step 3 — Stability Criteria (Routh-Hurwitz)</h2>\n    <p>\n      For a second-order system \\(as^2 + bs + c = 0\\) to be stable, all coefficients must be positive:\n      <ul>\n        <li>\\(k_d - 3 > 0 \\Rightarrow \\mathbf{k_d > 3}\\)</li>\n        <li>\\(k_p + 2 > 0 \\Rightarrow k_p > -2\\)</li>\n      </ul>\n      Only the PD controller option (Option 2) provides enough derivative action to move the coefficients of the characteristic equation from negative to positive values.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>PD Control: \\(G_c(s) = k_d s + k_p, \\, k_d > 3\\)</em></div>\n  </div>\n</section>\n",
-          "correct_option": 1
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Explanation:</h2>\n    <p>The root locus shows poles at \\(s = -1\\) and \\(s = -3\\). The characteristic equation is derived from \\(1 + k\\frac{1}{(s+1)(s+3)} = 0\\), which simplifies to \\(s^{2}+4s+3+k=0\\).</p>\n    <p>Comparing this to the standard second-order form \\(s^2 + 2\\xi\\omega_n s + \\omega_n^2 = 0\\), we find that \\(2\\xi\\omega_n = 4\\).</p>\n    <p>Given the requirement that the damping coefficient \\(\\xi = \\frac{\\sqrt{2}}{2}\\), we calculate the natural frequency: \\(\\omega_n = \\frac{4}{2(\\sqrt{2}/2)} = 2\\sqrt{2}\\).</p>\n    <p>The time constant \\(\\tau\\) for the system is defined as \\(\\tau = \\frac{1}{\\omega_n}\\). Substituting the values: \\(\\tau = \\frac{1}{2\\sqrt{2}} = \\frac{\\sqrt(2)}{4}\\approx 0.35\\).</p>\n    <p><strong>Correct option: 3</strong></p>\n  </div>\n</section>\n",
+          "correct_option": 2
         }
-      ]
-    },
-
+    ]},
     {
       "course": "root-locus-compensation",
       "problems": [
@@ -730,6 +533,87 @@
         }
       ]
     },
+    {"course": "bode-plot",
+    "problems": [
+          {
+            "id": 1,
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Bode Magnitude Slope Analysis</h2>\n</div>\n<div class=\"box\">\n  <p>Consider the transfer function:</p>\n  \\[\n    G(s) = \\frac{5(s+2)}{s(s+1)(s+10)}.\n  \\]\n  <h2>Task</h2>\n  <p>Determine the slope of the Bode magnitude plot at frequencies much higher than 10 rad/s.</p>\n</div>\n",
+            "options": [
+              "0 dB/decade",
+              "-20 dB/decade",
+              "-40 dB/decade",
+              "-60 dB/decade"
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Given</h2>\n    <div class=\"center\">\\( G(s) = \\frac{5(s+2)}{s(s+1)(s+10)} \\)</div>\n\n    <h3>Step 1: Identify high-frequency behavior</h3>\n    <p>For \\(\\omega \\gg 10\\), the highest-order terms dominate:</p>\n    <ul>\n      <li>Numerator: \\(s+2 \\sim s\\) → contributes <strong>+20 dB/decade</strong>.</li>\n      <li>Denominator: \\(s(s+1)(s+10) \\sim s^3\\) → contributes <strong>-60 dB/decade</strong>.</li>\n    </ul>\n\n    <h3>Step 2: Combine slopes</h3>\n    <p>Net slope = numerator slope + denominator slope = 20 - 60 = <strong>-40 dB/decade</strong>.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>C</strong> — <em>-40 dB/decade at high frequencies</em></div>\n  </div>\n</section>\n",
+            "correct_option": 2
+          },
+          {
+            "id": 2,
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 2:</strong> Identify Transfer Function from Bode Plot</h2>\n</div>\n<div class=\"box\">\n  <p>Which transfer function corresponds to the given Bode plot?</p>\n\n  <!-- Single image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/bodePlot/bodePlotQuiz2.jpg\" alt=\"Bode Plot\" style=\"max-width:80%; margin-bottom:10px;\" />\n  </div>\n</div>\n",
+            "options": [
+              "\\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\)",
+              "\\(G_2(s) = \\frac{10(s+2)}{(s+1)(s+10)}\\)",
+              "\\(G_3(s) = \\frac{10(s+5)}{s(s+10)}\\)",
+              "\\(G_4(s) = \\frac{5}{s^2(s+10)}\\)"
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1: Analyze Magnitude</h2>\n    <ul>\n      <li>Initial slope: -20 dB/decade → one integrator at origin.</li>\n      <li>Rules out G2(s) (Type 0) and G4(s) (Type 2).</li>\n      <li>Slope changes at 1 rad/s and 10 rad/s indicate poles at those frequencies.</li>\n      <li>G1(s) has poles at s=1 and s=10: \n        <ul>\n          <li>Initial slope: -20 dB/decade (integrator)</li>\n          <li>After 1 rad/s: -40 dB/decade</li>\n          <li>After 10 rad/s: -60 dB/decade → matches plot</li>\n        </ul>\n      </li>\n      <li>Other options do not match high-frequency slope.</li>\n    </ul>\n\n    <h2>Step 2: Analyze Phase</h2>\n    <p>For \\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\):</p>\n    <ul>\n      <li>Integrator 1/s → -90°</li>\n      <li>Pole at s+1 → -tan<sup>-1</sup>(ω/1)</li>\n      <li>Pole at s+10 → -tan<sup>-1</sup>(ω/10)</li>\n      <li>Total phase: φ(ω) = -90° - tan<sup>-1</sup>(ω/1) - tan<sup>-1</sup>(ω/10)</li>\n    </ul>\n    <p>Phase at key frequencies:</p>\n    <table>\n      <tr><th>ω</th><th>Phase contribution</th><th>Total phase</th></tr>\n      <tr><td>ω ≪ 1</td><td>~0° from poles</td><td>-90°</td></tr>\n      <tr><td>ω = 1</td><td>-45° from first pole</td><td>-135°</td></tr>\n      <tr><td>ω = 10</td><td>-84° from second pole</td><td>-219°</td></tr>\n      <tr><td>ω ≫ 10</td><td>-90° each pole</td><td>-270°</td></tr>\n    </table>\n    <p>Matches expected Bode phase plot.</p>\n\n    <h2>Step 3: Conclusion</h2>\n    <p>Magnitude: initial slope -20 dB/decade → -60 dB/decade at high frequency.</p>\n    <p>Phase: starts at -90°, transitions at each pole, ends near -270°.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>\\(G_1(s) = \\frac{10}{s(s+1)(s+10)}\\)</em></div>\n  </div>\n</section>\n",
+            "correct_option": 0
+          } 
+    ]},
+    {"course": "nyquist",
+    "problems": [
+          {
+            "id": 1,
+            "question": "\n<div class=\"q-title\">\n  <h2><strong>Problem 1:</strong> Nyquist Stability Analysis</h2>\n</div>\n<div class=\"box\">\n  <p>Consider the block diagram shown in the <strong>figure below</strong>.</p>\n\n  <!-- Block diagram image -->\n  <div class=\"images\" style=\"text-align:center;\">\n    <img src=\"../../../src/assets/static/nyquist/nyquistQuiz1.1.jpg\" alt=\"Nyquist block diagram\" style=\"max-width:50%; margin-bottom:10px;\" />\n  </div>\n\n  <p>The plant transfer function is</p>\n  \\[\n    G(s) = \\frac{1}{(1+0.2s)(s+1)}\n  \\]\n\n  <p>and the controller is</p>\n  \\[\n    G_c(s) = \\frac{s+0.25}{s+2}\n  \\]\n\n  <p>Utilize the <strong>Nyquist stability criterion</strong> to characterize the stability of the closed-loop system.</p>\n</div>\n",
+            "options": [
+              "The closed-loop system is stable.",
+              "The closed-loop system is unstable.",
+              "The closed-loop system is marginally stable.",
+              "None of the above."
+            ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n\n    <h2>Step 1: Open-Loop Transfer Function</h2>\n    <p>The open-loop transfer function is</p>\n    \\[\n      L(s) = G_c(s)G(s) = \\frac{s+0.25}{(s+2)(1+0.2s)(s+1)}\n    \\]\n\n    <!-- Nyquist plot image placeholder -->\n    <div class=\"images\" style=\"text-align:center; margin:15px 0;\">\n      <p><strong>Nyquist Plot of \\(L(j\\omega)\\):</strong></p>\n      <img src=\"../../../src/assets/static/nyquist/nyquistQuiz1.2.jpg\" alt=\"Nyquist plot\" style=\"max-width:80%;\" />\n    </div>\n\n    <h2>Step 2: Open-Loop Poles</h2>\n    <p>The poles of \\(L(s)\\) are:</p>\n    <ul>\n      <li>\\(s = -2\\)</li>\n      <li>\\(s = -5\\) (from \\(1+0.2s = 0\\))</li>\n      <li>\\(s = -1\\)</li>\n    </ul>\n    <p>All poles lie in the <strong>left-half plane</strong>, therefore</p>\n    \\[\n      P = 0\n    \\]\n\n    <h2>Step 3: Nyquist Encirclement</h2>\n    <p>From the Nyquist plot:</p>\n    <ul>\n      <li>There are <strong>no encirclements</strong> of the critical point \\((-1,0)\\).</li>\n    </ul>\n\n    <p>Thus, the number of encirclements is</p>\n    \\[\n      N = 0\n    \\]\n\n    <h2>Step 4: Nyquist Stability Criterion</h2>\n    <p>Using the Nyquist relation</p>\n    \\[\n      Z = N + P\n    \\]\n    <p>we obtain</p>\n    \\[\n      Z = 0 + 0 = 0\n    \\]\n\n    <p>Since there are <strong>no right-half-plane closed-loop poles</strong>, the system is stable.</p>\n\n    <h2>Conclusion</h2>\n    <p>The Nyquist plot shows no encirclement of the critical point \\(-1\\), and the open-loop system has no RHP poles.</p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> — <em>The closed-loop system is stable.</em></div>\n\n  </div>\n</section>\n",
+            "correct_option": 0
+          },
+          {
+            "id":2,
+            "question":"<div class=\"q-title\"><h2><strong>Problem 2:</strong> Nyquist Stability Analysis</h2></div><div class=\"box\"><p>According to the block diagram below, determine the range of <strong>K</strong> for which the closed-loop system is stable.</p><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><p><strong>Block Diagram (Plant and Controller):</strong></p><img src=\"../../../src/assets/static/nyquist/nyquistQuiz2.1.jpg\" alt=\"Block diagram showing plant and controller\" style=\"max-width:80%;\" /></div></div>",
+            "options":[
+              "The system is unstable for all K > 0",
+              "K < 0",
+              "0 < K < 1",
+              "1 < K < 2"
+            ],
+            "solution":"<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Poles</h2><p>From the block diagram (plant + controller), the open-loop system has poles in the left-half plane and one pole at the origin. There are no right-half-plane poles.</p>\\[P = 0\\]<h2>Step 2: Nyquist Plot Observation</h2><p>From the Nyquist diagram, the plot for <strong>K = 1</strong> intersects the real axis at:</p>\\[\\operatorname{Re}[L(j\\omega)] = -0.720\\]<p>This point lies to the right of \\(-1\\), therefore there are no encirclements of the critical point \\((-1,0)\\):</p>\\[N = 0\\]<h2>Nyquist Diagram (for reference)</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><img src=\"../../../src/assets/static/nyquist/nyquistQuiz2.2.jpg\" alt=\"Nyquist diagram\" style=\"max-width:80%;\" /></div><h2>Step 3: Critical Gain Determination</h2><p>The Nyquist plot scales radially with gain <strong>K</strong>. The critical gain occurs when the plot passes through \\((-1,0)\\):</p>\\[K \\times 0.720 = 1 \\Rightarrow K = \\frac{1}{0.720} \\approx 1.39\\]<h2>Step 4: Nyquist Stability Criterion</h2><p>The Nyquist relation is:</p>\\[Z = N + P\\]<ul><li>For \\(K < 1.39\\): \\(N = 0\\), \\(P = 0\\) ⇒ \\(Z = 0\\) → stable</li><li>For \\(K > 1.39\\): the plot encircles \\(-1\\) twice clockwise ⇒ \\(N = 2\\)</li></ul>\\[Z = 2 + 0 = 2\\]<p>This gives two right-half-plane closed-loop poles → unstable.</p><h2>Step 5: Stability Range</h2><p>The closed-loop system is stable only for:</p>\\[\\boxed{0 < K < 1.39}\\]<div class=\"answer\">✅ Correct option: <strong>3</strong> — <em>0 &lt; K &lt; 1</em></div></div></section>",
+            "correct_option":2
+          }   
+    ]},
+    {"course": "relative-stability",
+    "problems": [
+      {
+        "id": 1,
+        "question": "<div class=\"q-title\"><h2><strong>Problem 11:</strong> Phase Margin Design</h2></div><div class=\"box\"><p>Consider the closed-loop system with loop transfer function</p>\\[L(s)=\\frac{K(s+4)}{s^2}\\]<p>Determine the value of the gain \\(K\\) such that the phase margin is \\(\\text{P.M.} = 40^\\circ\\).</p><div class=\"images\" style=\"text-align:center;margin:15px 0;\"></div></div>",
+        "options": [
+          "K = 1.95",
+          "K = 2.05",
+          "K = 2.21",
+          "K = 2.35"
+        ],
+        "solution": "<section><div class=\"solution grid\"><h2>Step 1: Open-Loop Transfer Function</h2><p>The loop transfer function is:</p>\\[L(s)=\\frac{K(s+4)}{s^2}.\\]</p><p>Substitute \\(s=j\\omega\\):</p>\\[L(j\\omega)=K\\frac{4+j\\omega}{-\\omega^2}.\\]</p><h2>Step 2: Phase Condition for 40° Phase Margin</h2><p>Phase margin is defined as:</p>\\[\\text{P.M.} = 180^\\circ + \\angle L(j\\omega_c) = 40^\\circ\\]</p><p>Therefore:</p>\\[\\angle L(j\\omega_c) = -140^\\circ.\\]</p><p>The phase of the open-loop system is:</p>\\[\\angle L(j\\omega)=\\tan^{-1}(\\omega/4)-180^\\circ.\\]</p><p>Set phase equal to −140°:</p>\\[-140^\\circ = \\tan^{-1}(\\omega_c/4)-180^\\circ\\]</p>\\[\\tan^{-1}(\\omega_c/4)=40^\\circ\\]</p><p>Hence:</p>\\[\\omega_c=4\\tan40^\\circ\\approx3.356\\,\\text{rad/s}.\\]</p><h2>Step 3: Magnitude at This Frequency</h2><p>Magnitude:</p>\\[|L(j\\omega_c)|=K\\frac{\\sqrt{16+\\omega_c^2}}{\\omega_c^2}.\\]</p><p>Compute values:</p>\\[\\omega_c^2=3.356^2=11.26\\]</p>\\[\\sqrt{16+11.26}=5.22\\]</p>\\[|L(j\\omega_c)|=0.463K.\\]</p><h2>Step 4: Gain Adjustment Using Bode Magnitude</h2><p>For gain crossover, magnitude must be 0 dB:</p>\\[20\\log_{10}(0.463K)=0\\]</p>\\[20\\log_{10}K=6.69\\,\\text{dB}\\]</p><p>Therefore:</p>\\[K=10^{6.69/20}\\approx2.21.\\]</p><h2>Step 5: Bode Plot</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><img src=\"/assets/static/relativeStabilityQuiz1.png\" alt=\"Bode plot showing gain crossover at ωc ≈ 3.36 rad/s and phase margin 40°\" style='display:block;margin:1rem auto;max-width:50%;height:auto;'></div><h2>Final Answer</h2><div class=\"answer\">✅ <strong>Correct option:</strong> <strong>c</strong> — K = 2.21</div></div></section>",
+        "correct_option": 2
+      },
+      {
+        "id": 2,
+        "question": "<div class=\"q-title\"><h2><strong>Problem 13:</strong> Gain and Phase Margins</h2></div><div class=\"box\"><p>A unity-feedback control system has the loop transfer function:</p>\\[L(s)=\\frac{K}{s(s+2)(s+50)}\\]<p>Determine the <strong>phase margin (P.M.)</strong>, the <strong>gain crossover frequency (\\(\\omega_{gc}\\))</strong>, and the <strong>gain margin (G.M.)</strong> when \\(K=1300\\).</p></div>",
+        "options": [
+          "P.M. ≈ 16.6°, ω_gc ≈ 4.9 rad/s, G.M. ≈ 12 dB",
+          "P.M. ≈ 45°, ω_gc ≈ 2 rad/s, G.M. ≈ 6 dB",
+          "P.M. ≈ 60°, ω_gc ≈ 10 rad/s, G.M. ≈ ∞ dB",
+          "Closed-loop system is unstable"
+        ],
+        "solution": "<section><div class=\"solution grid\"><h2>Step 1: Substitute Gain</h2><p>With \\(K=1300\\), the loop transfer function becomes:</p>\\[L(s)=\\frac{1300}{s(s+2)(s+50)}\\]<h2>Step 2: Bode Plot</h2><div class=\"images\" style=\"text-align:center;margin:15px 0;\"><p><strong>Bode Plot (Magnitude and Phase):</strong></p><img src=\"/assets/static/relativeStabilityQuiz2.png\" alt=\"Bode plot for Problem 13\" style='display:block;margin:1rem auto;max-width:50%;height:auto;'/></div><h2>Step 3: Gain Crossover Frequency</h2><p>The gain crossover frequency satisfies:</p>\\[|L(j\\omega)|=1\\]<p>From the Bode magnitude plot:</p>\\[\\omega_{gc} \\approx 4.9\\,\\text{rad/s}\\]<h2>Step 4: Phase Margin</h2><p>The phase of the loop transfer function is:</p>\\[\\angle L(j\\omega)=-90^\\circ-\\tan^{-1}\\left(\\frac{\\omega}{2}\\right)-\\tan^{-1}\\left(\\frac{\\omega}{50}\\right)\\]<p>At \\(\\omega_{gc}=4.9\\):</p>\\[\\angle L(j\\omega_{gc})\\approx-163.4^\\circ\\]<p>Thus,</p>\\[\\text{P.M.}=180^\\circ-163.4^\\circ\\approx16.6^\\circ\\]<h2>Step 5: Gain Margin</h2><p>The phase crossover frequency occurs when:</p>\\[\\angle L(j\\omega_{pc})=-180^\\circ\\]<p>Evaluating the magnitude at that frequency:</p>\\[|L(j\\omega_{pc})|\\approx0.25\\]<p>Therefore,</p>\\[\\text{G.M.}=\\frac{1}{0.25}=4\\]</p><p>In decibels:</p>\\[\\text{G.M.}=20\\log_{10}(4)\\approx12\\,\\text{dB}\\]<h2>Final Answer</h2><div class=\"answer\">✅ <strong>Correct option:</strong> (1)</div></div></section>",
+        "correct_option": 0
+      }
+    ]},
     {
       "course": "frequency-response-design",
       "problems": [
@@ -756,6 +640,35 @@
           ],
           "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Design Objective of Lag Compensation</h2>\n    <p>\n      The primary function of a lag compensator is to provide high gain at low frequencies (improving steady-state accuracy) while providing attenuation in the high-frequency range to ensure sufficient phase margin.\n    </p>\n\n    <h2>Step 2 — Placement of Corner Frequencies</h2>\n    <p>\n      To prevent the phase lag of the compensator from destabilizing the system (reducing the phase margin at the crossover), the pole and zero must be located substantially lower than the new gain crossover frequency.\n    </p>\n\n    <h2>Step 3 — The \"One Decade\" Rule</h2>\n    <p>\n      The standard design procedure is to choose the corner frequency \\(\\omega = 1/T\\) (the zero) to be approximately 1 decade below the new gain crossover frequency. This ensures that the phase lag contribution at the crossover frequency is kept small, typically between \\(5^\\circ\\) and \\(12^\\circ\\).\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>3</strong> &nbsp;—&nbsp; <em>Place the zero approximately one decade below the new crossover frequency.</em></div>\n  </div>\n</section>\n",
           "correct_option": 2
+        }
+      ]
+    },
+    {
+      "course": "pid-controls",
+      "problems": [
+        {
+          "id": 0,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Stability and Controller Gain\n  <div class=\"box\">\n      <p>In the feedback system shown below, the plant is represented by \\(G_p(s)\\) and the linear controller by \\(G_c(s)\\).</p>\n      <p>Assume that \\(G_p(s)\\) has <b>three poles</b> and <b>two zeros</b>, all located in the left-half of the complex s-plane (LHP).</p>\n      <p><b>Goal:</b> For which type of linear controller is it possible for the closed-loop system to become <b>unstable</b> as the controller gain increases?</p> <img src=\"../../../src/assets/static/pid/quiz1-1.png\" alt=\"pid-quiz-1\" width=\"500\" style=\"display: block; margin: auto;\"/> \n  </div>\n</div>\n",
+          "options": [
+            "With a Proportional (P) controller: \\(G_c(s) = k_c\\)",
+            "With a Proportional-Integral (PI) controller: \\(G_c(s) = k_c + \\frac{k_i}{s}\\)",
+            "With a Proportional-Integral-Derivative (PID) controller: \\(G_c(s) = k_c + \\frac{k_i}{s} + k_d s\\)",
+            "The closed-loop system will not become unstable with any of these linear controllers as the gain increases."
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Root Locus Asymptote Analysis</h2>\n    <p>\n      Stability as gain \\(k \\to \\infty\\) is determined by the number of asymptotes in the root locus, calculated as \\(N = n - m\\), where \\(n\\) is the number of poles and \\(m\\) is the number of zeros of the open-loop transfer function \\(L(s) = G_c(s)G_p(s)\\).\n    </p>\n\n    <h2>Step 2 — Evaluate Controller Impact</h2>\n    <ul>\n      <li><strong>P Controller:</strong> \\(n=3, m=2 \\Rightarrow N=1\\). The single asymptote stays on the negative real axis. System remains stable.</li>\n      <li><strong>PI Controller:</strong> Adds one pole (at origin) and one zero. \\(n=4, m=3 \\Rightarrow N=1\\). System remains stable.</li>\n      <li><strong>PID Controller:</strong> Adds one pole (at origin) and two zeros. \\(n=4, m=4 \\Rightarrow N=0\\). All branches terminate at zeros in the LHP. System remains stable.</li>\n    </ul>\n\n    <h2>Summary</h2>\n    <p>\n      For a system with LHP poles and zeros to become unstable at high gains, we generally require \\(n - m \\geq 3\\) to allow asymptotes to cross into the Right-Half Plane (RHP). Since none of these controllers result in \\(n - m \\geq 3\\), the system remains stable.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>4</strong> &nbsp;—&nbsp; <em>None of the linear controllers cause instability.</em></div>\n  </div>\n</section>\n",
+          "correct_option": 3
+        },
+        {
+          "id": 2,
+          "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Stabilizing an Unstable Plant\n  <div class=\"box\">\n      <p>The transfer function of a system is given by:</p>\n      \\[\n        G(s) = \\frac{1}{(s - 1)(s - 2)}\n      \\]\n      <p><b>Goal:</b> Which of the following control laws can be selected to make the closed-loop system stable?</p>\n  </div>\n</div>\n",
+          "options": [
+            "Lead Control: \\(G_c(s) = k_c \\frac{s + 1}{s + 3}, \\quad k_c > 1\\)",
+            "PD Control: \\(G_c(s) = k_d s + k_p, \\quad k_d > 3\\)",
+            "PI Control: \\(G_c(s) = k_p + \\frac{k_i}{s}, \\quad k_p > 3\\)",
+            "Lag Control: \\(G_c(s) = k_c \\frac{s + 3}{s + 1}, \\quad k_c > 1\\)"
+          ],
+          "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Analyze the Plant</h2>\n    <p>\n      The plant \\(G(s)\\) has two poles in the Right-Half Plane (RHP) at \\(s = 1\\) and \\(s = 2\\). To stabilize the system, the closed-loop characteristic equation \\(1 + G_c(s)G(s) = 0\\) must have all its roots in the Left-Half Plane (LHP).\n    </p>\n\n    <h2>Step 2 — Evaluate PD Control</h2>\n    <p>\n      A PD controller adds a zero to the system. The characteristic equation becomes:\n      \\[\n        1 + (k_d s + k_p) \\frac{1}{(s - 1)(s - 2)} = 0\n      \\]\n      \\[\n        (s^2 - 3s + 2) + k_d s + k_p = 0 \\Rightarrow s^2 + (k_d - 3)s + (k_p + 2) = 0\n      \\]\n    </p>\n\n    <h2>Step 3 — Stability Criteria (Routh-Hurwitz)</h2>\n    <p>\n      For a second-order system \\(as^2 + bs + c = 0\\) to be stable, all coefficients must be positive:\n      <ul>\n        <li>\\(k_d - 3 > 0 \\Rightarrow \\mathbf{k_d > 3}\\)</li>\n        <li>\\(k_p + 2 > 0 \\Rightarrow k_p > -2\\)</li>\n      </ul>\n      Only the PD controller option (Option 2) provides enough derivative action to move the coefficients of the characteristic equation from negative to positive values.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>2</strong> &nbsp;—&nbsp; <em>PD Control: \\(G_c(s) = k_d s + k_p, \\, k_d > 3\\)</em></div>\n  </div>\n</section>\n",
+          "correct_option": 1
         }
       ]
     },
@@ -847,6 +760,34 @@
         }
       ]
     },
+    {"course": "ackermann",
+    "problems": [
+        {
+            "id": 1,
+            "question": "\n<div class=\"q-title\">\n  <strong>Problem 1:</strong> Consider the LTI system\n  \\[\n    \\dot{x} = Ax + Bu,\\quad u = -Kx,\n  \\]\n  with\n  \\[\n    A=\\begin{bmatrix}\n    0 & 1 & 0 \\\\[-2pt]\n    -2 & -3 & 0 \\\\[-2pt]\n    0 & 1 & -4\n    \\end{bmatrix},\\quad\n    B=\\begin{bmatrix}0\\\\1\\\\1\\end{bmatrix}.\n  \\]\n  Place the closed-loop poles at \\(\\{-2,\\,-3\\pm2j\\}\\).\n  Which feedback gain \\(K=[k_1\\;k_2\\;k_3]\\) is correct?\n</div>\n",
+            "options": [
+        "K = [7, 6, -5]",
+        "K = [8, 6, -5]",
+        "K = [7, 5, -5]",
+        "K = [7, 6, -3]"
+      ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Controllability</h2>\n    <p>\n      Compute\n      \\[\n        AB=\\begin{bmatrix}1\\\\-3\\\\-3\\end{bmatrix},\\qquad\n        A^2B=\\begin{bmatrix}-3\\\\7\\\\9\\end{bmatrix}.\n      \\]\n      Thus the controllability matrix is\n      \\[\n        M=[\\,B\\;\\;AB\\;\\;A^2B\\,]=\n        \\begin{bmatrix}\n          0&1&-3\\\\\n          1&-3&7\\\\\n          1&-3&9\n        \\end{bmatrix},\n      \\]\n      with \\(\\det(M)=-2\\ne0\\), hence \\((A,B)\\) is controllable.\n    </p>\n\n    <h2>Step 2 — Desired characteristic polynomial</h2>\n    <p>\n      With poles \\(\\{-2,\\,-3\\pm2j\\}\\) we have\n      \\[\n        p_{\\text{des}}(s)=(s+2)\\big((s+3)^2+2^2\\big)=(s+2)(s^2+6s+13)=s^3+8s^2+25s+26.\n      \\]\n      Hence \\(\\alpha_2=8\\), \\(\\alpha_1=25\\), \\(\\alpha_0=26\\).\n    </p>\n\n    <h2>Step 3 — Ackermann’s formula (explicit numbers)</h2>\n    <p>\n      Ackermann’s formula for \\(u=-Kx\\):\n      \\[\n        K=e_n^{\\top}M^{-1}\\,\\phi(A),\\qquad e_n^{\\top}=[0\\;0\\;1],\n      \\]\n      where \\(\\phi(A)=A^3+\\alpha_2A^2+\\alpha_1A+\\alpha_0I\\).\n      First,\n      \\[\n        M^{-1}=\n        \\begin{bmatrix}\n          3&0&1\\\\\n          1&-\\tfrac{3}{2}&\\tfrac{3}{2}\\\\\n          0&-\\tfrac{1}{2}&\\tfrac{1}{2}\n        \\end{bmatrix},\\quad\n        e_n^{\\top}M^{-1}=[\\,0\\;,-\\tfrac{1}{2}\\;,\\tfrac{1}{2}\\,].\n      \\]\n      Next,\n      \\[\n        \\phi(A)=A^3+8A^2+25A+26I=\n        \\begin{bmatrix}\n          16&8&0\\\\\n          -16&-8&0\\\\\n          -2&4&-10\n        \\end{bmatrix}.\n      \\]\n      Therefore,\n      \\[\n      \\begin{aligned}\n        K&=(e_n^{\\top}M^{-1})\\,\\phi(A)\\\\\n          &=\\big[\\,0\\;,-\\tfrac{1}{2}\\;,\\tfrac{1}{2}\\,\\big]\n            \\begin{bmatrix}\n              16&8&0\\\\\n              -16&-8&0\\\\\n              -2&4&-10\n            \\end{bmatrix}\\\\\n          &=\\boxed{[\\,7\\;\\;6\\;\\;-5\\,]}.\n      \\end{aligned}\n      \\]\n    </p>\n\n    <h2>Step 4 — Verification</h2>\n    <p>\n      The closed-loop matrix is \\(A_{\\text{cl}}=A-BK\\) and its characteristic polynomial is\n    </p>\n    \\[\n      \\det\\!\\big(sI-(A-BK)\\big)=(s+2)(s^2+6s+13)=s^3+8s^2+25s+26,\n    \\]\n    <p>\n      matching the desired one. Hence the closed-loop eigenvalues are exactly \\( -2,\\,-3\\pm2j \\).\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>K = [7, 6, -5]</em></div>\n  </div>\n</section>\n",
+            "correct_option": 0
+        },
+        {
+            "id": 2,
+            "question": "\n<div class=\"q-title\">\n  <strong>Problem 2:</strong> Consider the LTI system\n  \\[\n    \\dot{x} = Ax + Bu,\\quad u = -Kx,\n  \\]\n  with\n  \\[\n    A=\\begin{bmatrix}\n    0 & 1 \\\\[-2pt]\n    -4 & -3\n    \\end{bmatrix},\\quad\n    B=\\begin{bmatrix}0\\\\1\\end{bmatrix}.\n  \\]\n  Place the closed-loop poles at \\(\\{-2,\\,-6\\}\\).\n  Which feedback gain \\(K=[k_1\\;k_2]\\) is correct?\n</div>\n",
+            "options": [
+                "K = [8, 5]",
+                "K = [7, 5]",
+                "K = [8, 4]",
+                "K = [9, 5]"
+              ],
+            "solution": "\n<section>\n  <div class=\"solution grid\">\n    <h2>Step 1 — Controllability</h2>\n    <p>\n      The controllability matrix is\n      \\[\n      M = [\\,B \\;\\; AB\\,] =\n      \\begin{bmatrix}\n      0 & 1 \\\\\n      1 & -3\n      \\end{bmatrix}, \\qquad\n      \\det(M) = -1 \\neq 0.\n      \\]\n      Hence, \\((A,B)\\) is controllable and pole placement is feasible.\n    </p>\n\n    <h2>Step 2 — Desired characteristic polynomial</h2>\n    <p>\n      With desired poles \\(-2\\) and \\(-6\\),\n      \\[\n      p_{des}(s) = (s+2)(s+6) = s^2 + 8s + 12.\n      \\]\n      So the target coefficients are \\(\\alpha_1 = 8\\), \\(\\alpha_0 = 12\\)\n      (i.e., \\(s^2 + \\alpha_1 s + \\alpha_0\\)).\n    </p>\n\n    <h2>Step 3 — Ackermann’s formula</h2>\n    <p>\n      For \\(u = -Kx\\) and \\(n=2\\),\n      \\[\n      K = e_2^{\\top} M^{-1}\\, \\phi(A), \\qquad e_2^{\\top} = [0 \\;\\; 1],\n      \\]\n      where\n      \\[\n      \\phi(A) = A^2 + \\alpha_1 A + \\alpha_0 I.\n      \\]\n      Compute the needed terms explicitly:\n      \\[\n      A^2 = \\begin{bmatrix}-4 & -3\\\\ 12 & 5\\end{bmatrix}, \\quad\n      \\phi(A) = A^2 + 8A + 12I\n      = \\begin{bmatrix} 8 & 5 \\\\ -20 & -7 \\end{bmatrix}.\n      \\]\n      Also\n      \\[\n      M^{-1} = \\begin{bmatrix}3 & 1\\\\ 1 & 0\\end{bmatrix},\n      \\quad\n      e_2^{\\top} M^{-1} = [\\,1 \\;\\; 0\\,].\n      \\]\n      Therefore\n      \\[\n      K = [\\,1 \\;\\; 0\\,]\\; \\phi(A) = \\boxed{[\\,8 \\;\\; 5\\,]}.\n      \\]\n    </p>\n\n    <h2>Step 4 — Verification</h2>\n    <p>\n      The closed-loop matrix is \\(A_{cl} = A - BK\\).\n      Its characteristic polynomial is\n    </p>\n    \\[\n    \\det\\!\\big(sI - (A - BK)\\big) = s^2 + 8s + 12,\n    \\]\n    <p>\n      which has roots \\(-2\\) and \\(-6\\) exactly as desired.\n      Thus \\(K = [8\\;\\;5]\\) meets the specification.\n    </p>\n\n    <div class=\"answer\">✅ Correct option: <strong>A</strong> &nbsp;—&nbsp; <em>K = [8, 5]</em></div>\n  </div>\n</section>\n",
+            "correct_option": 0
+        }
+    ]
+    },
     {
       "course": "state-observers",
       "problems": [
@@ -907,10 +848,5 @@
         }
       ]
     }
-
-
-
-
-
     ]
 }
