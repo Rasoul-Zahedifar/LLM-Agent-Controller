@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import useFetchJson from "../../../../hooks/useFetchJson";
 import fetchInstance from "../../../../api/fetchInstance";
 import MathHtml from "../../../common/MathHtml";
+import { typesetMathInElement } from "../../../../utils/mathJaxDom";
 import { API_BASE_URL, STORAGE_KEYS } from "../../../../constants/constants";
 import {
   getClientLocaleTimezone,
@@ -14,37 +15,6 @@ import {
 } from "../utils/journeyLlm";
 import "../style/JourneyLessonOrchestrator.css";
 const JOURNEY_ACTION_EVENT = "journey:action";
-
-const isMathJaxAlreadyProvided = () =>
-  Boolean(
-    document.getElementById("MathJax-script") ||
-      document.getElementById("mathjax-script") ||
-      window.MathJax?.typesetPromise
-  );
-
-const ensureMathJax = () => {
-  if (isMathJaxAlreadyProvided()) {
-    return;
-  }
-  if (!window.MathJax) {
-    window.MathJax = {
-      tex: {
-        inlineMath: [["$", "$"], ["\\(", "\\)"]],
-        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
-      },
-      options: {
-        skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"],
-      },
-    };
-  }
-  if (!document.getElementById("mathjax-script")) {
-    const script = document.createElement("script");
-    script.id = "mathjax-script";
-    script.async = true;
-    script.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js";
-    document.head.appendChild(script);
-  }
-};
 
 const useResponsive = () => {
   const [isMobile, setIsMobile] = useState(false);
@@ -315,6 +285,7 @@ export default function QuizSection({
   const feedbackMapRef = useRef(feedbackMap);
   feedbackMapRef.current = feedbackMap;
   const quizQuestionsRef = useRef(quizQuestions);
+  const quizCardRef = useRef(null);
   quizQuestionsRef.current = quizQuestions;
 
   const serializeFeedbackMap = useCallback((map) => {
@@ -339,10 +310,6 @@ export default function QuizSection({
       out[sid] = safe;
     });
     return out;
-  }, []);
-
-  useEffect(() => {
-    ensureMathJax();
   }, []);
 
   useEffect(
@@ -572,6 +539,23 @@ export default function QuizSection({
   const currentSelected = currentQuestionId !== undefined ? answers[currentQuestionId] : undefined;
   const currentChecked = currentQuestionId !== undefined ? Boolean(checkedMap[currentQuestionId]) : false;
   const currentTimeExpired = currentQuestionId !== undefined ? Boolean(timeExpiredMap[currentQuestionId]) : false;
+
+  useLayoutEffect(() => {
+    const el = quizCardRef.current;
+    if (!el || !currentQuestion) return undefined;
+    let cancelled = false;
+    const frame = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (!cancelled && quizCardRef.current) {
+          void typesetMathInElement(quizCardRef.current);
+        }
+      });
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [currentIndex, currentChecked, quizFinished, currentQuestion?.id]);
   const currentIsSkip = currentSelected === ANSWER_SKIP;
   const currentIsCorrect =
     currentQuestion && currentSelected !== undefined && !currentIsSkip
@@ -1132,7 +1116,7 @@ export default function QuizSection({
 
   return (
     <div className={`dlp-qz-root${isMobile ? " dlp-qz-root--narrow" : ""}`}>
-      <div className={`dlp-qz-card${isMobile ? " dlp-qz-card--narrow" : ""}`}>
+      <div ref={quizCardRef} className={`dlp-qz-card${isMobile ? " dlp-qz-card--narrow" : ""}`}>
         <div className="dlp-qz-session-head">
           <strong className="dlp-qz-session-title">Adaptive Quiz Session</strong>
           <span className="dlp-qz-session-badge">
@@ -1176,7 +1160,11 @@ export default function QuizSection({
               </span>
             ) : null}
           </div>
-          <MathHtml className="quiz-question-html q-title" html={currentQuestion?.question || ""} />
+          <MathHtml
+            className="quiz-question-html q-title"
+            html={currentQuestion?.question || ""}
+            typesetDeps={[currentIndex, currentChecked, quizFinished]}
+          />
         </div>
 
         <div className={`dlp-qz-options-grid${isMobile ? " dlp-qz-options-grid--1col" : ""}`}>
@@ -1204,7 +1192,12 @@ export default function QuizSection({
                 }
               >
                 <strong className="dlp-qz-option-letter">{String.fromCharCode(65 + idx)}.</strong>
-                <MathHtml tag="span" className="dlp-qz-option-text" html={option} />
+                <MathHtml
+                  tag="span"
+                  className="dlp-qz-option-text"
+                  html={option}
+                  typesetDeps={[currentIndex, currentChecked, quizFinished]}
+                />
                 {isCorrectOption ? <span className="dlp-qz-option-badge dlp-qz-option-badge--ok">[Correct]</span> : null}
                 {isWrongSelected ? (
                   <span className="dlp-qz-option-badge dlp-qz-option-badge--bad">[Incorrect]</span>

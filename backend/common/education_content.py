@@ -158,11 +158,60 @@ def quiz_bundle(db: Session) -> Dict[str, Any]:
     order = _quiz_section_order()
     slugs = [r[0] for r in db.query(models.EducationQuizProblem.lesson_slug).distinct().all()]
     seen = set(slugs)
-    ordered_slugs = [s for s in order if s in seen] + sorted(seen - set(order))
+    # JSON is the source of truth for which lessons should appear in quiz UI.
+    # If a slug is not in quiz.json, do not expose it from DB-only rows.
+    ordered_slugs = list(order) if order else ([s for s in order if s in seen] + sorted(seen - set(order)))
 
     metas = {m.lesson_slug: m for m in db.query(models.EducationQuizLessonMeta).all()}
+    quiz_json = _load_json(_content_path("quiz.json"), {})
+    json_sections_by_slug: Dict[str, Dict[str, Any]] = {}
+    if isinstance(quiz_json, dict):
+        for sec in quiz_json.get("sections") or []:
+            if not isinstance(sec, dict):
+                continue
+            sec_slug = str(sec.get("course") or "").strip()
+            if sec_slug:
+                json_sections_by_slug[sec_slug] = sec
+
     sections: List[Dict[str, Any]] = []
     for slug in ordered_slugs:
+        if slug in json_sections_by_slug:
+            sec = json_sections_by_slug[slug]
+            probs = sec.get("problems") or []
+            if not isinstance(probs, list):
+                probs = []
+            mapped_probs: List[Dict[str, Any]] = []
+            for i, p in enumerate(probs):
+                if not isinstance(p, dict):
+                    continue
+                try:
+                    pid = int(p.get("id", i + 1))
+                except (TypeError, ValueError):
+                    pid = i + 1
+                item: Dict[str, Any] = {
+                    "id": pid,
+                    "question": str(p.get("question") or ""),
+                    "options": list(p.get("options") or []),
+                    "correct_option": int(p.get("correct_option", 0)),
+                    "solution": str(p.get("solution") or ""),
+                }
+                try:
+                    tl = p.get("time_limit_seconds")
+                    if tl is not None:
+                        item["time_limit_seconds"] = int(tl)
+                except (TypeError, ValueError):
+                    pass
+                mapped_probs.append(item)
+            out_sec: Dict[str, Any] = {"course": slug, "problems": mapped_probs}
+            fallback_default = sec.get("default_time_limit_seconds")
+            try:
+                if fallback_default is not None:
+                    out_sec["default_time_limit_seconds"] = int(fallback_default)
+            except (TypeError, ValueError):
+                pass
+            sections.append(out_sec)
+            continue
+
         probs = (
             db.query(models.EducationQuizProblem)
             .filter(models.EducationQuizProblem.lesson_slug == slug)
@@ -186,7 +235,41 @@ def quiz_bundle(db: Session) -> Dict[str, Any]:
         m = metas.get(slug)
         if m and m.default_time_limit_seconds is not None:
             sec["default_time_limit_seconds"] = m.default_time_limit_seconds
+        elif slug in json_sections_by_slug:
+            fallback_default = json_sections_by_slug[slug].get("default_time_limit_seconds")
+            try:
+                if fallback_default is not None:
+                    sec["default_time_limit_seconds"] = int(fallback_default)
+            except (TypeError, ValueError):
+                pass
+        if not sec["problems"] and slug in json_sections_by_slug:
+            fallback_probs = json_sections_by_slug[slug].get("problems") or []
+            if isinstance(fallback_probs, list):
+                mapped_probs: List[Dict[str, Any]] = []
+                for i, p in enumerate(fallback_probs):
+                    if not isinstance(p, dict):
+                        continue
+                    try:
+                        pid = int(p.get("id", i + 1))
+                    except (TypeError, ValueError):
+                        pid = i + 1
+                    item: Dict[str, Any] = {
+                        "id": pid,
+                        "question": str(p.get("question") or ""),
+                        "options": list(p.get("options") or []),
+                        "correct_option": int(p.get("correct_option", 0)),
+                        "solution": str(p.get("solution") or ""),
+                    }
+                    try:
+                        tl = p.get("time_limit_seconds")
+                        if tl is not None:
+                            item["time_limit_seconds"] = int(tl)
+                    except (TypeError, ValueError):
+                        pass
+                    mapped_probs.append(item)
+                sec["problems"] = mapped_probs
         sections.append(sec)
+
     return {"sections": sections}
 
 
@@ -206,6 +289,18 @@ def questionbank_bundle(db: Session) -> Dict[str, Any]:
     seen = set(slugs)
     ordered_slugs = [s for s in order if s in seen] + sorted(seen - set(order))
 
+    # Keep static JSON as a fallback source for newly added lessons that may not
+    # exist in DB yet (DB seeding is currently one-time when table is empty).
+    qb_json = _load_json(_content_path("questionbank.json"), {})
+    json_sections_by_slug: Dict[str, Dict[str, Any]] = {}
+    if isinstance(qb_json, dict):
+        for sec in qb_json.get("sections") or []:
+            if not isinstance(sec, dict):
+                continue
+            sec_slug = str(sec.get("course") or "").strip()
+            if sec_slug:
+                json_sections_by_slug[sec_slug] = sec
+
     sections: List[Dict[str, Any]] = []
     for slug in ordered_slugs:
         probs = (
@@ -223,15 +318,29 @@ def questionbank_bundle(db: Session) -> Dict[str, Any]:
             .order_by(models.AiGeneratedPracticeQuestion.created_at.asc(), models.AiGeneratedPracticeQuestion.id.asc())
             .all()
         )
-        merged = [
-            {
-                "id": p.display_id,
-                "title": p.title or f"Question {p.display_id}",
-                "question": p.question_html,
-                "solution": p.solution_html,
-            }
-            for p in probs
-        ]
+        if slug in json_sections_by_slug:
+            base_probs = json_sections_by_slug[slug].get("problems") or []
+            if not isinstance(base_probs, list):
+                base_probs = []
+            merged = [
+                {
+                    "id": int(p.get("id", i + 1)) if isinstance(p, dict) else i + 1,
+                    "title": (p.get("title") if isinstance(p, dict) else None) or f"Question {i + 1}",
+                    "question": str(p.get("question") or "") if isinstance(p, dict) else "",
+                    "solution": str(p.get("solution") or "") if isinstance(p, dict) else "",
+                }
+                for i, p in enumerate(base_probs)
+            ]
+        else:
+            merged = [
+                {
+                    "id": p.display_id,
+                    "title": p.title or f"Question {p.display_id}",
+                    "question": p.question_html,
+                    "solution": p.solution_html,
+                }
+                for p in probs
+            ]
         next_id = len(merged) + 1
         for ai in accepted_ai:
             merged.append(
@@ -243,10 +352,48 @@ def questionbank_bundle(db: Session) -> Dict[str, Any]:
                 }
             )
             next_id += 1
+        if not merged and slug in json_sections_by_slug:
+            fallback_probs = json_sections_by_slug[slug].get("problems") or []
+            if isinstance(fallback_probs, list):
+                merged = [
+                    {
+                        "id": int(p.get("id", i + 1)) if isinstance(p, dict) else i + 1,
+                        "title": (p.get("title") if isinstance(p, dict) else None) or f"Question {i + 1}",
+                        "question": str(p.get("question") or "") if isinstance(p, dict) else "",
+                        "solution": str(p.get("solution") or "") if isinstance(p, dict) else "",
+                    }
+                    for i, p in enumerate(fallback_probs)
+                ]
         sections.append(
             {
                 "course": slug,
                 "problems": merged,
+            }
+        )
+
+    # Include brand-new JSON-only sections that are not in DB yet.
+    existing_section_slugs = {s.get("course") for s in sections if isinstance(s, dict)}
+    for slug in order:
+        if slug in existing_section_slugs:
+            continue
+        sec = json_sections_by_slug.get(slug)
+        if not sec:
+            continue
+        probs = sec.get("problems") or []
+        if not isinstance(probs, list):
+            probs = []
+        sections.append(
+            {
+                "course": slug,
+                "problems": [
+                    {
+                        "id": int(p.get("id", i + 1)) if isinstance(p, dict) else i + 1,
+                        "title": (p.get("title") if isinstance(p, dict) else None) or f"Question {i + 1}",
+                        "question": str(p.get("question") or "") if isinstance(p, dict) else "",
+                        "solution": str(p.get("solution") or "") if isinstance(p, dict) else "",
+                    }
+                    for i, p in enumerate(probs)
+                ],
             }
         )
     return {"sections": sections}

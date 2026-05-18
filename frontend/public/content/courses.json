@@ -84,12 +84,6 @@
     "active": true
   },
   {
-    "title": "System Poles & Natural Modes",
-    "description": "Identify eigenvalues that determine stability and transient speed in time-domain behavior.",
-    "slug": "system-poles-modes",
-    "active": false
-  },
-  {
     "title": "Routh-Hurwitz Criterion",
     "description": "Assess stability using the Routh-Hurwitz method for simple cases.",
     "slug": "routh-hurwitz",
@@ -114,12 +108,6 @@
     "active": true
   },
   {
-    "title": "Gain & Phase Margins",
-    "description": "Quantify robustness to modeling errors using crossover frequencies and stability margins.",
-    "slug": "gain-phase-margins",
-    "active": false
-  },
-  {
     "title": "Bode Plot & Frequency Response",
     "description": "Use magnitude/phase vs. frequency to understand bandwidth, resonance, and robustness.",
     "slug": "bode-plot",
@@ -138,6 +126,12 @@
     "active": true
   },
   {
+    "title": "Frequency-Response Compensator Design",
+    "description": "Reshape open-loop frequency response curves using lead, lag, and lag-lead compensators to meet stability and performance specifications.",
+    "slug": "frequency-response-design",
+    "active": true
+  },
+  {
     "title": "Proportional, Integral, Derivative Controls",
     "description": "Cover P, I, D, PI, PD, and PID control strategies and their effects on system response.",
     "slug": "pid-controls",
@@ -147,18 +141,12 @@
     "title": "State vs Transfer Function",
     "description": "Compare state-space and transfer function approaches.",
     "slug": "state-vs-transfer",
-    "active": false
+    "active": true
   },
   {
-    "title": "Time Response from State Equations",
-    "description": "Compute system output directly from state equations.",
-    "slug": "state-time-response",
-    "active": false
-  },
-  {
-    "title": "Ackermann's Formulas",
-    "description": "Design full-state feedback controllers using Ackermann's approach for controllable linear systems.",
-    "slug": "ackermann",
+    "title": "Observability and Controllability",
+    "description": "Check if the system is observable and controllable.",
+    "slug": "observability-controllability",
     "active": true
   },
   {
@@ -168,27 +156,27 @@
     "active": true
   },
   {
-    "title": "LQR Controller",
-    "description": "Design a Linear Quadratic Regulator (LQR) controller.",
-    "slug": "lqr-controller",
-    "active": false
+    "title": "Ackermann's Formulas",
+    "description": "Design full-state feedback controllers using Ackermann's approach for controllable linear systems.",
+    "slug": "ackermann",
+    "active": true
   },
   {
-    "title": "Observability and Controllability",
-    "description": "Check if the system is observable and controllable.",
-    "slug": "observability-controllability",
-    "active": false
+    "title": "Design of Servo Systems",
+    "description": "Design Type 1 servo systems using pole-placement, including systems with and without integrators, to ensure zero steady-state error.",
+    "slug": "servo-systems",
+    "active": true
   },
   {
-    "title": "System Zeros & Transmission Zeros",
-    "description": "Understand zeros' role in shaping response, cancellations, and non-minimum phase effects.",
-    "slug": "system-zeros",
-    "active": false
+    "title": "State Observers",
+    "description": "Design subsystems to estimate unmeasurable internal states based on available measurements of output and control signals.",
+    "slug": "state-observers",
+    "active": true
   },
   {
-    "title": "Pole-Zero Map Interpretation",
-    "description": "Plot poles/zeros on the complex plane to connect locations with time- and frequency-domain traits.",
-    "slug": "pole-zero-map",
-    "active": false
+    "title": "Design of Regulator Systems with Observers",
+    "description": "Combine state-feedback controllers with state observers to form integrated, self-contained regulator systems that drive system states to zero in the presence of disturbances.",
+    "slug": "regulator-systems-with-observers",
+    "active": true
   }
 ]
