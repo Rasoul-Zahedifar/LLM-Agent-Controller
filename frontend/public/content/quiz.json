@@ -789,6 +789,37 @@
     ]
     },
     {
+      "course": "servo-systems",
+      "problems": [
+        {
+          "id": 1,
+          "title": "State Matrix Configuration for a Type 1 Servo System with an Internal Integrator",
+          "question": "A third-order plant contains an internal integrator and is modeled in state-space form by \\(\\dot{\\mathbf{x}} = \\mathbf{A}\\mathbf{x} + \\mathbf{B}u\\) and \\(y = \\mathbf{C}\\mathbf{x}\\), where \\(y = x_1\\). A Type 1 servo system is constructed using the control law \\(u = -\\mathbf{K}\\mathbf{x} + k_1r\\), where \\(\\mathbf{K} = [k_1 \\quad k_2 \\quad k_3]\\) and \\(r\\) is a constant reference step input. By defining the error state vector as \\(\\mathbf{e}(t) = \\mathbf{x}(t) - \\mathbf{x}(\\infty)\\), the tracking problem is transformed into an asymptotically stable regulator problem described by \\(\\dot{\\mathbf{e}} = (\\mathbf{A} - \\mathbf{B}\\mathbf{K})\\mathbf{e}\\). If the open-loop plant matrices are given as:\n\n\\[\\mathbf{A} = \\begin{bmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ 0 & -2 & -3 \\end{bmatrix}, \\quad \\mathbf{B} = \\begin{bmatrix} 0 \\\\ 0 \\\\ 1 \\end{bmatrix}, \\quad \\mathbf{C} = \\begin{bmatrix} 1 & 0 & 0 \\end{bmatrix}\\]\n\nand the calculated feedback gain matrix is \\(\\mathbf{K} = [160 \\quad 54 \\quad 11]\\), what is the resulting closed-loop state transition matrix \\((\\mathbf{A} - \\mathbf{B}\\mathbf{K})\\) for this system?",
+          "options": [
+            "\\(\\begin{bmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ -160 & -54 & -11 \\end{bmatrix}\\)",
+            "\\(\\begin{bmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ -160 & -56 & -14 \\end{bmatrix}\\)",
+            "\\(\\begin{bmatrix} -160 & 1 & 0 \\\\ 0 & -54 & 1 \\\\ 0 & -2 & -14 \\end{bmatrix}\\)",
+            "\\(\\begin{bmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ 0 & -162 & -17 \\end{bmatrix}\\)"
+          ],
+          "solution": "<h3>Step-by-Step Explanation</h3>\n<ol>\n  <li><strong>Recall the Matrix Form for Closed-Loop Transition:</strong> The closed-loop state matrix is structured as \\(\\mathbf{A}_{cl} = \\mathbf{A} - \\mathbf{B}\\mathbf{K}\\).</li>\n  <li><strong>Compute the Product Matrix \\(\\mathbf{B}\\mathbf{K}\\):</strong> Substituting the input matrix \\(\\mathbf{B}\\) and the state-feedback gain vector \\(\\mathbf{K}\\):\n  <p>\\[\\mathbf{B}\\mathbf{K} = \\begin{bmatrix} 0 \\\\ 0 \\\\ 1 \\end{bmatrix} \\begin{bmatrix} 160 & 54 & 11 \\end{bmatrix} = \\begin{bmatrix} 0 & 0 & 0 \\\\ 0 & 0 & 0 \\\\ 160 & 54 & 11 \\end{bmatrix}\\]</p></li>\n  <li><strong>Perform Matrix Subtraction:</strong> Subtract \\(\\mathbf{B}\\mathbf{K}\\) from the open-loop plant matrix \\(\\mathbf{A}\\):\n  <p>\\[\\mathbf{A} - \\mathbf{B}\\mathbf{K} = \\begin{bmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ 0 & -2 & -3 \\end{bmatrix} - \\begin{bmatrix} 0 & 0 & 0 \\\\ 0 & 0 & 0 \\\\ 160 & 54 & 11 \\end{bmatrix} = \\begin{bmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ -160 & -2-54 & -3-11 \\end{bmatrix}\\]</p>\n  <p>\\[\\mathbf{A} - \\mathbf{B}\\mathbf{K} = \\begin{bmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ -160 & -56 & -14 \\end{bmatrix}\\]</p></li>\n</ol>\n<p>This matches the denominator parameters of the complete tracking model dynamic matrix equations.</p>\n<p><strong>Correct Option: 3</strong></p>",
+          "correct_option": 2
+        },
+        {
+          "id": 2,
+          "title": "Rank Controllability Condition for Augmented Type 1 Servo Systems",
+          "question": "When designing a Type 1 servo system for an \\(n^{\\text{th}}\\)-order plant that lacks an internal integrator (Type 0 plant), an external integrator state \\(\\xi\\) must be introduced into the feedforward loop where \\(\\dot{\\xi} = r - y = r - \\mathbf{C}\\mathbf{x}\\). According to the state-space pole-placement approach, under what necessary and sufficient conditions can the augmented state-error system be arbitrarily placed with stable eigenvalues via the composite gain matrix \\(\\hat{\\mathbf{K}} = [\\mathbf{K} \\quad | \\quad -k_I]\\)?",
+          "options": [
+            "The open-loop system matrix \\(\\mathbf{A}\\) must be symmetric and strictly positive definite.",
+            "The system must be completely output controllable, meaning the product matrix \\(\\mathbf{C}\\mathbf{B}\\) is non-singular.",
+            "The augmented control tracking matrix \\(\\begin{bmatrix} \\mathbf{A} & \\mathbf{B} \\\\ -\\mathbf{C} & 0 \\end{bmatrix}\\) must possess a full rank of \\(n + 1\\).",
+            "The open-loop plant transfer function must contain a minimum-phase configuration with zero right-half plane zeros."
+          ],
+          "solution": "<h3>Step-by-Step Explanation</h3>\n<ol>\n  <li><strong>Define the Augmented State Structure:</strong> To eliminate steady-state error, the system expands into an augmented state vector model tracking equation:\n  <p>\\[\\begin{bmatrix} \\dot{\\mathbf{x}} \\\\ \\dot{\\xi} \\end{bmatrix} = \\begin{bmatrix} \\mathbf{A} & 0 \\\\ -\\mathbf{C} & 0 \\end{bmatrix} \\begin{bmatrix} \\mathbf{x} \\\\ \\xi \\end{bmatrix} + \\begin{bmatrix} \\mathbf{B} \\\\ 0 \\end{bmatrix} u + \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix} r\\]</p></li>\n  <li><strong>Controllability Boundary Criteria:</strong> For state feedback pole assignment to choose all closed-loop eigenvalues arbitrarily, the augmented open-loop pair matrix must be completely state controllable.</li>\n  <li><strong>Evaluate the Rank Matrix Condition:</strong> The matrix mapping pair is completely state controllable if and only if the block matrix:\n  <p>\\[\\begin{bmatrix} \\mathbf{A} & \\mathbf{B} \\\\ -\\mathbf{C} & 0 \\end{bmatrix}\\]</p>\n  has a full rank of \\(n + 1\\). If this matrix drops rank, an uncontrollable mode exists at the origin, preventing arbitrary pole allocation.</li>\n</ol>\n<p><strong>Correct Option: 4</strong></p>",
+          "correct_option": 3
+        }
+      ]
+    },
+    {
       "course": "state-observers",
       "problems": [
         {

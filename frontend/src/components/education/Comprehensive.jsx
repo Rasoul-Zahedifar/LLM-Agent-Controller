@@ -152,7 +152,7 @@ const suggestedVideos = {
         {title: "Introduction to System Stability and Control", videoId: "uqjKG32AkC4"}
     ],
     'characteristic-equation': [
-
+        {title: "Characteristic Equation in Control System", videoId: "ASmFkpUXAqs"}
     ],
     'routh-hurwitz': [
         {title: "Routh-Hurwitz Criterion, An Introduction", videoId: "WBCZBOB3LCA"},
@@ -192,7 +192,7 @@ const suggestedVideos = {
         {title: "PID Control - A brief introduction", videoId: "UR0hOmjaHp0"}
     ],
     'state-vs-transfer': [
-
+        {title: "Transfer Function to Controllable Canonical Form (State Space)", videoId: "1XxpgJJJ0Jk"}
     ],
     'observability-controllability': [
         {title: "A Conceptual Approach to Controllability and Observability | State Space, Part 3", videoId: "BYvTEfNAi38&t=168s"},
@@ -209,7 +209,7 @@ const suggestedVideos = {
         { title: "Unit4_4-Pole Placement Using Ackermanns Formula Method", videoId: "28EDyyb96pQ" }
     ],
     'servo-systems': [
-        {title: "", videoId: ""}
+        {title: "Type 1 Servo (reference tracking) for Plants with no Integrator – Inverted pendulum with MATLAB Code", videoId: "PlWwDDyQ7C0"}
     ],
     'state-observers': [
         {title: "An Introduction to State Observers", videoId: "Fj4xO0K19fE"}
