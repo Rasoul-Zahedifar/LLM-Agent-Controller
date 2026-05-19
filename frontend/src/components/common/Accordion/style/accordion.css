@@ -49,6 +49,7 @@
 }
 
 .accordion-content.open {
-  max-height: 9999px;
+  max-height: none;
+  overflow: visible;
   margin-top: 8px;
 }

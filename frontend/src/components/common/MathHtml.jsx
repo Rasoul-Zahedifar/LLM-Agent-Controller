@@ -24,6 +24,9 @@ export default function MathHtml({
       return undefined;
     }
 
+    // Paint immediately so question/answer text is visible before MathJax loads.
+    el.innerHTML = htmlStr;
+
     let cancelled = false;
     let observer = null;
 
