@@ -65,6 +65,30 @@ export const buildLocksFromQuizScores = (lessons = LESSONS, quizScores = {}) => 
   return locks;
 };
 
+/**
+ * Once a lesson is marked unlocked (false) in baselineLocks, keep it unlocked even if
+ * the learner retakes an earlier quiz and scores below the unlock threshold.
+ */
+export const mergeLocksPreservingUnlocked = (
+  lessons = LESSONS,
+  computedLocks = {},
+  baselineLocks = {},
+) => {
+  const merged = {};
+  for (const lesson of lessons) {
+    if (!isLessonActive(lesson)) {
+      merged[lesson.id] = true;
+      continue;
+    }
+    if (baselineLocks[lesson.id] === false) {
+      merged[lesson.id] = false;
+      continue;
+    }
+    merged[lesson.id] = Boolean(computedLocks[lesson.id]);
+  }
+  return merged;
+};
+
 export const mergeLockedLessons = (existingLocks = {}, lessons = LESSONS) => {
   if (!existingLocks || Object.keys(existingLocks).length === 0) {
     return buildInitialLocks(lessons);

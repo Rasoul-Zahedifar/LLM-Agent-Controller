@@ -8,6 +8,7 @@ import {
   fetchJourneyLessons,
   buildInitialLocks,
   buildLocksFromQuizScores,
+  mergeLocksPreservingUnlocked,
   isLessonActive,
   getFirstActiveLesson,
 } from "./config/lessonConfig";
@@ -296,8 +297,11 @@ export default function DeltaLearningShell({ backTo = "/" }) {
     // During report-restore deep links, avoid overriding the target lesson with first active.
     if (wantsRestoreFromQuery && restoreLessonFromQuery) return;
 
-    const isCurrentLessonValid = lessons.some((l) => l.id === activeLesson);
+    const isCurrentLessonValid = Boolean(activeLesson && lessons.some((l) => l.id === activeLesson));
     if (isCurrentLessonValid) return;
+
+    // Initial empty selection is resolved after journey locks load (furthest unlocked lesson).
+    if (!activeLesson) return;
 
     const firstActiveLesson = getFirstActiveLesson(lessons);
     setActiveLesson(firstActiveLesson?.id || lessons[0].id);
@@ -320,18 +324,19 @@ export default function DeltaLearningShell({ backTo = "/" }) {
         setJourneyQuizAttempts(incomingAttempts);
         setQuizScoresLoaded(true);
 
-        // Always derive locks from quiz progression logic:
-        // first active lesson unlocked, next lessons unlock only after >=70%.
+        // Derive locks from quiz scores, but never re-lock lessons that were already unlocked
+        // (e.g. retaking an earlier quiz below 70% must not close later content).
         const computedLocks = buildLocksFromQuizScores(lessons, incomingQuizScores);
-        setLockedLessons(computedLocks);
+        const mergedLocks = mergeLocksPreservingUnlocked(lessons, computedLocks, incomingLocks);
+        setLockedLessons(mergedLocks);
 
         const hasLockMismatch = lessons.some(
-          (lesson) => Boolean(incomingLocks?.[lesson.id]) !== Boolean(computedLocks[lesson.id])
+          (lesson) => Boolean(incomingLocks?.[lesson.id]) !== Boolean(mergedLocks[lesson.id]),
         );
 
         if (hasLockMismatch || Object.keys(incomingLocks).length === 0) {
           await saveProgress({
-            locked_lessons: computedLocks,
+            locked_lessons: mergedLocks,
             quiz_scores: incomingQuizScores,
           });
         }
@@ -361,10 +366,11 @@ export default function DeltaLearningShell({ backTo = "/" }) {
   }, [quizScores, lockedLessons, quizScoresLoaded, lockedLessonsLoaded]);
 
   // Get current lesson object (needed by multiple hooks)
-  const lesson = useMemo(
-    () => lessons.find((l) => l.id === activeLesson) || lessons[0] || null,
-    [lessons, activeLesson]
-  );
+  const lesson = useMemo(() => {
+    if (!lessons.length) return null;
+    if (!activeLesson) return null;
+    return lessons.find((l) => l.id === activeLesson) || null;
+  }, [lessons, activeLesson]);
 
   // Update PageDataContext when lesson, section, or video time changes
   // This provides context to both FloatingChatBot and Controller
@@ -451,13 +457,13 @@ export default function DeltaLearningShell({ backTo = "/" }) {
 
     const lastUnlocked = getLastUnlockedLesson();
     const firstActive = getFirstActiveLesson(lessons);
-    const targetLesson = canRestoreSavedLesson ? savedLesson : (lastUnlocked || firstActive);
+    const targetLesson = lastUnlocked || firstActive;
 
     if (targetLesson?.id && targetLesson.id !== activeLesson) {
       setActiveLesson(targetLesson.id);
     }
 
-    if (canRestoreSavedLesson && savedView) {
+    if (canRestoreSavedLesson && savedView && savedLesson?.id === targetLesson?.id) {
       const allowedSections = new Set(["video", "notes", "qb", "quiz", "suggested"]);
       const allowedSubParts = new Set(["video", "examples", "quiz", "report"]);
       setSection(allowedSections.has(savedView.section) ? savedView.section : "video");

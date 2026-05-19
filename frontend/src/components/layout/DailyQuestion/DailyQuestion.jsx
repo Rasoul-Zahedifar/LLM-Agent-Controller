@@ -10,9 +10,25 @@ import {
 } from '../DeltaLearningPath/config/lessonConfig';
 import './style/DailyQuestion.css';
 
-const DAILY_QUESTION_COUNT = 2;
+/** Same key as DeltaLearningShell — last lesson/section the user had open in Journey. */
+const JOURNEY_LAST_VIEW_KEY = 'dlp_journey_last_view_v1';
+
 const DAILY_EMPTY_MESSAGE = 'No daily questions are available for your unlocked Journey lessons yet.';
 const DAILY_DONE_MESSAGE = "You've completed today's daily questions.";
+
+function readJourneyLastViewLessonId() {
+  try {
+    const raw = sessionStorage.getItem(JOURNEY_LAST_VIEW_KEY) || '';
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const lessonId = String(parsed?.lessonId || '').trim();
+    return lessonId || null;
+  } catch {
+    return null;
+  }
+}
+
+const shuffleCopy = (arr) => [...arr].sort(() => 0.5 - Math.random());
 
 const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
   const [animate, setAnimate] = useState(false);
@@ -26,9 +42,10 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
   const [emptyMessage, setEmptyMessage] = useState(DAILY_EMPTY_MESSAGE);
 
   /**
-   * Match DeltaLearningShell: derive locks from quiz_scores so daily questions stay in sync
-   * with the journey. Prefer the latest unlocked lesson, then walk backward if the bank has
-   * too few questions for that slug alone.
+   * Match DeltaLearningShell: derive locks from quiz_scores. Unlocked lessons (newest-first)
+   * are in preferredCategoryOrder. Focus lesson = Journey last-view if still unlocked, else
+   * the newest unlocked lesson. With 2+ unlocked lessons, daily set is 3 questions (2 from
+   * focus, 1 from any other unlocked lesson); with only one unlocked lesson, 2 from that lesson.
    */
   const getDailyQuestionContext = async () => {
     let lessons = [];
@@ -36,12 +53,24 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
       lessons = await fetchJourneyLessons();
     } catch (error) {
       console.error('Failed to load journey lessons for daily questions:', error);
-      return { unlockedIds: new Set(), preferredCategoryOrder: [] };
+      return {
+        unlockedIds: new Set(),
+        preferredCategoryOrder: [],
+        focusLessonId: null,
+        previousLessonIds: [],
+        dailyTargetCount: 0,
+      };
     }
 
     const activeOrdered = lessons.filter(isLessonActive);
     if (activeOrdered.length === 0) {
-      return { unlockedIds: new Set(), preferredCategoryOrder: [] };
+      return {
+        unlockedIds: new Set(),
+        preferredCategoryOrder: [],
+        focusLessonId: null,
+        previousLessonIds: [],
+        dailyTargetCount: 0,
+      };
     }
 
     let quizScores = {};
@@ -71,19 +100,55 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
       unlockedIds.add(fallbackId);
     }
 
-    return { unlockedIds, preferredCategoryOrder };
+    const lastOpened = readJourneyLastViewLessonId();
+    const primaryFallback = preferredCategoryOrder[0];
+    const focusLessonId =
+      lastOpened && unlockedIds.has(lastOpened) ? lastOpened : primaryFallback;
+
+    const previousLessonIds = preferredCategoryOrder.filter((id) => id !== focusLessonId);
+    const dailyTargetCount = previousLessonIds.length > 0 ? 3 : 2;
+
+    return {
+      unlockedIds,
+      preferredCategoryOrder,
+      focusLessonId,
+      previousLessonIds,
+      dailyTargetCount,
+    };
   };
 
-  const buildQuestionPool = (questionList, answeredIds, preferredCategoryOrder) => {
-    const pool = [];
-    for (const category of preferredCategoryOrder) {
-      const chunk = questionList.filter(
-        (q) => q.category === category && !answeredIds.includes(q.id)
-      );
-      pool.push(...chunk);
-      if (pool.length >= DAILY_QUESTION_COUNT) break;
+  /**
+   * Pick daily questions: `dailyTargetCount` is 2 (only first lesson unlocked) or 3 (2 from
+   * focus lesson + 1 from another unlocked lesson).
+   */
+  const pickDailyQuestionSet = (
+    questionList,
+    answeredIds,
+    focusLessonId,
+    previousLessonIds,
+    dailyTargetCount
+  ) => {
+    if (!focusLessonId || !dailyTargetCount) return [];
+
+    const notAnswered = (q) => !answeredIds.includes(q.id);
+    const focusPool = questionList.filter((q) => q.category === focusLessonId && notAnswered(q));
+
+    if (dailyTargetCount === 2) {
+      const picked = shuffleCopy(focusPool).slice(0, 2);
+      return picked.length === 2 ? picked : [];
     }
-    return pool;
+
+    const twoFromFocus = shuffleCopy(focusPool).slice(0, 2);
+    if (twoFromFocus.length < 2) return [];
+
+    const used = new Set(twoFromFocus.map((q) => q.id));
+    const prevPool = questionList.filter(
+      (q) => previousLessonIds.includes(q.category) && notAnswered(q) && !used.has(q.id)
+    );
+    const oneFromPrev = shuffleCopy(prevPool).slice(0, 1);
+    if (oneFromPrev.length < 1) return [];
+
+    return [...twoFromFocus, ...oneFromPrev];
   };
 
   // Get answered question IDs from localStorage
@@ -150,7 +215,15 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
   // Fetch and filter questions from unlocked categories
   const fetchQuestions = async () => {
     try {
-      const [response, { unlockedIds, preferredCategoryOrder }] = await Promise.all([
+      const [
+        response,
+        {
+          unlockedIds,
+          focusLessonId,
+          previousLessonIds,
+          dailyTargetCount,
+        },
+      ] = await Promise.all([
         fetch(`${API_BASE_URL}/api/education/daily-question-bank`),
         getDailyQuestionContext(),
       ]);
@@ -161,7 +234,7 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
       const answeredIds = getAnsweredQuestionIds();
       const questionList = Array.isArray(data?.questions) ? data.questions : [];
 
-      if (unlockedIds.size === 0 || preferredCategoryOrder.length === 0) {
+      if (unlockedIds.size === 0 || !focusLessonId || dailyTargetCount < 2) {
         setDailyQuestions([]);
         setQuestions([]);
         setInitialQuestionCount(0);
@@ -169,16 +242,24 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
         return;
       }
 
-      const availableQuestions = buildQuestionPool(questionList, answeredIds, preferredCategoryOrder);
+      const freshPick = pickDailyQuestionSet(
+        questionList,
+        answeredIds,
+        focusLessonId,
+        previousLessonIds,
+        dailyTargetCount
+      );
 
       // Check if we already have daily questions for today
       let dailyQuestions = getDailyQuestions();
       const hasInvalidCachedQuestion =
-        dailyQuestions.length === DAILY_QUESTION_COUNT &&
+        dailyQuestions.length > 0 &&
         dailyQuestions.some((q) => !unlockedIds.has(q.category));
 
-      if (dailyQuestions.length !== DAILY_QUESTION_COUNT || hasInvalidCachedQuestion) {
-        if (availableQuestions.length < DAILY_QUESTION_COUNT) {
+      const cacheCountMismatch = dailyQuestions.length !== dailyTargetCount;
+
+      if (cacheCountMismatch || hasInvalidCachedQuestion) {
+        if (freshPick.length < dailyTargetCount) {
           setDailyQuestions([]);
           setQuestions([]);
           setInitialQuestionCount(0);
@@ -186,15 +267,11 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
           return;
         }
 
-        // Shuffle and select exactly 2 questions
-        const shuffled = [...availableQuestions].sort(() => 0.5 - Math.random());
-        dailyQuestions = shuffled.slice(0, DAILY_QUESTION_COUNT);
-
-        // Save daily questions
+        dailyQuestions = freshPick;
         setDailyQuestions(dailyQuestions);
       } else {
         // We have daily questions, but filter out answered ones
-        dailyQuestions = dailyQuestions.filter(q => !answeredIds.includes(q.id));
+        dailyQuestions = dailyQuestions.filter((q) => !answeredIds.includes(q.id));
         if (dailyQuestions.length === 0) {
           setEmptyMessage(DAILY_DONE_MESSAGE);
         }
