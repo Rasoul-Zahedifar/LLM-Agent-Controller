@@ -32,6 +32,7 @@ import ackermannVideo from "../../assets/static/ackermann/ackermann.mp4";
 import servo from "../../assets/static/servo/servo.mp4"
 import stateObserver from "../../assets/static/stateObserver/stateObserver.mp4"
 import regulatorSystem from "../../assets/static/regulatorSystems/regulatorSystem.mp4"
+import optimalRegulatorSystems from "../../assets/static/quadraticControl/optimalRegulatorSystems.mp4"
 import { useContext, useEffect, useState } from 'react';
 import { PageDataContext } from '../../PageDataContext';
 import "./style/Sections.css";
@@ -67,7 +68,8 @@ const video_urls = {
   'ackermann': { videoURL: ackermannVideo, voiceGender: 'female' },
   'servo-systems': {videoURL: servo, voiceGender: 'male'},
   'state-observers': {videoURL: stateObserver, voiceGender: 'female'},
-  'regulator-systems-with-observers': {videoURL: regulatorSystem, voiceGender: 'male'}
+  'regulator-systems-with-observers': {videoURL: regulatorSystem, voiceGender: 'male'},
+  'quadratic-optimal-regulators': {videoURL: optimalRegulatorSystems, voiceGender: 'male'}
 }
 
 

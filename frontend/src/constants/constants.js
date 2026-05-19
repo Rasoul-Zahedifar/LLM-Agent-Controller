@@ -44,7 +44,8 @@ export const COURSE_FILES = {
   'ackermann': '/content/ackermann.json',
   'servo-systems': '/content/servo.json',
   'state-observers': '/content/stateObserver.json',
-  'regulator-systems-with-observers': '/content/regulator-systems-with-observers.json'
+  'regulator-systems-with-observers': '/content/regulator-systems-with-observers.json',
+  'quadratic-optimal-regulators': '/content/quadratic-control.json'
 }
 
 export const TITLES = {
@@ -77,7 +78,8 @@ export const TITLES = {
   'ackermann': "Ackermann's Formulas Notes",
   'servo-systmes': 'Design of Servo Systems',
   'state-observers': 'State Observers',
-  'regulator-systems-with-observers': 'Regulator Systems With Observers'
+  'regulator-systems-with-observers': 'Regulator Systems With Observers',
+  'quadratic-optimal-regulators': 'Quadratic Optimal Regulator Systems'
 };
 
 // DeltaLearningPath Config Constants
@@ -111,6 +113,7 @@ import ackermannVideo from "../assets/static/ackermann/ackermann.mp4";
 import servo from "../assets/static/servo/servo.mp4"
 import stateObserver from "../assets/static/stateObserver/stateObserver.mp4"
 import regulatorSystem from "../assets/static/regulatorSystems/regulatorSystem.mp4"
+import optimalRegulatorSystems from "../assets/static/quadraticControl/optimalRegulatorSystems.mp4"
 
 
 export const VIDEO_URLS = {
@@ -143,7 +146,8 @@ export const VIDEO_URLS = {
   "ackermann": { videoURL: ackermannVideo, voiceGender: "male" },
   "servo-systems": {videoURL: servo, voiceGender: "male"},
   "state-observers": {videoURL: stateObserver, voiceGender: "female"},
-  "regulator-systems-with-observers": {videoURL: regulatorSystem, voiceGender: "male"}
+  "regulator-systems-with-observers": {videoURL: regulatorSystem, voiceGender: "male"},
+  "quadratic-optimal-regulators": {videoURL: optimalRegulatorSystems, voiceGender: "male"}
 };
 
 export const SHELL = {
