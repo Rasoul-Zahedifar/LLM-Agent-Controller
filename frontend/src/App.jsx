@@ -21,6 +21,7 @@ import Forums from './components/layout/AdminPanel/Forums';
 import MaintenanceMode from './components/layout/Maintenance/MaintenanceMode';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
+import DocumentTitle from './components/common/DocumentTitle';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
 import ForumDiscussion from './components/layout/Notifications/ForumDiscussion';
 import ContentCreation from './components/layout/ContentCreation/ContentCreation';
@@ -109,6 +110,7 @@ const AppContent = () => {
   return (
     <PageDataContextProvider>
       {!isLoginPage && !isContentCreationPage && !isHomePage && <FloatingChatBot />}
+      <DocumentTitle />
       <RouteTracker />
       <SystemStatusChecker>
         <Routes>
