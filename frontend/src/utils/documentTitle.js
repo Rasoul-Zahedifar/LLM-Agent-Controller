@@ -12,7 +12,7 @@ const humanizeSlug = (slug = '') =>
 
 const courseTitle = (slug) => TITLES[slug] || humanizeSlug(slug);
 
-const formatTitle = (pageTitle) => (pageTitle ? `${pageTitle} | ${APP_NAME}` : APP_NAME);
+const formatTitle = (pageTitle) => (pageTitle ? `${APP_NAME} | ${pageTitle}` : APP_NAME);
 
 export const getLearningPathTitle = (lessonId) => {
   if (!lessonId) return formatTitle('Learning Path');
