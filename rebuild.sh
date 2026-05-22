@@ -73,7 +73,7 @@ if [ "$DEPLOY_FRONT" = true ]; then
 
     cd "$FRONTEND_DIR"
     npm install -q
-    npm run build || error "Frontend build failed."
+    NODE_OPTIONS="--max-old-space-size=1536" npm run build || error "Frontend build failed."
     log "Frontend built successfully."
 
     sudo systemctl reload nginx
