@@ -73,6 +73,14 @@ export async function typesetMathInElement(element, options = {}) {
   const { resetHtml } = options;
 
   return enqueueTypeset(async () => {
+    if (!element.isConnected) return;
+
+    // Always paint HTML first so content is visible even when MathJax is slow or blocked
+    // (common on mobile networks); typesetting is best-effort on top.
+    if (resetHtml != null) {
+      element.innerHTML = resetHtml;
+    }
+
     try {
       await waitForMathJax();
     } catch (e) {
@@ -81,10 +89,6 @@ export async function typesetMathInElement(element, options = {}) {
     }
 
     if (!element.isConnected) return;
-
-    if (resetHtml != null) {
-      element.innerHTML = resetHtml;
-    }
 
     try {
       await window.MathJax.typesetPromise([element]);

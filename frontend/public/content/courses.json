@@ -178,5 +178,11 @@
     "description": "Combine state-feedback controllers with state observers to form integrated, self-contained regulator systems that drive system states to zero in the presence of disturbances.",
     "slug": "regulator-systems-with-observers",
     "active": true
+  },
+  {
+    "title": "Quadratic Optimal Regulator Systems",
+    "description": "Design optimal state-feedback control laws by minimizing a quadratic performance index, systematically balancing system transient performance against control energy expenditure via the reduced-matrix Riccati equation.",
+    "slug": "quadratic-optimal-regulators",
+    "active": true
   }
 ]

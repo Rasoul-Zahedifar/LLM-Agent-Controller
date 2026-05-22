@@ -62,25 +62,33 @@ const SystemStatusChecker = ({ children }) => {
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
     const checkSystemStatus = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/system/status/public`);
+        const response = await fetch(`${API_BASE_URL}/api/admin/system/status/public`, {
+          signal: controller.signal,
+        });
         if (response.ok) {
           const status = await response.json();
           setSystemActive(status.system_active);
         } else {
-          // If API fails, assume system is active
           setSystemActive(true);
         }
       } catch {
-        // If API fails, assume system is active
         setSystemActive(true);
       } finally {
+        clearTimeout(timeoutId);
         setLoading(false);
       }
     };
 
     checkSystemStatus();
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, []);
 
   if (loading) {

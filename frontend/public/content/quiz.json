@@ -878,6 +878,37 @@
           "correct_option": 2
         }
       ]
+    },
+    {
+      "course": "quadratic-optimal-regulators",
+      "problems": [
+        {
+          "id": 1,
+          "title": "Characteristics of the Matrix Riccati Equation in Optimal Regulator Design",
+          "question": "For a continuous-time system governed by \\(\\dot{\\mathbf{x}} = \\mathbf{A}\\mathbf{x} + \\mathbf{B}\\mathbf{u}\\), the quadratic optimal control law \\(\\mathbf{u}(t) = -\\mathbf{K}\\mathbf{x}(t)\\) minimizes the performance index \\(J = \\int_{0}^{\\infty} (\\mathbf{x}'\\mathbf{Q}\\mathbf{x} + \\mathbf{u}'\\mathbf{R}\\mathbf{u}) \\, dt\\). If \\(\\mathbf{P}\\) is the unique positive-definite solution to the algebraic reduced-matrix Riccati equation, which of the following expressions correctly represents this fundamental matrix relationship?",
+          "options": [
+            "\\(\\mathbf{A}'\\mathbf{P} + \\mathbf{P}\\mathbf{A} - \\mathbf{P}\\mathbf{B}\\mathbf{R}^{-1}\\mathbf{B}'\\mathbf{P} + \\mathbf{Q} = 0\\)",
+            "\\(\\mathbf{A}\\mathbf{P} + \\mathbf{P}\\mathbf{A}' - \\mathbf{P}\\mathbf{B}'\\mathbf{R}\\mathbf{B}\\mathbf{P} + \\mathbf{Q} = 0\\)",
+            "\\(\\mathbf{A}'\\mathbf{P} + \\mathbf{P}\\mathbf{A} + \\mathbf{P}\\mathbf{B}\\mathbf{R}^{-1}\\mathbf{B}'\\mathbf{P} - \\mathbf{Q} = 0\\)",
+            "\\(\\mathbf{A}\\mathbf{P} + \\mathbf{P}\\mathbf{A}' + \\mathbf{P}\\mathbf{B}\\mathbf{R}\\mathbf{B}'\\mathbf{P} + \\mathbf{Q} = 0\\)"
+          ],
+          "solution": "<h3>Step-by-Step Explanation</h3>\n<ol>\n  <li><strong>Identify the Optimal Control Framework:</strong> The linear state-feedback control law is defined as \\(\\mathbf{u}(t) = -\\mathbf{K}\\mathbf{x}(t)\\), where the optimal gain matrix is computed using \\(\\mathbf{K} = \\mathbf{R}^{-1}\\mathbf{B}'\\mathbf{P}\\).</li>\n  <li><strong>Set Up the Performance Index Evaluation:</strong> To minimize the cost function \\(J\\), the secondary matrix \\(\\mathbf{P}\\) must establish a stable quadratic form that satisfies the system's boundary conditions at infinity.</li>\n  <li><strong>Formulate the Algebraic Riccati Equation (ARE):</strong> Substituting the optimal feedback control law directly into the matrix differential equations yields the celebrated reduced-matrix Riccati equation: \n  <p>\\(\\mathbf{A}'\\mathbf{P} + \\mathbf{P}\\mathbf{A} - \\mathbf{P}\\mathbf{B}\\mathbf{R}^{-1}\\mathbf{B}'\\mathbf{P} + \\mathbf{Q} = 0\\)</p></li>\n</ol>\n<p>This negative feedback matrix term ensures that the closed-loop system matrix \\((\\mathbf{A} - \\mathbf{B}\\mathbf{K})\\) remains strictly stable with all eigenvalues residing in the left-half \\(s\\)-plane.</p>\n<p><strong>Correct Option: 1</strong></p>",
+          "correct_option": 0
+        },
+        {
+          "id": 2,
+          "title": "Closed-Loop Eigenvalues and State Weighting Matrices",
+          "question": "In a third-order quadratic optimal regulator design where \\(\\mathbf{A} = \\begin{bmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ -35 & -27 & -9 \\end{bmatrix}\\), \\(\\mathbf{B} = \\begin{bmatrix} 0 \\\\ 0 \\\\ 1 \\end{bmatrix}\\), \\(\\mathbf{R} = [1]\\), and \\(\\mathbf{Q}\\) is chosen as an identity matrix \\(\\mathbf{I}\\), the resulting optimal feedback gain vector is computed via MATLAB as \\(\\mathbf{K} = \\begin{bmatrix} 0.0143 & 0.1107 & 0.0676 \\end{bmatrix}\\). What primary structural condition must be checked before solving the Riccati equation to guarantee that a stable, unique optimal feedback gain matrix exists?",
+          "options": [
+            "The system must be completely observable to ensure that all state coordinates can be estimated by a decoupled full-order observer.",
+            "The open-loop matrix \\(\\mathbf{A}\\) must have all its eigenvalues located strictly inside the stable left-half \\(s\\)-plane.",
+            "The system must be completely state controllable, satisfying \\(\\text{rank}[\\mathbf{B} \\mid \\mathbf{A}\\mathbf{B} \\mid \\mathbf{A}^2\\mathbf{B}] = n\\), to guarantee that the inputs can influence all state trajectories.",
+            "The matrix \\(\\mathbf{Q}\\) must be negative-definite to force the performance index \\(J\\) to have a meaningful mathematical global minimum."
+          ],
+          "solution": "<h3>Step-by-Step Explanation</h3>\n<ol>\n  <li><strong>Assess Controllability Requirements:</strong> For any linear quadratic regulator (LQR) problem, arbitrary optimization requires that the inputs are physically capable of steering the system states. This is verified using the controllability matrix: \n  <p>\\(\\mathbf{M} = \\begin{bmatrix} \\mathbf{B} & \\mathbf{A}\\mathbf{B} & \\mathbf{A}^2\\mathbf{B} \\end{bmatrix}\\)</p></li>\n  <li><strong>Compute the Rank for the Given System:</strong> Given the structure of \\(\\mathbf{A}\\) and \\(\\mathbf{B}\\) in controllable canonical form, the determinant of \\(\\mathbf{M}\\) is non-zero, yielding a full rank of \\(n = 3\\).</li>\n  <li><strong>Verify the Existence of Solution:</strong> If a system is completely state controllable, a stable steady-state solution matrix \\(\\mathbf{P}\\) to the algebraic Riccati equation is guaranteed to exist for any positive-definite state weighting matrix \\(\\mathbf{Q}\\) and control weighting matrix \\(\\mathbf{R}\\).</li>\n</ol>\n<p><strong>Correct Option: 3</strong></p>",
+          "correct_option": 2
+        }
+      ]
     }
     ]
 }

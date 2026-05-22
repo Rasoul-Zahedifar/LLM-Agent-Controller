@@ -33,6 +33,7 @@ import ackermannVideo from "../../assets/static/ackermann/ackermann.mp4";
 import servo from "../../assets/static/servo/servo.mp4"
 import stateObserver from "../../assets/static/stateObserver/stateObserver.mp4"
 import regulatorSystem from "../../assets/static/regulatorSystems/regulatorSystem.mp4"
+import optimalRegulatorSystems from "../../assets/static/quadraticControl/optimalRegulatorSystems.mp4"
 import QuestionBank from "./QuestionBank";
 import Accordion from "../common/Accordion/Accordion";
 import Quiz from "./Quiz";
@@ -68,7 +69,8 @@ const video_urls = {
     "ackermann": {"videoURL": ackermannVideo},
     "servo-systems": {"videoURL": servo},
     "state-observers": {"videoURL": stateObserver},
-    "regulator-systems-with-observers": {"videoURL": regulatorSystem}
+    "regulator-systems-with-observers": {"videoURL": regulatorSystem},
+    "quadratic-optimal-regulators": {"videoURL": optimalRegulatorSystems}
 };
 
 const titles = {
@@ -102,6 +104,7 @@ const titles = {
     'servo-systems': "Design of Servo Systems",
     'state-observers': "State Observer",
     'regulator-systems-with-observers': "Regulator Systems With Observers", 
+    'quadratic-optimal-regulators': "Quadratic Optimal Regulator Systems"
 };
 
 const suggestedVideos = {
@@ -216,6 +219,9 @@ const suggestedVideos = {
     ],
     'regulator-systems-with-observers': [
         {title: "An Introduction to State Observers", videoId: "Fj4xO0K19fE"}
+    ],
+    'quadratic-optimal-regulators': [
+        {title: "What Is Linear Quadratic Regulator (LQR) Optimal Control? | State Space, Part 4", videoId: "E_RDCFOlJx4"}
     ]
     
 };
