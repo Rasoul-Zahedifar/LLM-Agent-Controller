@@ -66,7 +66,7 @@ def _seed_education_sqlite():
         print(f"[startup] Education DB seed skipped: {e}")
 
 # Configure CORS from environment variable
-cors_origins_str = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://172.20.10.3:5173")
+cors_origins_str = os.getenv("CORS_ORIGINS", "http://localhost:5173")
 cors_origins = [origin.strip() for origin in cors_origins_str.split(",")]
 
 app.add_middleware(
