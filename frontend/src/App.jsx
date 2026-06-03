@@ -28,6 +28,7 @@ import ContentCreation from './components/layout/ContentCreation/ContentCreation
 import TeacherCourses from './components/layout/TeacherStudent/TeacherCourses';
 import TeacherStudentCommunication from './components/layout/TeacherStudent/TeacherStudentCommunication';
 import { STORAGE_KEYS, ROUTES, API_BASE_URL } from './constants/constants';
+import AppLoadingScreen from './components/common/AppLoadingScreen';
 
 // Simple ProtectedRoute component to check for auth token
 const ProtectedRoute = ({ children }) => {
@@ -93,9 +94,7 @@ const SystemStatusChecker = ({ children }) => {
   }, []);
 
   if (loading) {
-    return <div style={{ background: '#667eea', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ color: 'white', fontSize: '18px' }}>Loading...</div>
-    </div>;
+    return <AppLoadingScreen />;
   }
 
   return systemActive ? children : <MaintenanceMode />;
