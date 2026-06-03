@@ -1,6 +1,7 @@
 // frontend/src/components/education/Quiz.jsx
 
-import { useState, useEffect, useContext, useMemo, useRef } from 'react';
+import { useState, useEffect, useContext, useMemo, useRef, useLayoutEffect } from 'react';
+import { typesetMathInElement } from '../../utils/mathJaxDom';
 import { useParams, Link } from 'react-router-dom';
 import useFetchJson from '../../hooks/useFetchJson';
 import { PageDataContext } from '../../PageDataContext';
@@ -68,6 +69,7 @@ const Quiz = ({
   const [submitNotice, setSubmitNotice] = useState("");
   const [openSolution, setOpenSolution] = useState({}); // accordion per question
   const smartFeedbackAbortRef = useRef(null);
+  const quizFormRef = useRef(null);
   const data = useFetchJson(`${API_BASE_URL}/api/education/quiz`);
 
   const quizQuestions = useMemo(() => {
@@ -75,6 +77,23 @@ const Quiz = ({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
   const isQuizDataLoading = data === null;
+
+  // After submit, re-typeset the whole form once layout has settled (labels/solutions appear).
+  useLayoutEffect(() => {
+    if (!submitted || !quizFormRef.current) return undefined;
+    let cancelled = false;
+    const frame = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (!cancelled && quizFormRef.current) {
+          void typesetMathInElement(quizFormRef.current);
+        }
+      });
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [submitted]);
 
   useEffect(() => {
     if (data && !justShowContents) {
@@ -324,7 +343,7 @@ const Quiz = ({
 
       {submitNotice ? <p className="quiz-submit-notice">{submitNotice}</p> : null}
 
-      <form onSubmit={handleSubmit} className="quiz-form" noValidate>
+      <form ref={quizFormRef} onSubmit={handleSubmit} className="quiz-form" noValidate>
         {quizQuestions.map((q, idx) => (
           <div key={q.id} className="quiz-question">
             <div
@@ -344,7 +363,11 @@ const Quiz = ({
               Question {idx + 1} of {quizQuestions.length}
             </div>
             {/* Render question text (HTML + LaTeX) */}
-            {q.question ? <MathHtml className="quiz-question-html q-title" html={q.question} /> : <h3>{q.question}</h3>}
+            {q.question ? (
+              <MathHtml className="quiz-question-html q-title" html={q.question} typesetDeps={[submitted]} />
+            ) : (
+              <h3>{q.question}</h3>
+            )}
 
             {/* Options */}
             <div className="quiz-options">
@@ -362,7 +385,7 @@ const Quiz = ({
                       onChange={() => !submitted && setAnswers({ ...answers, [q.id]: idx })}
                       disabled={submitted} // lock after submit
                     />
-                    <MathHtml tag="span" className="quiz-option-html" html={opt} />
+                    <MathHtml tag="span" className="quiz-option-html" html={opt} typesetDeps={[submitted]} />
                     {submitted && isCorrect && (
                       <span className="indicator ok" aria-label="correct">[Correct]</span>
                     )}
@@ -393,7 +416,11 @@ const Quiz = ({
             {submitted && (
               <div className={`collapse ${openSolution[q.id] ? 'open' : ''}`}>
                 <div className="solution-wrapper">
-                  <MathHtml className="solution-inner" html={q.solution || "<p>No answer provided yet.</p>"} />
+                  <MathHtml
+                    className="solution-inner"
+                    html={q.solution || "<p>No answer provided yet.</p>"}
+                    typesetDeps={[submitted, openSolution[q.id]]}
+                  />
                 </div>
               </div>
             )}

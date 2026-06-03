@@ -21,6 +21,7 @@ import Forums from './components/layout/AdminPanel/Forums';
 import MaintenanceMode from './components/layout/Maintenance/MaintenanceMode';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
+import DocumentTitle from './components/common/DocumentTitle';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
 import ForumDiscussion from './components/layout/Notifications/ForumDiscussion';
 import ContentCreation from './components/layout/ContentCreation/ContentCreation';
@@ -63,25 +64,33 @@ const SystemStatusChecker = ({ children }) => {
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
     const checkSystemStatus = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/system/status/public`);
+        const response = await fetch(`${API_BASE_URL}/api/admin/system/status/public`, {
+          signal: controller.signal,
+        });
         if (response.ok) {
           const status = await response.json();
           setSystemActive(status.system_active);
         } else {
-          // If API fails, assume system is active
           setSystemActive(true);
         }
       } catch {
-        // If API fails, assume system is active
         setSystemActive(true);
       } finally {
+        clearTimeout(timeoutId);
         setLoading(false);
       }
     };
 
     checkSystemStatus();
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, []);
 
   if (loading) {
@@ -100,6 +109,7 @@ const AppContent = () => {
   return (
     <PageDataContextProvider>
       {!isLoginPage && !isContentCreationPage && !isHomePage && <FloatingChatBot />}
+      <DocumentTitle />
       <RouteTracker />
       <SystemStatusChecker>
         <Routes>

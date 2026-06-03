@@ -553,9 +553,17 @@
 }
 
 .quiz-question-html mjx-container,
-.quiz-question-html .MathJax {
+.quiz-question-html .MathJax,
+.question-card .question-html mjx-container,
+.question-card .answer-html mjx-container {
   max-width: 100%;
   overflow-x: auto;
+}
+
+.question-card .question-html,
+.question-card .answer-html {
+  color: #1a1a1a;
+  min-height: 1em;
 }
 
 .quiz-option-html {

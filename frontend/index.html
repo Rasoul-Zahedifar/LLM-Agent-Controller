@@ -3,9 +3,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/frontend/src/assets/static/controller.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/static/appUI/logo192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/static/appUI/logo512.png" />
+    <link rel="apple-touch-icon" href="/assets/static/appUI/logo192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="application-name" content="DelTA4U" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>DelTA4U</title>
 
     <!-- MathJax config -->
     <script>
@@ -19,6 +23,7 @@
         options: {
           skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
         },
+        startup: { typeset: false },
       };
     </script>
     <script id="MathJax-script" async
