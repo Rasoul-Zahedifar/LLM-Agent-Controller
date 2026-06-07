@@ -274,8 +274,6 @@ def reset_password(payload: schemas.ResetPasswordRequest, db: Session = Depends(
 
     if not reset_token:
         raise HTTPException(status_code=400, detail="Invalid password reset link")
-    if len(new_password) < 4:
-        raise HTTPException(status_code=400, detail="Password must be at least 4 characters")
 
     pending_reset = _get_password_reset_by_token(reset_token, db)
     error = _password_reset_link_error(pending_reset)

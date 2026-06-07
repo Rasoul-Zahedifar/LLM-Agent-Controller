@@ -5,6 +5,45 @@ import axios from 'axios';
 import './Login.css';
 import OnboardingFlow from '../../onboarding/OnboardingFlow';
 import { API_BASE_URL, STORAGE_KEYS, ROUTES } from '../../../constants/constants';
+import {
+  getApiErrorMessage,
+  PASSWORD_MAX_LENGTH,
+  validateUserPassword,
+} from '../../../utils/passwordValidation';
+import PasswordStrengthMeter from './PasswordStrengthMeter';
+
+const PasswordField = ({
+  value,
+  onChange,
+  placeholder,
+  autoComplete = 'current-password',
+  maxLength,
+}) => {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="login-password-field">
+      <input
+        type={visible ? 'text' : 'password'}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        required
+        maxLength={maxLength}
+        className="login-input login-password-input"
+        autoComplete={autoComplete}
+      />
+      <button
+        type="button"
+        className="login-password-toggle"
+        onClick={() => setVisible((current) => !current)}
+        aria-label={visible ? 'Hide password' : 'Show password'}
+      >
+        {visible ? 'Hide' : 'Show'}
+      </button>
+    </div>
+  );
+};
 
 const Login = () => {
   const initialResetToken = new URLSearchParams(window.location.search).get('reset_token') || '';
@@ -111,6 +150,13 @@ const Login = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
+
+    const passwordError = validateUserPassword(password);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -122,7 +168,7 @@ const Login = () => {
       setRegisterStep('verify');
       setSuccess(`Verification code sent to ${email.trim()}`);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to send verification code');
+      setError(getApiErrorMessage(err, 'Failed to send verification code'));
     } finally {
       setLoading(false);
     }
@@ -143,7 +189,7 @@ const Login = () => {
       setIsRegister(false);
       setSuccess('Account created! You can now log in.');
     } catch (err) {
-      setError(err.response?.data?.detail || 'Verification failed');
+      setError(getApiErrorMessage(err, 'Verification failed'));
     } finally {
       setLoading(false);
     }
@@ -152,6 +198,13 @@ const Login = () => {
   const handleResendCode = async () => {
     setError('');
     setSuccess('');
+
+    const passwordError = validateUserPassword(password);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -162,7 +215,7 @@ const Login = () => {
       });
       setSuccess(`New verification code sent to ${email.trim()}`);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to resend code');
+      setError(getApiErrorMessage(err, 'Failed to resend code'));
     } finally {
       setLoading(false);
     }
@@ -240,6 +293,12 @@ const Login = () => {
       return;
     }
 
+    const passwordError = validateUserPassword(newPassword);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -259,7 +318,7 @@ const Login = () => {
       window.history.replaceState({}, '', ROUTES.LOGIN);
       setSuccess(response.data.message);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Unable to reset password');
+      setError(getApiErrorMessage(err, 'Unable to reset password'));
     } finally {
       setLoading(false);
     }
@@ -388,24 +447,23 @@ const Login = () => {
 
     return (
       <>
-        <input
-          type="password"
+        <PasswordField
           placeholder="New password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
-          required
-          minLength={4}
-          className="login-input"
+          maxLength={PASSWORD_MAX_LENGTH}
           autoComplete="new-password"
         />
-        <input
-          type="password"
+        <PasswordStrengthMeter
+          password={newPassword}
+          confirmPassword={confirmPassword}
+          showConfirmMatch
+        />
+        <PasswordField
           placeholder="Confirm new password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          required
-          minLength={4}
-          className="login-input"
+          maxLength={PASSWORD_MAX_LENGTH}
           autoComplete="new-password"
         />
       </>
@@ -451,14 +509,18 @@ const Login = () => {
               />
             )}
             {((isRegister && registerStep === 'details') || (!isRegister && !isForgotPassword && !isResetPassword)) ? (
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="login-input"
-              />
+              <>
+                <PasswordField
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  maxLength={PASSWORD_MAX_LENGTH}
+                  autoComplete={isRegister ? 'new-password' : 'current-password'}
+                />
+                {isRegister && registerStep === 'details' ? (
+                  <PasswordStrengthMeter password={password} />
+                ) : null}
+              </>
             ) : null}
             {!isRegister && !isForgotPassword && !isResetPassword ? (
               <button type="button" onClick={showForgotPasswordForm} className="login-forgot">

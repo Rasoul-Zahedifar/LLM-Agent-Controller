@@ -47,6 +47,35 @@
   outline: none;
 }
 
+.login-password-field {
+  position: relative;
+  width: 100%;
+}
+
+.login-password-input {
+  width: 100%;
+  padding-right: 72px;
+  box-sizing: border-box;
+}
+
+.login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #2575fc;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px 0;
+  text-decoration: underline;
+}
+
+.login-password-toggle:hover {
+  color: #1a5bb8;
+}
+
 .login-button {
   padding: 15px;
   background: #2575fc;
