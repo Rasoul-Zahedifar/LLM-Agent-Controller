@@ -65,7 +65,14 @@ const PasswordStrengthMeter = ({ password, confirmPassword, showConfirmMatch = f
       </ul>
 
       {showConfirmMatch ? (
-        <p className={matchClassName}>{matchText}</p>
+        <p className={matchClassName}>
+          {!hasConfirmInput ? null : (
+            <span className="pwd-match-icon" aria-hidden="true">
+              {passwordsMatch ? '✓' : '×'}
+            </span>
+          )}
+          <span>{matchText}</span>
+        </p>
       ) : null}
     </div>
   );
