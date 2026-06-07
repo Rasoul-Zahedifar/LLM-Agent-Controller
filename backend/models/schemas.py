@@ -23,6 +23,18 @@ class UserCreate(UserBase):
     email: EmailStr
     password: str
 
+class RegisterSendCode(BaseModel):
+    username: str
+    email: EmailStr
+    password: str
+
+class RegisterVerify(BaseModel):
+    email: EmailStr
+    code: str
+
+class MessageResponse(BaseModel):
+    message: str
+
 class LoginRequest(BaseModel):
     identifier: str
     password: str

@@ -10,10 +10,14 @@ import common.utils.auth as auth
 from datetime import timedelta, datetime, date
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 import secrets
+import os
 from typing import Dict, Any
+from common.utils.email import EmailConfigError, EmailSendError, send_verification_email
 
 router = APIRouter()
 security = HTTPBearer()
+
+VERIFICATION_CODE_TTL_MINUTES = 10
 
 Base.metadata.create_all(bind=engine)
 
@@ -78,23 +82,104 @@ def get_current_admin(credentials: HTTPAuthorizationCredentials = Depends(securi
     return token
 
 
-@router.post("/register", response_model=schemas.User)
-def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
-    username = user.username.strip()
-    email = str(user.email).strip().lower()
+def _generate_verification_code() -> str:
+    return f"{secrets.randbelow(900000) + 100000:06d}"
 
-    db_user = db.query(models.User).filter(models.User.username == username).first()
-    if db_user:
+
+@router.post("/register/send-code", response_model=schemas.MessageResponse)
+def register_send_code(payload: schemas.RegisterSendCode, db: Session = Depends(get_db)):
+    username = payload.username.strip()
+    email = str(payload.email).strip().lower()
+
+    if db.query(models.User).filter(models.User.username == username).first():
         raise HTTPException(status_code=400, detail="Username already registered")
 
-    db_user_by_email = db.query(models.User).filter(func.lower(models.User.email) == email).first()
-    if db_user_by_email:
+    if db.query(models.User).filter(func.lower(models.User.email) == email).first():
         raise HTTPException(status_code=400, detail="Email already registered")
 
-    hashed_password = auth.get_password_hash(user.password)
-    new_user = models.User(username=username, email=email, hashed_password=hashed_password)
+    code = _generate_verification_code()
+    expires_at = datetime.utcnow() + timedelta(minutes=VERIFICATION_CODE_TTL_MINUTES)
+    hashed_password = auth.get_password_hash(payload.password)
 
+    pending = db.query(models.EmailVerification).filter(
+        func.lower(models.EmailVerification.email) == email
+    ).first()
+
+    if pending:
+        pending.username = username
+        pending.hashed_password = hashed_password
+        pending.code = code
+        pending.expires_at = expires_at
+    else:
+        db.add(models.EmailVerification(
+            email=email,
+            username=username,
+            hashed_password=hashed_password,
+            code=code,
+            expires_at=expires_at,
+        ))
+
+    db.commit()
+
+    print(f"Verification code for {email}: {code}", flush=True)
+
+    try:
+        send_verification_email(email, code, VERIFICATION_CODE_TTL_MINUTES)
+    except EmailConfigError:
+        raise HTTPException(status_code=503, detail="Email service is not configured")
+    except EmailSendError as exc:
+        print(f"Email send failed: {exc}")
+        detail = "Failed to send verification email"
+        if "only send testing emails" in str(exc).lower():
+            detail = (
+                "Resend test mode: verification emails can only be sent to "
+                f"{os.getenv('EMAIL_ADDRESS')} until you verify a domain on resend.com"
+            )
+        raise HTTPException(status_code=502, detail=detail)
+    except Exception as exc:
+        print(f"Email send failed: {type(exc).__name__}: {exc}")
+        raise HTTPException(status_code=500, detail="Failed to send verification email")
+
+    return {"message": "Verification code sent to your email"}
+
+
+@router.post("/register/verify", response_model=schemas.User)
+def register_verify(payload: schemas.RegisterVerify, db: Session = Depends(get_db)):
+    email = str(payload.email).strip().lower()
+    code = payload.code.strip()
+
+    pending = db.query(models.EmailVerification).filter(
+        func.lower(models.EmailVerification.email) == email
+    ).first()
+
+    if not pending:
+        raise HTTPException(status_code=400, detail="No pending registration for this email")
+
+    if datetime.utcnow() > pending.expires_at:
+        db.delete(pending)
+        db.commit()
+        raise HTTPException(status_code=400, detail="Verification code expired. Please register again.")
+
+    if pending.code != code:
+        raise HTTPException(status_code=400, detail="Invalid verification code")
+
+    if db.query(models.User).filter(models.User.username == pending.username).first():
+        db.delete(pending)
+        db.commit()
+        raise HTTPException(status_code=400, detail="Username already registered")
+
+    if db.query(models.User).filter(func.lower(models.User.email) == email).first():
+        db.delete(pending)
+        db.commit()
+        raise HTTPException(status_code=400, detail="Email already registered")
+
+    new_user = models.User(
+        username=pending.username,
+        email=email,
+        hashed_password=pending.hashed_password,
+    )
     db.add(new_user)
+    db.delete(pending)
     db.commit()
     db.refresh(new_user)
 
