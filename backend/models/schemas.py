@@ -39,6 +39,17 @@ class LoginRequest(BaseModel):
     identifier: str
     password: str
 
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str = Field(min_length=4, max_length=128)
+
+class PasswordResetValidationResponse(BaseModel):
+    valid: bool
+    message: str
+
 class User(UserBase):
     id: int
     email: Optional[EmailStr] = None

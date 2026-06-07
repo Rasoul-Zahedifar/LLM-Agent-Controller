@@ -93,7 +93,8 @@
 }
 
 .login-resend,
-.login-back {
+.login-back,
+.login-forgot {
   background: none;
   border: none;
   color: #2575fc;
@@ -105,6 +106,10 @@
 
 .login-back {
   color: #666;
+}
+
+.login-forgot {
+  align-self: flex-end;
 }
 
 .login-resend:disabled {

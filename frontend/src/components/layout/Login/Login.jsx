@@ -1,22 +1,31 @@
 // frontend/src/components/layout/Login/Login.jsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './Login.css';
 import OnboardingFlow from '../../onboarding/OnboardingFlow';
 import { API_BASE_URL, STORAGE_KEYS, ROUTES } from '../../../constants/constants';
 
 const Login = () => {
+  const initialResetToken = new URLSearchParams(window.location.search).get('reset_token') || '';
   const [identifier, setIdentifier] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [registerStep, setRegisterStep] = useState('details');
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetToken, setResetToken] = useState(initialResetToken);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [resetTokenStatus, setResetTokenStatus] = useState(initialResetToken ? 'checking' : 'idle');
+  const [resetTokenMessage, setResetTokenMessage] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [isResetPassword, setIsResetPassword] = useState(Boolean(initialResetToken));
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   const resetRegisterState = () => {
@@ -30,9 +39,73 @@ const Login = () => {
 
   const toggleMode = () => {
     setIsRegister(!isRegister);
+    setIsForgotPassword(false);
+    setIsResetPassword(false);
+    setResetToken('');
+    setResetTokenStatus('idle');
+    setResetTokenMessage('');
     setError('');
     resetRegisterState();
   };
+
+  const showLoginForm = () => {
+    setIsRegister(false);
+    setIsForgotPassword(false);
+    setIsResetPassword(false);
+    setResetToken('');
+    setResetTokenStatus('idle');
+    setResetTokenMessage('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setError('');
+    setSuccess('');
+    window.history.replaceState({}, '', ROUTES.LOGIN);
+  };
+
+  const showForgotPasswordForm = () => {
+    setIsRegister(false);
+    setIsForgotPassword(true);
+    setIsResetPassword(false);
+    setResetTokenStatus('idle');
+    setResetTokenMessage('');
+    setResetEmail(identifier.includes('@') ? identifier.trim() : '');
+    setError('');
+    setSuccess('');
+  };
+
+  useEffect(() => {
+    if (!isResetPassword || !resetToken) return;
+
+    let isMounted = true;
+    setResetTokenStatus('checking');
+    setResetTokenMessage('');
+    setError('');
+
+    axios
+      .get(`${API_BASE_URL}/api/password/reset/validate`, {
+        params: { token: resetToken },
+      })
+      .then((response) => {
+        if (!isMounted) return;
+        if (response.data.valid) {
+          setResetTokenStatus('valid');
+          setResetTokenMessage('');
+        } else {
+          setResetTokenStatus('invalid');
+          setResetTokenMessage(response.data.message || 'This password reset link is no longer valid.');
+        }
+      })
+      .catch((err) => {
+        if (isMounted) {
+          setResetTokenStatus('invalid');
+          setResetTokenMessage(err.response?.data?.detail || 'Unable to check this password reset link right now.');
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isResetPassword, resetToken]);
 
   const handleSendCode = async (e) => {
     e.preventDefault();
@@ -134,8 +207,70 @@ const Login = () => {
     }
   };
 
+  const handleForgotPassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setLoading(true);
+
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/password/forgot`, {
+        email: resetEmail.trim(),
+      });
+      setSuccess(response.data.message);
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Unable to send password reset email right now');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (resetTokenStatus !== 'valid') {
+      setError('This password reset link is no longer valid.');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/password/reset`, {
+        token: resetToken,
+        new_password: newPassword,
+      });
+      setPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setResetToken('');
+      setResetTokenStatus('idle');
+      setResetTokenMessage('');
+      setIsResetPassword(false);
+      setIsForgotPassword(false);
+      setIsRegister(false);
+      window.history.replaceState({}, '', ROUTES.LOGIN);
+      setSuccess(response.data.message);
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Unable to reset password');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = (e) => {
-    if (isRegister) {
+    if (isForgotPassword) {
+      handleForgotPassword(e);
+    } else if (isResetPassword) {
+      handleResetPassword(e);
+    } else if (isRegister) {
       if (registerStep === 'details') {
         handleSendCode(e);
       } else {
@@ -226,21 +361,84 @@ const Login = () => {
     );
   };
 
+  const renderForgotPasswordForm = () => (
+    <input
+      type="email"
+      placeholder="Email"
+      value={resetEmail}
+      onChange={(e) => setResetEmail(e.target.value)}
+      required
+      className="login-input"
+      autoComplete="email"
+    />
+  );
+
+  const renderResetPasswordForm = () => {
+    if (resetTokenStatus === 'checking') {
+      return <p className="login-verify-hint">Checking password reset link...</p>;
+    }
+
+    if (resetTokenStatus === 'invalid') {
+      return (
+        <p className="login-verify-hint">
+          {resetTokenMessage || 'Please request a new password reset link.'}
+        </p>
+      );
+    }
+
+    return (
+      <>
+        <input
+          type="password"
+          placeholder="New password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          required
+          minLength={4}
+          className="login-input"
+          autoComplete="new-password"
+        />
+        <input
+          type="password"
+          placeholder="Confirm new password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          required
+          minLength={4}
+          className="login-input"
+          autoComplete="new-password"
+        />
+      </>
+    );
+  };
+
   const getSubmitLabel = () => {
     if (loading) return 'Processing...';
+    if (isResetPassword && resetTokenStatus === 'checking') return 'Checking Link...';
+    if (isForgotPassword) return 'Send Reset Link';
+    if (isResetPassword) return 'Reset Password';
     if (!isRegister) return 'Login';
     return registerStep === 'details' ? 'Send Verification Code' : 'Verify & Create Account';
+  };
+
+  const getTitle = () => {
+    if (isForgotPassword) return 'Forgot Password';
+    if (isResetPassword) return 'Reset Password';
+    if (isRegister) return registerStep === 'verify' ? 'Verify Email' : 'Register';
+    return 'Login';
   };
 
   return (
     <>
       <div className="login-container">
         <div className="login-card">
-          <h2 className="login-title">
-            {isRegister ? (registerStep === 'verify' ? 'Verify Email' : 'Register') : 'Login'}
-          </h2>
+          <h2 className="login-title">{getTitle()}</h2>
           <form onSubmit={handleSubmit} className="login-form">
-            {isRegister ? (
+            {isResetPassword ? (
+              renderResetPasswordForm()
+            ) : isForgotPassword ? (
+              renderForgotPasswordForm()
+            ) : isRegister ? (
               renderRegisterForm()
             ) : (
               <input
@@ -252,7 +450,7 @@ const Login = () => {
                 className="login-input"
               />
             )}
-            {(isRegister && registerStep === 'details') || !isRegister ? (
+            {((isRegister && registerStep === 'details') || (!isRegister && !isForgotPassword && !isResetPassword)) ? (
               <input
                 type="password"
                 placeholder="Password"
@@ -262,16 +460,23 @@ const Login = () => {
                 className="login-input"
               />
             ) : null}
+            {!isRegister && !isForgotPassword && !isResetPassword ? (
+              <button type="button" onClick={showForgotPasswordForm} className="login-forgot">
+                Forgot password?
+              </button>
+            ) : null}
             {error && <p className="login-error">{error}</p>}
             {success && <p className="login-success">{success}</p>}
-            <button type="submit" disabled={loading} className="login-button">
-              {getSubmitLabel()}
-            </button>
+            {!(isResetPassword && resetTokenStatus !== 'valid') ? (
+              <button type="submit" disabled={loading} className="login-button">
+                {getSubmitLabel()}
+              </button>
+            ) : null}
           </form>
           <p className="login-toggle">
-            {isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
-            <span onClick={toggleMode} className="login-link">
-              {isRegister ? 'Login' : 'Register'}
+            {isForgotPassword || isResetPassword ? 'Remember your password?' : isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
+            <span onClick={isForgotPassword || isResetPassword ? showLoginForm : toggleMode} className="login-link">
+              {isForgotPassword || isResetPassword ? 'Login' : isRegister ? 'Login' : 'Register'}
             </span>
           </p>
         </div>
