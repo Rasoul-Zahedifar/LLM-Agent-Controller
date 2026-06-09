@@ -23,24 +23,30 @@ const JourneyModal = ({ onSkip, onStart }) => {
   }
 
   return createPortal(
-    <div className={styles.journey_overlay}>
+    <div className={styles.journey_overlay} role="dialog" aria-modal="true" aria-labelledby="journey-modal-title">
       <div className={styles.journey_modal} ref={modalRef}>
-        <div className={styles.journey_subtitle}>Delta {"\u2022"} Guided Learning</div>
+        <button type="button" className={styles.journey_close} onClick={onSkip} aria-label="Close">
+          {"\u00D7"}
+        </button>
 
-        <h2 className={styles.journey_title}>Ready For A Delicious Learning Journey?</h2>
+        <div className={styles.journey_icon} aria-hidden="true">
+          {"\uD83D\uDE80"}
+        </div>
+
+        <h2 id="journey-modal-title" className={styles.journey_title}>
+          Start your guided journey
+        </h2>
 
         <p className={styles.journey_text}>
-          Explore Control Systems the smart way: videos, quizzes, flashcards, and a personalized
-          LLM Agent whenever you{"\u2019"}re stuck. Click below to begin your guided path.
+          Follow a step-by-step path through Control Systems — videos, quizzes, and AI help when you need it.
         </p>
 
         <div className={styles.journey_buttons}>
-          <button className={styles.journey_btn_secondary} onClick={onSkip}>
-            Maybe later
+          <button type="button" className={styles.journey_btn_secondary} onClick={onSkip}>
+            Not now
           </button>
-
-          <button className={styles.journey_btn_primary} onClick={onStart}>
-            Begin the Journey {"\uD83D\uDE80"}
+          <button type="button" className={styles.journey_btn_primary} onClick={onStart}>
+            Begin journey
           </button>
         </div>
       </div>

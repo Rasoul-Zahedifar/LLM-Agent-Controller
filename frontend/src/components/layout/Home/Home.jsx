@@ -8,7 +8,7 @@ import JourneyKey from "./JourneyKey";
 import JourneyModal from "./JourneyModal";
 import LogoutConfirmModal from "./LogoutConfirmModal";
 import HelpTour from "./HelpTour";
-import useJourney from "./hooks/useJourney";
+import useHomePopups from "./hooks/useHomePopups";
 import useSearch from "./hooks/useSearch";
 import useHelpTour from "./hooks/useHelpTour";
 import fetchInstance from "../../../api/fetchInstance";
@@ -32,6 +32,11 @@ import "./style/LogoutIcon.css";
 import "./style/SearchIcon.css";
 import "./style/SearchDropdown.css";
 import { STORAGE_KEYS } from "../../../constants/constants";
+import {
+  getDailyUnansweredCount,
+  resolveDailyQuestions,
+} from "../DailyQuestion/dailyQuestionService";
+import { clearPopupSession } from "../../../utils/sessionTiming";
 
 import dailyQuestionIcon from "../../../assets/static/appUI/daily-question.png";
 import contentIcon from "../../../assets/static/appUI/content-creation.png";
@@ -42,35 +47,6 @@ import myDiscussionsIcon from "../../../assets/static/appUI/my-dissusion.png";
 import browseDiscussionsIcon from "../../../assets/static/appUI/browse-dissusion.png";
 
 const MOBILE_SIDEBAR_BREAKPOINT = 1000;
-
-function getStoredArray(key) {
-  try {
-    const raw = localStorage.getItem(key);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function getDailyUnansweredCount(username) {
-  if (!username) return 0;
-
-  const today = new Date().toDateString();
-  const dailyQuestions = getStoredArray(`daily_questions_${username}_${today}`);
-  if (!dailyQuestions.length) return 0;
-
-  const answeredSet = new Set(
-    getStoredArray(`answered_questions_${username}`).map((id) => String(id))
-  );
-
-  return dailyQuestions.reduce((count, question) => {
-    if (!question || question.id === undefined || question.id === null) {
-      return count;
-    }
-    return answeredSet.has(String(question.id)) ? count : count + 1;
-  }, 0);
-}
 
 function hasTeacherCourseAccess() {
   try {
@@ -84,7 +60,7 @@ function hasTeacherCourseAccess() {
 
 const Home = () => {
   const navigate = useNavigate();
-  const journey = useJourney();
+  const showJourneyKey = Boolean(localStorage.getItem(STORAGE_KEYS.TOKEN));
 
   const [userScore, setUserScore] = useState(0);
   const [scoreLoading, setScoreLoading] = useState(true);
@@ -92,8 +68,6 @@ const Home = () => {
   const [canAccessTeacherCourses, setCanAccessTeacherCourses] = useState(
     hasTeacherCourseAccess()
   );
-  const [isStreakPopupOpen, setIsStreakPopupOpen] = useState(false);
-  const [isDailyQuestionOpen, setIsDailyQuestionOpen] = useState(false);
   const [isForumCreationOpen, setIsForumCreationOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [avatarEditorRequest, setAvatarEditorRequest] = useState(0);
@@ -108,9 +82,11 @@ const Home = () => {
   const rightSidebarRef = useRef(null);
   const mobileTogglesRef = useRef(null);
   const sidebarStateBeforeHelpRef = useRef(null);
-  const [dailyUnansweredCount, setDailyUnansweredCount] = useState(() =>
-    getDailyUnansweredCount(localStorage.getItem("username") || "Player")
-  );
+  const [dailyUnansweredCount, setDailyUnansweredCount] = useState(0);
+  const [dailyQuestionsReady, setDailyQuestionsReady] = useState(false);
+
+  const popups = useHomePopups({ username, dailyUnansweredCount, dailyQuestionsReady });
+  const { isDailyQuestionOpen } = popups;
 
   const closeCompactSidebars = () => {
     setIsLeftSidebarOpen(false);
@@ -176,7 +152,7 @@ const Home = () => {
     canAccessTeacherCourses,
     onOpenDailyQuestion: () => {
       closeCompactSidebars();
-      setIsDailyQuestionOpen(true);
+      popups.openDailyQuestion();
     },
     onOpenHelpTour: () => help.start(),
     onOpenNotifications: () => {
@@ -358,38 +334,35 @@ const Home = () => {
   }, [isCompactMobile, isDailyQuestionOpen, isForumCreationOpen, isLogoutConfirmOpen]);
 
   useEffect(() => {
-    const refreshDailyCount = () => {
-      setDailyUnansweredCount(getDailyUnansweredCount(username));
+    let cancelled = false;
+    setDailyQuestionsReady(false);
+
+    const syncCount = async () => {
+      const { count } = await resolveDailyQuestions(username);
+      if (cancelled) return;
+      setDailyUnansweredCount(count);
+      setDailyQuestionsReady(true);
     };
 
-    refreshDailyCount();
+    const refreshCount = () => setDailyUnansweredCount(getDailyUnansweredCount(username));
 
-    const onDailyQuestionUpdate = () => refreshDailyCount();
-    const onStorage = (event) => {
-      const key = event?.key || "";
-      if (!key || key.includes(`_${username}`)) {
-        refreshDailyCount();
-      }
-    };
-    const onFocus = () => refreshDailyCount();
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        refreshDailyCount();
-      }
+    syncCount();
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") syncCount();
     };
 
-    window.addEventListener("dailyQuestionAnswered", onDailyQuestionUpdate);
-    window.addEventListener("dailyQuestionClosed", onDailyQuestionUpdate);
-    window.addEventListener("storage", onStorage);
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("dailyQuestionAnswered", refreshCount);
+    window.addEventListener("dailyQuestionClosed", refreshCount);
+    window.addEventListener("focus", syncCount);
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
-      window.removeEventListener("dailyQuestionAnswered", onDailyQuestionUpdate);
-      window.removeEventListener("dailyQuestionClosed", onDailyQuestionUpdate);
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
+      cancelled = true;
+      window.removeEventListener("dailyQuestionAnswered", refreshCount);
+      window.removeEventListener("dailyQuestionClosed", refreshCount);
+      window.removeEventListener("focus", syncCount);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [username]);
 
@@ -399,12 +372,13 @@ const Home = () => {
 
   const confirmLogout = () => {
     setIsLogoutConfirmOpen(false);
+    clearPopupSession();
     localStorage.removeItem("token");
     navigate("/login");
   };
 
   const handleBeginJourney = () => {
-    journey.beginJourney();
+    popups.dismissJourney();
     navigate("/learning?goto=last", { replace: true });
   };
 
@@ -487,9 +461,9 @@ const Home = () => {
             isSearching={search.isSearching}
           />
 
-          {journey.showModal && !isStreakPopupOpen && !isDailyQuestionOpen && (
-            <JourneyModal onSkip={journey.skipJourney} onStart={handleBeginJourney} />
-          )}
+          {popups.showJourneyModal ? (
+            <JourneyModal onSkip={popups.dismissJourney} onStart={handleBeginJourney} />
+          ) : null}
 
           <CardGrid
             disabled={help.active}
@@ -498,7 +472,7 @@ const Home = () => {
             onController={() => navigate("/controller")}
           />
 
-          {journey.showKey ? <JourneyKey onStart={handleBeginJourney} /> : null}
+          {showJourneyKey ? <JourneyKey onStart={handleBeginJourney} /> : null}
         </section>
 
         <aside className={`home-right-sidebar ${isRightSidebarOpen ? "is-open" : ""}`} ref={rightSidebarRef}>
@@ -524,17 +498,8 @@ const Home = () => {
                   <FeedbackButton onClick={() => navigate("/feedback")} />
                   <HelpButton onClick={help.start} />
                   <NotificationBar
-                    onStreakPopupOpen={() => setIsStreakPopupOpen(true)}
-                    onStreakPopupClose={() => {
-                      setIsStreakPopupOpen(false);
-                      const today = new Date().toDateString();
-                      const lastShownDate = localStorage.getItem(`daily_question_shown_${username}`);
-
-                      if (lastShownDate !== today) {
-                        setIsDailyQuestionOpen(true);
-                        localStorage.setItem(`daily_question_shown_${username}`, today);
-                      }
-                    }}
+                    onStreakPopupOpen={popups.onStreakOpen}
+                    onStreakPopupClose={popups.onStreakClose}
                   />
                 </div>
               </div>
@@ -546,7 +511,7 @@ const Home = () => {
                 <div className="home-quick-actions-grid">
                   <button
                     className="home-side-action home-side-action--tile daily-question-action"
-                    onClick={() => setIsDailyQuestionOpen(true)}
+                    onClick={popups.openDailyQuestion}
                     aria-label="Daily Question"
                   >
                     {dailyUnansweredCount > 0 ? (
@@ -649,7 +614,7 @@ const Home = () => {
 
       <DailyQuestion
         isOpen={isDailyQuestionOpen}
-        onClose={() => setIsDailyQuestionOpen(false)}
+        onClose={popups.closeDailyQuestion}
         username={username}
         onScoreUpdate={async () => {
           try {

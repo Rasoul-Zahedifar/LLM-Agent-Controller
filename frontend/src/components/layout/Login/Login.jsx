@@ -320,6 +320,9 @@ const Login = () => {
 
         const user = profileResponse.data;
         localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(user));
+        if (user.username) {
+          localStorage.setItem('username', user.username);
+        }
 
         if (!user.grade_level) {
           setShowOnboarding(true);
