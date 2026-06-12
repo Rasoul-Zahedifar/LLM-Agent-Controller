@@ -30,6 +30,33 @@
   --card-bg: #1b263b;
   --card-hover: #253554;
   --border-radius: 12px;
+
+  /* LLM Agent Controller Chat*/
+  --ctrl-bg-a: #020617;
+  --ctrl-bg-b: #030b1f;
+  --ctrl-bg-c: #060f2d;
+  --ctrl-page: #0d1b2a;
+  --ctrl-panel: #1b263b;
+  --ctrl-panel-hover: #253554;
+  --ctrl-surface: #253554;
+  --ctrl-surface-hover: #334155;
+  --ctrl-stroke: rgba(148, 163, 184, 0.34);
+  --ctrl-text-primary: #eef2ff;
+  --ctrl-text-muted: #bfdbfe;
+  --ctrl-text-subtle: #94a3b8;
+  --ctrl-accent-a: #60a5fa;
+  --ctrl-accent-b: #4f46e5;
+  --ctrl-accent-c: #a78bfa;
+  --ctrl-accent-hover: #6366f1;
+  --ctrl-accent-gradient: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #60a5fa 100%);
+  --ctrl-cta-gradient: linear-gradient(90deg, #22d3ee, #a78bfa);
+  --ctrl-danger: #ef4444;
+  --ctrl-danger-hover: #f87171;
+  --ctrl-input-bg: rgba(15, 23, 42, 0.72);
+  --ctrl-input-border: rgba(148, 163, 184, 0.34);
+  --ctrl-table-bg: rgba(15, 23, 42, 0.6);
+  --ctrl-table-border: rgba(148, 163, 184, 0.3);
+  --ctrl-table-header: rgba(30, 41, 59, 0.8);
 }
 
 body {

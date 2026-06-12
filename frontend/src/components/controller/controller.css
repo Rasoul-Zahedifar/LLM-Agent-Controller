@@ -7,7 +7,12 @@
   flex-direction: row;
   height: 100dvh;
   width: 100vw;
-  background-color: #f4f5f7;
+  font-family: "Poppins", Arial, sans-serif;
+  color: var(--ctrl-text-primary);
+  background:
+    radial-gradient(1200px circle at -12% -25%, rgba(56, 189, 248, 0.14), transparent 55%),
+    radial-gradient(1100px circle at 120% -15%, rgba(167, 139, 250, 0.12), transparent 54%),
+    linear-gradient(145deg, var(--ctrl-bg-a) 0%, var(--ctrl-bg-b) 45%, var(--ctrl-bg-c) 100%);
   overflow: hidden;
 }
 
@@ -18,8 +23,9 @@
   top: 0;
   width: 300px;
   height: 100dvh;
-  background-color: #1a1a1a;
-  color: #fff;
+  background-color: var(--ctrl-panel);
+  color: var(--ctrl-text-primary);
+  border-right: 1px solid var(--ctrl-stroke);
   overflow: hidden;
   transition: transform .28s cubic-bezier(0.4,0,0.2,1), opacity .18s ease;
   z-index: 50;
@@ -50,15 +56,15 @@
   overflow: hidden;
 }
 
-/* COLLAPSED CHATGPT STYLE BAR */
+/* COLLAPSED BAR */
 .controller-sidebar-collapsed {
   position: fixed;
   left: 0;
   top: 0;
   width: 56px;
   height: 100dvh;
-  background: #1a1a1a;
-  border-right: 1px solid #2a2a2a;
+  background: var(--ctrl-panel);
+  border-right: 1px solid var(--ctrl-stroke);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -73,13 +79,24 @@
   align-items: center;
 }
 
+.sidebar-top .icon-btn {
+  border: 1px solid var(--ctrl-stroke);
+  background: radial-gradient(circle at 10% 0, rgba(30, 41, 59, 0.42), rgba(2, 6, 23, 0.28));
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35);
+}
+
+.sidebar-top .icon-btn:hover {
+  border-color: rgba(96, 165, 250, 0.45);
+  transform: translateY(-1px);
+}
+
 .icon-btn {
   width: 38px;
   height: 38px;
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: #ddd;
+  color: var(--ctrl-text-muted);
   font-size: 18px;
   cursor: pointer;
   transition: 0.15s;
@@ -91,81 +108,101 @@
 }
 
 .icon-btn:hover {
-  background: #2a2a2a;
-  color: #fff;
+  background: var(--ctrl-panel-hover);
+  color: var(--ctrl-text-primary);
 }
 
 .back-btn {
   font-size: 20px;
-  transform: translateX(1px); /* micro center fix */
+  transform: translateX(1px);
 }
 
 .back-menu-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: transparent;
-  color: #ddd;
+  padding: 10px 16px;
+  border-radius: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(145deg, var(--teal-1), var(--teal-2));
+  color: #fff;
   text-decoration: none;
   font-size: 14px;
-  transition: 0.18s;
-  border: none;
+  font-weight: 600;
   cursor: pointer;
-
-  /* remove browser focus/active styling */
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   outline: none;
-  box-shadow: none;
 }
 
 .back-menu-btn:hover {
-  background: #2a2a2a;
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 20px rgba(42, 157, 143, 0.3);
   color: #fff;
 }
 
-/* remove focus and active box */
 .back-menu-btn:focus,
 .back-menu-btn:active {
   outline: none !important;
-  box-shadow: none !important;
+}
+
+.back-menu-btn:focus-visible {
+  outline: 2px solid rgba(125, 211, 252, 0.92) !important;
+  outline-offset: 2px;
+}
+
+.controller-sidebar-collapsed .icon-btn {
+  border: 1px solid var(--ctrl-stroke);
+  background: radial-gradient(circle at 10% 0, rgba(30, 41, 59, 0.42), rgba(2, 6, 23, 0.28));
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35);
+}
+
+.controller-sidebar-collapsed .icon-btn:hover {
+  border-color: rgba(96, 165, 250, 0.45);
+  transform: translateY(-1px);
+}
+
+.controller-sidebar-collapsed a.icon-btn:hover {
+  color: var(--ctrl-text-primary);
 }
 
 .controller-select {
   padding: 10px;
   border-radius: 8px;
-  border: none;
-  background-color: #2c2c2c;
-  color: #fff;
+  border: 1px solid var(--ctrl-stroke);
+  background-color: var(--ctrl-surface);
+  color: var(--ctrl-text-primary);
   font-size: 14px;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .controller-select:focus {
   outline: none;
-  background-color: #3a3a3a;
+  background-color: var(--ctrl-surface-hover);
+  border-color: rgba(96, 165, 250, 0.45);
 }
 
 .controller-slider {
   width: 100%;
   cursor: pointer;
-  accent-color: #6200ea;
+  accent-color: var(--ctrl-accent-b);
 }
 
 .controller-button {
   padding: 10px;
   border: none;
   border-radius: 8px;
-  background-color: #6200ea;
+  background: var(--ctrl-accent-gradient);
   color: #fff;
   font-size: 14px;
   cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+  transition: filter 0.3s ease, transform 0.2s ease;
 }
 
 .controller-button:hover {
-  background-color: #7f39fb;
+  filter: brightness(1.1);
   transform: translateY(-2px);
 }
 
@@ -191,33 +228,34 @@
 .controller-session-item button {
   flex: 1;
   padding: 10px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 8px;
-  background-color: #2c2c2c;
-  color: #fff;
+  background-color: var(--ctrl-surface);
+  color: var(--ctrl-text-primary);
   font-size: 14px;
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .controller-session-item button:hover {
-  background-color: #3a3a3a;
+  background-color: var(--ctrl-surface-hover);
 }
 
 .controller-session-item.active button {
-  background-color: #6200ea;
+  background: var(--ctrl-accent-gradient);
+  border-color: rgba(96, 165, 250, 0.35);
 }
 
 .controller-session-item button:last-child {
   flex: 0;
-  background-color: #ff4d4f;
+  background-color: var(--ctrl-danger);
   padding: 8px;
   font-size: 12px;
 }
 
 .controller-session-item button:last-child:hover {
-  background-color: #ff7875;
+  background-color: var(--ctrl-danger-hover);
 }
 
 .controller-main {
@@ -228,7 +266,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background-color: #fff;
+  background-color: var(--ctrl-page);
   overflow: hidden;
   height: 100%;
 }
@@ -256,13 +294,16 @@
 
 .controller-main .message_input {
   box-sizing: border-box;
-  background: #fff;
+  background: var(--ctrl-input-bg);
+  border: 1px solid var(--ctrl-input-border);
   width: 100%;
   height: 48px;
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 22px rgba(2, 6, 23, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-radius: 160px;
   padding: 0 8px;
   gap: 4px;
@@ -274,6 +315,12 @@
   border: none;
   outline: none;
   font-size: 16px;
+  color: var(--ctrl-text-primary);
+  background: transparent;
+}
+
+.controller-main .controller-input::placeholder {
+  color: var(--ctrl-text-subtle);
 }
 
 .controller-main .controller-input:disabled {
@@ -288,7 +335,7 @@
   padding: 0;
   flex-shrink: 0;
   margin: 0;
-  color: #1a1a1a;
+  color: var(--ctrl-text-muted);
   cursor: pointer;
   width: 36px;
   height: 36px;
@@ -305,18 +352,20 @@
 }
 
 .controller-main .message_input button:hover {
-  background: #f4f4f4;
+  background: var(--ctrl-surface);
+  color: var(--ctrl-text-primary);
 }
 
 .controller-main .message_input .controller-send {
   margin-left: 4px;
-  background-color: #6200ea;
+  background: var(--ctrl-accent-gradient);
   color: #fff;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+  transition: filter 0.3s ease, transform 0.2s ease;
 }
 
 .controller-main .message_input .controller-send:hover {
-  background-color: #7f39fb;
+  filter: brightness(1.1);
+  background: var(--ctrl-accent-gradient);
 }
 
 .controller-main .message_input .spin {
@@ -357,18 +406,12 @@
   max-width: 840px;
   padding-top: 32px;
   padding-bottom: 72px;
-
-  /* center */
   margin: 0 auto;
-
-  /* side breathing room */
   padding-left: 20px;
   padding-right: 20px;
-
   width: 100%;
 }
 
-/* mobile spacing */
 @media (max-width: 700px) {
   .messages_container .messages-list {
     padding-left: 16px;
@@ -378,6 +421,7 @@
 
 .messages_container .messages-empty {
   text-align: center;
+  color: var(--ctrl-text-subtle);
 }
 
 .controller-message {
@@ -393,17 +437,47 @@
   border-radius: 12px;
   max-width: 60%;
   width: fit-content;
-  background-color: #6200ea;
+  background: var(--ctrl-accent-gradient);
   color: #fff;
   margin-left: auto;
   border-bottom-right-radius: 4px;
 }
 
 .controller-message.assistant {
-  color: #333;
+  color: #e2e8f0;
   width: 100%;
   max-width: 100%;
   border-bottom-left-radius: 4px;
+}
+
+.controller-sidebar label {
+  color: var(--ctrl-text-subtle);
+  font-size: 12px;
+}
+
+.controller-message.assistant a {
+  color: var(--ctrl-accent-a);
+}
+
+.controller-message.assistant code {
+  background: var(--ctrl-surface);
+  color: var(--ctrl-text-muted);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.controller-message.assistant pre {
+  background: var(--ctrl-surface);
+  border: 1px solid var(--ctrl-stroke);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.controller-message.assistant pre code {
+  background: transparent;
+  padding: 0;
 }
 
 .controller-message .image-container {
@@ -420,20 +494,22 @@
 .controller-app table {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid #d1d5db;
-  background-color: #ffffff;
+  border: 1px solid var(--ctrl-table-border);
+  background-color: var(--ctrl-table-bg);
+  color: var(--ctrl-text-primary);
 }
 
 .controller-app th {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--ctrl-table-border);
   padding: 0.5rem 0.75rem;
-  background-color: #f3f4f6;
+  background-color: var(--ctrl-table-header);
   text-align: left;
   font-weight: 600;
+  color: var(--ctrl-text-muted);
 }
 
 .controller-app td {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--ctrl-table-border);
   padding: 0.5rem 0.75rem;
   vertical-align: top;
 }
@@ -442,13 +518,11 @@
   text-align: center;
 }
 
-/* shift chat when sidebar open */
 .controller-sidebar.open ~ .controller-main {
   margin-left: 300px;
   transition: margin-left .28s cubic-bezier(0.4,0,0.2,1);
 }
 
-/* full width when closed */
 .controller-sidebar.closed ~ .controller-main {
   margin-left: 0;
 }
