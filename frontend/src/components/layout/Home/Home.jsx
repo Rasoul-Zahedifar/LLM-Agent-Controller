@@ -14,14 +14,10 @@ import useHelpTour from "./hooks/useHelpTour";
 import fetchInstance from "../../../api/fetchInstance";
 import UserRankDisplay from "../../common/UserRankDisplay";
 import LeaderboardTable from "../../common/LeaderboardTable";
-import NotificationBar from "../Notifications/NotificationBar";
 import ForumCreation from "../Notifications/ForumCreation";
 import DailyQuestion from "../DailyQuestion/DailyQuestion";
 import FloatingChatBot from "../FloatingChatBot/FloatingChatBot";
-import SearchMenu from "./BottomBar/SearchMenu";
-import HelpButton from "./BottomBar/HelpButton";
-import FeedbackButton from "./BottomBar/FeedbackButton";
-import logoutIcon from "../../../assets/static/appUI/logout.png";
+import HomeHeaderToolbar from "./Header/HomeHeaderToolbar";
 import "./style/Home.css";
 import "./style/CardsContainer.css";
 import "./style/FeedbackIcon.css";
@@ -31,7 +27,7 @@ import "./style/JourneyIcon.css";
 import "./style/LogoutIcon.css";
 import "./style/SearchIcon.css";
 import "./style/SearchDropdown.css";
-import { STORAGE_KEYS } from "../../../constants/constants";
+import { STORAGE_KEYS, ROUTES, clearUserSession } from "../../../constants/constants";
 
 import dailyQuestionIcon from "../../../assets/static/appUI/daily-question.png";
 import contentIcon from "../../../assets/static/appUI/content-creation.png";
@@ -399,7 +395,7 @@ const Home = () => {
 
   const confirmLogout = () => {
     setIsLogoutConfirmOpen(false);
-    localStorage.removeItem("token");
+    clearUserSession();
     navigate("/login");
   };
 
@@ -506,32 +502,27 @@ const Home = () => {
                 ×
               </button>
             ) : null}
-            <div className="home-header-right-controls">
-              <div className="home-header-action-group">
-                <div className="home-header-actions">
-                  <button className="bottom-icon bottom-icon-logout home-header-logout" onClick={handleLogout}>
-                    <img src={logoutIcon} alt="Logout" className="bottom-icon-img" />
-                    <span className="hover-text">Logout</span>
-                  </button>
-                  <SearchMenu {...search} />
-                  <FeedbackButton onClick={() => navigate("/feedback")} />
-                  <HelpButton onClick={help.start} />
-                  <NotificationBar
-                    onStreakPopupOpen={() => setIsStreakPopupOpen(true)}
-                    onStreakPopupClose={() => {
-                      setIsStreakPopupOpen(false);
-                      const today = new Date().toDateString();
-                      const lastShownDate = localStorage.getItem(`daily_question_shown_${username}`);
+            <HomeHeaderToolbar
+              username={username}
+              onProfile={() => navigate(ROUTES.PROFILE)}
+              onLogout={handleLogout}
+              search={search}
+              onFeedback={() => navigate("/feedback")}
+              onHelp={help.start}
+              notificationBarProps={{
+                onStreakPopupOpen: () => setIsStreakPopupOpen(true),
+                onStreakPopupClose: () => {
+                  setIsStreakPopupOpen(false);
+                  const today = new Date().toDateString();
+                  const lastShownDate = localStorage.getItem(`daily_question_shown_${username}`);
 
-                      if (lastShownDate !== today) {
-                        setIsDailyQuestionOpen(true);
-                        localStorage.setItem(`daily_question_shown_${username}`, today);
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
+                  if (lastShownDate !== today) {
+                    setIsDailyQuestionOpen(true);
+                    localStorage.setItem(`daily_question_shown_${username}`, today);
+                  }
+                },
+              }}
+            />
             <div className="home-sidebar-scroll">
               <div className="home-sidebar-section home-quick-actions-section">
                 <div className="home-sidebar-section-title">Quick Actions</div>

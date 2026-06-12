@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import searchIcon from "../../../../assets/static/appUI/icons-search.png";
 
-const SearchMenu = ({ query, setQuery, submit, close, open, isOpen, response }) => {
+const SearchMenu = ({ query, setQuery, submit, close, open, isOpen, response, hideTrigger = false }) => {
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
 
@@ -24,11 +24,13 @@ const SearchMenu = ({ query, setQuery, submit, close, open, isOpen, response }) 
   }, [isOpen, close]);
 
   return (
-    <div className="search-wrapper">
-      <button className="bottom-icon bottom-icon-search" onClick={open}>
-        <img src={searchIcon} alt="Search" className="bottom-icon-img" />
-        <span className="hover-text">Course Search</span>
-      </button>
+    <div className={`search-wrapper ${hideTrigger ? 'search-wrapper--headless' : ''}`}>
+      {!hideTrigger ? (
+        <button className="bottom-icon bottom-icon-search" onClick={open} data-tour="search-trigger">
+          <img src={searchIcon} alt="Search" className="bottom-icon-img" />
+          <span className="hover-text">Course Search</span>
+        </button>
+      ) : null}
 
       {isOpen && (
         <div className="search-dropdown" ref={dropdownRef}>

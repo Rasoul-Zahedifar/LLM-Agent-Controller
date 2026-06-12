@@ -100,31 +100,17 @@ const useHelpTour = (config = false) => {
 
   const rightSidebarHeaderSteps = [
     {
-      title: "Logout",
-      description: "Sign out of your account securely from here.",
+      title: "Account Menu",
+      description: "Open your account menu to view your profile or sign out.",
       position: "left",
-      getElement: () => document.querySelector(".bottom-icon-logout"),
+      getElement: () => document.querySelector('[data-tour="account-menu"]'),
       beforeShow: prepareRightSidebar,
     },
     {
-      title: "Course Search",
-      description: "Find courses quickly by typing your learning goal.",
+      title: "More Menu",
+      description: "Access course search, feedback, and the help tour from here.",
       position: "left",
-      getElement: () => document.querySelector(".bottom-icon-search"),
-      beforeShow: prepareRightSidebar,
-    },
-    {
-      title: "Feedback",
-      description: "Send product feedback to help improve the platform.",
-      position: "left",
-      getElement: () => document.querySelector(".bottom-icon-feedback"),
-      beforeShow: prepareRightSidebar,
-    },
-    {
-      title: "Help Tour",
-      description: "Use this button anytime to restart the full guided tour.",
-      position: "left",
-      getElement: () => document.querySelector(".bottom-icon-help"),
+      getElement: () => document.querySelector('[data-tour="more-menu"]'),
       beforeShow: prepareRightSidebar,
     },
     {

@@ -153,9 +153,35 @@ def get_user_profile(db: Session = Depends(get_db), current_user: str = Depends(
         "enable_course_reminders": db_prefs.enable_course_reminders if db_prefs else True,
         "course_reminder_frequency": db_prefs.course_reminder_frequency if db_prefs else 3,
         "enable_community_notifications": db_prefs.enable_community_notifications if db_prefs else True,
+        "created_at": db_user.created_at.isoformat() if db_user.created_at else None,
+        "has_avatar": bool(db_user.avatar_image),
+        "score": db_user.score or 0,
+        "current_streak": db_user.current_streak or 0,
     }
 
     return user_data
+
+
+@router.post("/user/change-password")
+def change_user_password(
+    payload: schemas.PasswordChangeRequest,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(auth.get_current_active_user),
+):
+    if len(payload.new_password) < 4:
+        raise HTTPException(status_code=400, detail="New password must be at least 4 characters")
+
+    db_user = db.query(models.User).filter(models.User.username == current_user).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    if not auth.verify_password(payload.current_password, db_user.hashed_password):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+
+    db_user.hashed_password = auth.get_password_hash(payload.new_password)
+    db.commit()
+
+    return {"message": "Password updated successfully"}
 
 
 @router.put("/user/profile")
@@ -221,6 +247,10 @@ def update_user_profile(
         "enable_course_reminders": db_prefs.enable_course_reminders,
         "course_reminder_frequency": db_prefs.course_reminder_frequency,
         "enable_community_notifications": db_prefs.enable_community_notifications,
+        "created_at": db_user.created_at.isoformat() if db_user.created_at else None,
+        "has_avatar": bool(db_user.avatar_image),
+        "score": db_user.score or 0,
+        "current_streak": db_user.current_streak or 0,
     }
 
     return user_data

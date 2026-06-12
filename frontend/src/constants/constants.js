@@ -271,6 +271,7 @@ export const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif'];
 export const ROUTES = {
   LOGIN: '/login',
   HOME: '/',
+  PROFILE: '/profile',
   CONTROLLER: '/controller',
 };
 
@@ -278,6 +279,13 @@ export const ROUTES = {
 export const STORAGE_KEYS = {
   TOKEN: 'token',
   USER_PROFILE: 'userProfile',
+  USERNAME: 'username',
   LAST_CONTROLLER_RATING: 'lastControllerRating',
+};
+
+export const clearUserSession = () => {
+  localStorage.removeItem(STORAGE_KEYS.TOKEN);
+  localStorage.removeItem(STORAGE_KEYS.USER_PROFILE);
+  localStorage.removeItem(STORAGE_KEYS.USERNAME);
 };
 
