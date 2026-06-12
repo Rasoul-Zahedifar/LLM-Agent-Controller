@@ -39,7 +39,7 @@ const CardGrid = ({
         key: "controller",
         cardClass: "controller",
         stage: "Stage 03",
-        label: "LLM-Agent-Controller",
+        label: "DelTA",
         description: "Solve, reason, and iterate with your AI tutor.",
         icon: controllerIcon,
         onOpen: onController,
