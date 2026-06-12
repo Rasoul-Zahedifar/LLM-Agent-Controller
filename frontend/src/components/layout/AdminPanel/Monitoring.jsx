@@ -1,6 +1,7 @@
 // frontend/src/components/layout/AdminPanel/Monitoring.jsx
 import React, { useState, useEffect } from 'react';
-import { API_BASE_URL, ONBOARDING_COURSES, ALL_INTERESTS } from '../../../constants/constants';
+import { API_BASE_URL } from '../../../constants/api.constants';
+import { ONBOARDING_COURSES, ALL_INTERESTS } from '../../../constants/onboarding.constants';
 import './style/Monitoring.css';
 
 const Monitoring = () => {

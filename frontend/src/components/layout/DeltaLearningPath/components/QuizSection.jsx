@@ -4,7 +4,8 @@ import useFetchJson from "../../../../hooks/useFetchJson";
 import fetchInstance from "../../../../api/fetchInstance";
 import MathHtml from "../../../common/MathHtml";
 import { typesetMathInElement } from "../../../../utils/mathJaxDom";
-import { API_BASE_URL, STORAGE_KEYS } from "../../../../constants/constants";
+import { API_BASE_URL } from "../../../../constants/api.constants";
+import { STORAGE_KEYS } from "../../../../constants/storage.constants";
 import {
   getClientLocaleTimezone,
   normalizePerQuestionFeedback,

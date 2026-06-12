@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import fetchInstance from '../../../api/fetchInstance';
-import { STORAGE_KEYS } from '../../../constants/constants';
+import { STORAGE_KEYS } from '../../../constants/storage.constants';
 import DailyStreakPopup from './DailyStreakPopup';
 import NotificationSettings from './NotificationSettings';
 import './style/NotificationBar.css';

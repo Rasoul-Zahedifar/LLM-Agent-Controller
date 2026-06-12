@@ -1,7 +1,7 @@
 // frontend/src/components/layout/Home/hooks/useJourney.js
 
 import { useEffect, useState } from "react";
-import { STORAGE_KEYS } from "../../../../constants/constants";
+import { STORAGE_KEYS } from "../../../../constants/storage.constants";
 import fetchInstance from "../../../../api/fetchInstance";
 
 const useJourney = () => {

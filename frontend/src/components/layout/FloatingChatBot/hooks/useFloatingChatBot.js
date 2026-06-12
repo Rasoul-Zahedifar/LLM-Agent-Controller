@@ -13,10 +13,10 @@ import {
   INITIAL_FONT_SIZE,
   DRAG_THRESHOLD,
   SHAKE_THRESHOLD,
-  API_BASE_URL,
-  MATHJAX_CDN_URL,
-  STORAGE_KEYS,
-} from "../../../../constants/constants";
+} from "../../../../constants/chatbot.constants";
+import { API_BASE_URL } from "../../../../constants/api.constants";
+import { MATHJAX_CDN_URL } from "../../../../constants/mathjax.constants";
+import { STORAGE_KEYS } from "../../../../constants/storage.constants";
 
 const CHATBOT_ASK_EVENT = "floating-chatbot:ask";
 const CHATBOT_CLEAR_EVENT = "floating-chatbot:clear";

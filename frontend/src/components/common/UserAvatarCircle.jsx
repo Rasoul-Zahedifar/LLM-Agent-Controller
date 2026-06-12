@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { API_BASE_URL, STORAGE_KEYS } from '../../constants/constants';
+import { API_BASE_URL } from '../../constants/api.constants';
+import { STORAGE_KEYS } from '../../constants/storage.constants';
 import './UserAvatarCircle.css';
 
 const PREVIEW_SIZE = 220; // px, matches crop logic (150px) scaled up

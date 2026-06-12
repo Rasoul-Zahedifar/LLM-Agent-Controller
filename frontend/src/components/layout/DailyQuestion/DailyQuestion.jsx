@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import fetchInstance from '../../../api/fetchInstance';
-import { API_BASE_URL } from '../../../constants/constants';
+import { API_BASE_URL } from '../../../constants/api.constants';
 import {
   buildLocksFromQuizScores,
   fetchJourneyLessons,

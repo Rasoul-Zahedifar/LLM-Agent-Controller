@@ -1,6 +1,6 @@
 // frontend/src/components/layout/AdminPanel/QuestionBankHub.jsx
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { API_BASE_URL } from "../../../constants/constants";
+import { API_BASE_URL } from "../../../constants/api.constants";
 import MathHtml from "../../common/MathHtml";
 import { getJourneyLessonDisplayTitle } from "../DeltaLearningPath/config/lessonDisplayTitle";
 import "./style/QuestionBankHub.css";

@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { API_BASE_URL, STORAGE_KEYS, MAX_IMAGE_SIZE, ALLOWED_IMAGE_TYPES } from '../../constants/constants';
+import { API_BASE_URL } from '../../constants/api.constants';
+import { STORAGE_KEYS } from '../../constants/storage.constants';
+import { MAX_IMAGE_SIZE, ALLOWED_IMAGE_TYPES } from '../../constants/upload.constants';
 import './UserRankDisplay.css';
 
 const AVATAR_PALETTES = [

@@ -21,7 +21,8 @@ import {
 } from "./config/lessonStudyLinks";
 import { VIDEO_URLS } from "./config/videoConfig";
 import { suggestedVideos } from "./config/suggestedVideoConfig";
-import { STORAGE_KEYS, DEFAULT_MALE_AVATAR, DEFAULT_FEMALE_AVATAR } from "../../../constants/constants";
+import { STORAGE_KEYS } from "../../../constants/storage.constants";
+import { DEFAULT_MALE_AVATAR, DEFAULT_FEMALE_AVATAR } from "../../../constants/onboarding.constants";
 
 import Sidebar from "./components/Sidebar";
 import JourneyLessonOrchestrator from "./components/JourneyLessonOrchestrator";

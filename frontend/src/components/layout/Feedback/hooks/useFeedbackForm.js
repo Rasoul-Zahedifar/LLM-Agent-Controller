@@ -1,7 +1,9 @@
 // frontend/src/components/layout/Feedback/hooks/useFeedbackForm.js
 
 import { useState } from "react";
-import { API_BASE_URL, MAX_IMAGE_SIZE, ALLOWED_IMAGE_TYPES, STORAGE_KEYS } from "../../../../constants/constants";
+import { API_BASE_URL } from "../../../../constants/api.constants";
+import { STORAGE_KEYS } from "../../../../constants/storage.constants";
+import { MAX_IMAGE_SIZE, ALLOWED_IMAGE_TYPES } from "../../../../constants/upload.constants";
 
 const useFeedbackForm = (navigate) => {
   const [status, setStatus] = useState(null);

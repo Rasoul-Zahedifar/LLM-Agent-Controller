@@ -27,7 +27,9 @@ import ForumDiscussion from './components/layout/Notifications/ForumDiscussion';
 import ContentCreation from './components/layout/ContentCreation/ContentCreation';
 import TeacherCourses from './components/layout/TeacherStudent/TeacherCourses';
 import TeacherStudentCommunication from './components/layout/TeacherStudent/TeacherStudentCommunication';
-import { STORAGE_KEYS, ROUTES, API_BASE_URL } from './constants/constants';
+import { API_BASE_URL } from './constants/api.constants';
+import { ROUTES } from './constants/routes.constants';
+import { STORAGE_KEYS } from './constants/storage.constants';
 import AppLoadingScreen from './components/common/AppLoadingScreen';
 
 // Simple ProtectedRoute component to check for auth token

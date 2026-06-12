@@ -1,6 +1,6 @@
 // frontend/src/components/layout/DeltaLearningPath/config/lessonConfig.js
 
-import { LESSONS as STATIC_LESSONS } from "../../../../constants/constants";
+import { LESSONS as STATIC_LESSONS } from "../../../../constants/learningPath.constants";
 
 export const LESSONS = STATIC_LESSONS.map((lesson) => ({
   ...lesson,

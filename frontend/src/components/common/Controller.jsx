@@ -5,7 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import '../../assets/style/main.css';
 import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
-import { API_BASE_URL, DEFAULT_MODEL, DEFAULT_TEMPERATURE, LLM_MODELS } from '../../constants/constants';
+import { API_BASE_URL } from '../../constants/api.constants';
+import { DEFAULT_MODEL, DEFAULT_TEMPERATURE, LLM_MODELS } from '../../constants/llm.constants';
 
 const api = axios.create({
   baseURL: API_BASE_URL // Point to the backend server

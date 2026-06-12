@@ -4,7 +4,9 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import './Login.css'; 
 import OnboardingFlow from '../../onboarding/OnboardingFlow';
-import { API_BASE_URL, STORAGE_KEYS, ROUTES } from '../../../constants/constants';
+import { API_BASE_URL } from '../../../constants/api.constants';
+import { ROUTES } from '../../../constants/routes.constants';
+import { STORAGE_KEYS } from '../../../constants/storage.constants';
 
 const Login = () => {
   const [identifier, setIdentifier] = useState('');

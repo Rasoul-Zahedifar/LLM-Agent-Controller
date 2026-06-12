@@ -31,7 +31,7 @@ import "./style/JourneyIcon.css";
 import "./style/LogoutIcon.css";
 import "./style/SearchIcon.css";
 import "./style/SearchDropdown.css";
-import { STORAGE_KEYS } from "../../../constants/constants";
+import { STORAGE_KEYS } from "../../../constants/storage.constants";
 
 import dailyQuestionIcon from "../../../assets/static/appUI/daily-question.png";
 import contentIcon from "../../../assets/static/appUI/content-creation.png";

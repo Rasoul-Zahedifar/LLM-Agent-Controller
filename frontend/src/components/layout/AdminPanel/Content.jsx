@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { API_BASE_URL } from '../../../constants/constants';
+import { API_BASE_URL } from '../../../constants/api.constants';
 import { MarkdownRenderer } from '../../common/MarkdownRenderer';
 import './style/Content.css';
 

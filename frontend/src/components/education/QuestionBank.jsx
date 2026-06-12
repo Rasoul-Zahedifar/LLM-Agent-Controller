@@ -3,7 +3,7 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import useFetchJson from '../../hooks/useFetchJson';
-import { API_BASE_URL } from '../../constants/constants';
+import { API_BASE_URL } from '../../constants/api.constants';
 import { PageDataContext } from '../../PageDataContext';
 import MathHtml from '../common/MathHtml';
 import { typesetMathInElement } from '../../utils/mathJaxDom';
