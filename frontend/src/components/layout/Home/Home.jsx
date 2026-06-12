@@ -92,7 +92,6 @@ const Home = () => {
   const [isDailyQuestionOpen, setIsDailyQuestionOpen] = useState(false);
   const [isForumCreationOpen, setIsForumCreationOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
-  const [avatarEditorRequest, setAvatarEditorRequest] = useState(0);
   const [isCompactMobile, setIsCompactMobile] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -192,10 +191,7 @@ const Home = () => {
       }
     },
     onOpenChangePicture: () => {
-      if (isCompactMobile) {
-        openLeftSidebar();
-      }
-      setAvatarEditorRequest((prev) => prev + 1);
+      navigate(ROUTES.PROFILE);
     },
     onOpenLogout: () => {
       if (isCompactMobile) {
@@ -458,7 +454,6 @@ const Home = () => {
               score={userScore}
               loading={scoreLoading}
               username={username}
-              openAvatarEditorRequest={avatarEditorRequest}
             />
             <div className="home-left-coming-soon" aria-label="Coming soon">
               <span className="home-left-coming-soon-kicker">Update</span>
