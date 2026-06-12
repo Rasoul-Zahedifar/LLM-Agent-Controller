@@ -1,14 +1,12 @@
 // frontend/src/components/layout/Home/Header/HomeAccountMenu.jsx
 
 import React, { useEffect, useRef, useState } from 'react';
-import { getInitialAvatarColors } from './homeAvatarColors';
+import UserAvatarThumb from '../../../common/UserAvatarThumb';
 
 const HomeAccountMenu = ({ username = 'User', onProfile, onLogout }) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const displayName = username || 'User';
-  const initial = (displayName[0] || '?').toUpperCase();
-  const colors = getInitialAvatarColors(displayName);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -51,17 +49,7 @@ const HomeAccountMenu = ({ username = 'User', onProfile, onLogout }) => {
         aria-haspopup="menu"
         data-tour="account-menu"
       >
-        <span
-          className="home-account-avatar"
-          style={{
-            background: colors.bg,
-            borderColor: colors.border,
-            color: colors.text,
-          }}
-          aria-hidden="true"
-        >
-          {initial}
-        </span>
+        <UserAvatarThumb username={displayName} size={28} className="home-account-avatar" />
         <span className="home-account-name">{displayName}</span>
         <span className="home-account-chevron" aria-hidden="true">{open ? '▴' : '▾'}</span>
       </button>

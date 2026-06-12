@@ -1,4 +1,4 @@
-// frontend/src/components/layout/Home/Header/homeAvatarColors.js
+// frontend/src/utils/avatarColors.js
 
 const AVATAR_PALETTES = [
   { bg: 'linear-gradient(135deg, #0f172a, #1d4ed8)', border: 'rgba(129, 140, 248, 0.9)', text: '#e0f2fe' },
