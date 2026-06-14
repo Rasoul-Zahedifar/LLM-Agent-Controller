@@ -6,7 +6,7 @@ APP_DIR="/root/application/LLM-Agent-Controller"
 FRONTEND_DIR="$APP_DIR/frontend"
 BACKEND_DIR="$APP_DIR/backend"
 VENV="$APP_DIR/venv/bin/activate"
-SERVICE="delta4u"
+SERVICE="n1edtech"
 
 # Colors
 GREEN='\033[0;32m'
@@ -20,7 +20,7 @@ error() { echo -e "${RED}[✘] $1${NC}"; exit 1; }
 
 echo ""
 echo "======================================="
-echo "       Delta4U Deploy Script"
+echo "       N1EDTech Deploy Script"
 echo "======================================="
 echo ""
 

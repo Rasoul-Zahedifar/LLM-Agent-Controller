@@ -1,7 +1,7 @@
 // frontend/src/utils/documentTitle.js
 import { TITLES } from '../constants/constants';
 
-export const APP_NAME = 'DelTA4U';
+export const APP_NAME = 'N1EDTech';
 
 const humanizeSlug = (slug = '') =>
   String(slug)
