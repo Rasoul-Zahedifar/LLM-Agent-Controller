@@ -147,7 +147,17 @@ async def handle_user_message(
         provider = "anthropic"
     
     user_text = data.message
-    db.add_message(username, data.id, {"role": "user", "content": data.message})  # Store original message
+
+    # Bind any staged (pending) files to this specific user message so the UI can
+    # display them as attachments on the message itself (not the whole session).
+    pending_files = db.get_uploaded_files(username, data.id)
+    user_message = {"role": "user", "content": data.message}
+    if pending_files:
+        user_message["attachments"] = [
+            {"name": f.get("filename"), "id": f.get("file_id")}
+            for f in pending_files
+        ]
+    db.add_message(username, data.id, user_message)  # Store original message
 
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
     memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)

@@ -443,6 +443,122 @@
   border-bottom-right-radius: 4px;
 }
 
+.message-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.message-attachment-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 5px 10px 5px 8px;
+  max-width: 220px;
+  min-width: 0;
+}
+
+.attachment-file-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.attachment-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.attachment-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.attachment-ext {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+/* Composer (pre-send) attachment chips above the input bar */
+.composer-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 6px;
+}
+
+.composer-attachment-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ctrl-surface);
+  border: 1px solid var(--ctrl-stroke);
+  border-radius: 10px;
+  padding: 6px 8px;
+  max-width: 220px;
+  box-shadow: 0 6px 16px rgba(2, 6, 23, 0.25);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.composer-attachment-chip .attachment-file-icon {
+  background: var(--ctrl-accent-gradient);
+  color: #fff;
+}
+
+.composer-attachment-chip .attachment-name {
+  color: var(--ctrl-text-primary);
+}
+
+.composer-attachment-chip .attachment-ext {
+  color: var(--ctrl-text-subtle);
+}
+
+.composer-attachment-remove {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: var(--ctrl-panel-hover);
+  color: var(--ctrl-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.composer-attachment-remove:hover:not(:disabled) {
+  background: var(--ctrl-danger);
+  color: #fff;
+}
+
+.composer-attachment-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .controller-message.assistant {
   color: #e2e8f0;
   width: 100%;

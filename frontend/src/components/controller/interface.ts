@@ -39,6 +39,7 @@ export interface IControllerMessage {
     message_list: {
         role: "user" | "assistant";
         content: string;
+        attachments?: { name: string; id: string }[];
     }[]
     results?: Array<{
         message: string;

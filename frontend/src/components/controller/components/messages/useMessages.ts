@@ -5,6 +5,7 @@ import { useActiveSessionID } from "../../useActiveSessionID";
 import { IControllerMessage, ISidebarData } from "../../interface";
 import fetchInstance from "../../../../api/fetchInstance";
 import { PageDataContext } from "../../../../PageDataContext";
+import { useUploadedFiles } from "../upload/useUploadedFiles";
 
 interface IProps {
     loadSidebarData: () => void;
@@ -41,7 +42,10 @@ const useMessages = ({
     const [isLoading, setIsLoading] = useState(false);
     const [userInput, setUserInput] = useState("");
     const collectedTextRef = useRef<string>("")
-    
+
+    // Pending (staged) files shown as chips above the composer
+    const { files: pendingFiles, refresh: refreshPendingFiles, removeFile: removePendingFile } = useUploadedFiles(activeSessionID);
+
     // Get page context from PageDataContext
     const { pageData } = useContext(PageDataContext);
     
@@ -118,16 +122,22 @@ const useMessages = ({
     }, []);
 
     const send = useCallback(async (value: string, sessionID: string) => {
-        let newSessionCreated = false
-        
+        let newSessionCreated = false;
+
+        // Optimistically show the staged files as attachments on the outgoing message.
+        // The server response carries the authoritative per-message attachments.
+        const attachments = pendingFiles.length > 0
+            ? pendingFiles.map(f => ({ name: f.name, id: f.id }))
+            : undefined;
+
         setMessages(prev => {
-            if (!prev) { 
+            if (!prev) {
                 return {
-                    message_list: [{ content: value, role: "user" }],
+                    message_list: [{ content: value, role: "user", attachments }],
                 }
             }
-            
-            return { ...prev, message_list: [ ...prev.message_list, { content: value, role: "user" } ] }; 
+
+            return { ...prev, message_list: [ ...prev.message_list, { content: value, role: "user", attachments } ] };
         });
 
         if(!sessionID) {
@@ -154,6 +164,9 @@ const useMessages = ({
             const data = await fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", payload);
             setMessages(data);
             if (data.answering_mode) setActiveSessionMode(data.answering_mode);
+
+            // Backend drained the pending files on send — clear the composer chips.
+            refreshPendingFiles();
         } catch (e) {
             console.error('[Controller] Error sending message:', e);
         }
@@ -162,7 +175,7 @@ const useMessages = ({
             loadSidebarData()
             setActiveSessionID(sessionID)
         }
-    }, [loadSidebarData, setActiveSessionID, pageData, drawerMode, messages?.message_list?.length, sidebarData?.answering_mode, setActiveSessionMode]);
+    }, [loadSidebarData, setActiveSessionID, pageData, drawerMode, messages?.message_list?.length, sidebarData?.answering_mode, setActiveSessionMode, pendingFiles, refreshPendingFiles]);
 
     const sendUserInput = useCallback(() => {
         if(!isLoading && userInput){
@@ -268,7 +281,10 @@ const useMessages = ({
         openUploadPopup,
         setOpenUploadPopup,
         handleVoiceToggle,
-        handleGraphClick
+        handleGraphClick,
+        pendingFiles,
+        refreshPendingFiles,
+        removePendingFile,
     }
 }
 
