@@ -7,10 +7,21 @@ import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import "katex/dist/katex.min.css";
 
+/** Rewrite legacy absolute plot URLs (e.g. http://localhost:8000/static/...) to same-origin paths. */
+const normalizeMediaSrc = (src) => {
+  if (!src || typeof src !== "string") return src;
+  if (/^https?:\/\//i.test(src)) {
+    const staticPath = src.match(/\/static\/user_images\/[^\s)"']+/);
+    if (staticPath) return staticPath[0];
+  }
+  return src;
+};
+
 const ImageContainer = ({ src, alt }) => {
+  const normalizedSrc = normalizeMediaSrc(src);
   return (
     <div className="image-container">
-      <img src={src} alt={alt} />
+      <img src={normalizedSrc} alt={alt} />
     </div>
   );
 };
