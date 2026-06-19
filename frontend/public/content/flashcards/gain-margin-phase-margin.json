@@ -1,0 +1,27 @@
+{
+    "topic": "Gain Margin & Phase Margin",
+    "slug": "gain-margin-phase-margin",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is gain margin in control systems?",
+        "answer": "Gain margin is the amount by which the open-loop gain can be increased before the system becomes unstable."
+      },
+      {
+        "question": "What is phase margin?",
+        "answer": "Phase margin is the additional phase lag required to bring the system to the verge of instability at the gain crossover frequency."
+      },
+      {
+        "question": "At which frequency is gain margin typically evaluated?",
+        "answer": "It is evaluated at the phase crossover frequency, where the phase is -180 degrees."
+      },
+      {
+        "question": "At which frequency is phase margin evaluated?",
+        "answer": "It is evaluated at the gain crossover frequency, where the magnitude is 1 (0 dB)."
+      },
+      {
+        "question": "Why are gain and phase margins important?",
+        "answer": "They quantify the robustness of a system and indicate how close the system is to instability."
+      }
+    ]
+  }

@@ -1,0 +1,27 @@
+{
+    "topic": "Stability Definition",
+    "slug": "stability-definition",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is a stable control system?",
+        "answer": "A system is stable if its output remains bounded for any bounded input (BIBO stability)."
+      },
+      {
+        "question": "What is BIBO stability?",
+        "answer": "Bounded Input Bounded Output stability means that every bounded input produces a bounded output."
+      },
+      {
+        "question": "What is asymptotic stability?",
+        "answer": "A system is asymptotically stable if its response converges to zero as time approaches infinity in the absence of input."
+      },
+      {
+        "question": "What is the difference between internal and external stability?",
+        "answer": "Internal stability refers to state behavior, while external (BIBO) stability refers to input-output behavior."
+      },
+      {
+        "question": "What is a necessary condition for stability in LTI systems?",
+        "answer": "All poles of the transfer function must lie in the left-half of the complex plane."
+      }
+    ]
+  }

@@ -1,22 +1,13 @@
 // frontend/src/hooks/useMathJax.ts
 import { useEffect } from "react";
+import { typesetMathDocument } from "../utils/mathJaxDom";
 
 export function useMathJax(deps: unknown[] = []) {
   useEffect(() => {
-    const renderMath = async () => {
-      if (
-        typeof window !== "undefined" &&
-        (window as any).MathJax?.typesetPromise
-      ) {
-        await new Promise(resolve => setTimeout(resolve, 10));
-        try {
-          await (window as any).MathJax.typesetPromise();
-        } catch (err) {
-          console.error("MathJax render error:", err);
-        }
-      }
-    };
-
-    renderMath();
+    const frame = window.requestAnimationFrame(() => {
+      void typesetMathDocument();
+    });
+    return () => window.cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }

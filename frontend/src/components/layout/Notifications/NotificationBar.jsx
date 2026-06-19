@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import fetchInstance from '../../../api/fetchInstance';
+import { STORAGE_KEYS } from '../../../constants/constants';
 import DailyStreakPopup from './DailyStreakPopup';
 import NotificationSettings from './NotificationSettings';
 import './style/NotificationBar.css';
@@ -15,7 +16,18 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
   const [showSettings, setShowSettings] = useState(false);
   const [dailyStreakPopup, setDailyStreakPopup] = useState({ isOpen: false, data: null, username: '' });
 
+  const hasAuthToken = useCallback(() => {
+    const userToken = localStorage.getItem(STORAGE_KEYS.TOKEN);
+    const adminToken = localStorage.getItem('admin_token');
+    return Boolean(userToken || adminToken);
+  }, []);
+
   const fetchNotifications = useCallback(async () => {
+    if (!hasAuthToken()) {
+      setNotifications([]);
+      return;
+    }
+
     try {
       const response = await fetchInstance('/api/notifications');
       const newNotifications = response.notifications || [];
@@ -71,11 +83,26 @@ const NotificationBar = ({ onStreakPopupOpen, onStreakPopupClose }) => {
       console.error('Failed to fetch notifications:', error);
       setNotifications([]);
     }
-  }, [onStreakPopupOpen]);
+  }, [hasAuthToken, onStreakPopupOpen]);
 
   useEffect(() => {
     fetchNotifications();
   }, [fetchNotifications]);
+
+  useEffect(() => {
+    const handleStorage = (event) => {
+      if (event.key === STORAGE_KEYS.TOKEN || event.key === 'admin_token') {
+        if (!hasAuthToken()) {
+          setNotifications([]);
+          setIsExpanded(false);
+          setShowSettings(false);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [hasAuthToken]);
 
   useEffect(() => {
     const openPanel = () => {

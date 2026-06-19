@@ -1,0 +1,27 @@
+{
+    "topic": "Meaning of Frequency Response",
+    "slug": "meaning-of-frequency-response",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is frequency response in control systems?",
+        "answer": "Frequency response describes how a system responds to sinusoidal inputs of varying frequencies in steady state."
+      },
+      {
+        "question": "How is frequency response analyzed in LTI systems?",
+        "answer": "By evaluating the transfer function at s = jω to obtain magnitude and phase as a function of frequency."
+      },
+      {
+        "question": "What does the magnitude response represent?",
+        "answer": "It represents how much the system amplifies or attenuates input signals at different frequencies."
+      },
+      {
+        "question": "What does the phase response represent?",
+        "answer": "It represents the phase shift introduced by the system at each frequency."
+      },
+      {
+        "question": "Why is frequency response important in control design?",
+        "answer": "Because it provides insight into stability, robustness, and system behavior under oscillatory inputs."
+      }
+    ]
+  }

@@ -9,13 +9,14 @@ const Card = ({
   description,
   onClick,
   disabled,
-  position,
   isActive,
+  layoutStyle,
 }) => {
   return (
     <button
       type="button"
-      className={`home-stage-card card ${cardClass} card-pos-${position} ${isActive ? "card-active" : ""} ${disabled ? "disabled" : ""}`}
+      className={`home-stage-card card ${cardClass} ${isActive ? "card-active" : ""} ${disabled ? "disabled" : ""}`}
+      style={layoutStyle}
       onClick={!disabled ? onClick : undefined}
       disabled={disabled}
       aria-current={isActive ? "true" : "false"}
@@ -29,4 +30,3 @@ const Card = ({
 };
 
 export default Card;
-  

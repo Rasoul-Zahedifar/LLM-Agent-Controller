@@ -1,8 +1,11 @@
 # backend/routers/controller.py
 
 from fastapi import APIRouter, HTTPException, Depends, UploadFile, File
+from fastapi.responses import StreamingResponse
 from openai import AsyncOpenAI
 from typing import List
+import asyncio
+import re
 import common.config.variables as var
 import uuid
 import db.sessions as db
@@ -99,16 +102,15 @@ class MessageBase(BaseModel):
 
 @router.put("/sessions/messages")
 async def handle_user_message(
-    data: MessageBase, 
+    data: MessageBase,
     username: str = Depends(get_current_active_user),
     db_session: Session = Depends(get_db)
 ):
     preferences = db_session.query(models.UserPreference).filter(
         models.UserPreference.username == username
     ).first()
-    
+
     if not preferences:
-        # Create default preferences
         preferences = models.UserPreference(
             username=username,
             llm_type="gpt-4o",
@@ -118,12 +120,11 @@ async def handle_user_message(
         db_session.add(preferences)
         db_session.commit()
         db_session.refresh(preferences)
-    
+
     # Use this session's answering_mode (fixed per session after first message)
     session = db.get_session(username, data.id)
     message_list = session.get("message_list") or [] if session else []
     if not message_list and data.answering_mode:
-        # First message: set session mode from request
         sessions = db.load_user_sessions(username)
         if session and data.id in sessions:
             sessions[data.id]["answering_mode"] = data.answering_mode
@@ -134,28 +135,50 @@ async def handle_user_message(
     else:
         answering_mode = preferences.answering_mode or "result-only"
     mode = "TEACHING" if answering_mode == "teaching" else "RESULT-ONLY"
-    
-    # Map LLM type to provider (user-specific settings passed via context)
+
     llm_type = preferences.llm_type or "gpt-4o"
     llm_temperature = preferences.llm_temperature if preferences.llm_temperature is not None else 0.0
-    
-    # Determine provider based on model name
+
     provider = "openai"
     if "deepseek" in llm_type.lower():
         provider = "deepseek"
     elif "claude" in llm_type.lower():
         provider = "anthropic"
-    
+
     user_text = data.message
-    db.add_message(username, data.id, {"role": "user", "content": data.message})  # Store original message
+    sid = data.id
+    db.add_message(username, sid, {"role": "user", "content": data.message})
 
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
-    memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
-    session = handle_user_test(username, data.id, mode, user_text, memory,
-                              llm_model=llm_type,
-                              llm_temperature=llm_temperature,
-                              llm_provider=provider)
-    return session
+    memory = db.get_memmory(username, sid, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
+
+    async def generate():
+        try:
+            result_session = await asyncio.to_thread(
+                handle_user_test, username, sid, mode, user_text, memory,
+                llm_type, llm_temperature, provider
+            )
+
+            response = ""
+            for msg in reversed(result_session.get("message_list", [])):
+                if msg.get("role") == "assistant":
+                    response = msg.get("content", "")
+                    break
+
+            if response:
+                tokens = re.findall(r'\S+\s*', response)
+                for token in tokens:
+                    yield token.encode('utf-8')
+                    await asyncio.sleep(0.012)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            print(f"[handle_user_message] Stream error: {exc}")
+            import traceback
+            traceback.print_exc()
+            yield "An error occurred while processing your request.".encode('utf-8')
+
+    return StreamingResponse(generate(), media_type="text/event-stream")
 
 
 @router.get("/sessions/{session_id}/graph/{node_id}")

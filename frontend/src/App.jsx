@@ -21,6 +21,7 @@ import Forums from './components/layout/AdminPanel/Forums';
 import MaintenanceMode from './components/layout/Maintenance/MaintenanceMode';
 import { PageDataContextProvider } from './PageDataContext';
 import RouteTracker from './components/common/RouteTracker';
+import DocumentTitle from './components/common/DocumentTitle';
 import DeltaLearningShell from "./components/layout/DeltaLearningPath/DeltaLearningShell";
 import ForumDiscussion from './components/layout/Notifications/ForumDiscussion';
 import ContentCreation from './components/layout/ContentCreation/ContentCreation';
@@ -28,6 +29,7 @@ import TeacherCourses from './components/layout/TeacherStudent/TeacherCourses';
 import TeacherStudentCommunication from './components/layout/TeacherStudent/TeacherStudentCommunication';
 import UserProfile from './components/layout/Profile/UserProfile';
 import { STORAGE_KEYS, ROUTES, API_BASE_URL } from './constants/constants';
+import AppLoadingScreen from './components/common/AppLoadingScreen';
 
 // Simple ProtectedRoute component to check for auth token
 const ProtectedRoute = ({ children }) => {
@@ -63,31 +65,37 @@ const SystemStatusChecker = ({ children }) => {
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
     const checkSystemStatus = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/system/status/public`);
+        const response = await fetch(`${API_BASE_URL}/api/admin/system/status/public`, {
+          signal: controller.signal,
+        });
         if (response.ok) {
           const status = await response.json();
           setSystemActive(status.system_active);
         } else {
-          // If API fails, assume system is active
           setSystemActive(true);
         }
       } catch {
-        // If API fails, assume system is active
         setSystemActive(true);
       } finally {
+        clearTimeout(timeoutId);
         setLoading(false);
       }
     };
 
     checkSystemStatus();
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, []);
 
   if (loading) {
-    return <div style={{ background: '#667eea', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ color: 'white', fontSize: '18px' }}>Loading...</div>
-    </div>;
+    return <AppLoadingScreen />;
   }
 
   return systemActive ? children : <MaintenanceMode />;
@@ -102,6 +110,7 @@ const AppContent = () => {
   return (
     <PageDataContextProvider>
       {!isLoginPage && !isContentCreationPage && !isHomePage && <FloatingChatBot />}
+      <DocumentTitle />
       <RouteTracker />
       <SystemStatusChecker>
         <Routes>
@@ -112,7 +121,7 @@ const AppContent = () => {
           <Route path="/learning" element={<ProtectedRoute><DeltaLearningShell /></ProtectedRoute>} />
           <Route path={`${ROUTES.CONTROLLER}/:activeSessionID?`} element={<ProtectedRoute><Controller /></ProtectedRoute>} />
           <Route path="/flashcard" element={<ProtectedRoute><FlashCardTopics /></ProtectedRoute>} />
-          <Route path="/flashcard/system-characteristics" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />
+          <Route path="/flashcard/:topicSlug" element={<ProtectedRoute><FlashCardCarousel /></ProtectedRoute>} />
           <Route path="/education" element={<ProtectedRoute><EducationCourses /></ProtectedRoute>} />
           <Route path="/education/course/:slug" element={<ProtectedRoute><CourseMenu /></ProtectedRoute>} />
           <Route path="/education/course/:slug/question-bank" element={<ProtectedRoute><QuestionBank /></ProtectedRoute>} />

@@ -1,0 +1,27 @@
+{
+    "topic": "Effect of Zeros on Transient Response",
+    "slug": "effect-of-zeros-on-transient-response",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is the general effect of zeros on system response?",
+        "answer": "Zeros shape the transient response by modifying the relative contribution of system modes."
+      },
+      {
+        "question": "How do left-half-plane (LHP) zeros affect the transient response?",
+        "answer": "LHP zeros tend to speed up the response but may increase overshoot."
+      },
+      {
+        "question": "What is the effect of right-half-plane (RHP) zeros?",
+        "answer": "RHP zeros introduce non-minimum phase behavior, causing inverse response and limiting achievable performance."
+      },
+      {
+        "question": "What is meant by inverse response?",
+        "answer": "It refers to an initial output movement in the opposite direction of the final steady-state value."
+      },
+      {
+        "question": "How does the location of a zero relative to poles influence system behavior?",
+        "answer": "Zeros closer to the imaginary axis have a stronger influence on transient response compared to those farther away."
+      }
+    ]
+  }

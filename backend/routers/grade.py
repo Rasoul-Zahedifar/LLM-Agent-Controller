@@ -12,6 +12,41 @@ import models.schemas as schemas
 
 router = APIRouter()
 
+
+@router.get("/grade/seen-questions")
+async def get_seen_questions(
+    course_slug: Optional[str] = None,
+    current_user: str = Depends(auth.get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Return question IDs that current user has already seen/answered.
+    If course_slug is provided, return only for that course.
+    """
+    try:
+        user = db.query(models.User).filter(models.User.username == current_user).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        query = db.query(models.QuizAnswer.question_id).filter(models.QuizAnswer.username == current_user)
+        if course_slug:
+            query = query.filter(models.QuizAnswer.course_slug == course_slug)
+
+        rows = query.distinct().all()
+        seen_ids = []
+        for row in rows:
+            try:
+                seen_ids.append(int(row[0]))
+            except Exception:
+                continue
+
+        return {"course_slug": course_slug, "seen_question_ids": seen_ids}
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Error getting seen questions: {e}")
+        raise HTTPException(status_code=500, detail="An error occurred while retrieving seen questions")
+
 @router.post("/grade/save-answers")
 async def save_grade_answers(
     answers_batch: schemas.GradeAnswersBatch,

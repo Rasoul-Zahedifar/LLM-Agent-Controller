@@ -1278,8 +1278,8 @@
   justify-content: center;
   align-items: center;
   text-align: center;
-  gap: 6px;
-  min-height: 78px;
+  gap: 8px;
+  min-height: 0;
   padding: 12px 12px;
   margin: 0 0 10px;
   border-radius: 12px;
@@ -1307,6 +1307,20 @@
   letter-spacing: 0.03em;
   color: #f8fafc;
   text-shadow: 0 1px 4px rgba(2, 6, 23, 0.4);
+}
+
+.home-container.home-dashboard .home-left-coming-soon-desc {
+  margin: 0;
+  max-width: 22rem;
+  font-size: 11px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: rgba(226, 232, 240, 0.88);
+}
+
+.home-container.home-dashboard .home-left-coming-soon-desc strong {
+  font-weight: 800;
+  color: #e0f2fe;
 }
 
 @keyframes starDriftFar {

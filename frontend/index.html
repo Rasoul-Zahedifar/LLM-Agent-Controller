@@ -3,19 +3,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/frontend/src/assets/static/controller.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/static/appUI/logo192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/static/appUI/logo512.png" />
+    <link rel="apple-touch-icon" href="/assets/static/appUI/logo192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="application-name" content="N1EDTech" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>N1EDTech</title>
 
     <!-- MathJax config -->
     <script>
       window.MathJax = {
         tex: {
-          inlineMath: [['\\(', '\\)']],
-          displayMath: [['\\[', '\\]']],
-          processEscapes: true
+          inlineMath: [['\\(', '\\)'], ['$', '$']],
+          displayMath: [['\\[', '\\]'], ['$$', '$$']],
+          processEscapes: true,
         },
-        svg: { fontCache: 'global' }
+        svg: { fontCache: 'global' },
+        options: {
+          skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        },
+        startup: { typeset: false },
       };
     </script>
     <script id="MathJax-script" async

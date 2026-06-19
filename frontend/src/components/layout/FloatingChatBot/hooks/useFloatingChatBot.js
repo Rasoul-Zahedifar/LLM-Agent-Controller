@@ -20,7 +20,42 @@ import {
 
 const CHATBOT_ASK_EVENT = "floating-chatbot:ask";
 const CHATBOT_CLEAR_EVENT = "floating-chatbot:clear";
+const JOURNEY_ACTION_EVENT = "journey:action";
 const DOCK_EDGE_GAP = 18;
+const FOCUS_MARKER_REGEX = /\[\[\s*FOCUS\s*:\s*([A-Za-z0-9._:-]+)(?:\|([^\]]*))?\s*\]\]/i;
+const FOCUS_HIGHLIGHT_CLASS = "chatbot-focus-highlight";
+
+const toCompactText = (value, maxLen = 700) => {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  return text.length > maxLen ? `${text.slice(0, maxLen)}...` : text;
+};
+
+const isElementVisible = (element) => {
+  if (!element) return false;
+  if (element.getAttribute("aria-hidden") === "true") return false;
+  if (element.classList.contains("dlp-orch1-quiz-host--hidden")) return false;
+  const style = window.getComputedStyle(element);
+  if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") return false;
+  if (element.offsetParent === null && style.position !== "fixed") return false;
+  return true;
+};
+
+const ensureFocusHighlightStyle = () => {
+  if (typeof document === "undefined") return;
+  if (document.getElementById("chatbot-focus-highlight-style")) return;
+  const style = document.createElement("style");
+  style.id = "chatbot-focus-highlight-style";
+  style.textContent = `
+    .${FOCUS_HIGHLIGHT_CLASS} {
+      outline: 3px solid #7c4dff !important;
+      box-shadow: 0 0 0 6px rgba(124, 77, 255, 0.24) !important;
+      border-radius: 10px !important;
+      transition: box-shadow 0.2s ease;
+    }
+  `;
+  document.head.appendChild(style);
+};
 
 export default function useFloatingChatBot({ mode = "floating", dockRef = null } = {}) {
   const isDockedMode = mode === "home-sidebar";
@@ -61,6 +96,7 @@ export default function useFloatingChatBot({ mode = "floating", dockRef = null }
 
   const previousDelta = useRef({ x: 0, y: 0 });
   const previousPosition = useRef({ x: 0, y: 0 });
+  const recentJourneyActionsRef = useRef([]);
 
   const location = useLocation();
   const pageDataContext = useContext(PageDataContext);
@@ -89,6 +125,95 @@ export default function useFloatingChatBot({ mode = "floating", dockRef = null }
     }),
     [location.hash, location.pathname, location.search]
   );
+
+  const buildJourneyRuntimePageData = useCallback(() => {
+    if (typeof document === "undefined") return null;
+    if (location.pathname !== "/learning") return null;
+
+    const anchors = Array.from(document.querySelectorAll("[data-journey-anchor]"))
+      .filter(isElementVisible)
+      .slice(0, 12)
+      .map((node) => {
+        const id = String(node.getAttribute("data-journey-anchor") || "").trim();
+        if (!id) return null;
+        const title = toCompactText(node.getAttribute("data-journey-title") || id, 120);
+        const bodyText = toCompactText(node.innerText || node.textContent || "", 1300);
+        const metaText = toCompactText(node.getAttribute("data-journey-meta") || "", 1400);
+        const text = toCompactText(`${bodyText} ${metaText}`.trim(), 1700);
+        return { id, title, text };
+      })
+      .filter(Boolean);
+
+    const focus_targets = anchors.map((item) => ({
+      id: item.id,
+      title: item.title,
+    }));
+    const active_anchor_id = anchors[0]?.id || "";
+
+    return {
+      journey_scope: "delta-learning",
+      section: pageDataContext.pageData?.section || "",
+      lesson: pageDataContext.pageData?.lesson || null,
+      videoUrl: pageDataContext.pageData?.videoUrl || "",
+      currentTime: Number(pageDataContext.pageData?.currentTime || 0),
+      active_anchor_id,
+      focus_targets,
+      content_blocks: anchors,
+      recent_actions: recentJourneyActionsRef.current.slice(-8),
+    };
+  }, [location.pathname, pageDataContext.pageData]);
+
+  useEffect(() => {
+    if (location.pathname !== "/learning") {
+      recentJourneyActionsRef.current = [];
+      return undefined;
+    }
+
+    const handleJourneyAction = (event) => {
+      const detail = event?.detail;
+      if (!detail || typeof detail !== "object") return;
+      const action = String(detail.action || "").trim();
+      if (!action) return;
+      const nextItem = {
+        action,
+        meta: detail.meta && typeof detail.meta === "object" ? detail.meta : {},
+        at: new Date().toISOString(),
+      };
+      recentJourneyActionsRef.current = [...recentJourneyActionsRef.current.slice(-7), nextItem];
+    };
+
+    window.addEventListener(JOURNEY_ACTION_EVENT, handleJourneyAction);
+    return () => window.removeEventListener(JOURNEY_ACTION_EVENT, handleJourneyAction);
+  }, [location.pathname]);
+
+  const applyFocusTarget = useCallback((targetId) => {
+    if (!targetId || typeof document === "undefined") return false;
+    ensureFocusHighlightStyle();
+    const selected = Array.from(document.querySelectorAll(`[data-journey-anchor="${targetId}"]`)).find(
+      isElementVisible
+    );
+    if (!selected) return false;
+
+    selected.scrollIntoView({ behavior: "smooth", block: "center" });
+    selected.classList.add(FOCUS_HIGHLIGHT_CLASS);
+    window.setTimeout(() => {
+      selected.classList.remove(FOCUS_HIGHLIGHT_CLASS);
+    }, 2600);
+    return true;
+  }, []);
+
+  const extractFocusDirective = useCallback((text) => {
+    const raw = String(text || "");
+    const match = raw.match(FOCUS_MARKER_REGEX);
+    const cleanText = raw.replace(FOCUS_MARKER_REGEX, "").trim();
+    if (!match) {
+      return { cleanText: raw, focusTargetId: "" };
+    }
+    return {
+      cleanText: cleanText || " ",
+      focusTargetId: String(match[1] || "").trim(),
+    };
+  }, []);
 
   useEffect(() => {
     if (!isDockedMode) return undefined;
@@ -147,15 +272,21 @@ export default function useFloatingChatBot({ mode = "floating", dockRef = null }
     previousPathname.current = location.pathname;
   }, [location.pathname, hasBeenDragged]);
 
-  // Load MathJax script once
+  // Ensure MathJax exists without injecting duplicate runtimes.
   useEffect(() => {
+    if (typeof document === "undefined") return;
+    const alreadyProvided =
+      document.getElementById("MathJax-script") ||
+      document.getElementById("mathjax-script") ||
+      window.MathJax?.typesetPromise;
+    if (alreadyProvided) return;
     const script = document.createElement("script");
+    script.id = "mathjax-script";
     script.src = MATHJAX_CDN_URL;
     script.async = true;
-    document.body.appendChild(script);
-
+    document.head.appendChild(script);
     return () => {
-      document.body.removeChild(script);
+      script.remove();
     };
   }, []);
 
@@ -430,6 +561,16 @@ export default function useFloatingChatBot({ mode = "floating", dockRef = null }
     if (pageDataContext.pageData?.page === location.pathname) {
       page_data = pageDataContext.pageData;
     }
+    const journeyRuntimeData = buildJourneyRuntimePageData();
+    if (journeyRuntimeData) {
+      page_data = {
+        ...page_data,
+        data: {
+          ...(page_data?.data && typeof page_data.data === "object" ? page_data.data : {}),
+          journey_runtime: journeyRuntimeData,
+        },
+      };
+    }
     const clientContext = buildClientContext(requestMeta);
 
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
@@ -474,6 +615,18 @@ export default function useFloatingChatBot({ mode = "floating", dockRef = null }
           return newMessages;
         });
       }
+
+      const { cleanText, focusTargetId } = extractFocusDirective(botText);
+      if (focusTargetId) {
+        applyFocusTarget(focusTargetId);
+      }
+      setMessages((prev) => {
+        const next = [...prev];
+        if (next.length > 0) {
+          next[next.length - 1] = { ...next[next.length - 1], text: cleanText };
+        }
+        return next;
+      });
     } catch {
       const errorMessage = {
         text: "Error: Could not get response.",
@@ -483,7 +636,7 @@ export default function useFloatingChatBot({ mode = "floating", dockRef = null }
     } finally {
       setIsLoading(false);
     }
-  }, [buildClientContext, isLoading, location.pathname, pageDataContext.pageData]);
+  }, [applyFocusTarget, buildClientContext, buildJourneyRuntimePageData, extractFocusDirective, isLoading, location.pathname, pageDataContext.pageData]);
 
   const handleSend = useCallback(async () => {
     await sendMessage(input);

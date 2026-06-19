@@ -1,0 +1,27 @@
+{
+    "topic": "Why Adding Zeros Speeds Up Response",
+    "slug": "why-adding-zeros-speeds-up-response",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "Why can adding a left-half-plane zero speed up system response?",
+        "answer": "Because it introduces an additional term that increases the initial response rate of the system."
+      },
+      {
+        "question": "How do zeros affect transient response compared to poles?",
+        "answer": "Poles mainly determine stability and decay rates, while zeros shape the transient response and can modify speed and overshoot."
+      },
+      {
+        "question": "What is the effect of a zero placed near dominant poles?",
+        "answer": "It can significantly alter the transient response by increasing rise speed but may also increase overshoot."
+      },
+      {
+        "question": "Do zeros change system stability?",
+        "answer": "In general, zeros do not directly determine stability, but they can strongly influence transient behavior."
+      },
+      {
+        "question": "Why are zeros used in controller design?",
+        "answer": "They are used to shape the response, improve speed, and achieve desired transient characteristics."
+      }
+    ]
+  }

@@ -1,8 +1,15 @@
 # backend/models/schemas.py
 from datetime import datetime
 from langchain_openai import ChatOpenAI
-from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, Field, EmailStr, AfterValidator
+from typing import Optional, List, Dict, Any, Annotated
+from common.utils.password import assert_user_password, PASSWORD_MAX_LENGTH
+
+UserAccountPassword = Annotated[
+    str,
+    Field(max_length=PASSWORD_MAX_LENGTH),
+    AfterValidator(assert_user_password),
+]
 from typing_extensions import TypedDict
 
 class ChatQuery(BaseModel):
@@ -20,10 +27,39 @@ class UserBase(BaseModel):
     username: str
 
 class UserCreate(UserBase):
+    email: EmailStr
+    password: UserAccountPassword
+
+class RegisterSendCode(BaseModel):
+    username: str
+    email: EmailStr
+    password: UserAccountPassword
+
+class RegisterVerify(BaseModel):
+    email: EmailStr
+    code: str
+
+class MessageResponse(BaseModel):
+    message: str
+
+class LoginRequest(BaseModel):
+    identifier: str
     password: str
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: UserAccountPassword
+
+class PasswordResetValidationResponse(BaseModel):
+    valid: bool
+    message: str
 
 class User(UserBase):
     id: int
+    email: Optional[EmailStr] = None
     is_teacher: Optional[bool] = False
     pinned_courses: Optional[List[str]] = None
     grade_level: Optional[Dict[str, Any]] = None

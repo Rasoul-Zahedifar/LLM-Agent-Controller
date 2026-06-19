@@ -220,7 +220,7 @@ const useHelpTour = (config = false) => {
       },
     },
     {
-      title: "LLM-Agent-Controller",
+      title: "DelTA",
       description:
         "Use the AI controller to solve problems step-by-step or request direct solutions.",
       position: "left",
