@@ -2,7 +2,6 @@
 
 from typing import TypedDict, List
 from common.utils.make_llm import llm
-from common.utils.formatter import markdown_formatter
 from common.config.config import State
 from backend.agents._ControllerAgent import get_controller_agent
 from langgraph.graph import END
@@ -20,18 +19,16 @@ class ControllerState(State):
     obs_planner: str
 
 def controller_node(state: ControllerState, runtime: Runtime[GraphContext]):
-    llm_instance = runtime.context.get("llm_instance", llm)  
+    llm_instance = runtime.context.get("llm_instance", llm)
     agent = get_controller_agent(llm_instance)
     result = agent.invoke({"messages": state['messages']},
                           context=runtime.context)
-    
-    formatted_output = markdown_formatter(llm_instance, result["messages"][-1].content)
 
     goto = END
     return Command(
         update={
             "messages": [
-                AIMessage(content=formatted_output)
+                AIMessage(content=result["messages"][-1].content)
             ],
         },
         goto=goto,

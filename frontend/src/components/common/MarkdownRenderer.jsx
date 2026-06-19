@@ -3,6 +3,7 @@ import React from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
+import remarkBreaks from "remark-breaks";
 import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import "katex/dist/katex.min.css";
@@ -26,27 +27,27 @@ const ImageContainer = ({ src, alt }) => {
   );
 };
 
+const normalizeMathDelimiters = (text) => {
+  // Convert \[ ... \] to $$ ... $$ (display math)
+  text = text.replace(/\\\[([\s\S]*?)\\\]/g, '\n$$\n$1\n$$\n');
+  // Convert \( ... \) to $ ... $ (inline math)
+  text = text.replace(/\\\((.*?)\\\)/g, ' $$$1$$ ');
+  return text;
+};
+
 export const MarkdownRenderer = ({ content }) => {
     const text = content ?? '';
     if (!text.trim()) return null;
 
-    // Split by newlines - each \n creates a segment, so multiple \n = empty segments = multiple <br>
-    const segments = text.split('\n');
+    const processed = normalizeMathDelimiters(text);
 
     return (
-        <>
-            {segments.map((segment, i) => (
-                <React.Fragment key={i}>
-                    {i > 0 && <br />}
-                    <Markdown
-                        remarkPlugins={[remarkGfm, remarkMath]}
-                        rehypePlugins={[rehypeRaw, rehypeKatex]}
-                        components={{ img: ImageContainer }}
-                    >
-                        {segment}
-                    </Markdown>
-                </React.Fragment>
-            ))}
-        </>
+        <Markdown
+            remarkPlugins={[remarkGfm, remarkMath, remarkBreaks]}
+            rehypePlugins={[rehypeRaw, rehypeKatex]}
+            components={{ img: ImageContainer }}
+        >
+            {processed}
+        </Markdown>
     );
 };

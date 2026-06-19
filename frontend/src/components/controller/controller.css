@@ -442,6 +442,23 @@
   text-align: center;
 }
 
+/* Streaming cursor */
+.streaming-cursor {
+  display: inline-block;
+  width: 6px;
+  height: 1.15em;
+  background: linear-gradient(180deg, #6200ea, #9c27b0);
+  border-radius: 2px;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: cursor-glow 1s ease-in-out infinite;
+}
+
+@keyframes cursor-glow {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
 /* shift chat when sidebar open */
 .controller-sidebar.open ~ .controller-main {
   margin-left: 300px;
