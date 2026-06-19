@@ -28,8 +28,8 @@
   bottom: 0;
   width: 90vw;
   max-width: 1200px;
-  background: #ffffff;
-  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+  background: var(--ctrl-page);
+  box-shadow: -4px 0 24px rgba(2, 6, 23, 0.45);
   transform: translateX(100%);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 9999;
@@ -47,9 +47,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 60%, #f093fb 100%);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(96, 165, 250, 0.22), transparent 52%),
+    linear-gradient(135deg, var(--ctrl-accent-b) 0%, #6366f1 50%, var(--ctrl-accent-c) 100%);
   color: #fff;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+  border-bottom: 1px solid var(--ctrl-stroke);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
   flex-shrink: 0;
 }
 

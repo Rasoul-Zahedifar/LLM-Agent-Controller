@@ -14,14 +14,10 @@ import useHelpTour from "./hooks/useHelpTour";
 import fetchInstance from "../../../api/fetchInstance";
 import UserRankDisplay from "../../common/UserRankDisplay";
 import LeaderboardTable from "../../common/LeaderboardTable";
-import NotificationBar from "../Notifications/NotificationBar";
 import ForumCreation from "../Notifications/ForumCreation";
 import DailyQuestion from "../DailyQuestion/DailyQuestion";
 import FloatingChatBot from "../FloatingChatBot/FloatingChatBot";
-import SearchMenu from "./BottomBar/SearchMenu";
-import HelpButton from "./BottomBar/HelpButton";
-import FeedbackButton from "./BottomBar/FeedbackButton";
-import logoutIcon from "../../../assets/static/appUI/logout.png";
+import HomeHeaderToolbar from "./Header/HomeHeaderToolbar";
 import "./style/Home.css";
 import "./style/CardsContainer.css";
 import "./style/FeedbackIcon.css";
@@ -31,7 +27,7 @@ import "./style/JourneyIcon.css";
 import "./style/LogoutIcon.css";
 import "./style/SearchIcon.css";
 import "./style/SearchDropdown.css";
-import { STORAGE_KEYS } from "../../../constants/constants";
+import { STORAGE_KEYS, ROUTES } from "../../../constants/constants";
 import {
   getDailyUnansweredCount,
   resolveDailyQuestions,
@@ -70,7 +66,6 @@ const Home = () => {
   );
   const [isForumCreationOpen, setIsForumCreationOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
-  const [avatarEditorRequest, setAvatarEditorRequest] = useState(0);
   const [isCompactMobile, setIsCompactMobile] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -172,10 +167,7 @@ const Home = () => {
       }
     },
     onOpenChangePicture: () => {
-      if (isCompactMobile) {
-        openLeftSidebar();
-      }
-      setAvatarEditorRequest((prev) => prev + 1);
+      navigate(ROUTES.PROFILE);
     },
     onOpenLogout: () => {
       if (isCompactMobile) {
@@ -436,7 +428,6 @@ const Home = () => {
               score={userScore}
               loading={scoreLoading}
               username={username}
-              openAvatarEditorRequest={avatarEditorRequest}
             />
             <div
               className="home-left-coming-soon"
@@ -487,23 +478,18 @@ const Home = () => {
                 ×
               </button>
             ) : null}
-            <div className="home-header-right-controls">
-              <div className="home-header-action-group">
-                <div className="home-header-actions">
-                  <button className="bottom-icon bottom-icon-logout home-header-logout" onClick={handleLogout}>
-                    <img src={logoutIcon} alt="Logout" className="bottom-icon-img" />
-                    <span className="hover-text">Logout</span>
-                  </button>
-                  <SearchMenu {...search} />
-                  <FeedbackButton onClick={() => navigate("/feedback")} />
-                  <HelpButton onClick={help.start} />
-                  <NotificationBar
-                    onStreakPopupOpen={popups.onStreakOpen}
-                    onStreakPopupClose={popups.onStreakClose}
-                  />
-                </div>
-              </div>
-            </div>
+            <HomeHeaderToolbar
+              username={username}
+              onProfile={() => navigate(ROUTES.PROFILE)}
+              onLogout={handleLogout}
+              search={search}
+              onFeedback={() => navigate("/feedback")}
+              onHelp={help.start}
+              notificationBarProps={{
+                onStreakPopupOpen: popups.onStreakOpen,
+                onStreakPopupClose: popups.onStreakClose,
+              }}
+            />
             <div className="home-sidebar-scroll">
               <div className="home-sidebar-section home-quick-actions-section">
                 <div className="home-sidebar-section-title">Quick Actions</div>

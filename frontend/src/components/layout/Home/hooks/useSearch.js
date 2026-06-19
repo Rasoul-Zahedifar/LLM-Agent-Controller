@@ -87,10 +87,10 @@ const ROUTE_CATALOG = [
     id: "action-change-picture",
     type: "home-action",
     actionKey: "change-picture",
-    title: "Change Picture",
-    subtitle: "Edit your profile avatar",
-    message: "Opening avatar editor...",
-    keywords: ["change picture", "change avatar", "edit avatar", "profile picture", "avatar"],
+    title: "Profile",
+    subtitle: "Open your profile page",
+    message: "Opening profile...",
+    keywords: ["change picture", "change avatar", "edit avatar", "profile picture", "avatar", "profile", "account"],
     priority: 46,
   },
   {
@@ -504,7 +504,7 @@ const useSearch = (navigate, options = {}) => {
       if (suggestion.type === "home-action" && suggestion.actionKey === "change-picture") {
         if (typeof onOpenChangePicture === "function") {
           onOpenChangePicture();
-          return { type: "home-action", message: suggestion.message || "Opening avatar editor..." };
+          return { type: "home-action", message: suggestion.message || "Opening profile..." };
         }
         return { type: "home-action", message: "Avatar editor is only available on Home." };
       }

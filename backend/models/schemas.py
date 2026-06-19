@@ -93,6 +93,10 @@ class UserProfileUpdate(BaseModel):
     quiz_scores: Optional[Dict[str, Any]] = None
     pinned_forums: Optional[List[str]] = None
 
+class PasswordChangeRequest(BaseModel):
+    current_password: str
+    new_password: str
+
 class Token(BaseModel):
     access_token: str
     token_type: str

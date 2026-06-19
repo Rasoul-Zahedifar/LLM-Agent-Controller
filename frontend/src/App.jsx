@@ -27,6 +27,7 @@ import ForumDiscussion from './components/layout/Notifications/ForumDiscussion';
 import ContentCreation from './components/layout/ContentCreation/ContentCreation';
 import TeacherCourses from './components/layout/TeacherStudent/TeacherCourses';
 import TeacherStudentCommunication from './components/layout/TeacherStudent/TeacherStudentCommunication';
+import UserProfile from './components/layout/Profile/UserProfile';
 import { STORAGE_KEYS, ROUTES, API_BASE_URL } from './constants/constants';
 import AppLoadingScreen from './components/common/AppLoadingScreen';
 
@@ -115,6 +116,7 @@ const AppContent = () => {
         <Routes>
           <Route path={ROUTES.LOGIN} element={<Login />} />
           <Route path={ROUTES.HOME} element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path={ROUTES.PROFILE} element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/learning" element={<ProtectedRoute><DeltaLearningShell /></ProtectedRoute>} />
           <Route path={`${ROUTES.CONTROLLER}/:activeSessionID?`} element={<ProtectedRoute><Controller /></ProtectedRoute>} />
