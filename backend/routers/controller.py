@@ -1,12 +1,16 @@
 # backend/routers/controller.py
 
 from fastapi import APIRouter, HTTPException, Depends, UploadFile, File
+from fastapi.responses import StreamingResponse
 from openai import AsyncOpenAI
 from typing import List
 import common.config.variables as var
 import uuid
 import db.sessions as db
 import os
+import asyncio
+import functools
+import json
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from common.utils.auth import get_current_active_user
@@ -165,11 +169,34 @@ async def handle_user_message(
 
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
     memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
-    session = handle_user_test(username, data.id, mode, llm_user_text, memory,
-                              llm_model=llm_type,
-                              llm_temperature=llm_temperature,
-                              llm_provider=provider)
-    return session
+
+    async def event_stream():
+        # handle_user_test runs the multi-agent graph synchronously and can take a
+        # while; running it in a worker thread lets us send keep-alive bytes on the
+        # open connection so it isn't dropped for being idle, and stops it from
+        # blocking the event loop for every other request in the meantime.
+        task = asyncio.get_event_loop().run_in_executor(
+            None,
+            functools.partial(
+                handle_user_test, username, data.id, mode, llm_user_text, memory,
+                llm_model=llm_type,
+                llm_temperature=llm_temperature,
+                llm_provider=provider,
+            ),
+        )
+        try:
+            while True:
+                try:
+                    result_session = await asyncio.wait_for(asyncio.shield(task), timeout=15)
+                    break
+                except asyncio.TimeoutError:
+                    yield b": keep-alive\n\n"
+            yield f"data: {json.dumps(result_session, default=str)}\n\n".encode()
+        except Exception as e:
+            print(f"[handle_user_message] ERROR: {e}")
+            yield f"data: {json.dumps({'error': str(e)})}\n\n".encode()
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
 
 
 @router.get("/sessions/{session_id}/graph/{node_id}")

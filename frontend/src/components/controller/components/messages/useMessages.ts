@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, useContext } from "react";
 import { SpeechRecognition, SpeechRecognitionErrorEvent, SpeechRecognitionEvent, WindowWithSpeechRecognition } from "./interface";
 import { useActiveSessionID } from "../../useActiveSessionID";
 import { IControllerMessage, ISidebarData } from "../../interface";
-import fetchInstance from "../../../../api/fetchInstance";
+import fetchInstance, { fetchSSE } from "../../../../api/fetchInstance";
 import { PageDataContext } from "../../../../PageDataContext";
 import { useUploadedFiles } from "../upload/useUploadedFiles";
 
@@ -161,7 +161,20 @@ const useMessages = ({
             if (isFirstMessage) {
                 payload.answering_mode = sidebarData?.answering_mode ?? "result-only";
             }
-            const data = await fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", payload);
+            let data: IControllerMessage;
+            try {
+                data = await fetchSSE<IControllerMessage>("/api/controller/sessions/messages", "PUT", payload);
+                if (!data?.message_list) {
+                    // The stream's final event carried a server-side error payload, not a session.
+                    throw new Error("Stream returned an error payload");
+                }
+            } catch (streamErr) {
+                // The connection dropped (or the server reported an error) before a usable
+                // session arrived, but the server keeps processing independently of the
+                // client — re-fetch the session instead of leaving the UI stuck on "Processing...".
+                console.error('[Controller] Stream interrupted, re-fetching session:', streamErr);
+                data = await fetchInstance<IControllerMessage>(`/api/controller/sessions/${sessionID}`, "GET");
+            }
             setMessages(data);
             if (data.answering_mode) setActiveSessionMode(data.answering_mode);
 
