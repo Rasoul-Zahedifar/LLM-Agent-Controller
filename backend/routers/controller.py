@@ -159,9 +159,13 @@ async def handle_user_message(
         ]
     db.add_message(username, data.id, user_message)  # Store original message
 
+    # A file-only message has no typed text; give the LLM a sensible instruction
+    # while keeping the stored/displayed message empty (the attachment chip speaks for itself).
+    llm_user_text = user_text.strip() or ("Please review the attached file(s)." if pending_files else user_text)
+
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
     memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
-    session = handle_user_test(username, data.id, mode, user_text, memory,
+    session = handle_user_test(username, data.id, mode, llm_user_text, memory,
                               llm_model=llm_type,
                               llm_temperature=llm_temperature,
                               llm_provider=provider)

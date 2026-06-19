@@ -178,14 +178,16 @@ const useMessages = ({
     }, [loadSidebarData, setActiveSessionID, pageData, drawerMode, messages?.message_list?.length, sidebarData?.answering_mode, setActiveSessionMode, pendingFiles, refreshPendingFiles]);
 
     const sendUserInput = useCallback(() => {
-        if(!isLoading && userInput){
+        // Allow sending with no typed text as long as a file is staged —
+        // the file itself is the content of the message.
+        if(!isLoading && (userInput || pendingFiles.length > 0)){
             setIsLoading(true)
             setUserInput("")
             send(userInput, activeSessionID)
                 .finally(() => setIsLoading(false))
-            
+
         }
-     }, [userInput, isLoading, send, setUserInput, activeSessionID])
+     }, [userInput, isLoading, send, setUserInput, activeSessionID, pendingFiles.length])
 
     const handlePaintSave = useCallback(async (imageDataUrl: string) => {
         if (!activeSessionID || isLoading) return;
