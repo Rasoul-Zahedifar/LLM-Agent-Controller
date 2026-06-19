@@ -64,7 +64,6 @@ const UserAvatarThumb = ({ username = 'User', size = 28, className = '' }) => {
     };
   }, [displayName]);
 
-  const scaleFactor = size / 150;
   const rootClass = [
     'user-avatar-thumb',
     avatarState?.image ? 'user-avatar-thumb--photo' : 'user-avatar-thumb--initial',
@@ -83,7 +82,7 @@ const UserAvatarThumb = ({ username = 'User', size = 28, className = '' }) => {
           alt=""
           className="user-avatar-thumb__image"
           style={{
-            transform: `translate(calc(-50% + ${(avatarState.offsetX * scaleFactor).toFixed(2)}px), calc(-50% + ${(avatarState.offsetY * scaleFactor).toFixed(2)}px)) scale(${avatarState.scale})`,
+            transform: `translate(calc(-50% + ${avatarState.offsetX.toFixed(2)}%), calc(-50% + ${avatarState.offsetY.toFixed(2)}%)) scale(${avatarState.scale})`,
           }}
         />
       </span>

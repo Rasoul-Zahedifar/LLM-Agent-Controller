@@ -18,6 +18,7 @@ const ProfileAvatarEditor = ({ username = 'User', size = 96 }) => {
   const fileInputRef = useRef(null);
   const objectUrlRef = useRef(null);
   const dragStartRef = useRef(null);
+  const editCircleRef = useRef(null);
 
   useEffect(() => {
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
@@ -139,10 +140,14 @@ const ProfileAvatarEditor = ({ username = 'User', size = 96 }) => {
     const point = event.touches ? event.touches[0] : event;
     const dx = point.clientX - dragStartRef.current.x;
     const dy = point.clientY - dragStartRef.current.y;
+    // Store the pan as a percentage of the editor circle's own size (not raw
+    // pixels) so the same value reproduces the same relative crop at any avatar
+    // size elsewhere — translate(N%) resolves against the image's own box.
+    const circleSize = editCircleRef.current?.offsetWidth || 200;
     setEditorState((prev) => ({
       ...prev,
-      offsetX: dragStartRef.current.offsetX + dx,
-      offsetY: dragStartRef.current.offsetY + dy,
+      offsetX: dragStartRef.current.offsetX + (dx / circleSize) * 100,
+      offsetY: dragStartRef.current.offsetY + (dy / circleSize) * 100,
     }));
   };
 
@@ -182,7 +187,6 @@ const ProfileAvatarEditor = ({ username = 'User', size = 96 }) => {
     setIsEditing(false);
   };
 
-  const scaleFactor = size / 150;
   const initial = (username?.[0] || '?').toUpperCase();
 
   return (
@@ -210,7 +214,7 @@ const ProfileAvatarEditor = ({ username = 'User', size = 96 }) => {
               alt={username}
               className="profile-avatar-image"
               style={{
-                transform: `translate(calc(-50% + ${(avatarState.offsetX * scaleFactor).toFixed(2)}px), calc(-50% + ${(avatarState.offsetY * scaleFactor).toFixed(2)}px)) scale(${avatarState.scale})`,
+                transform: `translate(calc(-50% + ${avatarState.offsetX.toFixed(2)}%), calc(-50% + ${avatarState.offsetY.toFixed(2)}%)) scale(${avatarState.scale})`,
                 position: 'absolute',
                 top: '50%',
                 left: '50%',
@@ -254,6 +258,7 @@ const ProfileAvatarEditor = ({ username = 'User', size = 96 }) => {
             <h3>Edit profile photo</h3>
             <div
               className="profile-avatar-edit-circle"
+              ref={editCircleRef}
               onMouseDown={handleDragStart}
               onTouchStart={handleDragStart}
             >
@@ -263,7 +268,7 @@ const ProfileAvatarEditor = ({ username = 'User', size = 96 }) => {
                   alt={username}
                   className="profile-avatar-edit-image"
                   style={{
-                    transform: `translate(calc(-50% + ${editorState.offsetX}px), calc(-50% + ${editorState.offsetY}px)) scale(${editorState.scale})`,
+                    transform: `translate(calc(-50% + ${editorState.offsetX.toFixed(2)}%), calc(-50% + ${editorState.offsetY.toFixed(2)}%)) scale(${editorState.scale})`,
                   }}
                 />
               ) : null}
