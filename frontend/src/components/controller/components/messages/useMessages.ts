@@ -5,6 +5,7 @@ import { useActiveSessionID } from "../../useActiveSessionID";
 import { IControllerMessage, ISidebarData } from "../../interface";
 import fetchInstance from "../../../../api/fetchInstance";
 import { PageDataContext } from "../../../../PageDataContext";
+import { useUploadedFiles } from "../upload/useUploadedFiles";
 import { API_BASE_URL, STORAGE_KEYS } from "../../../../constants/constants";
 
 interface IProps {
@@ -43,6 +44,9 @@ const useMessages = ({
     const [isStreaming, setIsStreaming] = useState(false);
     const [userInput, setUserInput] = useState("");
     const collectedTextRef = useRef<string>("")
+
+    // Pending (staged) files shown as chips above the composer
+    const { files: pendingFiles, refresh: refreshPendingFiles, removeFile: removePendingFile } = useUploadedFiles(activeSessionID);
 
     // Get page context from PageDataContext
     const { pageData } = useContext(PageDataContext);
@@ -118,11 +122,20 @@ const useMessages = ({
     const send = useCallback(async (value: string, sessionID: string) => {
         let newSessionCreated = false;
 
+        // Optimistically show the staged files as attachments on the outgoing message.
+        // The server response carries the authoritative per-message attachments.
+        const attachments = pendingFiles.length > 0
+            ? pendingFiles.map(f => ({ name: f.name, id: f.id }))
+            : undefined;
+
         setMessages(prev => {
             if (!prev) {
-                return { message_list: [{ content: value, role: "user" }] };
+                return {
+                    message_list: [{ content: value, role: "user", attachments }],
+                }
             }
-            return { ...prev, message_list: [...prev.message_list, { content: value, role: "user" }] };
+
+            return { ...prev, message_list: [ ...prev.message_list, { content: value, role: "user", attachments } ] };
         });
 
         if (!sessionID) {
@@ -185,12 +198,15 @@ const useMessages = ({
 
             setIsStreaming(false);
 
-            // Fetch full session to sync learning_graph and other metadata
+            // Fetch full session to sync learning_graph, attachments, and other metadata
             const sessionData = await fetchInstance<IControllerMessage>(
                 `/api/controller/sessions/${sessionID}`, "GET"
             );
             setMessages(sessionData);
             if (sessionData.answering_mode) setActiveSessionMode(sessionData.answering_mode);
+
+            // Backend drained the pending files on send — clear the composer chips.
+            refreshPendingFiles();
         } catch (e) {
             console.error("[Controller] Error sending message:", e);
             setIsStreaming(false);
@@ -200,17 +216,19 @@ const useMessages = ({
             loadSidebarData();
             setActiveSessionID(sessionID);
         }
-    }, [loadSidebarData, setActiveSessionID, pageData, drawerMode, messages?.message_list?.length, sidebarData?.answering_mode, setActiveSessionMode]);
+    }, [loadSidebarData, setActiveSessionID, pageData, drawerMode, messages?.message_list?.length, sidebarData?.answering_mode, setActiveSessionMode, pendingFiles, refreshPendingFiles]);
 
     const sendUserInput = useCallback(() => {
-        if(!isLoading && !isStreaming && userInput){
+        // Allow sending with no typed text as long as a file is staged —
+        // the file itself is the content of the message.
+        if(!isLoading && !isStreaming && (userInput || pendingFiles.length > 0)){
             setIsLoading(true)
             setUserInput("")
             send(userInput, activeSessionID)
                 .finally(() => setIsLoading(false))
 
         }
-     }, [userInput, isLoading, isStreaming, send, setUserInput, activeSessionID])
+     }, [userInput, isLoading, isStreaming, send, setUserInput, activeSessionID, pendingFiles.length])
 
     const handlePaintSave = useCallback(async (imageDataUrl: string) => {
         if (!activeSessionID || isLoading) return;
@@ -300,7 +318,10 @@ const useMessages = ({
         openUploadPopup,
         setOpenUploadPopup,
         handleVoiceToggle,
-        handleGraphClick
+        handleGraphClick,
+        pendingFiles,
+        refreshPendingFiles,
+        removePendingFile,
     }
 }
 

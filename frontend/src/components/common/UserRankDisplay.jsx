@@ -397,7 +397,7 @@ const UserRankDisplay = ({ score, loading = false, username }) => {
                   alt={displayUsername}
                   className="urd-avatar-image"
                   style={{
-                    transform: `translate(calc(-50% + ${(avatarState.offsetX * (30 / 150)).toFixed(2)}px), calc(-50% + ${(avatarState.offsetY * (30 / 150)).toFixed(2)}px)) scale(${avatarState.scale})`,
+                    transform: `translate(calc(-50% + ${avatarState.offsetX.toFixed(2)}%), calc(-50% + ${avatarState.offsetY.toFixed(2)}%)) scale(${avatarState.scale})`,
                   }}
                 />
               ) : (

@@ -147,7 +147,21 @@ async def handle_user_message(
 
     user_text = data.message
     sid = data.id
-    db.add_message(username, sid, {"role": "user", "content": data.message})
+
+    # Bind any staged (pending) files to this specific user message so the UI can
+    # display them as attachments on the message itself (not the whole session).
+    pending_files = db.get_uploaded_files(username, sid)
+    user_message = {"role": "user", "content": data.message}
+    if pending_files:
+        user_message["attachments"] = [
+            {"name": f.get("filename"), "id": f.get("file_id")}
+            for f in pending_files
+        ]
+    db.add_message(username, sid, user_message)
+
+    # A file-only message has no typed text; give the LLM a sensible instruction
+    # while keeping the stored/displayed message empty (the attachment chip speaks for itself).
+    llm_user_text = user_text.strip() or ("Please review the attached file(s)." if pending_files else user_text)
 
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
     memory = db.get_memmory(username, sid, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
@@ -155,7 +169,7 @@ async def handle_user_message(
     async def generate():
         try:
             result_session = await asyncio.to_thread(
-                handle_user_test, username, sid, mode, user_text, memory,
+                handle_user_test, username, sid, mode, llm_user_text, memory,
                 llm_type, llm_temperature, provider
             )
 

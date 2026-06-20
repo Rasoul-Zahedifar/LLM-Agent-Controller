@@ -1,7 +1,7 @@
 // frontend/src/components/controller/components/messages/Messages.tsx
 import React, { useEffect, useRef } from "react";
 import Message from "./Message";
-import {FiPaperclip, FiEdit2, FiMic, FiSend} from "react-icons/fi";
+import {FiPaperclip, FiEdit2, FiMic, FiSend, FiFile, FiX} from "react-icons/fi";
 import { GoDotFill } from "react-icons/go";
 import {FaSpinner} from "react-icons/fa";
 import useMessages from "./useMessages";
@@ -47,6 +47,9 @@ const Messages = ({
         openUploadPopup,
         setOpenUploadPopup,
         handleGraphClick,
+        pendingFiles,
+        refreshPendingFiles,
+        removePendingFile,
     } = useMessages({
         loadSidebarData,
         drawerMode,
@@ -57,6 +60,9 @@ const Messages = ({
         sidebarData,
     })
     const chatEndRef = useRef<HTMLDivElement>(null)
+
+    const getExtension = (filename: string) =>
+        (filename.split(".").pop() ?? "FILE").toUpperCase();
 
     const lastMsg = messages?.message_list?.[messages.message_list.length - 1];
     useEffect(() => {
@@ -91,6 +97,29 @@ const Messages = ({
                 {isEmpty && (
                     <div className="messages-empty">
                         <h1>What's on your mind?</h1>
+                    </div>
+                )}
+                {pendingFiles.length > 0 && (
+                    <div className="composer-attachments">
+                        {pendingFiles.map((file) => (
+                            <div key={file.id} className="composer-attachment-chip">
+                                <div className="attachment-file-icon">
+                                    <FiFile size={14} />
+                                </div>
+                                <div className="attachment-info">
+                                    <span className="attachment-name">{file.name}</span>
+                                    <span className="attachment-ext">{getExtension(file.name)}</span>
+                                </div>
+                                <button
+                                    className="composer-attachment-remove"
+                                    onClick={() => removePendingFile(file.id)}
+                                    disabled={busy}
+                                    aria-label={`Remove ${file.name}`}
+                                >
+                                    <FiX size={14} />
+                                </button>
+                            </div>
+                        ))}
                     </div>
                 )}
                 <div className={"message_input"}>
@@ -150,7 +179,7 @@ const Messages = ({
                     onClose={() => setShowPaintCanvas(false)}
                 />
             )}
-            {openUploadPopup && <UploadPopup onClose={() => setOpenUploadPopup(false)}/>}
+            {openUploadPopup && <UploadPopup onClose={() => { setOpenUploadPopup(false); refreshPendingFiles(); }}/>}
 
         </div>
         );
