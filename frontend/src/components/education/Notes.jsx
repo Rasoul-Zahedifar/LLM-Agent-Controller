@@ -76,10 +76,15 @@ const Notes = ({justShowContents=false, course_slug=""}) => {
   }
 
   return (
-    <div className="section-wrapper">
-      <header className="section-header">
-        <Link to={`/education/course/${slug}`} className="section-back-link">← Back to Menu</Link>
-        <h1>{title}</h1>
+    <div className="section-wrapper edu-notes-page">
+      <header className="section-header edu-notes-header">
+        <div className="edu-notes-topbar">
+          <Link to={`/education/course/${slug}`} className="edu-notes-nav-link">
+            <span aria-hidden="true">&lt;</span>
+            <span>Back to Course Menu</span>
+          </Link>
+        </div>
+        <h1 className="edu-notes-title">{title}</h1>
       </header>
       <div className="section-card">
         <div
@@ -92,3 +97,4 @@ const Notes = ({justShowContents=false, course_slug=""}) => {
 };
 
 export default Notes;
+

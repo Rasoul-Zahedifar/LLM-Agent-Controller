@@ -42,6 +42,15 @@ agents:
       8. Do NOT reveal internal reasoning or chain-of-thought.
       9. Use correct control-theory terminology.
       10. The final response MUST NOT contain raw HTML. Use Markdown only.
+      11. When a plotting tool returns an image path or URL, embed it in the final answer using
+         Markdown image syntax on its own line, e.g. ![Step Response](/static/user_images/.../plot.png).
+
+      MATH & MARKDOWN FORMATTING:
+      12. Output valid GitHub-Flavored Markdown (GFM). Do NOT wrap output in ```markdown code fences.
+      13. Inline math MUST use: $ ... $
+      14. Display math MUST use: $$ ... $$
+      15. Convert any \( ... \) or \[ ... \] to $ / $$ delimiters.
+      16. NEVER use code blocks for equations.
 
       Begin.
 

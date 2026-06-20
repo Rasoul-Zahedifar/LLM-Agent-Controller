@@ -1,0 +1,27 @@
+{
+    "topic": "Conditional Stability",
+    "slug": "conditional-stability",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is conditional stability in control systems?",
+        "answer": "A system is conditionally stable if it is stable only for a certain range of parameter values, such as gain."
+      },
+      {
+        "question": "How does gain affect conditional stability?",
+        "answer": "The system remains stable only within a specific range of gain values; outside this range, it becomes unstable."
+      },
+      {
+        "question": "What is an example of conditional stability in practice?",
+        "answer": "Systems analyzed using root locus where stability depends on the chosen controller gain."
+      },
+      {
+        "question": "How can a system transition from stable to unstable in conditional stability?",
+        "answer": "By varying a parameter (e.g., increasing gain), poles may cross into the right-half plane, causing instability."
+      },
+      {
+        "question": "Why is conditional stability important in design?",
+        "answer": "Because it defines safe operating ranges for parameters to ensure stable system behavior."
+      }
+    ]
+  }

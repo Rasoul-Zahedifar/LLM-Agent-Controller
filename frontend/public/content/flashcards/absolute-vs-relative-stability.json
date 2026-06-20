@@ -1,0 +1,27 @@
+{
+    "topic": "Absolute vs Relative Stability",
+    "slug": "absolute-vs-relative-stability",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is absolute stability in control systems?",
+        "answer": "A system is absolutely stable if all its poles lie in the left-half of the complex plane."
+      },
+      {
+        "question": "What is relative stability?",
+        "answer": "Relative stability refers to how stable a system is, based on how far its poles are from the imaginary axis."
+      },
+      {
+        "question": "Why is relative stability important?",
+        "answer": "Because two stable systems (both with LHP poles) can have significantly different performance and robustness."
+      },
+      {
+        "question": "How does pole location relate to relative stability?",
+        "answer": "Poles further left in the s-plane indicate higher relative stability and faster system response."
+      },
+      {
+        "question": "Can a system be absolutely stable but poorly performing?",
+        "answer": "Yes, a system can be stable but still have slow response or poor damping depending on pole locations."
+      }
+    ]
+  }

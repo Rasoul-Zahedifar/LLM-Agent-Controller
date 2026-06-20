@@ -137,9 +137,38 @@ export default function Avatar({
     return () => {
       ro.disconnect();
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+      if (mixerRef.current) {
+        mixerRef.current.stopAllAction();
+        mixerRef.current = null;
+      }
+      actionsRef.current = {};
+      currentBodyActionRef.current = null;
+      currentFaceActionRef.current = null;
+
+      if (modelRef.current) {
+        modelRef.current.traverse((child) => {
+          if (child?.isMesh) {
+            if (child.geometry?.dispose) child.geometry.dispose();
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((m) => {
+              if (!m) return;
+              Object.values(m).forEach((v) => {
+                if (v && typeof v === 'object' && typeof v.dispose === 'function') v.dispose();
+              });
+              if (m.dispose) m.dispose();
+            });
+          }
+        });
+        scene.remove(modelRef.current);
+        modelRef.current = null;
+      }
+
       if (container.contains(renderer.domElement)) container.removeChild(renderer.domElement);
       renderer.dispose();
-      if (modelRef.current) scene.remove(modelRef.current);
+      if (renderer.forceContextLoss) renderer.forceContextLoss();
+      rendererRef.current = null;
+      sceneRef.current = null;
+      cameraRef.current = null;
     };
   }, [isVisible, modelPath]);
 

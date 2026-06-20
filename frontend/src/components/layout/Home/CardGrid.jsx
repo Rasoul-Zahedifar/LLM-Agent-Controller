@@ -1,10 +1,19 @@
 // frontend/src/components/layout/Home/CardGrid.jsx
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Card from "./Card";
 
 import flashIcon from "../../../assets/static/appUI/flashcards.png";
 import controllerIcon from "../../../assets/static/appUI/controller_solver.png";
 import bookIcon from "../../../assets/static/appUI/education.png";
+
+import {
+  CAROUSEL_DURATION_MS,
+  DEFAULT_CAROUSEL_LAYOUT,
+  easeCarousel,
+  getCardOffset,
+  getCardStyle,
+  readCarouselLayout,
+} from "./carouselLayout";
 
 const CardGrid = ({
   disabled,
@@ -39,7 +48,7 @@ const CardGrid = ({
         key: "controller",
         cardClass: "controller",
         stage: "Stage 03",
-        label: "LLM-Agent-Controller",
+        label: "DelTA",
         description: "Solve, reason, and iterate with your AI tutor.",
         icon: controllerIcon,
         onOpen: onController,
@@ -49,10 +58,13 @@ const CardGrid = ({
   );
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [motion, setMotion] = useState(null);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [animProgress, setAnimProgress] = useState(null);
+  const [animDirection, setAnimDirection] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  const motionTimerRef = useRef(null);
+  const [layout, setLayout] = useState(DEFAULT_CAROUSEL_LAYOUT);
+
+  const cardsRef = useRef(null);
+  const rafRef = useRef(null);
   const pointerListenersCleanupRef = useRef(null);
   const pointerRef = useRef({
     isDown: false,
@@ -64,47 +76,90 @@ const CardGrid = ({
     moved: false,
   });
   const suppressClickRef = useRef(false);
+
   const total = cards.length;
+  const isAnimating = animProgress !== null;
 
   const normalize = (value) => ((value % total) + total) % total;
-  const move = (direction) => {
-    if (disabled || isAnimating) return;
-    setIsAnimating(true);
-    setMotion(direction < 0 ? "prev" : "next");
-    if (motionTimerRef.current) {
-      clearTimeout(motionTimerRef.current);
-    }
-    motionTimerRef.current = setTimeout(() => {
-      setMotion(null);
-      setIsAnimating(false);
-      motionTimerRef.current = null;
-    }, 700);
-    setActiveIndex((prev) => normalize(prev + direction));
-  };
+
+  const refreshLayout = useCallback(() => {
+    setLayout(readCarouselLayout(cardsRef.current));
+  }, []);
+
+  useEffect(() => {
+    refreshLayout();
+    const container = cardsRef.current;
+    if (!container) return undefined;
+
+    const observer = new ResizeObserver(refreshLayout);
+    observer.observe(container);
+    window.addEventListener("resize", refreshLayout);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", refreshLayout);
+    };
+  }, [refreshLayout]);
 
   useEffect(
     () => () => {
-      if (motionTimerRef.current) {
-        clearTimeout(motionTimerRef.current);
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
       }
     },
     []
   );
 
-  const positions = [
-    { slot: "left", index: normalize(activeIndex - 1) },
-    { slot: "center", index: normalize(activeIndex) },
-    { slot: "right", index: normalize(activeIndex + 1) },
-  ];
+  const move = useCallback(
+    (direction) => {
+      if (disabled || isAnimating || direction === 0) return;
 
-  const handleCardClick = (slot, cardIndex) => {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reducedMotion) {
+        setActiveIndex((prev) => normalize(prev + direction));
+        return;
+      }
+
+      setAnimDirection(direction);
+      setAnimProgress(0);
+
+      const startedAt = performance.now();
+
+      const tick = (now) => {
+        const elapsed = now - startedAt;
+        const linear = Math.min(elapsed / CAROUSEL_DURATION_MS, 1);
+        const eased = easeCarousel(linear);
+
+        setAnimProgress(eased);
+
+        if (linear < 1) {
+          rafRef.current = requestAnimationFrame(tick);
+          return;
+        }
+
+        setActiveIndex((prev) => normalize(prev + direction));
+        setAnimProgress(null);
+        setAnimDirection(0);
+        rafRef.current = null;
+      };
+
+      rafRef.current = requestAnimationFrame(tick);
+    },
+    [disabled, isAnimating, total]
+  );
+
+  const handleCardClick = (cardIndex) => {
     if (suppressClickRef.current) return;
     if (disabled || isAnimating) return;
-    if (slot === "center") {
+
+    const offset = getCardOffset(cardIndex, activeIndex, total);
+
+    if (Math.abs(offset) < 0.38) {
       cards[cardIndex].onOpen();
       return;
     }
-    move(slot === "left" ? -1 : 1);
+
+    move(offset < 0 ? -1 : 1);
   };
 
   const resetPointerState = () => {
@@ -112,6 +167,7 @@ const CardGrid = ({
       pointerListenersCleanupRef.current();
       pointerListenersCleanupRef.current = null;
     }
+
     pointerRef.current = {
       isDown: false,
       pointerId: null,
@@ -193,11 +249,14 @@ const CardGrid = ({
     []
   );
 
+  const motionClass =
+    animDirection < 0 ? "is-rotating-prev" : animDirection > 0 ? "is-rotating-next" : "";
+
   return (
     <div className="card-container stage-layout home-stage-layout">
       <button
         type="button"
-        className={`stage-nav stage-nav-left home-stage-nav home-stage-nav-left ${motion === "prev" ? "is-clicking" : ""}`}
+        className={`stage-nav stage-nav-left home-stage-nav home-stage-nav-left ${animDirection < 0 ? "is-clicking" : ""}`}
         aria-label="Previous card"
         onClick={() => move(-1)}
         disabled={disabled || isAnimating}
@@ -206,11 +265,20 @@ const CardGrid = ({
       </button>
 
       <div
-        className={`stage-cards home-stage-cards ${motion ? `is-moving-${motion}` : ""} ${isDragging ? "is-dragging" : ""}`}
+        ref={cardsRef}
+        className={`stage-cards home-stage-cards ${motionClass} ${isAnimating ? "is-animating" : ""} ${isDragging ? "is-dragging" : ""}`}
         onPointerDown={handlePointerDown}
       >
-        {positions.map(({ slot, index }) => {
-          const card = cards[index];
+        {cards.map((card, cardIndex) => {
+          const { isActive, ...layoutStyle } = getCardStyle(
+            cardIndex,
+            activeIndex,
+            total,
+            isAnimating ? animDirection : 0,
+            isAnimating ? animProgress : null,
+            layout
+          );
+
           return (
             <Card
               key={card.key}
@@ -220,9 +288,9 @@ const CardGrid = ({
               description={card.description}
               icon={card.icon}
               disabled={disabled}
-              onClick={() => handleCardClick(slot, index)}
-              position={slot}
-              isActive={slot === "center"}
+              onClick={() => handleCardClick(cardIndex)}
+              isActive={isActive}
+              layoutStyle={layoutStyle}
             />
           );
         })}
@@ -230,7 +298,7 @@ const CardGrid = ({
 
       <button
         type="button"
-        className={`stage-nav stage-nav-right home-stage-nav home-stage-nav-right ${motion === "next" ? "is-clicking" : ""}`}
+        className={`stage-nav stage-nav-right home-stage-nav home-stage-nav-right ${animDirection > 0 ? "is-clicking" : ""}`}
         aria-label="Next card"
         onClick={() => move(1)}
         disabled={disabled || isAnimating}

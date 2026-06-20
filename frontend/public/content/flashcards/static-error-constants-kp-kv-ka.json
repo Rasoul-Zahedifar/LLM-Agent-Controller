@@ -1,0 +1,27 @@
+{
+    "topic": "Static Error Constants (Kp, Kv, Ka)",
+    "slug": "static-error-constants-kp-kv-ka",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is the position error constant (Kp)?",
+        "answer": "Kp is the limit of the open-loop transfer function as s approaches zero, and it determines steady-state error for step inputs."
+      },
+      {
+        "question": "What is the velocity error constant (Kv)?",
+        "answer": "Kv is the limit of s multiplied by the open-loop transfer function as s approaches zero, and it determines steady-state error for ramp inputs."
+      },
+      {
+        "question": "What is the acceleration error constant (Ka)?",
+        "answer": "Ka is the limit of s squared multiplied by the open-loop transfer function as s approaches zero, and it determines steady-state error for parabolic inputs."
+      },
+      {
+        "question": "How do these constants relate to steady-state error?",
+        "answer": "Higher values of Kp, Kv, or Ka generally result in lower steady-state error for their respective input types."
+      },
+      {
+        "question": "How does system type affect these error constants?",
+        "answer": "System type determines which of Kp, Kv, or Ka is finite or infinite, directly affecting steady-state error performance."
+      }
+    ]
+  }

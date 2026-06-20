@@ -4,13 +4,12 @@ from fastapi import APIRouter, HTTPException, Depends, UploadFile, File
 from fastapi.responses import StreamingResponse
 from openai import AsyncOpenAI
 from typing import List
+import asyncio
+import re
 import common.config.variables as var
 import uuid
 import db.sessions as db
 import os
-import asyncio
-import functools
-import json
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from common.utils.auth import get_current_active_user
@@ -103,16 +102,15 @@ class MessageBase(BaseModel):
 
 @router.put("/sessions/messages")
 async def handle_user_message(
-    data: MessageBase, 
+    data: MessageBase,
     username: str = Depends(get_current_active_user),
     db_session: Session = Depends(get_db)
 ):
     preferences = db_session.query(models.UserPreference).filter(
         models.UserPreference.username == username
     ).first()
-    
+
     if not preferences:
-        # Create default preferences
         preferences = models.UserPreference(
             username=username,
             llm_type="gpt-4o",
@@ -122,12 +120,11 @@ async def handle_user_message(
         db_session.add(preferences)
         db_session.commit()
         db_session.refresh(preferences)
-    
+
     # Use this session's answering_mode (fixed per session after first message)
     session = db.get_session(username, data.id)
     message_list = session.get("message_list") or [] if session else []
     if not message_list and data.answering_mode:
-        # First message: set session mode from request
         sessions = db.load_user_sessions(username)
         if session and data.id in sessions:
             sessions[data.id]["answering_mode"] = data.answering_mode
@@ -138,65 +135,64 @@ async def handle_user_message(
     else:
         answering_mode = preferences.answering_mode or "result-only"
     mode = "TEACHING" if answering_mode == "teaching" else "RESULT-ONLY"
-    
-    # Map LLM type to provider (user-specific settings passed via context)
+
     llm_type = preferences.llm_type or "gpt-4o"
     llm_temperature = preferences.llm_temperature if preferences.llm_temperature is not None else 0.0
-    
-    # Determine provider based on model name
+
     provider = "openai"
     if "deepseek" in llm_type.lower():
         provider = "deepseek"
     elif "claude" in llm_type.lower():
         provider = "anthropic"
-    
+
     user_text = data.message
+    sid = data.id
 
     # Bind any staged (pending) files to this specific user message so the UI can
     # display them as attachments on the message itself (not the whole session).
-    pending_files = db.get_uploaded_files(username, data.id)
+    pending_files = db.get_uploaded_files(username, sid)
     user_message = {"role": "user", "content": data.message}
     if pending_files:
         user_message["attachments"] = [
             {"name": f.get("filename"), "id": f.get("file_id")}
             for f in pending_files
         ]
-    db.add_message(username, data.id, user_message)  # Store original message
+    db.add_message(username, sid, user_message)
 
     # A file-only message has no typed text; give the LLM a sensible instruction
     # while keeping the stored/displayed message empty (the attachment chip speaks for itself).
     llm_user_text = user_text.strip() or ("Please review the attached file(s)." if pending_files else user_text)
 
     memory_mode = "teaching" if mode == "TEACHING" else "result-only"
-    memory = db.get_memmory(username, data.id, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
+    memory = db.get_memmory(username, sid, memory_mode, llm_type=llm_type, llm_temperature=llm_temperature)
 
-    async def event_stream():
-        # handle_user_test runs the multi-agent graph synchronously and can take a
-        # while; running it in a worker thread lets us send keep-alive bytes on the
-        # open connection so it isn't dropped for being idle, and stops it from
-        # blocking the event loop for every other request in the meantime.
-        task = asyncio.get_event_loop().run_in_executor(
-            None,
-            functools.partial(
-                handle_user_test, username, data.id, mode, llm_user_text, memory,
-                llm_model=llm_type,
-                llm_temperature=llm_temperature,
-                llm_provider=provider,
-            ),
-        )
+    async def generate():
         try:
-            while True:
-                try:
-                    result_session = await asyncio.wait_for(asyncio.shield(task), timeout=15)
-                    break
-                except asyncio.TimeoutError:
-                    yield b": keep-alive\n\n"
-            yield f"data: {json.dumps(result_session, default=str)}\n\n".encode()
-        except Exception as e:
-            print(f"[handle_user_message] ERROR: {e}")
-            yield f"data: {json.dumps({'error': str(e)})}\n\n".encode()
+            result_session = await asyncio.to_thread(
+                handle_user_test, username, sid, mode, llm_user_text, memory,
+                llm_type, llm_temperature, provider
+            )
 
-    return StreamingResponse(event_stream(), media_type="text/event-stream")
+            response = ""
+            for msg in reversed(result_session.get("message_list", [])):
+                if msg.get("role") == "assistant":
+                    response = msg.get("content", "")
+                    break
+
+            if response:
+                tokens = re.findall(r'\S+\s*', response)
+                for token in tokens:
+                    yield token.encode('utf-8')
+                    await asyncio.sleep(0.012)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            print(f"[handle_user_message] Stream error: {exc}")
+            import traceback
+            traceback.print_exc()
+            yield "An error occurred while processing your request.".encode('utf-8')
+
+    return StreamingResponse(generate(), media_type="text/event-stream")
 
 
 @router.get("/sessions/{session_id}/graph/{node_id}")

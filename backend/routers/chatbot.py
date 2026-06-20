@@ -1,12 +1,15 @@
 # backend/routers/chatbot.py
 
+import asyncio
 import json
+import logging
 import re
 
 from fastapi import APIRouter, HTTPException, Depends
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from fastapi.responses import StreamingResponse
+from openai import APIConnectionError, APITimeoutError
 from models.schemas import ChatQuery
 from backend.parser._SubtitleParser import parse_vtt
 from common.prompts.prompt import CHATBOT_SYSTEM_PROMPT, CHATBOT_INSTRUCT_CONCISE
@@ -31,6 +34,21 @@ from common.utils.database import get_db
 import models.models as models
 
 MAX_CONTEXT_TEXT = 2500
+logger = logging.getLogger(__name__)
+
+
+def _stream_error_text(exc: Exception) -> str:
+    if isinstance(exc, APIConnectionError):
+        return (
+            "The AI service is temporarily unreachable (network/connectivity issue). "
+            "Please retry in a few moments."
+        )
+    if isinstance(exc, APITimeoutError):
+        return (
+            "The AI service timed out while generating a response. "
+            "Please retry."
+        )
+    return "The AI service is temporarily unavailable. Please try again."
 
 
 def _as_text(value, limit: int = MAX_CONTEXT_TEXT) -> str:
@@ -105,6 +123,47 @@ def get_page_data(pagedata: dict) -> str:
         except Exception:
             parsed_text = ""
         return f"The following is the text of the video up to the current time: {parsed_text}\n"
+    elif page_type == "/learning":
+        if not isinstance(data, dict):
+            return _as_text(data)
+        journey_runtime = data.get("journey_runtime") if isinstance(data.get("journey_runtime"), dict) else {}
+        if not journey_runtime:
+            return _as_text(data)
+        lesson = journey_runtime.get("lesson") if isinstance(journey_runtime.get("lesson"), dict) else {}
+        section = str(journey_runtime.get("section", "")).strip()
+        blocks = journey_runtime.get("content_blocks") if isinstance(journey_runtime.get("content_blocks"), list) else []
+        focus_targets = journey_runtime.get("focus_targets") if isinstance(journey_runtime.get("focus_targets"), list) else []
+        recent_actions = journey_runtime.get("recent_actions") if isinstance(journey_runtime.get("recent_actions"), list) else []
+        condensed_blocks = []
+        for item in blocks[:8]:
+            if not isinstance(item, dict):
+                continue
+            block_id = str(item.get("id", "")).strip()
+            title = str(item.get("title", "")).strip()
+            text = _as_text(item.get("text", ""), limit=1200)
+            if block_id and text:
+                condensed_blocks.append(
+                    {
+                        "id": block_id,
+                        "title": title or block_id,
+                        "text": text,
+                    }
+                )
+        summary = {
+            "journey_scope": "delta-learning",
+            "lesson": {
+                "id": lesson.get("id"),
+                "title": lesson.get("title"),
+                "topic": lesson.get("topic"),
+            },
+            "active_section": section,
+            "active_anchor_id": str(journey_runtime.get("active_anchor_id", "")).strip(),
+            "video_time_seconds": journey_runtime.get("currentTime"),
+            "focus_targets": focus_targets[:12],
+            "content_blocks": condensed_blocks,
+            "recent_actions": recent_actions[-8:],
+        }
+        return _as_text(summary, limit=9000)
     else:
         return _as_text(data)
 
@@ -310,6 +369,11 @@ async def chat(query: ChatQuery, current_user: str = Depends(auth.get_current_ac
             "2) Prioritize the current page and user role when deciding recommendations.\n"
             "3) If essential context is missing, ask one concise clarifying question.\n"
             "4) Never claim that you completed an action in UI or database.\n"
+            "5) If this is a /learning request and `focus_targets` are present, you may append one final line in this exact format:\n"
+            "   [[FOCUS:target_id|short reason]]\n"
+            "   - Use only one target_id that exists in `focus_targets`.\n"
+            "   - Only include this marker when it helps user navigate to the exact content.\n"
+            "   - Keep the normal answer text before this marker.\n"
             f"{CHATBOT_INSTRUCT_CONCISE}"
         )
 
@@ -333,10 +397,18 @@ async def chat(query: ChatQuery, current_user: str = Depends(auth.get_current_ac
         chain = prompt | llm
 
         async def stream_response():
-            async for chunk in chain.astream({"history": history_messages}):
-                if chunk.content:
-                    yield chunk.content.encode("utf-8")
+            try:
+                async for chunk in chain.astream({"history": history_messages}):
+                    if chunk.content:
+                        yield chunk.content.encode("utf-8")
+            except asyncio.CancelledError:
+                # Client disconnected; let ASGI cancel cleanly.
+                raise
+            except Exception as exc:
+                logger.exception("Chat stream failed: %s", exc)
+                yield _stream_error_text(exc).encode("utf-8")
 
         return StreamingResponse(stream_response(), media_type="text/event-stream")
     except Exception:
+        logger.exception("Chat route failed before streaming started.")
         raise HTTPException(status_code=500, detail="An error occurred in chat processing")

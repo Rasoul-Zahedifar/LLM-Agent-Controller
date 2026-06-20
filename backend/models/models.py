@@ -9,6 +9,7 @@ class User(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, unique=True, index=True)
+    email = Column(String, unique=True, index=True, nullable=True)
     hashed_password = Column(String)
     is_active = Column(Boolean, default=True)
     is_teacher = Column(Boolean, default=False, nullable=False)
@@ -37,6 +38,40 @@ class User(Base):
     preferences = relationship("UserPreference", back_populates="user", uselist=False)
     ui_settings = relationship("UISettings", back_populates="user", uselist=False)
     quiz_answers = relationship("QuizAnswer", back_populates="user")
+    journey_quiz_attempts = relationship(
+        "JourneyQuizAttempt",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+    journey_ai_practice_sessions = relationship(
+        "JourneyAiPracticeSession",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+
+class EmailVerification(Base):
+    __tablename__ = "email_verifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    username = Column(String, nullable=False)
+    hashed_password = Column(String, nullable=False)
+    code = Column(String(6), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+
+
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, index=True, nullable=False)
+    token_hash = Column(String(64), unique=True, index=True, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+
 
 class UserPreference(Base):
     __tablename__ = "user_preference"
@@ -114,6 +149,66 @@ class QuizAnswer(Base):
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=True)
 
     user = relationship("User", back_populates="quiz_answers")
+
+
+class JourneyQuizAttempt(Base):
+    """
+    Latest completed Delta Learning journey adaptive quiz per (user, lesson).
+    Stores full review payload: answers, per-question AI feedback, and coach report.
+    """
+
+    __tablename__ = "journey_quiz_attempts"
+    __table_args__ = (UniqueConstraint("username", "lesson_slug", name="uq_journey_quiz_attempt_user_lesson"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    lesson_slug = Column(String, nullable=False, index=True)
+    completed_at = Column(DateTime, default=func.now(), nullable=False)
+    score = Column(Integer, nullable=False)
+    total = Column(Integer, nullable=False)
+    percentage = Column(Float, nullable=False)
+    payload = Column(JSON, nullable=False)
+
+    user = relationship("User", back_populates="journey_quiz_attempts")
+
+
+class JourneyAiPracticeSession(Base):
+    """
+    Persisted solved-example session for Delta Learning journey examples (per user, per lesson).
+    Stores added AI items, bookmarks, and local ratings so UI can restore exact user state.
+    """
+
+    __tablename__ = "journey_ai_practice_sessions"
+    __table_args__ = (UniqueConstraint("username", "lesson_slug", name="uq_journey_ai_practice_user_lesson"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    lesson_slug = Column(String, nullable=False, index=True)
+    payload = Column(JSON, nullable=False, default=dict)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    user = relationship("User", back_populates="journey_ai_practice_sessions")
+
+
+class JourneyAiQuizSession(Base):
+    """
+    Persisted adaptive AI-quiz pool per user and lesson.
+    Keeps generated AI quiz items and local ratings so user-specific items survive retries/resets.
+    """
+
+    __tablename__ = "journey_ai_quiz_sessions"
+    __table_args__ = (UniqueConstraint("username", "lesson_slug", name="uq_journey_ai_quiz_user_lesson"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, ForeignKey("users.username"), nullable=False, index=True)
+    lesson_slug = Column(String, nullable=False, index=True)
+    payload = Column(JSON, nullable=False, default=dict)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+    user = relationship("User")
+
 
 class Notification(Base):
     __tablename__ = "notifications"
@@ -417,3 +512,101 @@ class ContentComment(Base):
     content = relationship("Content", back_populates="comments")
     user = relationship("User")
 
+
+class EducationQuizLessonMeta(Base):
+    __tablename__ = "education_quiz_lesson_meta"
+
+    lesson_slug = Column(String(128), primary_key=True)
+    default_time_limit_seconds = Column(Integer, nullable=True)
+
+
+class EducationQuizProblem(Base):
+    __tablename__ = "education_quiz_problems"
+    __table_args__ = (
+        UniqueConstraint("lesson_slug", "display_id", name="uq_edu_quiz_lesson_display"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    lesson_slug = Column(String(128), nullable=False, index=True)
+    display_id = Column(Integer, nullable=False)
+    question_html = Column(Text, nullable=False)
+    options_json = Column(JSON, nullable=False)
+    correct_option = Column(Integer, nullable=False)
+    solution_html = Column(Text, nullable=False)
+    time_limit_seconds = Column(Integer, nullable=True)
+    sort_order = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+
+class EducationPracticeProblem(Base):
+    __tablename__ = "education_practice_problems"
+    __table_args__ = (
+        UniqueConstraint("lesson_slug", "display_id", name="uq_edu_practice_lesson_display"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    lesson_slug = Column(String(128), nullable=False, index=True)
+    display_id = Column(Integer, nullable=False)
+    title = Column(String(512), nullable=True)
+    question_html = Column(Text, nullable=False)
+    solution_html = Column(Text, nullable=False)
+    sort_order = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+
+class DailyMcqQuestion(Base):
+    __tablename__ = "daily_mcq_questions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    lesson_slug = Column(String(128), nullable=False, index=True)
+    question = Column(Text, nullable=False)
+    options_json = Column(JSON, nullable=False)
+    correct_answer = Column(Integer, nullable=False)
+    score = Column(Integer, nullable=False, default=10)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+
+class AiGeneratedQuizQuestion(Base):
+    """
+    LLM-generated quiz variants for Delta Learning Path.
+    Rows start in ``trial``; after enough user votes, either ``accepted`` (reusable pool) or deleted if ratio is low.
+    """
+
+    __tablename__ = "ai_generated_quiz_questions"
+
+    id = Column(String(48), primary_key=True, index=True)
+    lesson_slug = Column(String(128), nullable=False, index=True)
+    seed_question_id = Column(Integer, nullable=True)
+    question_html = Column(Text, nullable=False)
+    options_json = Column(JSON, nullable=False)
+    correct_option = Column(Integer, nullable=False)
+    solution_html = Column(Text, nullable=False)
+    thumbs_up = Column(Integer, nullable=False, default=0)
+    thumbs_down = Column(Integer, nullable=False, default=0)
+    status = Column(String(20), nullable=False, default="trial")  # trial | accepted
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)
+
+
+class AiGeneratedPracticeQuestion(Base):
+    """
+    LLM-generated solved-problem variants for Question Bank (practice).
+    Stored as trial, promoted to accepted when average star rating is good enough.
+    """
+
+    __tablename__ = "ai_generated_practice_questions"
+
+    id = Column(String(48), primary_key=True, index=True)
+    lesson_slug = Column(String(128), nullable=False, index=True)
+    seed_problem_id = Column(Integer, nullable=True)
+    title = Column(String(512), nullable=True)
+    question_html = Column(Text, nullable=False)
+    solution_html = Column(Text, nullable=False)
+    rating_sum = Column(Integer, nullable=False, default=0)
+    rating_count = Column(Integer, nullable=False, default=0)
+    status = Column(String(20), nullable=False, default="trial")  # trial | accepted
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(DateTime, default=func.now(), onupdate=func.now(), nullable=False)

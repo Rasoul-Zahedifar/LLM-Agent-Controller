@@ -1,0 +1,27 @@
+{
+    "topic": "System Type (0, 1, 2)",
+    "slug": "system-type-0-1-2",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What determines the type of a control system?",
+        "answer": "The system type is determined by the number of integrators (poles at the origin) in the open-loop transfer function."
+      },
+      {
+        "question": "What is a Type 0 system?",
+        "answer": "A system with no poles at the origin in the open-loop transfer function."
+      },
+      {
+        "question": "What is a Type 1 system?",
+        "answer": "A system with one pole at the origin in the open-loop transfer function."
+      },
+      {
+        "question": "What is a Type 2 system?",
+        "answer": "A system with two poles at the origin in the open-loop transfer function."
+      },
+      {
+        "question": "Why is system type important?",
+        "answer": "Because it determines the steady-state error performance for different types of input signals."
+      }
+    ]
+  }

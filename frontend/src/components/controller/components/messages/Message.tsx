@@ -6,12 +6,13 @@ import { IControllerMessage } from "../../interface";
 
 interface IProps {
     message: IControllerMessage["message_list"][0]
+    isStreaming?: boolean
 }
 
 const getExtension = (filename: string) =>
     (filename.split(".").pop() ?? "FILE").toUpperCase();
 
-const Message = ({message}: IProps) => {
+const Message = ({message, isStreaming = false}: IProps) => {
     return (
         <div className={`controller-message ${message.role}`}>
             {message.role === "user" && message.attachments && message.attachments.length > 0 && (
@@ -33,9 +34,12 @@ const Message = ({message}: IProps) => {
                 {message.role==="user" &&
                     <span>{message.content}</span>
                 }
-                {message.role==="assistant" &&
-                    <MarkdownRenderer content={message.content}/>
-                }
+                {message.role==="assistant" && (
+                    <>
+                        <MarkdownRenderer content={message.content}/>
+                        {isStreaming && <span className="streaming-cursor" />}
+                    </>
+                )}
             </span>
         </div>
     );

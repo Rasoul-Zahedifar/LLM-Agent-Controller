@@ -1,0 +1,27 @@
+{
+    "topic": "Disturbance Rejection",
+    "slug": "disturbance-rejection",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is disturbance rejection in control systems?",
+        "answer": "It is the ability of a system to minimize the effect of external disturbances on the output."
+      },
+      {
+        "question": "How does feedback help in disturbance rejection?",
+        "answer": "Feedback detects deviations in the output and adjusts the control input to counteract disturbances."
+      },
+      {
+        "question": "Where do disturbances typically enter a control system?",
+        "answer": "Disturbances can enter at the plant input, within the plant, or at the output."
+      },
+      {
+        "question": "What role does loop gain play in disturbance rejection?",
+        "answer": "Higher loop gain generally improves disturbance rejection by reducing the effect of disturbances on the output."
+      },
+      {
+        "question": "How is disturbance rejection related to sensitivity functions?",
+        "answer": "Disturbance rejection is characterized by the sensitivity function, where lower sensitivity implies better rejection of disturbances."
+      }
+    ]
+  }

@@ -2,11 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import fetchInstance from '../../../api/fetchInstance';
+import {
+  DAILY_EMPTY_MESSAGE,
+  markQuestionAsAnswered as markAnsweredInStorage,
+  markQuestionAsSeen as markSeenInStorage,
+  resolveDailyQuestions,
+} from './dailyQuestionService';
 import './style/DailyQuestion.css';
-
-const DAILY_QUESTION_COUNT = 2;
-const DAILY_EMPTY_MESSAGE = 'No daily questions are available for your unlocked Journey lessons yet.';
-const DAILY_DONE_MESSAGE = "You've completed today's daily questions.";
 
 const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
   const [animate, setAnimate] = useState(false);
@@ -19,181 +21,17 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
   const [loading, setLoading] = useState(true);
   const [emptyMessage, setEmptyMessage] = useState(DAILY_EMPTY_MESSAGE);
 
-  const getJourneyLessons = async () => {
-    try {
-      const response = await fetch('/content/courses.json');
-      if (!response.ok) return [];
-
-      const courses = await response.json();
-      if (!Array.isArray(courses)) return [];
-
-      return courses
-        .map((course) => ({
-          id: String(course?.slug || '').trim(),
-          active: course?.active !== false
-        }))
-        .filter((lesson) => lesson.id);
-    } catch (error) {
-      console.error('Failed to load journey lessons:', error);
-      return [];
-    }
-  };
-
-  const getUnlockedCategories = async () => {
-    const lessons = await getJourneyLessons();
-    if (lessons.length === 0) return [];
-
-    const activeLessons = lessons.filter((lesson) => lesson.active !== false);
-    if (activeLessons.length === 0) return [];
-
-    let lockedLessons = {};
-    try {
-      const progress = await fetchInstance('/api/journey/progress');
-      lockedLessons = progress?.locked_lessons || {};
-    } catch (error) {
-      console.error('Failed to load journey progress for daily questions:', error);
-    }
-
-    const hasAnySavedLocks = Object.keys(lockedLessons).length > 0;
-    let unlockedCategories = [];
-
-    if (hasAnySavedLocks) {
-      unlockedCategories = activeLessons
-        .filter((lesson) => lockedLessons[lesson.id] === false)
-        .map((lesson) => lesson.id);
-    } else {
-      // Matches journey initialization: first active lesson starts unlocked.
-      unlockedCategories = [activeLessons[0].id];
-    }
-
-    if (unlockedCategories.length === 0) {
-      unlockedCategories = [activeLessons[0].id];
-    }
-
-    return unlockedCategories;
-  };
-
-  // Get answered question IDs from localStorage
-  const getAnsweredQuestionIds = () => {
-    const storedUsername = localStorage.getItem('username');
-    if (!storedUsername) return [];
-    const answered = localStorage.getItem(`answered_questions_${storedUsername}`);
-    return answered ? JSON.parse(answered) : [];
-  };
-
-  // Get seen question IDs from localStorage (questions user has seen but not answered)
-  const getSeenQuestionIds = () => {
-    const storedUsername = localStorage.getItem('username');
-    if (!storedUsername) return [];
-    const seen = localStorage.getItem(`seen_questions_${storedUsername}`);
-    return seen ? JSON.parse(seen) : [];
-  };
-
-  // Mark question as answered
-  const markQuestionAsAnswered = (questionId) => {
-    const storedUsername = localStorage.getItem('username');
-    if (!storedUsername) return;
-    const answered = getAnsweredQuestionIds();
-    if (!answered.includes(questionId)) {
-      answered.push(questionId);
-      localStorage.setItem(`answered_questions_${storedUsername}`, JSON.stringify(answered));
-    }
-    // Also remove from seen questions if it was there
-    const seen = getSeenQuestionIds();
-    const updatedSeen = seen.filter(id => id !== questionId);
-    if (updatedSeen.length !== seen.length) {
-      localStorage.setItem(`seen_questions_${storedUsername}`, JSON.stringify(updatedSeen));
-    }
-  };
-
-  // Get daily questions from localStorage
-  const getDailyQuestions = () => {
-    const storedUsername = localStorage.getItem('username');
-    if (!storedUsername) return [];
-    const today = new Date().toDateString();
-    const dailyQuestions = localStorage.getItem(`daily_questions_${storedUsername}_${today}`);
-    return dailyQuestions ? JSON.parse(dailyQuestions) : [];
-  };
-
-  // Set daily questions in localStorage
-  const setDailyQuestions = (questions) => {
-    const storedUsername = localStorage.getItem('username');
-    if (!storedUsername) return;
-    const today = new Date().toDateString();
-    localStorage.setItem(`daily_questions_${storedUsername}_${today}`, JSON.stringify(questions));
-  };
-
-  // Mark question as seen (but not answered)
-  const markQuestionAsSeen = (questionId) => {
-    const storedUsername = localStorage.getItem('username');
-    if (!storedUsername) return;
-    const seen = getSeenQuestionIds();
-    if (!seen.includes(questionId)) {
-      seen.push(questionId);
-      localStorage.setItem(`seen_questions_${storedUsername}`, JSON.stringify(seen));
-    }
-  };
-
-  // Fetch and filter questions from unlocked categories
   const fetchQuestions = async () => {
+    const storedUsername = localStorage.getItem('username') || '';
     try {
-      const [response, unlockedCategories] = await Promise.all([
-        fetch('/content/question-bank.json'),
-        getUnlockedCategories()
-      ]);
-      if (!response.ok) {
-        throw new Error('Failed to load question bank');
-      }
-      const data = await response.json();
-      const answeredIds = getAnsweredQuestionIds();
-      const questionList = Array.isArray(data?.questions) ? data.questions : [];
+      const { questions: dailyQuestions, emptyMessage: resolvedMessage } =
+        await resolveDailyQuestions(storedUsername);
 
-      if (unlockedCategories.length === 0) {
-        setDailyQuestions([]);
-        setQuestions([]);
-        setInitialQuestionCount(0);
-        setEmptyMessage(DAILY_EMPTY_MESSAGE);
-        return;
-      }
-
-      const availableQuestions = questionList.filter((q) =>
-        unlockedCategories.includes(q.category) && !answeredIds.includes(q.id)
-      );
-
-      // Check if we already have daily questions for today
-      let dailyQuestions = getDailyQuestions();
-      const hasInvalidCachedQuestion =
-        dailyQuestions.length === DAILY_QUESTION_COUNT &&
-        dailyQuestions.some((q) => !unlockedCategories.includes(q.category));
-
-      if (dailyQuestions.length !== DAILY_QUESTION_COUNT || hasInvalidCachedQuestion) {
-        if (availableQuestions.length < DAILY_QUESTION_COUNT) {
-          setDailyQuestions([]);
-          setQuestions([]);
-          setInitialQuestionCount(0);
-          setEmptyMessage(DAILY_EMPTY_MESSAGE);
-          return;
-        }
-
-        // Shuffle and select exactly 2 questions
-        const shuffled = [...availableQuestions].sort(() => 0.5 - Math.random());
-        dailyQuestions = shuffled.slice(0, DAILY_QUESTION_COUNT);
-
-        // Save daily questions
-        setDailyQuestions(dailyQuestions);
-      } else {
-        // We have daily questions, but filter out answered ones
-        dailyQuestions = dailyQuestions.filter(q => !answeredIds.includes(q.id));
-        if (dailyQuestions.length === 0) {
-          setEmptyMessage(DAILY_DONE_MESSAGE);
-        }
-      }
-
+      setEmptyMessage(resolvedMessage);
       setQuestions(dailyQuestions);
       setInitialQuestionCount(dailyQuestions.length);
     } catch (error) {
       console.error('Failed to fetch questions:', error);
-      // Fallback to empty questions
       setQuestions([]);
     } finally {
       setLoading(false);
@@ -220,20 +58,6 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
       setTotalScore(0);
       setInitialQuestionCount(0);
 
-      // Clear seen questions and daily questions if it's a new day
-      const storedUsername = localStorage.getItem('username');
-      if (storedUsername) {
-        const today = new Date().toDateString();
-        const lastSeenDate = localStorage.getItem(`last_seen_date_${storedUsername}`);
-        if (lastSeenDate !== today) {
-          localStorage.removeItem(`seen_questions_${storedUsername}`);
-          // Remove old daily questions
-          const yesterday = new Date(Date.now() - 86400000).toDateString();
-          localStorage.removeItem(`daily_questions_${storedUsername}_${yesterday}`);
-          localStorage.setItem(`last_seen_date_${storedUsername}`, today);
-        }
-      }
-
       fetchQuestions();
     }
   }, [isOpen]);
@@ -242,7 +66,7 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
   useEffect(() => {
     if (isOpen && questions.length > 0) {
       questions.forEach(question => {
-        markQuestionAsSeen(question.id);
+        markSeenInStorage(localStorage.getItem('username'), question.id);
       });
     }
   }, [isOpen, questions]);
@@ -269,7 +93,7 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
     setShowResult(true);
 
     // Mark question as answered (whether correct or incorrect)
-    markQuestionAsAnswered(currentQuestion.id);
+    markAnsweredInStorage(localStorage.getItem('username'), currentQuestion.id);
 
     if (isCorrect) {
       const earnedScore = currentQuestion.score;
@@ -325,7 +149,7 @@ const DailyQuestion = ({ isOpen, onClose, onScoreUpdate }) => {
 
   const handleSkipQuestion = () => {
     // Mark question as seen (but not answered) so it stays for today
-    markQuestionAsSeen(questions[currentQuestionIndex].id);
+    markSeenInStorage(localStorage.getItem('username'), questions[currentQuestionIndex].id);
 
     // Move to next question instead of removing it
     if (currentQuestionIndex < questions.length - 1) {

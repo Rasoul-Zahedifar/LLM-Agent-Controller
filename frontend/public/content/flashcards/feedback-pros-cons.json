@@ -1,0 +1,27 @@
+{
+    "topic": "Feedback: Pros & Cons",
+    "slug": "feedback-pros-cons",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is the primary benefit of negative feedback in control systems?",
+        "answer": "Negative feedback improves accuracy by reducing steady-state error and minimizing the effect of disturbances."
+      },
+      {
+        "question": "How does feedback affect sensitivity to parameter variations?",
+        "answer": "Feedback reduces the system's sensitivity to parameter variations, making the system more robust."
+      },
+      {
+        "question": "How does feedback influence system stability?",
+        "answer": "Feedback can improve stability, but if not properly designed, it can also lead to instability."
+      },
+      {
+        "question": "What is a common disadvantage of using feedback?",
+        "answer": "Feedback increases system complexity and may introduce noise amplification and higher design cost."
+      },
+      {
+        "question": "How can feedback affect system bandwidth?",
+        "answer": "Feedback typically increases system bandwidth, allowing the system to respond more quickly to changes."
+      }
+    ]
+  }

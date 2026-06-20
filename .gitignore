@@ -64,6 +64,7 @@ yarn.lock
 # Build outputs
 /build
 /dist
+frontend/dist/
 /.parcel-cache
 /.next
 /.nuxt

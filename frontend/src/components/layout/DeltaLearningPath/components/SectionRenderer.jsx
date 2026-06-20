@@ -28,7 +28,6 @@ export default function SectionRenderer({
   suggested,
   quizResetKeys,
   onQuizComplete,
-  onQuizReset,
   onVideoTimeUpdate,
   shouldPauseVideo,
 }) {
@@ -49,7 +48,11 @@ export default function SectionRenderer({
       }}
     >
       {/* Video – فقط برای درس فعلی */}
-      <div style={paneStyle(section === "video")}>
+      <div
+        style={paneStyle(section === "video")}
+        data-journey-anchor="journey.video"
+        data-journey-title="Lesson video"
+      >
         <VideoSection 
           videoURL={videoURL} 
           onVideoTimeUpdate={onVideoTimeUpdate}
@@ -66,6 +69,8 @@ export default function SectionRenderer({
           <div
             key={`notes-${l.id}`}
             style={paneStyle(section === "notes" && isCurrentLesson)}
+            data-journey-anchor="journey.notes"
+            data-journey-title="Lesson notes"
           >
             <NotesSection lessonId={l.id} />
           </div>
@@ -80,6 +85,8 @@ export default function SectionRenderer({
           <div
             key={`qb-${l.id}`}
             style={paneStyle(section === "qb" && isCurrentLesson)}
+            data-journey-anchor="journey.examples"
+            data-journey-title="Solved examples"
           >
             <QuestionBankSection lessonId={l.id} />
           </div>
@@ -95,19 +102,24 @@ export default function SectionRenderer({
           <div
             key={l.id}
             style={paneStyle(section === "quiz" && isCurrentLesson)}
+            data-journey-anchor="journey.quiz"
+            data-journey-title="Lesson quiz"
           >
             <QuizSection
               lessonId={l.id}
               resetKey={resetKeyForLesson}
               onQuizComplete={onQuizComplete}
-              onQuizReset={onQuizReset}
             />
           </div>
         );
       })}
 
       {/* Suggested – فقط برای درس فعلی */}
-      <div style={paneStyle(section === "suggested")}>
+      <div
+        style={paneStyle(section === "suggested")}
+        data-journey-anchor="journey.suggested"
+        data-journey-title="Suggested videos"
+      >
         <SuggestedSection videos={suggested} />
       </div>
     </div>

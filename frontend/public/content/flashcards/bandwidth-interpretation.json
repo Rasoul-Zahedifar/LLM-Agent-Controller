@@ -1,0 +1,27 @@
+{
+    "topic": "Bandwidth Interpretation",
+    "slug": "bandwidth-interpretation",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is bandwidth in control systems?",
+        "answer": "Bandwidth is the range of frequencies over which the system can effectively track or respond to input signals."
+      },
+      {
+        "question": "How is bandwidth typically defined in frequency response?",
+        "answer": "It is the frequency at which the magnitude of the closed-loop transfer function drops to 1/√2 (approximately -3 dB) of its low-frequency value."
+      },
+      {
+        "question": "What does a higher bandwidth indicate?",
+        "answer": "It indicates a faster system response and better ability to track high-frequency inputs."
+      },
+      {
+        "question": "What is the trade-off associated with increasing bandwidth?",
+        "answer": "Increasing bandwidth can reduce noise rejection and may decrease robustness."
+      },
+      {
+        "question": "How is bandwidth related to system speed?",
+        "answer": "A higher bandwidth generally corresponds to a faster time-domain response."
+      }
+    ]
+  }

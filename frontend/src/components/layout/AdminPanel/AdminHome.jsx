@@ -10,6 +10,7 @@ import Forums from './Forums';
 import Content from './Content';
 import Courses from './Courses';
 import Settings from './Settings';
+import QuestionBankHub from './QuestionBankHub';
 import MaintenanceMode from '../Maintenance/MaintenanceMode';
 import { API_BASE_URL } from '../../../constants/constants';
 import './style/AdminHome.css';
@@ -162,6 +163,7 @@ const Admin = () => {
     { id: 'forums', label: ' Forums', icon: '💬' },
     { id: 'content', label: ' Content Creation', icon: '📝' },
     { id: 'courses', label: ' Courses', icon: '📚' },
+    { id: 'question-bank', label: ' Question bank', icon: '📖' },
     { id: 'settings', label: ' Settings', icon: '⚙️' }
   ];
 
@@ -181,6 +183,8 @@ const Admin = () => {
         return <Content />;
       case 'courses':
         return <Courses />;
+      case 'question-bank':
+        return <QuestionBankHub />;
       case 'settings':
         return <Settings />;
       default:

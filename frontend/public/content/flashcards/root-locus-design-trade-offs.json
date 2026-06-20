@@ -1,0 +1,27 @@
+{
+    "topic": "Root Locus Design Trade-offs",
+    "slug": "root-locus-design-trade-offs",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is the main goal of root locus design?",
+        "answer": "To select system parameters (usually gain) so that closed-loop poles achieve desired transient and stability characteristics."
+      },
+      {
+        "question": "What is the trade-off between speed and stability in root locus design?",
+        "answer": "Moving poles left increases speed of response but may reduce damping and stability margins."
+      },
+      {
+        "question": "How does overshoot relate to pole placement in root locus design?",
+        "answer": "Poles closer to the imaginary axis typically result in higher overshoot due to lower damping."
+      },
+      {
+        "question": "Why is damping important in root locus-based design?",
+        "answer": "Because it directly affects oscillations and overshoot in the transient response."
+      },
+      {
+        "question": "What limitation exists in root locus design?",
+        "answer": "It is primarily a single-parameter (gain) design method and may not fully satisfy multiple performance specifications simultaneously."
+      }
+    ]
+  }

@@ -32,6 +32,7 @@ const Messages = ({
     const {
         messages,
         isLoading,
+        isStreaming,
         isProcessingPaint,
         isRecording,
         isSpeechSupported,
@@ -63,13 +64,15 @@ const Messages = ({
     const getExtension = (filename: string) =>
         (filename.split(".").pop() ?? "FILE").toUpperCase();
 
+    const lastMsg = messages?.message_list?.[messages.message_list.length - 1];
     useEffect(() => {
         if (chatEndRef.current) {
             chatEndRef.current.scrollIntoView({ behavior: 'smooth', block: "nearest" });
         }
-    }, [messages?.message_list.length, chatEndRef]);
+    }, [messages?.message_list.length, lastMsg?.content, chatEndRef]);
 
     const isEmpty = messages?.message_list?.length === 0;
+    const busy = isLoading || isStreaming;
 
     return (
         <div className="messages_container">
@@ -79,12 +82,13 @@ const Messages = ({
                 <div className="messages-list">
                     {messages.message_list.map((msg, idx) => {
                         const isLast = idx === messages.message_list.length - 1
+                        const isStreamingMsg = isLast && isStreaming && msg.role === "assistant"
                         return (<div key={idx} ref={isLast ? chatEndRef : null}>
-                            <Message message={msg}/>
+                            <Message message={msg} isStreaming={isStreamingMsg}/>
                         </div>)
                     })}
 
-                    {isLoading && <Message message={{"role": "assistant","content": "Processing..."}}/>
+                    {isLoading && !isStreaming && <Message message={{"role": "assistant","content": "Processing..."}}/>
                 }
                 </div>
             )}
@@ -109,7 +113,7 @@ const Messages = ({
                                 <button
                                     className="composer-attachment-remove"
                                     onClick={() => removePendingFile(file.id)}
-                                    disabled={isLoading}
+                                    disabled={busy}
                                     aria-label={`Remove ${file.name}`}
                                 >
                                     <FiX size={14} />
@@ -118,19 +122,17 @@ const Messages = ({
                         ))}
                     </div>
                 )}
-                <div
-                    className={"message_input"}
-                    >
-                    <button 
+                <div className={"message_input"}>
+                    <button
                         className="upload-btn"
                         onClick={() => setOpenUploadPopup(true)}
-                        disabled={isLoading}>
+                        disabled={busy}>
                         <FiPaperclip size={18} />
                     </button>
-                    <button 
+                    <button
                         className="controller-paint-btn"
                         onClick={() => setShowPaintCanvas(true)}
-                        disabled={isLoading}
+                        disabled={busy}
                         title="Draw or write your question">
                         <FiEdit2 size={18} />
                     </button>
@@ -142,20 +144,20 @@ const Messages = ({
                         placeholder={
                             isProcessingPaint ? "Processing drawing..." :
                             isProcessingVoice ? "Processing voice..." :
-                            isRecording ? "Recording... Click microphone to stop" : 
+                            isRecording ? "Recording... Click microphone to stop" :
                             "Type or speak your message"
                         }
-                        disabled={isRecording || isProcessingVoice || isProcessingPaint}
+                        disabled={isRecording || isProcessingVoice || isProcessingPaint || isStreaming}
                         className="controller-input"
                     />
 
                     {isSpeechSupported &&
-                        <button 
+                        <button
                             onClick={handleVoiceToggle}
-                            disabled={isLoading || isProcessingVoice || isProcessingPaint}
+                            disabled={busy || isProcessingVoice || isProcessingPaint}
                             title={isRecording ? "Stop recording" : "Start voice input"}
                             className="controller-voice-btn">
-                            {(isProcessingVoice || isRecording) ? 
+                            {(isProcessingVoice || isRecording) ?
                                 <GoDotFill color="#ff4444" className="recording" size={24} /> :
                                 <FiMic size={18} />}
                         </button>
@@ -165,8 +167,8 @@ const Messages = ({
                         onClick={sendUserInput}
                         className="controller-send"
                         >
-                            {isLoading ? 
-                                <FaSpinner className="spin" size={18}/> : 
+                            {busy ?
+                                <FaSpinner className="spin" size={18}/> :
                                 <FiSend style={{paddingTop:"2px", paddingRight:"2px"}} size={18} />}
                     </button>
                 </div>

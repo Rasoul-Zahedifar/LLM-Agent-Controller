@@ -1,0 +1,27 @@
+{
+    "topic": "Pole Location & Stability",
+    "slug": "pole-location-stability",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What is the stability condition for a continuous-time LTI system in terms of pole locations?",
+        "answer": "All poles must lie in the left-half of the complex plane for the system to be asymptotically stable."
+      },
+      {
+        "question": "What happens if a system has poles on the imaginary axis?",
+        "answer": "The system is marginally stable, leading to sustained oscillations without decay."
+      },
+      {
+        "question": "What is the effect of poles in the right-half plane?",
+        "answer": "They cause the system response to grow exponentially, resulting in instability."
+      },
+      {
+        "question": "How does the distance of poles from the imaginary axis affect system response?",
+        "answer": "Poles farther to the left result in faster decay and quicker system response."
+      },
+      {
+        "question": "How do complex conjugate poles affect system behavior?",
+        "answer": "They produce oscillatory responses, where the real part determines damping and the imaginary part determines oscillation frequency."
+      }
+    ]
+  }

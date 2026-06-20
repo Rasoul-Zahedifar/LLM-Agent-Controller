@@ -1,0 +1,27 @@
+{
+    "topic": "Dominant Poles",
+    "slug": "dominant-poles",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "What are dominant poles in a control system?",
+        "answer": "Dominant poles are the poles that have the greatest influence on the system's transient response, typically those closest to the imaginary axis."
+      },
+      {
+        "question": "Why do poles closer to the imaginary axis dominate the response?",
+        "answer": "Because they decay more slowly, their associated modes persist longer and thus shape the overall response."
+      },
+      {
+        "question": "How can higher-order systems be approximated using dominant poles?",
+        "answer": "By neglecting faster poles (farther left in the complex plane), the system can be approximated as a lower-order system based on dominant poles."
+      },
+      {
+        "question": "What is the condition for a valid dominant pole approximation?",
+        "answer": "Non-dominant poles must be significantly farther to the left (typically at least 5 times faster) than the dominant poles."
+      },
+      {
+        "question": "How do dominant complex poles affect system behavior?",
+        "answer": "They determine key transient characteristics such as rise time, settling time, overshoot, and oscillation frequency."
+      }
+    ]
+  }

@@ -1,0 +1,27 @@
+{
+    "topic": "Input Type vs Steady-State Error",
+    "slug": "input-type-vs-steady-state-error",
+    "title": "Control System Flashcards",
+    "cards": [
+      {
+        "question": "How does a Type 0 system respond to a step input in terms of steady-state error?",
+        "answer": "It has a finite steady-state error for a step input."
+      },
+      {
+        "question": "How does a Type 1 system respond to a step input?",
+        "answer": "It has zero steady-state error for a step input."
+      },
+      {
+        "question": "How does a Type 1 system respond to a ramp input?",
+        "answer": "It has a finite steady-state error for a ramp input."
+      },
+      {
+        "question": "How does system type affect steady-state error for different inputs?",
+        "answer": "Higher system types reduce steady-state error for higher-order inputs (step, ramp, parabolic)."
+      },
+      {
+        "question": "What is the general principle linking input type and steady-state error?",
+        "answer": "Steady-state error depends on both the system type and the order of the input signal."
+      }
+    ]
+  }

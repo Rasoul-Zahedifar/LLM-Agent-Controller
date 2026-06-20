@@ -309,8 +309,6 @@ def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm
         llm_temperature: Temperature setting
         llm_provider: Provider (openai, anthropic, etc.)
     """
-    print("[handle_user_test] User query:", user_text)
-
     # In TEACHING mode, enrich the search and prompt with the active learning step
     active_node_context = ""
     search_query = user_text
@@ -340,10 +338,6 @@ def handle_user_test(username, sid, mode, user_text, memory, llm_model=None, llm
     edu_context = ""
     try:
         edu_context = get_context_for_query(search_query)
-        print("[handle_user_test] Value from database (edu_context):")
-        print("-" * 60)
-        print(edu_context if edu_context else "(empty)")
-        print("-" * 60)
     except Exception as e:
         print(f"[handle_user_test] Education search error: {e}")
 
