@@ -232,21 +232,20 @@ def format_journey_context(journey_context):
 
 def build_user_input_with_history(user_text, memory, username, sid):
     """Build user input with conversation history context.
-    Returns LangChain message objects for use with the graph."""
+    Returns LangChain message objects for use with the graph.
+
+    Injects any pending (staged) files into the conversation memory once, then
+    drains them: subsequent turns rely on the persisted memory history rather
+    than re-sending the files.
+    """
     import base64
-    
+
     files = db.get_uploaded_files(username, sid)
-    sessions = db.load_user_sessions(username)
-    files_updated = False
-    
+
     if files:
-        for idx, file_info in enumerate(files):
-            # Skip if file was already sent to LLM
-            if file_info.get("sent_to_llm"):
-                continue
-                
+        for file_info in files:
             mime_type = file_info.get("mime_type")
-            
+
             # Infer MIME type from file extension if not stored (backward compatibility)
             if not mime_type:
                 local_path = file_info.get("local_path", "")
@@ -256,14 +255,11 @@ def build_user_input_with_history(user_text, memory, username, sid):
                     mime_type = "image/png"
                 elif local_path.lower().endswith(".pdf"):
                     mime_type = "application/pdf"
-            
+
             # Handle PDFs using OpenAI file_id
             if mime_type == "application/pdf" and file_info.get("openai_id"):
                 memory.chat_memory.add_user_message([{"type": "file", "file_id": file_info["openai_id"]}])
-                # Mark as sent
-                sessions[sid]["uploaded_files"][idx]["sent_to_llm"] = True
-                files_updated = True
-            
+
             # Handle images using base64 encoding
             elif mime_type and mime_type.startswith("image/"):
                 local_path = file_info.get("local_path")
@@ -277,16 +273,13 @@ def build_user_input_with_history(user_text, memory, username, sid):
                                     "url": f"data:{mime_type};base64,{img_data}"
                                 }
                             }])
-                        # Mark as sent
-                        sessions[sid]["uploaded_files"][idx]["sent_to_llm"] = True
-                        files_updated = True
                     except Exception as e:
                         print(f"Error loading image file {local_path}: {e}")
-    
-    # Save updated file status if any files were marked as sent
-    if files_updated:
-        db.save_user_sessions(username, sessions)
-    
+
+        # Files have been consumed for this turn; clear the pending list so they
+        # are neither re-sent nor shown in the composer again.
+        db.drain_pending_files(username, sid)
+
     # Pass user_text as a string, not a dict
     memory.chat_memory.add_user_message(user_text)
     return memory.chat_memory.get_messages()

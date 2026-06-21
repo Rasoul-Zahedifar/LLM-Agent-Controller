@@ -1,0 +1,183 @@
+/* frontend/src/components/layout/Home/Header/HomeHeaderToolbar.css */
+
+.home-header-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  padding-bottom: 2px;
+}
+
+.home-header-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.home-account-menu {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 88px);
+}
+
+.home-account-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.56);
+  background: radial-gradient(circle at 10% 0, rgba(30, 41, 59, 0.42), rgba(2, 6, 23, 0.28));
+  color: #e2e8f0;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(2, 6, 23, 0.6);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.home-account-trigger:hover {
+  transform: translateY(-1px);
+  border-color: rgba(248, 250, 252, 0.92);
+}
+
+.home-account-trigger:focus-visible {
+  outline: 2px solid rgba(125, 211, 252, 0.92);
+  outline-offset: 2px;
+}
+
+.home-account-avatar.user-avatar-thumb {
+  flex-shrink: 0;
+}
+
+.home-account-avatar.user-avatar-thumb--photo {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.home-account-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.home-account-chevron {
+  flex-shrink: 0;
+  font-size: 10px;
+  opacity: 0.85;
+  line-height: 1;
+}
+
+.home-more-trigger {
+  width: 34px;
+  height: 34px;
+}
+
+.home-more-glyph {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  transform: translateY(-1px);
+}
+
+.home-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 188px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background:
+    radial-gradient(110% 140% at 0% 0%, rgba(96, 165, 250, 0.12), transparent 50%),
+    linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(27, 38, 59, 0.94));
+  box-shadow: 0 14px 28px rgba(2, 6, 23, 0.45);
+  z-index: 130;
+}
+
+.home-account-menu .home-menu-dropdown {
+  left: 0;
+  right: auto;
+}
+
+.home-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #eef2ff;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.home-menu-item:hover,
+.home-menu-item:focus-visible {
+  background: rgba(96, 165, 250, 0.16);
+  outline: none;
+}
+
+.home-menu-item-icon {
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.home-menu-item-img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.home-account-menu-item--logout {
+  color: #fecaca;
+}
+
+.home-account-menu-item--logout:hover,
+.home-account-menu-item--logout:focus-visible {
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.home-header-toolbar .search-wrapper--headless {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.home-header-toolbar .search-wrapper--headless .search-dropdown {
+  pointer-events: auto;
+  top: 8px;
+  right: 0;
+  left: auto;
+  width: min(280px, calc(100vw - 24px));
+}
+
+.home-header-toolbar .notification-bar-container {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 900px) {
+  .home-account-name {
+    max-width: 72px;
+  }
+}

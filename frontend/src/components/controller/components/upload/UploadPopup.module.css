@@ -22,8 +22,9 @@
 .popup {
   width: min(600px, 90vw);
   max-height: 90vh;
-  background: #1f1f23;
-  color: #fff;
+  background: var(--ctrl-panel);
+  border: 1px solid var(--ctrl-stroke);
+  color: var(--ctrl-text-primary);
   border-radius: 14px;
   padding: 24px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);

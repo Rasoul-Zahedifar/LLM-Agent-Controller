@@ -9,7 +9,6 @@ import common.config.variables as var
 from typing import Callable, Any
 import matplotlib.pyplot as plt
 import matplotlib
-from common.config.constants import BACKEND_URL
 import db.sessions as db
 import os
 import sympy as sp
@@ -37,7 +36,8 @@ def save_figure_to_file(plt, sid):
             image_path = os.path.join(image_dir, image_filename)
             plt.savefig(image_path)
                         
-            return f"{BACKEND_URL}/{Path(image_path).as_posix()}"
+            # Same-origin path so plots load on any deployed domain (not localhost:8000).
+            return f"/{Path(image_path).as_posix()}"
     return None
 
 class Tools:

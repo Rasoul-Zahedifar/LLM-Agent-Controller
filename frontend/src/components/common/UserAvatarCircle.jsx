@@ -6,7 +6,7 @@ import { API_BASE_URL } from '../../constants/api.constants';
 import { STORAGE_KEYS } from '../../constants/storage.constants';
 import './UserAvatarCircle.css';
 
-const PREVIEW_SIZE = 220; // px, matches crop logic (150px) scaled up
+const PREVIEW_SIZE = 220; // px, size of the enlarged preview popup circle
 
 const AVATAR_PALETTES = [
   {
@@ -123,8 +123,6 @@ const UserAvatarCircle = ({
   }, [username]);
 
   const initial = (username && username[0]) ? username[0].toUpperCase() : '?';
-  const factor = size / 150; // match main editor circle size
-  const previewFactor = PREVIEW_SIZE / 150;
   const colors = getAvatarColors(username || '');
   const isPreviewEnabled = Boolean(state.image);
 
@@ -173,7 +171,7 @@ const UserAvatarCircle = ({
             alt={username}
             className="urd-avatar-image"
             style={{
-              transform: `translate(calc(-50% + ${(state.offsetX * factor).toFixed(2)}px), calc(-50% + ${(state.offsetY * factor).toFixed(2)}px)) scale(${state.scale})`,
+              transform: `translate(calc(-50% + ${state.offsetX.toFixed(2)}%), calc(-50% + ${state.offsetY.toFixed(2)}%)) scale(${state.scale})`,
             }}
           />
         ) : (
@@ -216,7 +214,7 @@ const UserAvatarCircle = ({
                 alt={username}
                 className="urd-avatar-preview-image"
                 style={{
-                  transform: `translate(calc(-50% + ${(state.offsetX * previewFactor).toFixed(2)}px), calc(-50% + ${(state.offsetY * previewFactor).toFixed(2)}px)) scale(${state.scale})`,
+                  transform: `translate(calc(-50% + ${state.offsetX.toFixed(2)}%), calc(-50% + ${state.offsetY.toFixed(2)}%)) scale(${state.scale})`,
                 }}
               />
             </div>

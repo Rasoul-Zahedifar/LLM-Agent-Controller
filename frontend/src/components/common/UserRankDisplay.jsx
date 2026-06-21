@@ -1,10 +1,8 @@
 // frontend/src/components/common/UserRankDisplay.jsx
 
 import React, { useState, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { API_BASE_URL } from '../../constants/api.constants';
-import { STORAGE_KEYS } from '../../constants/storage.constants';
-import { MAX_IMAGE_SIZE, ALLOWED_IMAGE_TYPES } from '../../constants/upload.constants';
+import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL, STORAGE_KEYS, ROUTES } from '../../constants/constants';
 import './UserRankDisplay.css';
 
 const AVATAR_PALETTES = [
@@ -149,7 +147,8 @@ const RANK_VISUAL_THEMES = {
   },
 };
 
-const UserRankDisplay = ({ score, loading = false, username, openAvatarEditorRequest }) => {
+const UserRankDisplay = ({ score, loading = false, username }) => {
+  const navigate = useNavigate();
   const [displayUsername, setDisplayUsername] = useState('Player');
   const [isTeacherUser, setIsTeacherUser] = useState(false);
   const [avatarState, setAvatarState] = useState({
@@ -158,14 +157,7 @@ const UserRankDisplay = ({ score, loading = false, username, openAvatarEditorReq
     offsetX: 0,
     offsetY: 0,
   });
-  const [editorAvatarState, setEditorAvatarState] = useState(null);
-  const [isEditingAvatar, setIsEditingAvatar] = useState(false);
-  const [homeRect, setHomeRect] = useState(null);
-  const [isDraggingAvatar, setIsDraggingAvatar] = useState(false);
-  const avatarDragStartRef = useRef(null);
-  const avatarFileInputRef = useRef(null);
   const avatarObjectUrlRef = useRef(null);
-  const lastAvatarEditorRequestRef = useRef(openAvatarEditorRequest);
 
   useEffect(() => {
     // Get username from localStorage or props
@@ -242,198 +234,9 @@ const UserRankDisplay = ({ score, loading = false, username, openAvatarEditorReq
     };
   }, []);
 
-  const saveAvatarToServer = async (imageSource, cropState) => {
-    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
-    if (!token) return;
-
-    try {
-      if (!imageSource) {
-        await fetch(`${API_BASE_URL}/api/user/avatar`, {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        return;
-      }
-
-      const fetched = await fetch(imageSource);
-      const blob = await fetched.blob();
-
-      if (blob.size > MAX_IMAGE_SIZE) {
-        console.warn('Avatar image is too large');
-        return;
-      }
-
-      if (ALLOWED_IMAGE_TYPES && ALLOWED_IMAGE_TYPES.length && !ALLOWED_IMAGE_TYPES.includes(blob.type)) {
-        console.warn('Unsupported avatar image type');
-        return;
-      }
-
-      const ext = (blob.type && blob.type.split('/')[1]) || 'png';
-      const formData = new FormData();
-      formData.append('file', blob, `avatar.${ext}`);
-      if (cropState) {
-        formData.append('scale', String(cropState.scale ?? 1));
-        formData.append('offset_x', String(cropState.offsetX ?? 0));
-        formData.append('offset_y', String(cropState.offsetY ?? 0));
-      }
-
-      await fetch(`${API_BASE_URL}/api/user/avatar`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      });
-    } catch (error) {
-      console.error('Failed to save avatar', error);
-    }
+  const handleAvatarClick = () => {
+    navigate(ROUTES.PROFILE);
   };
-
-  const handleAvatarFileChange = (event) => {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-
-    if (file.size > MAX_IMAGE_SIZE) {
-      console.warn('Avatar image is too large');
-      return;
-    }
-
-    if (ALLOWED_IMAGE_TYPES && ALLOWED_IMAGE_TYPES.length && !ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      console.warn('Unsupported avatar image type');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      setEditorAvatarState({
-        image: reader.result,
-        scale: 1.0,
-        offsetX: 0,
-        offsetY: 0,
-      });
-      setIsEditingAvatar(true);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleAvatarOpen = () => {
-    if (!avatarState.image) {
-      if (avatarFileInputRef.current) {
-        avatarFileInputRef.current.click();
-      }
-      return;
-    }
-    setEditorAvatarState({ ...avatarState });
-    setIsEditingAvatar(true);
-  };
-
-  useEffect(() => {
-    if (openAvatarEditorRequest == null) return;
-    if (lastAvatarEditorRequestRef.current === openAvatarEditorRequest) return;
-
-    lastAvatarEditorRequestRef.current = openAvatarEditorRequest;
-    setEditorAvatarState({ ...avatarState });
-    setIsEditingAvatar(true);
-  }, [avatarState, openAvatarEditorRequest]);
-
-  const handleAvatarClear = () => {
-    saveAvatarToServer(null);
-    setAvatarState({
-      image: null,
-      scale: 1.15,
-      offsetX: 0,
-      offsetY: 0,
-    });
-    setEditorAvatarState(null);
-    setIsEditingAvatar(false);
-    if (avatarFileInputRef.current) {
-      avatarFileInputRef.current.value = '';
-    }
-  };
-
-  const handleAvatarZoomChange = (event) => {
-    const nextScale = Number(event.target.value) || 1;
-    const clamped = Math.min(1.5, Math.max(0.5, nextScale));
-    setEditorAvatarState((prev) => ({
-      ...(prev || { image: null, scale: 1.0, offsetX: 0, offsetY: 0 }),
-      ...prev,
-      scale: clamped,
-    }));
-  };
-
-  const handleAvatarDragStart = (event) => {
-    if (!editorAvatarState?.image) return;
-    event.preventDefault();
-    const point = event.touches ? event.touches[0] : event;
-    avatarDragStartRef.current = {
-      x: point.clientX,
-      y: point.clientY,
-      offsetX: editorAvatarState.offsetX,
-      offsetY: editorAvatarState.offsetY,
-    };
-    setIsDraggingAvatar(true);
-  };
-
-  const handleAvatarDragMove = (event) => {
-    if (!isDraggingAvatar || !avatarDragStartRef.current) return;
-    event.preventDefault();
-    const point = event.touches ? event.touches[0] : event;
-    const dx = point.clientX - avatarDragStartRef.current.x;
-    const dy = point.clientY - avatarDragStartRef.current.y;
-
-    setEditorAvatarState((prev) => ({
-      ...(prev || { image: null, scale: 1.0, offsetX: 0, offsetY: 0 }),
-      ...prev,
-      offsetX: avatarDragStartRef.current.offsetX + dx,
-      offsetY: avatarDragStartRef.current.offsetY + dy,
-    }));
-  };
-
-  const handleAvatarDragEnd = () => {
-    if (!isDraggingAvatar) return;
-    setIsDraggingAvatar(false);
-  };
-
-  const handleAvatarConfirm = () => {
-    if (editorAvatarState?.image) {
-      saveAvatarToServer(editorAvatarState.image, editorAvatarState);
-      setAvatarState(editorAvatarState);
-    }
-    setEditorAvatarState(null);
-    setIsEditingAvatar(false);
-  };
-
-  // compute bounding rect of .home container to center modal inside it
-  useEffect(() => {
-    if (!isEditingAvatar) {
-      setHomeRect(null);
-      return;
-    }
-    const findAndSet = () => {
-      const el =
-        document.querySelector('.home') ||
-        document.getElementById('home') ||
-        document.querySelector('[data-root="home"]') ||
-        null;
-      if (!el) {
-        setHomeRect(null);
-        return;
-      }
-      const r = el.getBoundingClientRect();
-      setHomeRect({
-        top: r.top,
-        left: r.left,
-        width: r.width,
-        height: r.height,
-      });
-    };
-
-    findAndSet();
-    const onResize = () => findAndSet();
-    window.addEventListener('resize', onResize);
-
-    return () => {
-      window.removeEventListener('resize', onResize);
-    };
-  }, [isEditingAvatar]);
 
   // Define Dota2-style ranking system based on score (5 points per question)
   const getRankInfo = (score) => {
@@ -574,8 +377,8 @@ const UserRankDisplay = ({ score, loading = false, username, openAvatarEditorReq
           <button
             type="button"
             className="urd-avatar-shell"
-            onClick={handleAvatarOpen}
-            aria-label="Edit avatar"
+            onClick={handleAvatarClick}
+            aria-label="View profile"
           >
             <div
               className={`urd-avatar-circle ${!avatarState.image ? 'urd-avatar-circle--empty' : ''}`}
@@ -594,7 +397,7 @@ const UserRankDisplay = ({ score, loading = false, username, openAvatarEditorReq
                   alt={displayUsername}
                   className="urd-avatar-image"
                   style={{
-                    transform: `translate(calc(-50% + ${(avatarState.offsetX * (30 / 150)).toFixed(2)}px), calc(-50% + ${(avatarState.offsetY * (30 / 150)).toFixed(2)}px)) scale(${avatarState.scale})`,
+                    transform: `translate(calc(-50% + ${avatarState.offsetX.toFixed(2)}%), calc(-50% + ${avatarState.offsetY.toFixed(2)}%)) scale(${avatarState.scale})`,
                   }}
                 />
               ) : (
@@ -655,115 +458,6 @@ const UserRankDisplay = ({ score, loading = false, username, openAvatarEditorReq
           </div>
         </div>
       </div>
-
-      <input
-        ref={avatarFileInputRef}
-        type="file"
-        accept="image/*"
-        className="urd-avatar-file-input"
-        onChange={handleAvatarFileChange}
-      />
-
-      {isEditingAvatar &&
-        createPortal(
-          <div
-            className="urd-avatar-edit-modal-backdrop"
-            onMouseMove={handleAvatarDragMove}
-            onMouseUp={handleAvatarDragEnd}
-            onMouseLeave={handleAvatarDragEnd}
-            onTouchMove={handleAvatarDragMove}
-            onTouchEnd={handleAvatarDragEnd}
-            style={
-              homeRect
-                ? {
-                    position: 'fixed',
-                    top: `${homeRect.top}px`,
-                    left: `${homeRect.left}px`,
-                    width: `${homeRect.width}px`,
-                    height: `${homeRect.height}px`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '0',
-                    boxSizing: 'border-box',
-                  }
-                : { position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }
-            }
-          >
-            <div className="urd-avatar-edit-modal" role="dialog" aria-modal="true">
-              <div className="urd-avatar-edit-header">
-                <span className="urd-avatar-edit-title">Edit profile image</span>
-                <button
-                  type="button"
-                  className="urd-avatar-button urd-avatar-button--ghost"
-                  onClick={() => {
-                    setEditorAvatarState(null);
-                    setIsEditingAvatar(false);
-                  }}
-                >
-                  Close
-                </button>
-              </div>
-
-              <div className="urd-avatar-edit-preview">
-                <div
-                  className="urd-avatar-edit-circle"
-                  onMouseDown={handleAvatarDragStart}
-                  onTouchStart={handleAvatarDragStart}
-                >
-                  {editorAvatarState?.image && (
-                    <img
-                      src={editorAvatarState.image}
-                      alt={displayUsername}
-                      className="urd-avatar-edit-image"
-                      style={{
-                        transform: `translate(calc(-50% + ${editorAvatarState.offsetX}px), calc(-50% + ${editorAvatarState.offsetY}px)) scale(${editorAvatarState.scale})`,
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-
-              <div className="urd-avatar-edit-controls-top">
-                <span className="urd-avatar-edit-label">Zoom</span>
-                <input
-                  type="range"
-                min="0.5"
-                max="1.5"
-                step="0.01"
-                  value={editorAvatarState?.scale ?? 1}
-                  onChange={handleAvatarZoomChange}
-                  className="urd-avatar-edit-slider"
-                />
-              </div>
-
-              <div className="urd-avatar-edit-controls-bottom">
-                <button
-                  type="button"
-                  className="urd-avatar-button"
-                  onClick={() => avatarFileInputRef.current && avatarFileInputRef.current.click()}
-                >
-                  New image
-                </button>
-                <button
-                  type="button"
-                  className="urd-avatar-button urd-avatar-button--primary"
-                  onClick={handleAvatarConfirm}
-                >
-                  Save
-                </button>
-                <button
-                  type="button"
-                  className="urd-avatar-button urd-avatar-button--danger"
-                  onClick={handleAvatarClear}
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
 
       {hasProgress && (
         <div className="rank-progress-section">

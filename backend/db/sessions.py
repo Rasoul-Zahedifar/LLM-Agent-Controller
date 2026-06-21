@@ -52,6 +52,7 @@ def add_session(username, answering_mode="result-only"):
         "learning_graph": None,
         "node_materials": {},
         "answering_mode": answering_mode,
+        "pending_files": [],
     }
     save_user_sessions(username, sessions)
 
@@ -179,19 +180,31 @@ def get_new_imgName(sid):
     image_filename = f"img_{unique_id}.png"
     return image_filename
 
+def _read_pending(session):
+    """Return the session's pending (staged, not-yet-sent) files.
+
+    Falls back to the legacy 'uploaded_files' key for sessions created before
+    the pending/attachment split.
+    """
+    if session is None:
+        return []
+    if session.get("pending_files") is not None:
+        return session["pending_files"]
+    return session.get("uploaded_files", [])
+
 def get_uploaded_files(username, sid):
     sessions = load_user_sessions(username)
 
     if sid not in sessions:
         return []
 
-    return sessions[sid].get("uploaded_files", [])
+    return _read_pending(sessions[sid])
 
 def add_uploaded_file(username, sid, file_id, filename, local_path, openai_id, mime_type=None):
     sessions = load_user_sessions(username)
 
-    if sessions[sid].get("uploaded_files", None) is None:
-        sessions[sid]["uploaded_files"] = []
+    if sessions[sid].get("pending_files", None) is None:
+        sessions[sid]["pending_files"] = []
 
     file_record = {
         "filename": filename,
@@ -199,10 +212,9 @@ def add_uploaded_file(username, sid, file_id, filename, local_path, openai_id, m
         "openai_id": openai_id,
         "file_id": file_id,
         "mime_type": mime_type,
-        "sent_to_llm": False  # Track whether file has been sent to LLM
     }
 
-    sessions[sid]["uploaded_files"].append(file_record)
+    sessions[sid]["pending_files"].append(file_record)
 
     save_user_sessions(username, sessions)
 
@@ -211,15 +223,33 @@ def add_uploaded_file(username, sid, file_id, filename, local_path, openai_id, m
 def delete_uploaded_file(username, sid, file_id):
     sessions = load_user_sessions(username)
 
-    uploaded_files = sessions[sid].get("uploaded_files", [])
+    pending_files = _read_pending(sessions[sid])
 
-    file_record = next((f for f in uploaded_files if f["file_id"] == file_id), None)
+    file_record = next((f for f in pending_files if f["file_id"] == file_id), None)
 
     if not file_record:
         return sessions
 
-    sessions[sid]["uploaded_files"] = [f for f in uploaded_files if f["file_id"] != file_id]
+    sessions[sid]["pending_files"] = [f for f in pending_files if f["file_id"] != file_id]
 
     save_user_sessions(username, sessions)
 
     return sessions
+
+def drain_pending_files(username, sid):
+    """Return the pending files and clear the pending list.
+
+    Called once a message is sent: the staged files are consumed (injected into
+    the LLM and bound to the message), so they should no longer appear in the
+    composer or be re-sent on later turns.
+    """
+    sessions = load_user_sessions(username)
+
+    if sid not in sessions:
+        return []
+
+    pending = _read_pending(sessions[sid])
+    sessions[sid]["pending_files"] = []
+    save_user_sessions(username, sessions)
+
+    return pending

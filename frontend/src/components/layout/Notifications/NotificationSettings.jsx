@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import fetchInstance from '../../../api/fetchInstance';
+import { STORAGE_KEYS } from '../../../constants/constants';
 import './style/NotificationSettings.css';
 
 const NotificationSettings = ({ isOpen, onClose }) => {
@@ -45,7 +46,14 @@ const NotificationSettings = ({ isOpen, onClose }) => {
     setSaving(true);
     setSaved(false);
     try {
-      await fetchInstance('/api/user/profile', 'PUT', settings);
+      const updated = await fetchInstance('/api/user/profile', 'PUT', settings);
+      try {
+        const existing = localStorage.getItem(STORAGE_KEYS.USER_PROFILE);
+        const merged = existing ? { ...JSON.parse(existing), ...updated } : updated;
+        localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(merged));
+      } catch {
+        localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(updated));
+      }
       setSaved(true);
       setTimeout(() => {
         setSaved(false);

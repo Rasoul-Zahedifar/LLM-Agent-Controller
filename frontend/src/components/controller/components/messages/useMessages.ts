@@ -5,6 +5,8 @@ import { useActiveSessionID } from "../../useActiveSessionID";
 import { IControllerMessage, ISidebarData } from "../../interface";
 import fetchInstance from "../../../../api/fetchInstance";
 import { PageDataContext } from "../../../../PageDataContext";
+import { useUploadedFiles } from "../upload/useUploadedFiles";
+import { API_BASE_URL, STORAGE_KEYS } from "../../../../constants/constants";
 
 interface IProps {
     loadSidebarData: () => void;
@@ -39,12 +41,16 @@ const useMessages = ({
     const [isProcessingPaint, setIsProcessingPaint] = useState(false)
     const recognitionRef = useRef<SpeechRecognition | null>(null)
     const [isLoading, setIsLoading] = useState(false);
+    const [isStreaming, setIsStreaming] = useState(false);
     const [userInput, setUserInput] = useState("");
     const collectedTextRef = useRef<string>("")
-    
+
+    // Pending (staged) files shown as chips above the composer
+    const { files: pendingFiles, refresh: refreshPendingFiles, removeFile: removePendingFile } = useUploadedFiles(activeSessionID);
+
     // Get page context from PageDataContext
     const { pageData } = useContext(PageDataContext);
-    
+
     useEffect(() => {
         if (activeSessionID) {
             fetchInstance<IControllerMessage>(`/api/controller/sessions/${activeSessionID}`, "GET")
@@ -69,38 +75,34 @@ const useMessages = ({
         const started = (messages?.message_list?.length ?? 0) > 0;
         setSessionStarted(started);
     }, [messages?.message_list?.length, setSessionStarted]);
-    
+
 
     useEffect(() => {
         const windowWithSpeech = window as unknown as WindowWithSpeechRecognition;
         const SpeechRecognition = windowWithSpeech.SpeechRecognition || windowWithSpeech.webkitSpeechRecognition;
         setIsSpeechSupported(!!SpeechRecognition);
-        
+
         if (SpeechRecognition) {
             const recognition = new SpeechRecognition();
             recognition.continuous = true;
-            recognition.interimResults = true; // Get interim results to collect text as we go
+            recognition.interimResults = true;
             recognition.lang = 'en-US';
-            
+
             recognition.onresult = (event: SpeechRecognitionEvent) => {
-                let interim = '';
                 let final = '';
-                
+
                 for (let i = event.resultIndex; i < event.results.length; i++) {
                     const transcript = event.results[i][0].transcript;
                     if (event.results[i].isFinal) {
                         final += transcript + ' ';
-                    } else {
-                        interim += transcript;
                     }
                 }
-                
-                // Add final results to collected text
+
                 if (final) {
                     collectedTextRef.current += final;
                 }
             };
-            
+
             recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
                 console.error('Speech recognition error:', event.error);
                 if (event.error !== 'no-speech' && event.error !== 'aborted') {
@@ -108,71 +110,125 @@ const useMessages = ({
                 }
                 setIsRecording(false);
             };
-            
+
             recognition.onend = () => {
                 setIsRecording(false);
             };
-            
+
             recognitionRef.current = recognition;
         }
     }, []);
 
     const send = useCallback(async (value: string, sessionID: string) => {
-        let newSessionCreated = false
-        
+        let newSessionCreated = false;
+
+        // Optimistically show the staged files as attachments on the outgoing message.
+        // The server response carries the authoritative per-message attachments.
+        const attachments = pendingFiles.length > 0
+            ? pendingFiles.map(f => ({ name: f.name, id: f.id }))
+            : undefined;
+
         setMessages(prev => {
-            if (!prev) { 
+            if (!prev) {
                 return {
-                    message_list: [{ content: value, role: "user" }],
+                    message_list: [{ content: value, role: "user", attachments }],
                 }
             }
-            
-            return { ...prev, message_list: [ ...prev.message_list, { content: value, role: "user" } ] }; 
+
+            return { ...prev, message_list: [ ...prev.message_list, { content: value, role: "user", attachments } ] };
         });
 
-        if(!sessionID) {
+        if (!sessionID) {
             try {
-                const payload = await fetchInstance<ISidebarData>("/api/controller/sessions", "POST")
+                const payload = await fetchInstance<ISidebarData>("/api/controller/sessions", "POST");
                 const firstId = payload?.session_titles?.length ? payload.session_titles[0].id : "";
-                sessionID = firstId
-                newSessionCreated = true
+                sessionID = firstId;
+                newSessionCreated = true;
             } catch (e) {
-                return
+                return;
             }
         }
 
         try {
             const isFirstMessage = (messages?.message_list?.length ?? 0) === 0;
-            const payload: { id: string; message: string; page_data: object; answering_mode?: string } = {
+            const body: { id: string; message: string; page_data: object; answering_mode?: string } = {
                 id: sessionID,
                 message: value,
                 page_data: drawerMode ? pageData : {},
             };
             if (isFirstMessage) {
-                payload.answering_mode = sidebarData?.answering_mode ?? "result-only";
+                body.answering_mode = sidebarData?.answering_mode ?? "result-only";
             }
-            const data = await fetchInstance<IControllerMessage>("/api/controller/sessions/messages", "PUT", payload);
-            setMessages(data);
-            if (data.answering_mode) setActiveSessionMode(data.answering_mode);
+
+            // Add empty assistant message for streaming
+            setMessages(prev => {
+                if (!prev) return prev;
+                return { ...prev, message_list: [...prev.message_list, { content: "", role: "assistant" }] };
+            });
+            setIsStreaming(true);
+
+            const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+            const response = await fetch(`${API_BASE_URL}/api/controller/sessions/messages`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify(body),
+            });
+
+            if (!response.ok) throw new Error("Network error");
+
+            const reader = response.body!.getReader();
+            const decoder = new TextDecoder();
+            let fullText = "";
+
+            while (true) {
+                const { done, value: chunk } = await reader.read();
+                if (done) break;
+                fullText += decoder.decode(chunk, { stream: true });
+                const captured = fullText;
+                setMessages(prev => {
+                    if (!prev) return prev;
+                    const newList = [...prev.message_list];
+                    newList[newList.length - 1] = { content: captured, role: "assistant" };
+                    return { ...prev, message_list: newList };
+                });
+            }
+
+            setIsStreaming(false);
+
+            // Fetch full session to sync learning_graph, attachments, and other metadata
+            const sessionData = await fetchInstance<IControllerMessage>(
+                `/api/controller/sessions/${sessionID}`, "GET"
+            );
+            setMessages(sessionData);
+            if (sessionData.answering_mode) setActiveSessionMode(sessionData.answering_mode);
+
+            // Backend drained the pending files on send — clear the composer chips.
+            refreshPendingFiles();
         } catch (e) {
-            console.error('[Controller] Error sending message:', e);
+            console.error("[Controller] Error sending message:", e);
+            setIsStreaming(false);
         }
 
-        if(newSessionCreated){
-            loadSidebarData()
-            setActiveSessionID(sessionID)
+        if (newSessionCreated) {
+            loadSidebarData();
+            setActiveSessionID(sessionID);
         }
-    }, [loadSidebarData, setActiveSessionID, pageData, drawerMode, messages?.message_list?.length, sidebarData?.answering_mode, setActiveSessionMode]);
+    }, [loadSidebarData, setActiveSessionID, pageData, drawerMode, messages?.message_list?.length, sidebarData?.answering_mode, setActiveSessionMode, pendingFiles, refreshPendingFiles]);
 
     const sendUserInput = useCallback(() => {
-        if(!isLoading && userInput){
+        // Allow sending with no typed text as long as a file is staged —
+        // the file itself is the content of the message.
+        if(!isLoading && !isStreaming && (userInput || pendingFiles.length > 0)){
             setIsLoading(true)
             setUserInput("")
             send(userInput, activeSessionID)
                 .finally(() => setIsLoading(false))
-            
+
         }
-     }, [userInput, isLoading, send, setUserInput, activeSessionID])
+     }, [userInput, isLoading, isStreaming, send, setUserInput, activeSessionID, pendingFiles.length])
 
     const handlePaintSave = useCallback(async (imageDataUrl: string) => {
         if (!activeSessionID || isLoading) return;
@@ -180,23 +236,19 @@ const useMessages = ({
         try {
             setShowPaintCanvas(false);
             setIsProcessingPaint(true);
-            
-            // Convert data URL to blob
+
             const response = await fetch(imageDataUrl);
             const blob = await response.blob();
-            
-            // Create FormData
+
             const formData = new FormData();
             formData.append('image', blob, 'paint-question.png');
-            
-            // Send to backend for OCR processing
+
             const result = await fetchInstance<{ text: string }>(
                 `/api/controller/sessions/${activeSessionID}/process_paint_image`,
                 "POST",
                 formData
             );
-            
-            // Put the extracted text in the input box for user to edit and send
+
             if (result.text) {
                 setUserInput(result.text);
             } else {
@@ -212,18 +264,16 @@ const useMessages = ({
 
     const handleVoiceToggle = useCallback(() => {
         if (!recognitionRef.current || isLoading || isProcessingVoice) return;
-        
+
         if (isRecording) {
-            // Stop recording
             recognitionRef.current.stop();
             setIsRecording(false);
             setIsProcessingVoice(true);
-            
-            // Wait a bit for final results, then process
+
             setTimeout(() => {
                 const finalText = collectedTextRef.current.trim();
                 collectedTextRef.current = "";
-                
+
                 if (finalText) {
                     setUserInput(finalText);
                 } else {
@@ -232,7 +282,6 @@ const useMessages = ({
                 setIsProcessingVoice(false);
             }, 500);
         } else {
-            // Start recording
             collectedTextRef.current = "";
             try {
                 recognitionRef.current.start();
@@ -256,6 +305,7 @@ const useMessages = ({
         messages,
         isRecording,
         isLoading,
+        isStreaming,
         isProcessingPaint,
         isSpeechSupported,
         isProcessingVoice,
@@ -268,7 +318,10 @@ const useMessages = ({
         openUploadPopup,
         setOpenUploadPopup,
         handleVoiceToggle,
-        handleGraphClick
+        handleGraphClick,
+        pendingFiles,
+        refreshPendingFiles,
+        removePendingFile,
     }
 }
 

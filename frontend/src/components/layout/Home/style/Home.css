@@ -179,12 +179,17 @@
   min-width: 0;
   flex-wrap: nowrap;
   flex: 1 1 auto;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .home-container.home-dashboard .home-header-actions > * {
   flex: 0 0 auto;
+}
+
+.home-container.home-dashboard .home-header-toolbar {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* Header action buttons */
