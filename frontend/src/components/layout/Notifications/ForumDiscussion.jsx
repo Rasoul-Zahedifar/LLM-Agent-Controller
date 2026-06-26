@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import fetchInstance from '../../../api/fetchInstance';
-import { API_BASE_URL } from '../../../constants/constants';
+import { API_BASE_URL } from '../../../constants/api.constants';
 import UserAvatarCircle from '../../common/UserAvatarCircle';
 import './style/ForumDiscussion.css';
 

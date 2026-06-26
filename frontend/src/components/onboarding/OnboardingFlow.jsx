@@ -10,7 +10,7 @@ import {
   AVATAR_MODELS,
   DEFAULT_MALE_AVATAR,
   DEFAULT_FEMALE_AVATAR,
-} from '../../constants/constants';
+} from '../../constants/onboarding.constants';
 
 const OnboardingFlow = ({ isOpen, onComplete, onSkip }) => {
   const [currentStep, setCurrentStep] = useState(1);

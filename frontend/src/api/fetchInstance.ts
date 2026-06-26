@@ -1,6 +1,8 @@
 // frontend/src/api/fetchInstance.ts
 
-import { API_BASE_URL, STORAGE_KEYS, ROUTES } from '../constants/constants';
+import { API_BASE_URL } from '../constants/api.constants';
+import { ROUTES } from '../constants/routes.constants';
+import { STORAGE_KEYS } from '../constants/storage.constants';
 
 export default async <T>(
   url: string,

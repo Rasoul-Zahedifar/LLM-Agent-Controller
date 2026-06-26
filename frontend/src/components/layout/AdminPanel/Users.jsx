@@ -1,6 +1,8 @@
 // frontend/src/components/layout/AdminPanel/Users.jsx
 import React, { useState, useEffect } from 'react';
-import { API_BASE_URL, LESSONS as DEFAULT_LESSONS, ALL_INTERESTS, ONBOARDING_COURSES } from '../../../constants/constants';
+import { API_BASE_URL } from '../../../constants/api.constants';
+import { LESSONS as DEFAULT_LESSONS } from '../../../constants/learningPath.constants';
+import { ALL_INTERESTS, ONBOARDING_COURSES } from '../../../constants/onboarding.constants';
 import UserAvatarCircle from '../../common/UserAvatarCircle';
 import './style/Users.css';
 

@@ -1,7 +1,7 @@
 // frontend/src/components/layout/TeacherStudent/TeacherCourses.jsx
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { STORAGE_KEYS } from '../../../constants/constants';
+import { STORAGE_KEYS } from '../../../constants/storage.constants';
 import fetchInstance from '../../../api/fetchInstance';
 import downloadWithAuth from '../../../api/downloadWithAuth';
 import UserAvatarCircle from '../../common/UserAvatarCircle';

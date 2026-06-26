@@ -1,7 +1,8 @@
 // frontend/src/components/layout/Home/hooks/useSearch.js
 import axios from "axios";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { API_BASE_URL, STORAGE_KEYS } from "../../../../constants/constants";
+import { API_BASE_URL } from "../../../../constants/api.constants";
+import { STORAGE_KEYS } from "../../../../constants/storage.constants";
 
 const CHATBOT_ASK_EVENT = "floating-chatbot:ask";
 const MAX_SUGGESTIONS = 8;

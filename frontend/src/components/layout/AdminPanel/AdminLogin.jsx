@@ -1,7 +1,7 @@
 // frontend/src/components/layout/AdminPanel/AdminLogin.jsx
 
 import React, { useState } from 'react';
-import { API_BASE_URL } from '../../../constants/constants';
+import { API_BASE_URL } from '../../../constants/api.constants';
 import './style/AdminLogin.css';
 
 const AdminLogin = ({ onLogin }) => {

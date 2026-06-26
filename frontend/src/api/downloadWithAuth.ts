@@ -1,5 +1,6 @@
 // frontend/src/api/downloadWithAuth.ts
-import { API_BASE_URL, STORAGE_KEYS } from '../constants/constants';
+import { API_BASE_URL } from '../constants/api.constants';
+import { STORAGE_KEYS } from '../constants/storage.constants';
 
 function extractFilename(dispositionHeader: string | null, fallback: string): string {
   if (!dispositionHeader) return fallback;

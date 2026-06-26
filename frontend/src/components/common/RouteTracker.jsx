@@ -3,7 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import RatingPopup from './RatingPopup';
-import { API_BASE_URL, ONE_DAY_IN_MS, STORAGE_KEYS, ROUTES } from '../../constants/constants';
+import { API_BASE_URL } from '../../constants/api.constants';
+import { ROUTES } from '../../constants/routes.constants';
+import { STORAGE_KEYS } from '../../constants/storage.constants';
+import { ONE_DAY_IN_MS } from '../../constants/time.constants';
 
 const RouteTracker = () => {
   const location = useLocation();

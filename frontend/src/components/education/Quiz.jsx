@@ -6,7 +6,8 @@ import { useParams, Link } from 'react-router-dom';
 import useFetchJson from '../../hooks/useFetchJson';
 import { PageDataContext } from '../../PageDataContext';
 import fetchInstance from '../../api/fetchInstance';
-import { API_BASE_URL, STORAGE_KEYS } from '../../constants/constants';
+import { API_BASE_URL } from '../../constants/api.constants';
+import { STORAGE_KEYS } from '../../constants/storage.constants';
 import MathHtml from '../common/MathHtml';
 import "./style/Sections.css";
 const stripHtml = (input = '') =>

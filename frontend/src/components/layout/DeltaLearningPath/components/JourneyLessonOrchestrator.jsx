@@ -5,7 +5,8 @@ import MathHtml from "../../../common/MathHtml";
 import VideoSection from "./VideoSection";
 import NotesSection from "./NotesSection";
 import QuizSection from "./QuizSection";
-import { API_BASE_URL, STORAGE_KEYS } from "../../../../constants/constants";
+import { API_BASE_URL } from "../../../../constants/api.constants";
+import { STORAGE_KEYS } from "../../../../constants/storage.constants";
 import {
   getClientLocaleTimezone,
   normalizeAiQuizReport,

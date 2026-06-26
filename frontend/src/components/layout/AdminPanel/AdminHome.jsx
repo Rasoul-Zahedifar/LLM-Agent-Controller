@@ -12,7 +12,7 @@ import Courses from './Courses';
 import Settings from './Settings';
 import QuestionBankHub from './QuestionBankHub';
 import MaintenanceMode from '../Maintenance/MaintenanceMode';
-import { API_BASE_URL } from '../../../constants/constants';
+import { API_BASE_URL } from '../../../constants/api.constants';
 import './style/AdminHome.css';
 
 const Admin = () => {

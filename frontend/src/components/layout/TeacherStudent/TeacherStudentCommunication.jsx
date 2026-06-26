@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import fetchInstance from '../../../api/fetchInstance';
 import downloadWithAuth from '../../../api/downloadWithAuth';
-import { STORAGE_KEYS } from '../../../constants/constants';
+import { STORAGE_KEYS } from '../../../constants/storage.constants';
 import UserAvatarCircle from '../../common/UserAvatarCircle';
 import './style/TeacherStudentCommunication.css';
 

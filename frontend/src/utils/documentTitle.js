@@ -1,5 +1,5 @@
 // frontend/src/utils/documentTitle.js
-import { TITLES } from '../constants/constants';
+import { TITLES } from '../constants/notes.constants';
 
 export const APP_NAME = 'N1EDTech';
 

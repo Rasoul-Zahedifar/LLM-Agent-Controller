@@ -1,6 +1,6 @@
 // frontend/src/components/layout/AdminPanel/Settings.jsx
 import React, { useState } from "react";
-import { API_BASE_URL } from "../../../constants/constants";
+import { API_BASE_URL } from "../../../constants/api.constants";
 import "./style/Settings.css";
 
 const Settings = () => {

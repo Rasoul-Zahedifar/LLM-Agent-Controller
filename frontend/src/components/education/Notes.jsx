@@ -4,7 +4,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';     // collapse multiple hyphens
 import useFetchJson from '../../hooks/useFetchJson';
 import { PageDataContext } from '../../PageDataContext';
-import { COURSE_FILES, TITLES } from '../../constants/constants';
+import { COURSE_FILES, TITLES } from '../../constants/notes.constants';
 import "./style/Sections.css";
 
 const typesetMath = () => {
